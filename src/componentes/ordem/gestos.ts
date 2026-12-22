@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 /** Falso com "Reduzir animações". */
 export const semCalma = () => document.documentElement.dataset.calmo !== 'true'
@@ -50,23 +50,4 @@ export function useUmToqueSo(janela = 350) {
     addEventListener('click', olhar, true)
     return () => removeEventListener('click', olhar, true)
   }, [janela])
-}
-
-/**
- * Para o `ref` do título. O primeiro título é o de quem abriu a tela. Quando aparece outro no lugar dele (outra `key`),
- * a pessoa seguiu um passo: a tela volta ao alto e o foco vai para o título novo.
- * `fim`: o resultado, que tem o próprio título, está na tela. Depois dele, todo título é um passo.
- */
-export function useTitulo(fim = false) {
-  const primeiro = useRef<HTMLHeadingElement | 'fim'>(null)
-  useEffect(() => {
-    if (fim) primeiro.current ??= 'fim'
-  }, [fim])
-  return useCallback((h1: HTMLHeadingElement | null) => {
-    if (!h1) return
-    primeiro.current ??= h1
-    if (primeiro.current === h1) return
-    scrollTo({ top: 0, behavior: 'instant' })
-    h1.focus({ preventScroll: true })
-  }, [])
 }

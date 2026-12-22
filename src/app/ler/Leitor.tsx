@@ -7,7 +7,7 @@ import { Abrindo, Problema } from '@/componentes/leitura/Estados'
 import { TelaCapitulo, type Aberto } from '@/componentes/leitura/TelaCapitulo'
 import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
 import { useDeOnde } from '@/componentes/leitura/VoltarAoJogo'
-import { banco, capitulosLidos, doCapitulo, useNaoGuarda, VAZIO } from '@/dados/banco'
+import { banco, capitulosLidos, doCapitulo, insistir, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
 import { anotarAntes } from '@/dados/caminho'
 import { infoLivro } from '@/nucleo/livros'
@@ -50,7 +50,7 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
     let vivo = true
     if (!c) {
       // Sem capítulo no endereço, continua de onde a pessoa parou neste livro.
-      void semEsperar(banco.posicoes.get(l), undefined).then((p) => {
+      void semEsperar(insistir(() => banco.posicoes.get(l)), undefined).then((p) => {
         if (!vivo) return
         const parou = p && p.c >= 1 && p.c <= totalCapitulos(l) ? p : null
         history.replaceState({ antes: history.state?.antes, verso: parou?.v }, '', enderecoLeitura({ l, c: parou?.c ?? 1, de }))

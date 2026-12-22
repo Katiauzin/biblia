@@ -102,12 +102,6 @@ html {
   /* quem anda com o teclado vê o item com foco, e não a barra que está por cima dele */
   scroll-padding-bottom: calc(max(var(--nav) + var(--base-segura), var(--coberto, 0px)) + 12px);
 }
-/* na leitura, o cabeçalho fica preso no topo. Em tela baixa, ele rola junto. */
-@media (min-height: 481px) {
-  html:has([data-cabecalho]) {
-    scroll-padding-top: calc(var(--cabecalho) + var(--topo-seguro));
-  }
-}
 
 body {
   margin: 0;

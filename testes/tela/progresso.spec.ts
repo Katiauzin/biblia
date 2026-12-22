@@ -53,7 +53,7 @@ async function abrir(page: Page, rota: '/' | '/voce', dados?: Dados) {
 const semana = (page: Page) => page.locator('section', { has: page.getByRole('link', { name: /Sua semana|Seu primeiro dia|Que bom ver|Vamos continuar|Sequência de/ }) })
 const medalhas = (page: Page) => page.getByRole('region', { name: 'Medalhas' })
 const aviso = (page: Page) => page.locator('[aria-live="polite"]').filter({ hasText: /Medalha nova|medalhas novas/ })
-const larguraCerta = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+const larguraCerta = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 const acessivel = async (page: Page) =>
   expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 

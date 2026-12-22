@@ -1,7 +1,7 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import dias from '../../../conteudo/versiculos-do-dia.json'
-import { banco, favoritar } from '@/dados/banco'
+import { banco, favoritar, insistir } from '@/dados/banco'
 import { doDia } from '@/nucleo/calendario'
 import { referenciaDe } from '@/nucleo/citacao'
 import { codigo, enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
@@ -22,7 +22,7 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
   const verso = pedido && cap && acharVerso(cap, pedido.v)
   const ref = pedido && verso ? { ...pedido, v: verso.v } : pedido
   const cod = ref ? codigo(ref) : ''
-  const favorito = useLiveQuery(async () => Boolean(cod && (await banco.favoritos.get(cod).catch(() => undefined))), [cod], false)
+  const favorito = useLiveQuery(async () => Boolean(cod && (await insistir(() => banco.favoritos.get(cod)).catch(() => undefined))), [cod], false)
   const texto = verso ? textoDe(verso) : ''
 
   async function mudarFavorito() {

@@ -1,7 +1,7 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { banco, ultimaPosicao } from '@/dados/banco'
+import { banco, insistir, ultimaPosicao } from '@/dados/banco'
 import { infoLivro } from '@/nucleo/livros'
 import { interpretar, sugerirLivros, totalCapitulos } from '@/nucleo/referencia'
 import { Botao } from './Botao'
@@ -26,7 +26,7 @@ export interface Aberto {
 
 /** Capítulos lidos de cada livro. Sem acesso aos dados do aparelho, a escolha funciona do mesmo jeito. */
 function useLidos(): Lidos {
-  const linhas = useLiveQuery(() => banco.leituras.toArray().catch(() => []))
+  const linhas = useLiveQuery(() => insistir(() => banco.leituras.toArray()).catch(() => []))
   return useMemo(() => {
     const m = new Map<string, Set<number>>()
     for (const { cap } of linhas ?? []) {

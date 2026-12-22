@@ -123,7 +123,7 @@ const partidas = (page: Page) =>
       }
     return l
   })
-const sobra = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+const sobra = async (page: Page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', (e) => {

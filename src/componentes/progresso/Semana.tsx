@@ -2,7 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { banco } from '@/dados/banco'
+import { banco, insistir } from '@/dados/banco'
 import { semana, type DiaDaSemana } from '@/dados/progresso'
 import { diaCorrido } from '@/nucleo/calendario'
 import css from './Semana.module.css'
@@ -23,7 +23,7 @@ const CORES = [
 
 /** Os dias da semana com leitura ou jogo, e uma frase curta, no Início. Leva ao progresso. */
 export function Semana({ hoje }: { hoje: Date | null }) {
-  const dias = useLiveQuery(() => banco.dias.toCollection().primaryKeys().catch(() => []), [])
+  const dias = useLiveQuery(() => insistir(() => banco.dias.toCollection().primaryKeys()).catch(() => []), [])
   const pronto = hoje && dias
   // Antes de saber, guarda o lugar com o mesmo tamanho, sem mostrar nada. A data é a mesma em qualquer fuso.
   const s = semana(pronto ? dias : [], pronto ? hoje : new Date(1970, 0, 1))

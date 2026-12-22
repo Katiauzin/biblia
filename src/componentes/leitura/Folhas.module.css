@@ -202,6 +202,7 @@
   }
   .tamanho output {
     flex: 1;
+    min-width: max-content;
   }
 }
 @media (max-width: 219px) {
