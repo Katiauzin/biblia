@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { comVao, palavrasDe } from '@/nucleo/jogos'
 import { NOME_DO_NIVEL } from '@/nucleo/perguntas'
 import { PONTOS } from '@/nucleo/quiz'
@@ -24,6 +24,9 @@ const CURTA = 11
 
 type Mudar = (x: Partida | null | ((a: Partida | null) => Partida | null)) => void
 
+const guardar = (p: Partida, mudar: Mudar, deNovo = false) =>
+  void guardarPartida({ jogo: 'lacuna', ...totais(p.itens) }, new Date(p.inicio), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+
 export function Complete() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.complete', () => null, confere)
   const { textos, erro, tentar } = useTextos(p?.itens.map((i) => porId(i.id).ref))
@@ -31,6 +34,7 @@ export function Complete() {
   useEffect(() => {
     if (p === null) void itensVistos('lacuna').then((v) => mudar((a) => a ?? novaPartida(v)))
   }, [p, mudar])
+  useAoAbrir(p, (x) => x?.itens.every((i) => i.escolhida !== undefined) && guardar(x, mudar, true))
 
   if (p?.atual === VERSICULOS && (textos || erro))
     return (
@@ -97,7 +101,7 @@ function Vez({ p, texto, mudar }: { p: Partida; texto: string; mudar: Mudar }) {
     mudar({ ...p, itens, ...(ultimo && { guardou: true }) })
     void marcarVistos('lacuna', [item.id])
     // A partida já acabou aqui: quem for ler e não voltar não perde os pontos.
-    if (ultimo) void guardarPartida({ jogo: 'lacuna', ...totais(itens) }, new Date(p.inicio)).then((ok) => ok || mudar((a) => a && { ...a, guardou: false }))
+    if (ultimo) guardar({ ...p, itens }, mudar)
   }
   const seguir = () => mudar({ ...p, atual: p.atual + 1 })
   useTeclas(escolher, respondeu ? seguir : undefined)

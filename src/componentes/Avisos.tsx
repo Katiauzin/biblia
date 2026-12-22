@@ -15,13 +15,14 @@ interface Aviso {
 }
 
 let passageiro: Aviso | null = null
-let fixado: Aviso | null = null
+/** Aparece o primeiro. Os outros esperam a vez. */
+let fixados: Aviso[] = []
 let proximo = 1
 const ouvintes = new Set<() => void>()
 const mudou = () => ouvintes.forEach((f) => f())
 export function fecharAviso(id: number) {
   if (passageiro?.id === id) passageiro = null
-  if (fixado?.id === id) fixado = null
+  fixados = fixados.filter((a) => a.id !== id)
   mudou()
 }
 
@@ -34,11 +35,14 @@ const emUso = (id: number) => {
 /**
  * Mensagem curta na base da tela. Com ação (como "Desfazer"), fica mais tempo e espera quem está nela.
  * Um aviso novo troca o anterior. O aviso fixo espera a pessoa: some enquanto outro aparece ou durante um jogo, e volta depois.
+ * `antes`: passa na frente dos fixos que já esperavam, porque sem ele a pessoa perderia o que guardou.
  */
-export function avisar(texto: string, acao?: Aviso['acao'], fixo = false): number {
+export function avisar(texto: string, acao?: Aviso['acao'], fixo: boolean | 'antes' = false): number {
   const id = proximo++
-  if (fixo) fixado = { id, texto, acao, fixo }
-  else passageiro = { id, texto, acao }
+  const novo: Aviso = { id, texto, acao, fixo: Boolean(fixo) }
+  if (fixo === 'antes') fixados = [novo, ...fixados]
+  else if (fixo) fixados = [...fixados.filter((a) => a.texto !== texto), novo]
+  else passageiro = novo
   mudou()
   const fechar = () => void (emUso(id) ? setTimeout(fechar, 2000) : fecharAviso(id))
   if (!fixo) setTimeout(fechar, acao ? 8000 : 3500)
@@ -53,7 +57,7 @@ export function Avisos() {
       return () => ouvintes.delete(f)
     },
     // Embaixo estão as alternativas e os botões do jogo, e o relógio não para.
-    () => passageiro ?? (jogando ? null : fixado),
+    () => passageiro ?? (jogando ? null : (fixados[0] ?? null)),
     () => null,
   )
   return (

@@ -279,6 +279,45 @@ test('os nomes não mudam de lugar no celular comum', async ({ page }) => {
   }
 })
 
+for (const animacoes of ['auto', 'reduzir'])
+  test(`deitado, com animações em ${animacoes}: depois da resposta, a barra do alto fica inteira ou sai inteira, e dá para seguir`, async ({ page }) => {
+    await page.addInitScript((animacoes) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ animacoes })), animacoes)
+    for (const [width, height] of [
+      [844, 390],
+      [740, 360],
+      [667, 375],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await page.goto('/quem-sou-eu')
+      await page.evaluate(() => sessionStorage.clear())
+      await abrir(page)
+      await descobrir(page)
+      await page.waitForTimeout(500)
+      const { y, height: alto } = (await page.locator('main').getByRole('link').or(page.locator('main').getByRole('button')).first().boundingBox())!
+      expect(y >= 0 || y + alto <= 0, `${width}x${height}: a barra vai de ${y} a ${y + alto}`).toBe(true)
+      await expect(page.getByRole('button', { name: 'Próximo personagem' })).toBeInViewport({ ratio: 1 })
+      await semSobraDeLado(page)
+    }
+  })
+
+test('a capa em Jogar é pano inteira, sem faixa lisa', async ({ page }) => {
+  await page.goto('/jogar')
+  const capa = (await page.getByRole('link', { name: /Quem sou eu/ }).locator('svg').first().boundingBox())!
+  // Um pedaço de dentro da primeira listra, à esquerda do busto.
+  const foto = await page.screenshot({ clip: { x: capa.x + 6, y: capa.y + (capa.width / 166) * 16, width: 40, height: 6 } })
+  /** Os fios da trama clareiam e escurecem de um ponto para o vizinho. Em faixa lisa, só as dobras mudam o tom, bem aos poucos. */
+  const contraste = await page.evaluate(async (dados) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${dados}`
+    await img.decode()
+    const t = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')!
+    t.drawImage(img, 0, 0)
+    const d = t.getImageData(0, 0, img.width, img.height).data
+    return Math.max(...Array.from({ length: img.width - 1 }, (_, x) => Math.abs(d[x * 4 + 1] - d[x * 4 + 5])))
+  }, foto.toString('base64'))
+  expect(contraste).toBeGreaterThan(7)
+})
+
 test('tudo pelo teclado', async ({ page }) => {
   await abrir(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()

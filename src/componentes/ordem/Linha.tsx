@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from 'react'
 import historias from '../../../conteudo/jogos/linhas.json'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { menosVistos } from '@/nucleo/acaso'
 import { pontosDaLinha, type Linha } from '@/nucleo/jogos'
 import { ehOrdem, embaralharLinha, mover } from '@/nucleo/ordem'
@@ -49,11 +49,16 @@ function confere(x: unknown): x is Partida | null {
 
 const noLugar = (ordem: readonly number[]) => ordem.filter((e, i) => e === i).length
 
+type Mudar = (f: (p: Partida | null) => Partida | null) => void
+const guardar = (p: Partida, primeira: number[], mudar: Mudar, deNovo = false) =>
+  void guardarPartida({ jogo: 'linha', pontos: pontosDaLinha(primeira), certas: noLugar(primeira), total: primeira.length }, new Date(p.em), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+
 export function LinhaDoTempo() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.linha', () => null, confere)
   const h1 = useTitulo(p?.resultado)
   useUmToqueSo()
   useAoDeixar(() => p?.fim && esquecer())
+  useAoAbrir(p, (x) => x?.fim && guardar(x, x.primeira!, mudar, true))
 
   function comecar(id: string) {
     void marcarVistos('linha', [id])
@@ -107,7 +112,7 @@ function Escolha({ pronta, comecar, h1 }: { pronta: boolean; comecar: (id: strin
   )
 }
 
-function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => Partida | null) => void; h1: Ref<HTMLHeadingElement> }) {
+function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingElement> }) {
   const { titulo, fonte, eventos } = historia(p.id)!
   const { ordem, conferida, fim } = p
   const lista = useRef<HTMLOListElement>(null)
@@ -144,7 +149,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
     marcar()
     troca({ fim: como, primeira, ordem: eventos.map((_, i) => i) })
     scrollTo({ top: 0, behavior: semCalma() ? 'smooth' : 'instant' })
-    void guardarPartida({ jogo: 'linha', pontos: pontosDaLinha(primeira), certas: noLugar(primeira), total: eventos.length }, new Date(p.em)).then((ok) => ok || troca({ guardou: false }))
+    guardar(p, primeira, mudar)
   }
   function conferir() {
     if (arrasto) return

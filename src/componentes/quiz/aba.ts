@@ -14,6 +14,8 @@ export interface Rodada {
   questoes: { id: string; ordem: number[] }[]
   /** O lugar tocado em cada pergunta respondida. */
   toques: number[]
+  /** A hora do último toque. Falta na partida que ficou de uma versão anterior do app. */
+  tocou?: number
   /** A explicação da última resposta está na tela. */
   aberta: boolean
   /** Quanto falta no relógio, em milissegundos. Só vale no contra o tempo. */

@@ -5,6 +5,11 @@
   margin: 4px 0 14px;
 }
 
+/* o que está guardado entra acima de Guardados e Ajustes: antes dele, eles apareceriam no alto e sairiam de baixo do dedo */
+.resto[data-espera='true'] {
+  visibility: hidden;
+}
+
 .lidos {
   --antigo: var(--pau);
   --novo: var(--anil);

@@ -11,6 +11,9 @@ import css from './Compartilhar.module.css'
 import { medidas, pintar, pintarTecido, prepararLetras, prepararPano, type Letras, type Pano } from './pintar'
 
 const CHAVE = 'graoagrao.imagem'
+/** Com a trama, o PNG chega a 3,7 MB. Nesta qualidade, o JPEG fica igual ao olho, até em volta das letras, com menos de 1 MB. */
+const TIPO = 'image/jpeg'
+const QUALIDADE = 0.92
 const calmo = () => document.documentElement.dataset.calmo === 'true'
 
 function lerEscolha(): Escolhida {
@@ -24,15 +27,30 @@ function lerEscolha(): Escolhida {
 /** Alguns navegadores só compartilham texto. Nesses, a ação principal é baixar. */
 function enviaArquivo() {
   try {
-    return Boolean(navigator.canShare?.({ files: [new File(['a'], 'a.png', { type: 'image/png' })] }))
+    return Boolean(navigator.canShare?.({ files: [new File(['a'], 'a.jpg', { type: TIPO })] }))
   } catch {
     return false
+  }
+}
+
+const achar = (e: Escolhida) => ({ formato: FORMATOS.find((f) => f.id === e.formato)!, fundo: FUNDOS.find((f) => f.id === e.fundo)! })
+const chaveDe = (referencia: string, e: Escolhida) => `${referencia} ${e.fundo} ${e.formato}`
+
+/** Espera a tela mostrar o que já mudou, e só então faz o que pesa. Devolve o que desiste. */
+function depoisDeMostrar(f: () => void) {
+  let vez: ReturnType<typeof setTimeout>
+  const quadro = requestAnimationFrame(() => (vez = setTimeout(f)))
+  return () => {
+    cancelAnimationFrame(quadro)
+    clearTimeout(vez)
   }
 }
 
 /** A imagem do versículo, as escolhas e o envio. Só monta no aparelho, depois que o texto chega. */
 export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto: string; referencia: string; citacao: string; aviso?: string; aoVoltar: () => void }) {
   const [escolha, setEscolha] = useState(lerEscolha)
+  /** A escolha que está pintada. Vem um quadro depois: pintar pesa, e o botão tocado muda antes. */
+  const [pintada, setPintada] = useState(escolha)
   const [pecas, setPecas] = useState<{ letras: Letras; pano?: Pano }>()
   const [pronta, setPronta] = useState<{ chave: string; arquivo: File | null }>()
   const [comArquivo] = useState(enviaArquivo)
@@ -40,9 +58,9 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
   const [baixa, setBaixa] = useState(() => !comArquivo || !ehApple())
   const tela = useRef<HTMLCanvasElement>(null)
   const ocupado = useRef(false)
+  const focar = useRef(false)
 
-  const formato = FORMATOS.find((f) => f.id === escolha.formato)!
-  const fundo = FUNDOS.find((f) => f.id === escolha.fundo)!
+  const { formato, fundo } = achar(pintada)
   const pesos = useMemo(() => pesosDoTecido(texto), [texto])
   const composicoes = useMemo(() => {
     if (!pecas) return
@@ -50,8 +68,8 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
     return new Map(FORMATOS.map((f) => [f.id, compor(texto, referencia, f, medir)]))
   }, [pecas, texto, referencia])
   const composicao = composicoes?.get(formato.id)
-  const chave = `${referencia} ${fundo.id} ${formato.id}`
-  const arquivo = pronta?.chave === chave ? pronta.arquivo : undefined
+  const chave = chaveDe(referencia, pintada)
+  const nome = nomeDoArquivo(referencia).replace(/png$/, 'jpg')
 
   const mudar = (parte: Partial<Escolhida>) => {
     const nova = { ...escolha, ...parte }
@@ -69,15 +87,21 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
     return () => void (vivo = false)
   }, [])
 
+  useEffect(() => depoisDeMostrar(() => setPintada(escolha)), [escolha])
   useLayoutEffect(() => {
     const e = tela.current
     if (!e || !pecas || !composicao) return
-    let vivo = true
     pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano)
-    // O arquivo já fica pronto agora: o iPhone recusa o envio que demora depois do toque.
-    e.toBlob((b) => vivo && setPronta({ chave, arquivo: b && new File([b], nomeDoArquivo(referencia), { type: 'image/png' }) }), 'image/png')
-    return () => void (vivo = false)
-  }, [chave, composicao, formato, fundo, pecas, pesos, referencia])
+    if (focar.current) e.focus({ preventScroll: true })
+    focar.current = false
+    let vivo = true
+    // O arquivo fica pronto antes de a pessoa pedir: o iPhone recusa o envio que demora depois do toque.
+    const desistir = depoisDeMostrar(() => e.toBlob((b) => vivo && setPronta({ chave, arquivo: b && new File([b], nome, { type: TIPO }) }), TIPO, QUALIDADE))
+    return () => {
+      vivo = false
+      desistir()
+    }
+  }, [chave, composicao, formato, fundo, nome, pecas, pesos])
 
   // O pano desenrola, de cima para baixo. A imagem já está pintada: pintar a cada quadro pesaria em celular simples.
   const temTela = Boolean(composicao)
@@ -111,13 +135,16 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
     ocupado.current = false
     if (recado) avisar(recado)
   }
-  /** O arquivo pode demorar um segundo. Quem toca antes não perde o toque: a imagem sai na hora, ainda dentro dele. */
+  /** O arquivo pode demorar um segundo. Quem toca antes não perde o toque nem manda a imagem anterior: a escolhida sai na hora, ainda dentro dele. */
   const pegarArquivo = () => {
-    if (arquivo || !pecas || !composicao) return arquivo
+    if (pronta?.arquivo && pronta.chave === chaveDe(referencia, escolha)) return pronta.arquivo
+    const { formato, fundo } = achar(escolha)
+    const composicao = composicoes?.get(formato.id)
+    if (!pecas || !composicao) return
     const e = Object.assign(document.createElement('canvas'), { width: formato.w, height: formato.h })
     pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano)
-    const dados = atob(e.toDataURL('image/png').split(',')[1])
-    return dados ? new File([Uint8Array.from(dados, (c) => c.charCodeAt(0))], nomeDoArquivo(referencia), { type: 'image/png' }) : null
+    const dados = atob(e.toDataURL(TIPO, QUALIDADE).split(',')[1])
+    return dados ? new File([Uint8Array.from(dados, (c) => c.charCodeAt(0))], nome, { type: TIPO }) : null
   }
   const semImagem = (arquivo: File | null | undefined) => (arquivo === null ? 'Este aparelho não conseguiu criar a imagem. Envie só o texto.' : 'A imagem está quase pronta. Toque de novo.')
 
@@ -160,8 +187,8 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
               variante="contorno"
               onClick={() => {
                 if (!cabeNoStatus) return aoVoltar()
+                focar.current = true
                 mudar({ formato: 'status' })
-                requestAnimationFrame(() => tela.current?.focus({ preventScroll: true }))
               }}
             >
               {cabeNoStatus ? 'Mudar para Status' : 'Escolher menos versículos'}
@@ -175,9 +202,9 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
       <div className={css.lado}>
         {cabeNoStatus !== null && (
           <>
-            <Fundos pesos={pesos} pecas={pecas} atual={fundo.id} aoMudar={(id) => mudar({ fundo: id })} />
+            <Fundos pesos={pesos} pecas={pecas} atual={escolha.fundo} aoMudar={(id) => mudar({ fundo: id })} />
             <div className={css.formato}>
-              <Escolha titulo="Formato" opcoes={FORMATOS.map((f) => ({ valor: f.id, nome: f.nome }))} valor={formato.id} aoMudar={(id) => mudar({ formato: id })} />
+              <Escolha titulo="Formato" opcoes={FORMATOS.map((f) => ({ valor: f.id, nome: f.nome }))} valor={escolha.formato} aoMudar={(id) => mudar({ formato: id })} />
             </div>
           </>
         )}

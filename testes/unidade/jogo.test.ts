@@ -1,9 +1,13 @@
+// @vitest-environment happy-dom
 import Dexie, { liveQuery } from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { lerGuardado } from '@/dados/backup'
+import { apagarTudo, importar, lerGuardado } from '@/dados/backup'
 import { banco, capitulosLidos, contarDia, doCapitulo, marcar, marcarLido, reabrir, ultimaPosicao } from '@/dados/banco'
 import { guardarPartida, guardarResposta, itensVistos, marcarVistos, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
+import { lerNosPlanos, marcar as marcarNoPlano } from '@/dados/planos'
 import { lerFeitos } from '@/dados/progresso'
+import { PADRAO } from '@/nucleo/ajustes'
+import { lerBackup, montarBackup, NADA } from '@/nucleo/backup'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Pergunta } from '@/nucleo/perguntas'
 
@@ -28,6 +32,12 @@ describe('respostas', () => {
     expect([...vistas.keys()].sort()).toEqual(['reis-001', 'reis-002'])
     expect(vistas.get('reis-001')).toBe(Math.max(...l.filter((x) => x.id === p.id).map((x) => x.em)))
     expect(await Promise.all([respondida(p.id, 0), respondida(p.id, Date.now() + 1000), respondida('reis-003', 0)])).toEqual([true, false, false])
+  })
+  it('a mesma resposta, com a hora do toque, entra uma vez só, mesmo com o relógio acertado no meio', async () => {
+    const toque = Date.now() + 40 * 86_400_000
+    for (let i = 0; i < 4; i++) await guardarResposta(p, true, toque)
+    await guardarResposta(q, true, toque)
+    expect((await banco.respostas.toArray()).map((r) => [r.id, r.em])).toEqual([[p.id, toque], [q.id, toque]])
   })
 })
 
@@ -66,6 +76,27 @@ describe('partidas', () => {
     expect(await banco.partidas.count()).toBe(1)
     await guardarPartida({ ...treino, certas: 3 }, comecou, true)
     expect(await banco.partidas.count()).toBe(2)
+  })
+  it('a que ficou aberta em outra aba não volta depois de apagar tudo ou de substituir. A que começou depois entra, e desfazer solta a de antes', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 22, 9), toFake: ['Date'] })
+    const memoria = { jogo: 'memoria', pontos: 20, certas: 6, total: 6 } as const
+    const comecou = new Date()
+    const substituir = () => importar(lerBackup(JSON.stringify(montarBackup({ ...NADA, leituras: [{ cap: 'JHN.3', em: Date.now() }] }, PADRAO))), 'substituir')
+    for (const tirar of [apagarTudo, substituir]) {
+      vi.setSystemTime(comecou)
+      await guardarPartida(memoria, comecou)
+      vi.advanceTimersByTime(60_000)
+      const desfazer = await tirar()
+      expect(await guardarPartida(memoria, comecou, true)).toBe(true)
+      expect(await banco.partidas.count()).toBe(0)
+      vi.advanceTimersByTime(60_000)
+      await guardarPartida(memoria, new Date(), true)
+      expect(await banco.partidas.count()).toBe(1)
+      await desfazer!()
+      await banco.partidas.clear()
+      await guardarPartida(memoria, comecou, true)
+      expect(await banco.partidas.count()).toBe(1)
+    }
   })
   it('no desafio repetido, vale o primeiro resultado; treino não conta como desafio', async () => {
     const hoje = new Date()
@@ -143,6 +174,49 @@ describe('dias', () => {
     await marcarLido('JHN', 3)
     await marcarLido('JHN', 3, false)
     expect(await dias()).toHaveLength(2)
+  })
+  it('desfazer uma marca deixa o dia que uma releitura ou um trecho do plano também contou, e que não têm registro', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 21, 21), toFake: ['Date'] })
+    await marcarLido('PSA', 117)
+    const outras: (() => Promise<unknown>)[] = [
+      () => marcarLido('PSA', 117),
+      // Marcou no plano, conferiu e desmarcou: como antes, o dia fica.
+      () => marcarNoPlano('nt90', 'MAT.1', true).then(() => marcarNoPlano('nt90', 'MAT.1', false)),
+    ]
+    for (const outra of outras)
+      for (const antes of [true, false]) {
+        vi.setSystemTime(new Date(2026, 11, 22, 9))
+        if (antes) await outra()
+        await marcarLido('PSA', 119)
+        vi.advanceTimersByTime(60_000)
+        if (!antes) await outra()
+        await marcarLido('PSA', 119, false)
+        expect(await dias(), `${outra}, ${antes ? 'antes' : 'depois'}`).toEqual([diaCorrido(new Date(2026, 11, 21)), diaCorrido(new Date())])
+        await banco.dias.delete(diaCorrido(new Date()))
+      }
+  })
+  it('desfazer todas as marcas de hoje tira o dia, em qualquer ordem, mesmo que tenham contado em um plano', async () => {
+    await banco.planos.put({ id: 'nt90', inicio: diaCorrido(new Date()), depois: [], em: Date.now() })
+    for (const ordem of [[3, 4], [4, 3]]) {
+      const planos = []
+      for (const c of [3, 4]) {
+        await marcarLido('JHN', c)
+        planos.push(await lerNosPlanos('JHN', c))
+      }
+      for (const volta of planos) await volta!()
+      for (const c of ordem) {
+        expect(await dias()).toHaveLength(1)
+        await marcarLido('JHN', c, false)
+      }
+      expect(await dias(), ordem.join()).toEqual([])
+    }
+  })
+  it('o dia guardado antes de o app anotar o que o contou fica', async () => {
+    const em = Date.now()
+    await banco.leituras.put({ cap: 'JHN.3', em })
+    await banco.dias.put({ dia: diaCorrido(new Date()), em })
+    await marcarLido('JHN', 3, false)
+    expect(await dias()).toHaveLength(1)
   })
   it('desmarcar um capítulo lido ontem não mexe em dia nenhum', async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 21, 21), toFake: ['Date'] })

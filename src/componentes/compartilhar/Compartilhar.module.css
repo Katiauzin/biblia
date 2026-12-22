@@ -152,6 +152,12 @@ input:focus-visible + .miniatura::after {
   text-align: center;
 }
 
+/* o nome mais comprido dos fundos não se parte */
+@media (max-width: 269px) {
+  .fundos label {
+    font-size: 14px;
+  }
+}
 /* Com a letra do navegador a 200%, cada botão fica em uma linha, e os fundos em duas. */
 @media (max-width: 259px) {
   .fundos {

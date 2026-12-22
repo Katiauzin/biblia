@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState, type SetStateAction } from 'react'
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react'
 
 /** O que uma tela só conseguiu guardar na memória, porque o aparelho não deixou. Some ao fechar o app, e "Apagar tudo" também o leva. */
 export const soNaMemoria = new Map<string, string>()
@@ -49,4 +49,14 @@ export function useNaAba<T>(chave: string, inicial: () => T, confere: (x: unknow
     }
   }, [chave])
   return [valor, mudar, esquecer]
+}
+
+/** Chama `f` uma vez, com o que a aba tinha quando a tela abriu. Serve para guardar de novo a partida completa: recarregar no instante em que ela termina corta a gravação no meio. */
+export function useAoAbrir<T>(valor: T | undefined, f: (valor: T) => void) {
+  const abriu = useRef(false)
+  useEffect(() => {
+    if (valor === undefined || abriu.current) return
+    abriu.current = true
+    f(valor)
+  })
 }

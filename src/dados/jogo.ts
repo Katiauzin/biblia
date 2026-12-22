@@ -5,11 +5,41 @@ import { banco, contarDia, gravar, insistir } from './banco'
 
 /** Tudo aqui funciona mesmo quando o aparelho não deixa guardar: a pessoa joga, e só o registro se perde. */
 
-export const guardarResposta = ({ id, tema, nivel }: Pergunta, certa: boolean) =>
+const CHAVE_APAGOU = 'graoagrao.apagou'
+function lerApagou(): string | null {
+  try {
+    return localStorage.getItem(CHAVE_APAGOU)
+  } catch {
+    return null
+  }
+}
+/** Anota que a pessoa acabou de tirar tudo deste aparelho. Devolve como voltar atrás. */
+export function anotarApagou(): () => void {
+  const por = (x: string | null) => {
+    try {
+      if (x) localStorage.setItem(CHAVE_APAGOU, x)
+      else localStorage.removeItem(CHAVE_APAGOU)
+    } catch {
+      // Bloqueado: uma partida aberta em outra aba ainda pode voltar.
+    }
+  }
+  const antes = lerApagou()
+  por(String(Date.now()))
+  return () => por(antes)
+}
+/** A partida é de antes de a pessoa apagar tudo: a aba em que ela ficou não a traz de volta. Um começo no futuro é de quando o relógio estava errado, e não dá para saber. */
+export function foiApagada(inicio: number): boolean {
+  const quando = lerApagou()
+  return quando !== null && (inicio <= Number(quando) || inicio > Date.now())
+}
+
+/** `quando` é a hora do toque, a marca da resposta: guardada de novo depois de recarregar, ela conta uma vez só. */
+export const guardarResposta = ({ id, tema, nivel }: Pergunta, certa: boolean, quando?: number) =>
   gravar(() =>
     banco.transaction('rw', banco.respostas, async () => {
+      if (quando && (await banco.respostas.get([id, quando]))) return
       // Duas respostas no mesmo milissegundo não podem cair na mesma chave.
-      let em = Date.now()
+      let em = quando ?? Date.now()
       while (await banco.respostas.get([id, em])) em++
       await banco.respostas.add({ id, em, tema, nivel, certa })
     }),
@@ -25,10 +55,11 @@ export const DE_UMA_VEZ = 3 * 3_600_000
 /**
  * `quando` é a hora em que a partida começou: quem passa da meia-noite termina o desafio do dia em que começou.
  * Essa hora é a marca da partida. Aberta em duas abas, ou guardada de novo depois de recarregar, ela conta uma vez só.
- * `deNovo`: pode ter sido guardada por uma versão anterior do app, que usava a hora do fim.
+ * `deNovo`: a tela abriu com ela já completa. Pode ter sido guardada por uma versão anterior do app, que usava a hora do fim, ou apagada pela pessoa em outra aba.
  */
-export const guardarPartida = (p: Omit<Partida, 'em' | 'dia'>, quando: Date, deNovo = false) =>
-  gravar(() =>
+export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Date, deNovo = false): Promise<boolean> {
+  if (deNovo && foiApagada(quando.getTime())) return true
+  return gravar(() =>
     banco.transaction('rw', banco.partidas, banco.dias, async () => {
       const [agora, inicio, dia] = [new Date(), quando.getTime(), diaCorrido(quando)]
       const igual = (x: Partida) => x.em >= inicio && x.modo === p.modo && x.pontos === p.pontos && x.certas === p.certas && x.total === p.total
@@ -44,6 +75,7 @@ export const guardarPartida = (p: Omit<Partida, 'em' | 'dia'>, quando: Date, deN
       await contarDia(agora)
     }),
   )
+}
 
 /** Id da pergunta e a última vez em que ela foi respondida. */
 export async function perguntasVistas(): Promise<Map<string, number>> {

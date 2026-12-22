@@ -56,3 +56,15 @@
 .solta {
   box-shadow: 0 0 0 1px var(--apagado);
 }
+/* letra a 150% ou mais: cada linha que a folha poupa é uma linha de texto à vista */
+@media (max-width: 299px) {
+  .solta .topo {
+    padding-block: 2px 0;
+  }
+  .solta h2 {
+    font-size: 17px;
+  }
+  .solta .corpo {
+    padding: 2px var(--margem) calc(10px + var(--base-segura));
+  }
+}

@@ -792,6 +792,49 @@ test('com zoom alto e em tela estreita, os botões das folhas aparecem inteiros'
   }
 })
 
+for (const [width, height] of [
+  [195, 422], // 390 a 200%
+  [240, 533], // 360 a 150%
+  [260, 562], // 390 a 150%
+  [299, 600],
+  [320, 568],
+])
+  test(`em ${width}x${height}, a folha do versículo deixa ver a leitura e juntar outro versículo`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await comAjustes(page, { animacoes: 'reduzir' })
+    const folha = page.getByRole('dialog')
+    /** O alto e o pé do pedaço de leitura entre o cabeçalho e a folha. */
+    const livre = async () => {
+      const [c, f] = [(await page.locator('[data-cabecalho]').boundingBox())!, (await folha.boundingBox())!]
+      return [c.y + c.height, f.y]
+    }
+    for (const [l, nome, v] of [
+      ['PSA&c=23', 'Salmo 23', 3],
+      ['1TH&c=5', '1 Tessalonicenses 5', 16],
+    ] as const) {
+      await abrir(page, `/ler?l=${l}`, nome)
+      await numero(page, v).click()
+      await expect(folha).toHaveAccessibleName(`${nome}:${v}`)
+      const [de, ate] = await livre()
+      expect(ate - de).toBeGreaterThan(80)
+      // Pelo menos duas linhas do versículo tocado.
+      await expect
+        .poll(async () => {
+          const r = (await verso(page, v).boundingBox())!
+          return Math.min(ate, r.y + r.height) - Math.max(de, r.y)
+        })
+        .toBeGreaterThanOrEqual(Math.min(60, (await verso(page, v).boundingBox())!.height))
+      expect(await cortados(page)).toEqual([])
+      expect(await apertados(page)).toEqual([])
+      expect(await folha.evaluate((d) => d.lastElementChild!.scrollHeight - d.lastElementChild!.clientHeight)).toBe(0)
+
+      await verso(page, v + 1).evaluate((e, y) => scrollBy(0, e.getBoundingClientRect().top - y), ate - 50)
+      const n = (await numero(page, v + 1).boundingBox())!
+      await page.touchscreen.tap(n.x + n.width / 2, n.y + 12)
+      await expect(folha).toHaveAccessibleName(`${nome}:${v}-${v + 1}`)
+    }
+  })
+
 test('com a letra do navegador a 200%, o título não fica embaixo dos botões e abre a escolha do capítulo', async ({ page }) => {
   for (const width of [195, 260, 299, 320]) {
     await page.setViewportSize({ width, height: 422 })

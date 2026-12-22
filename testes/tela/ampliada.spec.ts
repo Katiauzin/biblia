@@ -86,6 +86,7 @@ for (const [width, height] of TELAS)
       ['Caderno', '/guardados?ver=anotacoes&ordem=biblia', 'Lamentações 3:22', MEUS],
       ['Jogar', '/jogar', 'Versículo embaralhado'],
       ['Planos', '/planos', 'Bíblia em 1 ano'],
+      ['Compartilhar', '/compartilhar?ref=JHN.3.16', 'Novelo'],
       ['página que não existe', '/quizz', 'Esta página não existe'],
     ] as const)
       test(`${nome}: nada sai do lado, e nenhuma palavra se parte no meio`, async ({ page }) => {
@@ -135,3 +136,32 @@ for (const [width, height] of TELAS)
         await expect(aviso.getByRole('link', { name: 'Ver' })).toBeInViewport({ ratio: 1 })
       })
   })
+
+test('em Compartilhar, os nomes dos fundos ficam inteiros em qualquer largura', async ({ page }) => {
+  await abrir(page, '/compartilhar?ref=JHN.3.16', 'Novelo')
+  // O escolhido fica em negrito, que é mais largo.
+  await page.getByRole('radio', { name: 'Novelo' }).check()
+  for (let width = 250; width <= 290; width += 2) {
+    await page.setViewportSize({ width, height: 562 })
+    expect(await partidas(page), `${width}`).toEqual([])
+  }
+})
+
+test('Você: Guardados e Ajustes já aparecem no lugar deles', async ({ page }) => {
+  await page.clock.setFixedTime(AGORA)
+  await page.addInitScript(() => {
+    const w = window as unknown as { lugares: number[] }
+    w.lugares = []
+    const olhar = () => {
+      const e = document.querySelector('main a[href^="/guardados"]')
+      const y = e?.checkVisibility({ visibilityProperty: true }) && Math.round(e.getBoundingClientRect().top + scrollY)
+      if (y && y !== w.lugares.at(-1)) w.lugares.push(y)
+      requestAnimationFrame(olhar)
+    }
+    olhar()
+  })
+  await abrir(page, '/voce', 'Acertos por tema', MEUS)
+  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => (window as unknown as { lugares: number[] }).lugares)).toHaveLength(1)
+})

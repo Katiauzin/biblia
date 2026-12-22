@@ -43,13 +43,20 @@ async function baixar(page: Page): Promise<Download> {
   const [d] = await Promise.all([page.waitForEvent('download'), botao(page, 'Baixar imagem').click()])
   return d
 }
-/** Largura, altura e as cores de algumas linhas do PNG, abertas de verdade pelo navegador. */
-async function abrirPng(page: Page, d: Download, linhas: number[]) {
+/** Escolhe e espera a imagem nova aparecer: ela vem um quadro depois do toque. */
+async function escolher(page: Page, name: string) {
+  await radio(page, name).check()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok)))
+  })
+}
+/** Largura, altura e as cores de algumas linhas do arquivo, aberto de verdade pelo navegador. */
+async function abrirArquivo(page: Page, d: Download, linhas: number[]) {
   const dados = readFileSync(await d.path()).toString('base64')
   return page.evaluate(
     async ([dados, linhas]) => {
       const img = new Image()
-      img.src = `data:image/png;base64,${dados}`
+      img.src = `data:image/jpeg;base64,${dados}`
       await img.decode()
       const c = document.createElement('canvas')
       c.width = img.naturalWidth
@@ -66,7 +73,7 @@ async function abrirPng(page: Page, d: Download, linhas: number[]) {
   )
 }
 
-test('baixa um PNG com nome legível, igual à prévia', async ({ page }) => {
+test('baixa um JPEG com nome legível, igual à prévia', async ({ page }) => {
   await semEnvio(page)
   await abrir(page, 'JHN.3.16')
   await expect(page.getByRole('heading', { level: 1, name: 'Compartilhar' })).toBeVisible()
@@ -74,12 +81,14 @@ test('baixa um PNG com nome legível, igual à prévia', async ({ page }) => {
   await expect(botao(page, 'Compartilhar imagem')).toHaveCount(0)
   await page.waitForTimeout(900)
   const d = await baixar(page)
-  expect(d.suggestedFilename()).toBe('joao-3-16.png')
-  await expect(page.getByText('Imagem baixada: joao-3-16.png')).toBeVisible()
+  expect(d.suggestedFilename()).toBe('joao-3-16.jpg')
+  await expect(page.getByText('Imagem baixada: joao-3-16.jpg')).toBeVisible()
   // O arquivo saiu antes da animação, já inteiro: tem de ser a mesma imagem que ficou na tela.
-  const naTela = await previa(page).evaluate((c: HTMLCanvasElement) => c.toDataURL('image/png').split(',')[1])
+  const naTela = await previa(page).evaluate((c: HTMLCanvasElement) => c.toDataURL('image/jpeg', 0.92).split(',')[1])
   expect(readFileSync(await d.path()).toString('base64')).toBe(naTela)
-  const { w, h, cores } = await abrirPng(page, d, [20])
+  // O começo de todo JPEG.
+  expect(readFileSync(await d.path()).subarray(0, 3).toString('hex')).toBe('ffd8ff')
+  const { w, h, cores } = await abrirArquivo(page, d, [20])
   expect([w, h]).toEqual([1080, 1080])
   expect(cores[0]).toBeGreaterThan(3)
 })
@@ -93,7 +102,7 @@ test('o chão da imagem é pano, e em nenhum fio o texto perde contraste', async
     ['Franja', '#12313a'],
     ['Novelo', '#12313a'],
   ]) {
-    await radio(page, fundo).check()
+    await escolher(page, fundo)
     // Embaixo do crédito só há o chão.
     const { cores, pior } = await previa(page).evaluate((c: HTMLCanvasElement, letra) => {
       const luz = (cor: number[]) => cor.map((x) => (x / 255 <= 0.04045 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0)
@@ -116,7 +125,7 @@ test('se as peças do pano não chegarem, a imagem sai lisa, mas sai', async ({ 
   await page.route('**/pano/**', (r) => r.abort())
   await abrir(page, 'JHN.3.16')
   await page.waitForTimeout(500)
-  const { w, cores } = await abrirPng(page, await baixar(page), [20, 1070])
+  const { w, cores } = await abrirArquivo(page, await baixar(page), [20, 1070])
   expect([w, cores[1]]).toEqual([1080, 1])
   expect(cores[0]).toBeGreaterThan(3)
 })
@@ -173,7 +182,7 @@ test('versículo incompleto na fonte: avisa antes, sem impedir nem mudar os bot�
   await expect.poll(async () => (await enviados(page)).length).toBe(1)
 })
 
-test('os 4 fundos nos 3 formatos dão 12 imagens diferentes, no tamanho certo', async ({ page }) => {
+test('os 4 fundos nos 3 formatos dão 12 imagens diferentes, no tamanho certo e leves', async ({ page }) => {
   await semEnvio(page)
   await abrir(page, 'PSA.23.1')
   const vistas = new Set<string>()
@@ -183,8 +192,10 @@ test('os 4 fundos nos 3 formatos dão 12 imagens diferentes, no tamanho certo', 
       await radio(page, fundo).check()
       await page.waitForTimeout(800)
       const d = await baixar(page)
-      vistas.add(readFileSync(await d.path()).toString('base64'))
-      expect(await abrirPng(page, d, [0]), `${fundo} ${formato}`).toMatchObject({ w, h })
+      const arquivo = readFileSync(await d.path())
+      expect(arquivo.length, `${fundo} ${formato}`).toBeLessThan(1_000_000)
+      vistas.add(arquivo.toString('base64'))
+      expect(await abrirArquivo(page, d, [0]), `${fundo} ${formato}`).toMatchObject({ w, h })
     }
   }
   expect(vistas.size).toBe(12)
@@ -196,7 +207,7 @@ test('compartilha o arquivo, e dois toques contam um só', async ({ page }) => {
   await page.waitForTimeout(500)
   await botao(page, 'Compartilhar imagem').dblclick()
   await expect(page.getByText('Imagem compartilhada.')).toBeVisible()
-  expect(await enviados(page)).toEqual([{ nome: 'joao-3-16-17.png', tipo: 'image/png', texto: undefined }])
+  expect(await enviados(page)).toEqual([{ nome: 'joao-3-16-17.jpg', tipo: 'image/jpeg', texto: undefined }])
 })
 
 test('cancelar não é erro; recusa explica o que fazer', async ({ page, browser }) => {
@@ -225,7 +236,7 @@ test('se o aparelho não avisa que o compartilhamento fechou, os botões continu
   await page.waitForTimeout(500)
   await botao(page, 'Compartilhar imagem').click()
   await page.waitForTimeout(1700)
-  expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.png')
+  expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.jpg')
 })
 
 test('quem baixa antes de a imagem ficar pronta recebe a imagem inteira', async ({ page, browser }) => {
@@ -233,16 +244,70 @@ test('quem baixa antes de a imagem ficar pronta recebe a imagem inteira', async 
     await semEnvio(p)
     await abrir(p, 'EST.8.9')
     await radio(p, 'Status').check()
-    return readFileSync(await (await baixar(p)).path())
+    const d = await baixar(p)
+    expect(await abrirArquivo(p, d, [])).toMatchObject({ w: 1080, h: 1920 })
+    return readFileSync(await d.path())
   }
   const lenta = await browser.newPage()
   await lenta.addInitScript(() => (HTMLCanvasElement.prototype.toBlob = () => {}))
   const naHora = await bytes(lenta)
-  // Largura e altura do PNG.
-  expect([naHora.readUInt32BE(16), naHora.readUInt32BE(20)]).toEqual([1080, 1920])
   await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
   expect(naHora.equals(await bytes(page))).toBe(true)
   await lenta.close()
+})
+
+test('ao tocar em um formato, o botão muda primeiro, a imagem vem depois, e o arquivo por último', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+  await abrir(page, 'JHN.3.16')
+  await page.waitForTimeout(1500)
+  const ordem = await page.evaluate(async () => {
+    const ordem: string[] = []
+    const anotar = (o: string) => void (o !== ordem.at(-1) && ordem.push(o))
+    const { fillText } = CanvasRenderingContext2D.prototype
+    CanvasRenderingContext2D.prototype.fillText = function (...a) {
+      anotar('pintou')
+      fillText.apply(this, a)
+    }
+    const { toBlob } = HTMLCanvasElement.prototype
+    HTMLCanvasElement.prototype.toBlob = function (...a) {
+      anotar('fez o arquivo')
+      toBlob.apply(this, a)
+    }
+    // Um quadro só aparece depois do que foi pedido para ele.
+    const quadro = () => requestAnimationFrame(() => (anotar('mostrou'), quadro()))
+    quadro()
+    const status = [...document.querySelectorAll('input')].find((e) => e.closest('label')!.textContent === 'Status')!
+    status.click()
+    anotar(status.checked ? 'marcou' : 'não marcou')
+    await new Promise((ok) => setTimeout(ok, 2000))
+    return ordem
+  })
+  expect(ordem).toEqual(['marcou', 'mostrou', 'pintou', 'mostrou', 'fez o arquivo', 'mostrou'])
+})
+
+test('quem escolhe e compartilha em seguida manda a imagem que escolheu, no próprio toque', async ({ page }) => {
+  await comEnvio(page)
+  await abrir(page, 'JHN.3.16')
+  await page.waitForTimeout(1500)
+  const tamanhos = await page.evaluate(async () => {
+    const mandados: File[] = []
+    navigator.share = async (d) => void mandados.push(d!.files![0])
+    const tocar = (nome: string) => [...document.querySelectorAll<HTMLElement>('input, button')].find((e) => (e.closest('label') ?? e).textContent === nome)!.click()
+    const tamanhos = []
+    for (const formato of ['Status', 'Retrato', 'Quadrado']) {
+      tocar(formato)
+      tocar('Compartilhar imagem')
+      const { width, height } = await createImageBitmap(mandados.pop()!)
+      tamanhos.push([width, height])
+      await new Promise((ok) => setTimeout(ok, 100))
+    }
+    return tamanhos
+  })
+  expect(tamanhos).toEqual([
+    [1080, 1920],
+    [1080, 1350],
+    [1080, 1080],
+  ])
 })
 
 test('envia só o texto, com a referência', async ({ page, browser }) => {
@@ -313,7 +378,7 @@ test.describe('no iPhone', () => {
     await botao(page, 'Compartilhar imagem').click()
     await expect(page.getByText('Não deu para compartilhar. Tente de novo ou baixe a imagem.')).toBeVisible()
     await expect(dica(page)).toHaveCount(0)
-    expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.png')
+    expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.jpg')
   })
 
   test('quem salvou em Fotos não lê que a imagem foi compartilhada', async ({ page }) => {
@@ -354,7 +419,7 @@ test.describe('no iPhone', () => {
         await expect.poll(() => page.evaluate(() => (window as unknown as { veio: boolean[] }).veio)).toEqual([true, true].slice(0, i + 1))
         await page.waitForTimeout(400)
       }
-      expect(await enviados(page)).toEqual(Array(2).fill({ nome: 'joao-3-16.png', tipo: 'image/png', texto: undefined }))
+      expect(await enviados(page)).toEqual(Array(2).fill({ nome: 'joao-3-16.jpg', tipo: 'image/jpeg', texto: undefined }))
     })
 
   test('com o relógio em cima e a barra embaixo, tudo cabe e o aviso não tapa botão', async ({ page }) => {
@@ -412,9 +477,9 @@ test.describe('o que fica escrito na imagem', () => {
       await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
       await abrir(page, ref)
       for (const [formato, w, h] of FORMATOS) {
-        await radio(page, formato).check()
+        await escolher(page, formato)
         for (const fundo of FUNDOS) {
-          await radio(page, fundo).check()
+          await escolher(page, fundo)
           const l = await page.evaluate(() => (window as unknown as { linhas: Linha[] }).linhas)
           const onde = `${fundo} ${formato}`
           expect(l.map((x) => x.s).join(' '), onde).toBe(`${texto} ${referencia} Bíblia Livre (BLIVRE)`)

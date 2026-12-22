@@ -148,11 +148,18 @@ export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): P
 
 export const guardarPosicao = (l: string, c: number, v: number) => gravar(() => banco.posicoes.put({ livro: l, c, v, em: Date.now() }))
 
-/** Conta o dia em que a pessoa leu ou jogou. Vale a primeira vez de cada dia. */
-export async function contarDia(quando = new Date()) {
+/**
+ * Conta o dia em que a pessoa leu ou jogou. Vale a primeira vez de cada dia.
+ * `marca`: foi um capítulo marcado como lido, que ela ainda pode desfazer. Qualquer outra coisa conta o dia de vez.
+ */
+export async function contarDia(quando = new Date(), marca = false) {
   const dia = diaCorrido(quando)
-  if (!(await banco.dias.get(dia))) await banco.dias.put({ dia, em: quando.getTime() })
+  const ja = await banco.dias.get(dia)
+  if (!ja) await banco.dias.put({ dia, em: quando.getTime(), ...(marca && { soMarcas: true }) })
+  else if (ja.soMarcas && !marca) await banco.dias.put({ dia, em: ja.em })
 }
+
+const manha = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
 export const marcarLido = (l: string, c: number, sim = true) =>
   gravar(() =>
@@ -160,21 +167,22 @@ export const marcarLido = (l: string, c: number, sim = true) =>
       const cap = `${l}.${c}`
       const agora = new Date()
       const lida = await banco.leituras.get(cap)
+      const deHoje = !lida || lida.em >= manha(agora)
       if (sim) {
         if (!lida) await banco.leituras.add({ cap, em: agora.getTime() })
-        return contarDia(agora)
+        // Reler o que foi lido em outro dia não deixa registro: conta o dia de vez.
+        return contarDia(agora, deHoje)
       }
       await banco.leituras.delete(cap)
-      // Quem marcou sem querer e desfez não leu hoje: sai também o dia que só esta marca tinha aberto.
+      // Quem marcou sem querer e desfez não leu hoje: sai também o dia, se só marcas o contaram e não sobrou nenhuma.
       const hoje = await banco.dias.get(diaCorrido(agora))
-      if (lida && hoje?.em === lida.em && !(await fezAlgo(agora))) await banco.dias.delete(hoje.dia)
+      if (lida && deHoje && hoje?.soMarcas && !(await fezAlgo(agora))) await banco.dias.delete(hoje.dia)
     }),
   )
 
 /** Há alguma leitura ou jogo guardado com a data de hoje. */
 async function fezAlgo(agora: Date): Promise<boolean> {
-  const manha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime()
-  const deHoje = (t: Table) => t.filter((x: { em: number }) => x.em >= manha).count()
+  const deHoje = (t: Table) => t.filter((x: { em: number }) => x.em >= manha(agora)).count()
   return (await Promise.all([banco.leituras, banco.lidosNoPlano, banco.partidas, banco.respostas, banco.vistos].map((t) => deHoje(t as Table)))).some(Boolean)
 }
 

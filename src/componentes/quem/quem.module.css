@@ -172,6 +172,13 @@ a.dica:focus-visible {
   }
 }
 
+/* tela baixa: na resposta, as dicas abrem de uma vez, para a tela rolar já na medida certa */
+@media (max-height: 480px) {
+  .jogo[data-fim='true'] :is(.tiras li, .dobra) {
+    transition: none;
+  }
+}
+
 /* tela ampliada a 200% */
 @media (max-width: 259px) {
   .titulo {

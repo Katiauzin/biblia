@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { menosVistos } from '@/nucleo/acaso'
 import { TRECHOS_DE_LIVROS } from '@/nucleo/jogos'
 import { infoLivro, LIVROS } from '@/nucleo/livros'
@@ -64,11 +64,19 @@ function confere(x: unknown): x is Partida | null {
   return Boolean(p) && ['tempo', 'livre'].includes(p.modo) && Array.isArray(p.fila) && p.fila.length === TRECHOS_DE_LIVROS.length && Array.isArray(p.grupos) && p.grupos.length > 0 && p.grupos.every(ehGrupo) && typeof p.resta === 'number' && typeof p.em === 'number'
 }
 
+type Mudar = (f: (p: Partida | null) => Partida | null) => void
+function guardar(p: Partida, mudar: Mudar, deNovo = false) {
+  const saldo = saldoDosLivros(p.grupos)
+  // Quem deixou o relógio correr sem tocar em nada não jogou.
+  if (saldo.total) void guardarPartida({ jogo: 'livros', modo: p.modo, ...saldo }, new Date(p.em), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+}
+
 export function OrdemDosLivros() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.livros', () => null, confere)
   const h1 = useTitulo(p?.fim)
   useUmToqueSo()
   useAoDeixar(() => p?.fim && esquecer())
+  useAoAbrir(p, (x) => x?.fim && guardar(x, mudar, true))
   const comecando = useRef(false)
 
   async function comecar(modo: Partida['modo']) {
@@ -116,7 +124,7 @@ function Escolha({ pronta, comecar, h1 }: { pronta: boolean; comecar: (modo: Par
   )
 }
 
-function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => Partida | null) => void; h1: Ref<HTMLHeadingElement> }) {
+function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingElement> }) {
   const { modo, grupos } = p
   const g = grupos.at(-1)!
   const vez = grupos.length
@@ -136,9 +144,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
       return mudar((a) => a && { ...a, grupos: [...a.grupos, novo] })
     }
     mudar((a) => a && { ...a, fim: true })
-    const saldo = saldoDosLivros(grupos)
-    // Quem deixou o relógio correr sem tocar em nada não jogou.
-    if (saldo.total) void guardarPartida({ jogo: 'livros', modo, ...saldo }, new Date(p.em)).then((ok) => ok || mudar((a) => a && { ...a, guardou: false }))
+    guardar(p, mudar)
   })
   useEffect(() => {
     if (!parado) return

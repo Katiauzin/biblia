@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { guardarPartida, itensVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { menosVistos } from '@/nucleo/acaso'
 import { mesa, type Par } from '@/nucleo/jogos'
 import { confereMemoria, pontosDaMemoria, type Memoria as Regra } from '@/nucleo/memoria'
@@ -45,10 +45,12 @@ export function Memoria() {
     return () => void (vivo = false)
   }, [p, mudar])
 
+  const guardar = (x: Partida, deNovo = false) =>
+    void guardarPartida({ jogo: 'memoria', pontos: pontosDaMemoria(x.jogadas), certas: QUANTOS, total: QUANTOS }, new Date(x.inicio), deNovo).then((ok) => ok === (x.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+  useAoAbrir(p, (x) => x?.achados.length === QUANTOS && guardar(x, true))
   const jogar = (novo: Partida) => {
     mudar(novo)
-    if (novo.achados.length < QUANTOS || p?.achados.length === QUANTOS) return
-    void guardarPartida({ jogo: 'memoria', pontos: pontosDaMemoria(novo.jogadas), certas: QUANTOS, total: QUANTOS }, new Date(novo.inicio)).then((ok) => ok || mudar((x) => x && { ...x, guardou: false }))
+    if (novo.achados.length === QUANTOS && p?.achados.length !== QUANTOS) guardar(novo)
   }
 
   if (p?.fim)

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { guardarPartida, guardarResposta, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { foiApagada, guardarPartida, guardarResposta, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Filtro, Modo } from '@/nucleo/quiz'
 import { avisar } from '../Avisos'
@@ -29,12 +29,15 @@ async function guardarFim(r: Rodada, deNovo = false): Promise<Destino> {
 async function guardarUltima(r: Rodada) {
   const i = r.toques.length - 1
   const { pergunta, certa } = montada(r)[i]
-  await guardarResposta(pergunta, r.toques[i] === certa)
+  // Sem a hora do toque, vale qualquer resposta desta partida. Se ela começou com o relógio adiantado, qualquer uma.
+  if (!r.tocou && (await respondida(pergunta.id, r.em > Date.now() ? 0 : r.em))) return
+  await guardarResposta(pergunta, r.toques[i] === certa, r.tocou)
 }
 
 /** Recarregar logo depois do toque corta a gravação no meio: ao abrir a tela, guarda o que faltou. */
 async function conferir(r: Rodada): Promise<Destino> {
-  if (r.toques.length && !(await respondida(r.questoes[r.toques.length - 1].id, r.em))) await guardarUltima(r)
+  if (foiApagada(r.em)) return 'guardou'
+  if (r.toques.length) await guardarUltima(r)
   return guardarFim(r, true)
 }
 
@@ -78,12 +81,7 @@ export function usePartida(soDesafio: boolean, hoje: number | null) {
     })()
   }
 
-  const conferiu = useRef(false)
-  useEffect(() => {
-    if (naAba === undefined || conferiu.current) return
-    conferiu.current = true
-    if (naAba) void conferir(naAba).then((foi) => terminou(naAba, foi))
-  })
+  useAoAbrir(naAba, (r) => r && void conferir(r).then((foi) => terminou(r, foi)))
 
   const revelada = Boolean(rodada && !rodada.fim && (rodada.aberta || esgotou(rodada)))
   useRelogio(Boolean(rodada?.modo === 'tempo' && !rodada.fim && !revelada), (ms) => andar((r) => passarTempo(r, ms), false))

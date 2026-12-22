@@ -128,8 +128,8 @@ export async function seguir(id: IdPlano, como: Ritmo, base: PlanoAtivo): Promis
   return deu && (() => tudo(() => banco.planos.put(base)))
 }
 
-/** Marca como lidos, e o dia conta. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou ou manteve a data. */
-async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[]): Promise<Desfazer | null> {
+/** Marca como lidos, e o dia conta. `marca`: veio de um capítulo lido na Bíblia, e sai junto com ele. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou ou manteve a data. */
+async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[], marca = false): Promise<Desfazer | null> {
   const desfazer = await mudar(ids, ({ ativo, lidos }, plano, hoje) => {
     if (!ativo) return { ativo, lidos }
     const depois = new Map(lidos)
@@ -140,7 +140,7 @@ async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[]): Promise
     const continuou = parados > 0 && !mantem && faltam.every((t) => a.lidos.has(t))
     return { ativo: continuou ? noMeuRitmo(plano, ativo, naVez(a), hoje) : ativo, lidos: depois }
   })
-  if (desfazer) await gravar(() => contarDia())
+  if (desfazer) await gravar(() => contarDia(new Date(), marca))
   return desfazer
 }
 
@@ -165,7 +165,7 @@ export const parteDoPlano = (l: string, c: number, v: number) =>
 export async function lerNosPlanos(l: string, c: number, parte?: string): Promise<Desfazer | null> {
   const ts = (p: Plano) => trechosDo(p).filter((t) => (parte ? t === parte : doCapitulo(l, c, t)))
   const ids = (await lerPlanos()).ativos.filter((a) => ts(a.plano).some((t) => !a.lidos.has(t))).map((a) => a.plano.id)
-  return ids.length ? ler(ids, ts) : null
+  return ids.length ? ler(ids, ts, true) : null
 }
 
 /* ---------- o plano que a pessoa está usando ---------- */

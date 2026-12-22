@@ -35,9 +35,10 @@ function Retalho({ x, y, w, h, cor, gira = 0, children }: { x: number; y: number
     </g>
   )
 }
-const Pano = ({ cor }: { cor: string }) => (
+const Pano = ({ cor, children }: { cor: string; children?: ReactNode }) => (
   <>
     <rect width={342} height={100} fill={cor} />
+    {children}
     <rect width={342} height={100} fill={TRAMA} />
   </>
 )
@@ -60,10 +61,11 @@ const DESENHOS: Record<Jogo, ReactNode> = {
   ),
   quem: (
     <>
-      <Pano cor={A} />
-      {[14, 62].map((y) => (
-        <rect key={y} y={y} width={166} height={10} fill={U} />
-      ))}
+      <Pano cor={A}>
+        {[14, 62].map((y) => (
+          <rect key={y} y={y} width={166} height={10} fill={U} />
+        ))}
+      </Pano>
       <path d={BUSTO} transform="translate(1 2)" className={css.sombra} />
       <path d={BUSTO} fill={J} />
       <path d={BUSTO} fill={TRAMA} />

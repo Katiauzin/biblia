@@ -29,14 +29,13 @@ const resumir = (d: Guardado) =>
     conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
   ])
 
-const comDesfazer = (texto: string, desfazer: Desfazer) =>
-  avisar(texto, {
-    rotulo: 'Desfazer',
-    fazer: () => void desfazer().then(
-      () => avisar('Voltou a ser como antes'),
-      () => avisar('Não deu para desfazer.'),
-    ),
-  })
+/** O que saiu só existe nesta tela. Se não deu para desfazer, o aviso espera a pessoa tentar de novo, sem prazo. */
+const voltar = (desfazer: Desfazer) =>
+  void desfazer().then(
+    () => avisar('Voltou a ser como antes'),
+    () => avisar('Não deu para voltar atrás.', { rotulo: 'Tentar de novo', fazer: () => voltar(desfazer) }, 'antes'),
+  )
+const comDesfazer = (texto: string, desfazer: Desfazer) => avisar(texto, { rotulo: 'Desfazer', fazer: () => voltar(desfazer) })
 
 /** Grava uma vez só, por mais toques que o botão receba: o segundo apagaria o que já saiu, e o Desfazer dele não traria nada. A trava só abre de novo se a gravação falhar. */
 function useGravar(aoFechar: () => void) {
@@ -212,7 +211,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
         {mudancas.some((m) => m.antes) && <p>Quando o mesmo item existe nos dois, fica o mais recente. Anotações diferentes ficam juntas, com os dois textos.</p>}
         {temNovidade && <p>{padrao ? 'Tema, letra e outros ajustes do backup também entram.' : 'Seus ajustes de tema e letra ficam como estão.'}</p>}
         {lido.ignorados > 0 && <p>{lido.ignorados === 1 ? '1 item estava com defeito e ficou de fora.' : `${lido.ignorados.toLocaleString('pt-BR')} itens estavam com defeito e ficaram de fora.`}</p>}
-        {lido.datasAcertadas > 0 && <p>{lido.datasAcertadas === 1 ? '1 item estava com a data errada, que foi acertada.' : `${lido.datasAcertadas.toLocaleString('pt-BR')} itens estavam com a data errada, que foi acertada.`}</p>}
+        {lido.datasAcertadas > 0 && <p>{lido.datasAcertadas === 1 ? '1 item tem a data errada, mas vale do mesmo jeito.' : `${lido.datasAcertadas.toLocaleString('pt-BR')} itens têm a data errada, mas valem do mesmo jeito.`}</p>}
       </div>
       {naoCouberam.length > 0 && (
         <details className={css.sobra}>

@@ -1,13 +1,14 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { PONTOS_DICA } from '@/nucleo/jogos'
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
 import { Icone } from '../Icone'
+import { assentar } from '../jogo/assentar'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
@@ -15,7 +16,7 @@ import { Retorno, useEnderecoDoTrecho } from '../jogo/Retorno'
 import { Opcoes } from './Opcoes'
 import { abrirDica, confere, descobriu, novaPartida, pontosDe, porId, responder, SEGUIDOS, totais, valor, type Partida, type Rodada } from './partida'
 import css from './quem.module.css'
-import { mostrarRetorno, useAoDeixar, useTeclas, useUmToque } from './toques'
+import { useAoDeixar, useTeclas, useUmToque } from './toques'
 
 /** O fundo de cada tira, da primeira dica à que decide. */
 const TIRAS = ['acafrao', 'claro', 'jenipapo', 'urucum', 'algodao']
@@ -24,12 +25,16 @@ const dicas = (n: number) => `${n} ${n > 1 ? 'dicas' : 'dica'}`
 
 type Mudar = (x: Partida | null | ((a: Partida | null) => Partida | null)) => void
 
+const guardar = (p: Partida, mudar: Mudar, deNovo = false) =>
+  void guardarPartida({ jogo: 'quem', ...totais(p.rodadas) }, new Date(p.inicio), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+
 export function Quem() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.quem', () => null, confere)
   const umToque = useUmToque()
   useEffect(() => {
     if (p === null) void itensVistos('quem').then((v) => mudar((a) => a ?? novaPartida(v)))
   }, [p, mudar])
+  useAoAbrir(p, (x) => x?.rodadas.every((r) => r.fim) && guardar(x, mudar, true))
 
   if (!p)
     return (
@@ -58,14 +63,16 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
   const ultimo = p.atual === SEGUIDOS - 1
   const alto = useRef<HTMLHeadingElement>(null)
   const nomes = useRef<HTMLDivElement>(null)
+  const jogo = useRef<HTMLDivElement>(null)
   const endereco = useEnderecoDoTrecho()
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
-    if (r.fim) return mostrarRetorno()
+    if (r.fim) return
     scrollTo({ top: 0, behavior: 'instant' })
     alto.current?.focus({ preventScroll: true })
   }, [r.fim])
+  useLayoutEffect(() => (r.fim ? assentar(jogo.current!) : undefined), [r.fim])
 
   function muda(nova: Rodada, antes = '') {
     if (nova === r) return
@@ -76,7 +83,7 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
     scrollTo({ top: 0, behavior: 'instant' })
     void marcarVistos('quem', [r.id])
     // A partida já acabou aqui: quem for ler e não voltar não perde os pontos.
-    if (ultimo) void guardarPartida({ jogo: 'quem', ...totais(rodadas) }, new Date(p.inicio)).then((ok) => ok || mudar((a) => a && { ...a, guardou: false }))
+    if (ultimo) guardar({ ...p, rodadas }, mudar)
   }
   function maisUma() {
     const nova = abrirDica(r)
@@ -105,7 +112,7 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
           {r.fim ? `${totais(p.rodadas).pontos} pontos` : `Vale ${valor(r)} pontos`}
         </span>
       </Barra>
-      <div className={css.jogo} data-fim={r.fim}>
+      <div ref={jogo} className={css.jogo} data-fim={r.fim}>
         <div className={css.alto}>
           <h1 ref={alto} tabIndex={-1} className={css.titulo}>
             {r.fim ? <span className={css.nome}>{q.nome}</span> : 'Quem sou eu?'}

@@ -38,7 +38,7 @@ export const esgotou = (r: Rodada) => r.modo === 'tempo' && r.resta <= 0 && !r.a
 /** Não há mais o que responder: é a hora de guardar a partida. */
 export const completa = (r: Rodada) => respondidas(r) || esgotou(r)
 
-export const responder = (r: Rodada, lugar: number): Rodada => (r.aberta || r.fim || completa(r) ? r : { ...r, toques: [...r.toques, lugar], aberta: true })
+export const responder = (r: Rodada, lugar: number): Rodada => (r.aberta || r.fim || completa(r) ? r : { ...r, toques: [...r.toques, lugar], tocou: Date.now(), aberta: true })
 /** Tira do relógio o tempo que passou. Com a explicação na tela, ele não anda. */
 export const passarTempo = (r: Rodada, ms: number): Rodada => (r.modo !== 'tempo' || r.aberta || r.fim || completa(r) ? r : { ...r, resta: Math.max(0, r.resta - ms) })
 export const seguir = (r: Rodada): Rodada => (completa(r) ? { ...r, fim: true } : r.aberta ? { ...r, aberta: false } : r)

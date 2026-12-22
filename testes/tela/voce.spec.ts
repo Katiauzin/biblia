@@ -276,6 +276,44 @@ for (const acao of ['Apagar tudo', 'Substituir tudo'])
     }
   })
 
+for (const acao of ['Apagar tudo', 'Substituir tudo'])
+  test(`se desfazer "${acao}" não dá certo, dá para tentar de novo, sem prazo`, async ({ page }) => {
+    await abrir(page, MEUS)
+    const antes = await noAparelho(page)
+    if (acao === 'Apagar tudo') await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+    else {
+      await escolher(page, arquivo({ favoritos: [{ ref: 'GEN.1.1', em }] }))
+      await folha(page, 'Trazer este backup?').getByRole('button', { name: acao }).click()
+    }
+    await page.getByRole('dialog', { name: `${acao}?` }).getByRole('button', { name: acao }).click()
+    await expect.poll(async () => (await noAparelho(page)).notas).toEqual([])
+    // O aparelho para de aceitar gravação.
+    await page.evaluate(() => {
+      const loja = IDBObjectStore.prototype
+      const { add, put } = loja
+      Object.assign(window, { voltarAGravar: () => Object.assign(loja, { add, put }) })
+      loja.add = loja.put = () => {
+        throw new DOMException('cheio', 'QuotaExceededError')
+      }
+    })
+    await page.getByRole('button', { name: 'Desfazer' }).click()
+    const deNovo = page.getByRole('button', { name: 'Tentar de novo', description: 'Não deu para voltar atrás.' })
+    await expect(page.getByText('Não deu para voltar atrás.')).toBeVisible()
+    await deNovo.click()
+    await expect(page.getByText('Não deu para voltar atrás.')).toBeVisible()
+    // Passa o prazo dos outros avisos, e a pessoa vai a outra tela e volta.
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(8500)
+    await page.getByRole('navigation').getByRole('link', { name: 'Início' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(deNovo).toBeVisible()
+    await page.evaluate(() => (window as unknown as { voltarAGravar: () => void }).voltarAGravar())
+    await deNovo.click()
+    await expect(page.getByText('Voltou a ser como antes')).toBeVisible()
+    await expect(deNovo).toHaveCount(0)
+    expect(await noAparelho(page)).toEqual(antes)
+  })
+
 test('dois toques em "Apagar tudo deste aparelho" só abrem a pergunta', async ({ page }) => {
   await abrir(page, MEUS)
   const botao = page.getByRole('button', { name: 'Apagar tudo deste aparelho' })
@@ -314,6 +352,25 @@ test('backup que parece vir do futuro entra inteiro: o relógio errado pode ser 
   await expect(f.getByText(/com defeito|data errada/)).toHaveCount(0)
   await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
   await expect(page.getByText('100 pontos', { exact: false })).toBeVisible()
+})
+
+test('quem jogou com o relógio adiantado junta os próprios backups sem ganhar pontos de novo', async ({ page }) => {
+  const adiantado = em + 9000 * 86_400_000
+  const partidas = [{ jogo: 'memoria' as const, em: adiantado, dia: Math.floor(adiantado / 86_400_000), pontos: 120, certas: 6, total: 6 }]
+  const dias = [{ dia: partidas[0].dia, em: adiantado }]
+  await abrir(page, { ...MEUS, partidas, dias })
+  await expect(page.getByText(/^140 pontos/)).toBeVisible()
+  for (const dia of ['21', '28']) {
+    await escolher(page, arquivo({ partidas, dias, leituras: MEUS.leituras, favoritos: [{ ref: `GEN.1.${dia}`, em }] }).replace('2026-12-21', `2026-12-${dia}`))
+    const f = folha(page, 'Trazer este backup?')
+    await expect(linhaDaTabela(f, 'Partidas')).toHaveText(['1', '0', '0'])
+    await expect(f).toContainText('2 itens têm a data errada, mas valem do mesmo jeito.')
+    await f.getByRole('button', { name: 'Juntar com o que está aqui' }).click()
+    await expect(f).toBeHidden()
+  }
+  await page.reload()
+  await expect(page.getByText(/^140 pontos/)).toBeVisible()
+  expect(await noAparelho(page)).toMatchObject({ partidas, dias })
 })
 
 test('só com anotações, a linha Guardados leva a elas', async ({ page }) => {

@@ -76,7 +76,7 @@ export interface BackupLido {
   medalhas?: string[]
   /** Itens com defeito, que ficaram de fora. */
   ignorados: number
-  /** Itens bons com data impossível, que foi acertada. */
+  /** Itens bons com data impossível. Ela é acertada ou, quando diz qual é o item, fica como está. */
   datasAcertadas: number
 }
 
@@ -115,25 +115,23 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
   const inteiro = (n: unknown, de: number, ate: number): n is number => Number.isInteger(n) && (n as number) >= de && (n as number) <= ate
 
   let acertou = false
-  const horas = new Map<string, number>()
+  const possivel = (em: number) => em >= COMECO && em <= teto
+  const doBackup = criadoEm ?? COMECO + 1
   function hora(tabela: Tabela, r: Record<string, unknown>): number | null {
     const { em } = r
     if (typeof em !== 'number' || !Number.isFinite(em)) return null
-    if (em >= COMECO && em <= teto) return em
+    if (possivel(em)) return em
     acertou = true
+    // A hora de uma resposta ou partida diz qual ela é. Mesmo errada, fica: outra hora faria dela uma segunda partida, aqui ou em qualquer aparelho que já a tenha.
+    if (CHAVE[tabela].includes('em') || tabela === 'dias') return em
     // Um lugar de leitura sem data certa não passa na frente dos outros.
-    const nova = tabela === 'posicoes' ? COMECO + 1 : (criadoEm ?? COMECO + 1)
-    if (!CHAVE[tabela].includes('em')) return nova
-    // Nas respostas e nas partidas a hora faz parte da chave: com todas na mesma, uma apagaria a outra.
-    const qual = [tabela, r.id, r.jogo, em].join()
-    if (!horas.has(qual)) horas.set(qual, nova + horas.size + 1)
-    return horas.get(qual)!
+    return tabela === 'posicoes' ? COMECO + 1 : doBackup
   }
   const diaPossivel = (n: unknown): n is number => inteiro(n, COMECO / DIA, Math.ceil(teto / DIA))
-  /** Um dia impossível passa a ser o da hora do item, que já está certa. */
+  /** Um dia impossível passa a ser o da hora do item ou, se ela também não serve, o do backup. */
   function doDia(em: number): number {
     acertou = true
-    return Math.max(COMECO / DIA, diaCorrido(new Date(em)))
+    return Math.max(COMECO / DIA, diaCorrido(new Date(possivel(em) ? em : doBackup)))
   }
   /** Copia só os campos conhecidos. O resto do arquivo não passa daqui. */
   function ler<T>(tabela: Tabela, campos: (r: Record<string, unknown>, em: number) => T | null): (T & { em: number })[] {
@@ -203,7 +201,14 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
     }),
     vistos: ler('vistos', (r) => (typeof r.item === 'string' && /^[a-z]{1,20}\/[a-z0-9-]{1,60}$/.test(r.item) ? { item: r.item } : null)),
     // O primeiro formato não trazia os dias. Eles saem das leituras, como na atualização do banco do aparelho.
-    dias: d.dias ? ler('dias', (r, em) => (Number.isInteger(r.dia) ? { dia: diaPossivel(r.dia) ? r.dia : doDia(em) } : null)) : diasDasLeituras(leituras),
+    dias: d.dias
+      ? ler('dias', (r) => {
+          if (!Number.isInteger(r.dia)) return null
+          // Um dia impossível também fica: trocado pelo dia do backup, cada backup traria um dia a mais.
+          acertou ||= !diaPossivel(r.dia)
+          return { dia: r.dia as number, ...(r.soMarcas === true && { soMarcas: true as const }) }
+        })
+      : diasDasLeituras(leituras),
     planos: ler('planos', (r, em) => {
       // O começo pode ser anterior ao app: quem adianta a leitura leva a data para trás.
       const data = (n: unknown): n is number => inteiro(n, COMECO / DIA - 400, teto / DIA + 800)
@@ -240,11 +245,15 @@ const primeiro = <T extends { em: number }>(a: T, b: T) => (b.em < a.em ? b : a)
 function comecoDaVolta(id: IdPlano, a: Guardado, b: Guardado): number {
   const lados = [a, b].flatMap((g) => {
     const plano = g.planos.find((p) => p.id === id)
+    if (!plano) return []
     const lidos = g.lidosNoPlano.filter((x) => x.plano === id).map((x) => x.em)
-    return plano ? [{ em: plano.em, lidos, deNovo: lidos.includes(COMECO) }] : []
+    const horas = [plano.em, ...lidos.filter((em) => em !== COMECO)]
+    return [{ em: plano.em, deNovo: lidos.includes(COMECO), desde: Math.min(...horas), ate: Math.max(...horas) }]
   })
-  if (!lados.length || !lados.reduce(maisNovo).deNovo) return COMECO + 1
-  return Math.min(...lados.filter((l) => l.deNovo).flatMap((l) => [l.em, ...l.lidos.filter((em) => em !== COMECO)]))
+  const nova = lados.length && lados.reduce(maisNovo)
+  if (!nova || !nova.deNovo) return COMECO + 1
+  // O lado que parou antes de tudo o que há nesta volta estava em uma anterior: o começo dele não serve.
+  return Math.min(...lados.filter((l) => l.deNovo && l.ate >= nova.desde).map((l) => l.desde))
 }
 
 /**
@@ -265,7 +274,8 @@ export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCoube
     respostas: unir((x) => `${x.id}@${x.em}`, a.respostas, b.respostas, (x) => x),
     partidas: unir((x) => `${x.jogo}@${x.em}`, a.partidas, b.partidas, (x) => x),
     vistos: unir((x) => x.item, a.vistos, b.vistos, maisNovo),
-    dias: unir((x) => String(x.dia), a.dias, b.dias, primeiro),
+    // Se em um dos lados outra coisa também contou o dia, desfazer uma marca não o tira mais.
+    dias: unir((x) => String(x.dia), a.dias, b.dias, (x, y) => (x.soMarcas && y.soMarcas ? primeiro(x, y) : { dia: x.dia, em: Math.min(x.em, y.em) })),
     planos: unir((x) => x.id, a.planos, b.planos, maisNovo),
     lidosNoPlano: unir((x) => `${x.plano}/${x.t}`, a.lidosNoPlano, b.lidosNoPlano, (x, y) => (daVoltaAnterior(x) === daVoltaAnterior(y) ? primeiro(x, y) : daVoltaAnterior(x) ? y : x)),
     notas: unir((x) => x.ref, a.notas, b.notas, (x, y) => {

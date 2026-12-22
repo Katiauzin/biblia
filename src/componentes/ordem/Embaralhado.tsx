@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type Ref } from 'react'
 import itens from '../../../conteudo/jogos/embaralhados.json'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
-import { useNaAba } from '@/dados/naAba'
+import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { ordemCerta, pedacos, type Embaralhado } from '@/nucleo/jogos'
 import { comecoCerto, ehOrdem, embaralharPedacos, escolherEmbaralhados, pontosDoEmbaralhado, type ComoMontou } from '@/nucleo/ordem'
 import { pesosDasPalavras } from '@/nucleo/texto'
@@ -86,11 +86,16 @@ const saldo = ({ ids, respostas }: Partida) => ({
   total: VERSICULOS,
 })
 
+type Mudar = (f: (p: Partida | null) => Partida | null) => void
+const guardar = (p: Partida, mudar: Mudar, deNovo = false) =>
+  void guardarPartida({ jogo: 'embaralhado', ...saldo(p) }, new Date(p.em), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+
 export function VersiculoEmbaralhado() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.embaralhado', () => null, confere)
   const h1 = useTitulo(p?.fim)
   useUmToqueSo()
   useAoDeixar(() => p?.respostas.length === VERSICULOS && esquecer())
+  useAoAbrir(p, (x) => x?.respostas.length === VERSICULOS && guardar(x, mudar, true))
 
   useEffect(() => {
     if (p !== null) return
@@ -126,7 +131,7 @@ export function VersiculoEmbaralhado() {
   )
 }
 
-function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (p: Partida | null) => Partida | null) => void; h1: Ref<HTMLHeadingElement> }) {
+function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar; h1: Ref<HTMLHeadingElement> }) {
   const { ids, vez, ordem, postos, firmes, tentou, respostas } = p
   const { id, ref, nivel, cortes, tambem } = item(ids[vez])!
   const certos = pedacos(texto, cortes)
@@ -167,7 +172,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (
     troca({ respostas: novas })
     scrollTo({ top: 0, behavior: 'instant' })
     // Guarda na última resposta, e não no botão seguinte: quem sai daqui para ler não perde a partida.
-    if (novas.length === VERSICULOS) void guardarPartida({ jogo: 'embaralhado', ...saldo({ ...p, respostas: novas }) }, new Date(p.em)).then((ok) => ok || troca({ guardou: false }))
+    if (novas.length === VERSICULOS) guardar({ ...p, respostas: novas }, mudar)
   }
   function conferir(e: MouseEvent) {
     const tentativa = postos.map((n) => certos[n])

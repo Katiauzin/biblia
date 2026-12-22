@@ -34,7 +34,7 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
         <Nivel dados={dados} />
         <Lidos leituras={dados === null ? [] : dados?.leituras} />
       </div>
-      <div className={css.resto}>
+      <div className={css.resto} data-espera={dados === undefined}>
         <Progresso dados={dados} />
         {dados === null ? (
           <section className={css.bloco} role="alert">

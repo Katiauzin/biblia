@@ -4,6 +4,8 @@ import { apagarTudo, guardarArquivo, importar, lerArquivo, lerGuardado } from '@
 import { banco, NOTA_MAX } from '@/dados/banco'
 import { soNaMemoria } from '@/dados/naAba'
 import { BackupInvalido, COMECO, diferencas, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TAMANHO_MAX, type Backup } from '@/nucleo/backup'
+import { pontosDe } from '@/dados/progresso'
+import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Guardado } from '@/nucleo/guardados'
 
@@ -263,7 +265,7 @@ describe('relógio errado', () => {
       expect(r).toMatchObject({ criadoEm: null, ignorados: 0, datasAcertadas: 0 })
     }
   })
-  it('no aparelho que fez o backup, adiantado enquanto a pessoa jogava: nada se perde, e as datas são acertadas', () => {
+  it('no aparelho que fez o backup, adiantado enquanto a pessoa jogava: nada se perde, e o que tem chave própria é acertado', () => {
     const [longe, dia] = [AGORA + 400 * DIA, HOJE + 400]
     const r = ler(
       JSON.stringify(
@@ -281,7 +283,8 @@ describe('relógio errado', () => {
     expect(r.guardado.partidas.map((p) => p.pontos).sort()).toEqual([50, 50, 50, 60])
     expect(r.guardado.partidas.map((p) => p.dia).sort()).toEqual([HOJE - 1, HOJE, HOJE, HOJE])
     expect(r.guardado.respostas).toHaveLength(2)
-    expect(r.guardado.dias).toEqual([{ dia: HOJE, em: AGORA }])
+    // O dia é a própria chave: trocado pelo do backup, cada backup traria um dia que não houve.
+    expect(r.guardado.dias).toEqual([{ dia, em: longe }])
     expect(r.guardado.planos).toEqual([{ id: 'nt90', inicio: HOJE, depois: ['MAT.2'], em: AGORA }])
     // Trazer o mesmo arquivo outra vez não conta de novo.
     expect(diferencas(r.guardado, juntar(r.guardado, r.guardado).guardado)).toEqual([])
@@ -307,6 +310,85 @@ describe('relógio errado', () => {
   })
 })
 
+describe('juntar o que foi feito com o relógio errado', () => {
+  const HORA = 3_600_000
+  /** Tudo o que a pessoa fez, em aparelhos cujo relógio às vezes erra. Cada passo é uma coisa feita, em horas do relógio daquela hora. */
+  function historia(acaso: () => number) {
+    const n = (ate: number) => Math.floor(acaso() * ate)
+    const erros = [0, 0, 0, 5 * HORA, 10 * DIA, 400 * DIA, 30_000 * DIA, -400 * DIA, -20_000 * DIA]
+    const erro = [erros[n(erros.length)], erros[n(erros.length)]]
+    const g: Guardado = JSON.parse(JSON.stringify(NADA))
+    return function passo(certa: number) {
+      const em = certa + erro[n(2)]
+      const dia = diaCorrido(new Date(em))
+      const que = n(4)
+      if (que === 0) g.respostas.push({ id: `reis-00${1 + n(9)}`, em, tema: 'reis', nivel: 'facil', certa: acaso() < 0.5 })
+      else if (que === 1) g.leituras = [...g.leituras.filter((x) => x.cap !== 'JHN.3'), { cap: `PSA.${1 + g.leituras.length}`, em }]
+      // O desafio é um por dia, e só quem não o fez naquele dia o faz.
+      else if (que === 2 && !g.partidas.some((p) => p.dia === dia)) g.partidas.push({ jogo: 'quiz', modo: 'dia', em, dia, pontos: 10 * (1 + n(5)), certas: 3, total: 5 })
+      else g.partidas.push({ jogo: 'memoria', em, dia, pontos: 1 + n(30), certas: 6, total: 6 })
+      if (!g.dias.some((x) => x.dia === dia)) g.dias.push({ dia, em })
+      return JSON.parse(JSON.stringify(g)) as Guardado
+    }
+  }
+  const conta = (g: Guardado) => ({ pontos: pontosDe(g), partidas: g.partidas.length, respostas: g.respostas.length, dias: g.dias.length, leituras: g.leituras.length })
+  /** O arquivo feito no aparelho `g` e aberto em outra hora. */
+  const levar = (g: Guardado, feito: number, aberto = feito) => lerBackup(JSON.stringify(montarBackup(g, PADRAO, new Date(feito))), aberto)
+
+  it('em muitas histórias, nada conta duas vezes e nada se perde: no mesmo aparelho, no outro, na volta, e com um backup por semana', () => {
+    for (let s = 1; s <= 400; s++) {
+      const acaso = comSemente(s)
+      const passo = historia(acaso)
+      let hora = AGORA
+      let a: Guardado = NADA
+      let b: Guardado = NADA
+      for (let semana = 0; semana < 5; semana++) {
+        for (let k = 0; k < 4; k++) a = passo((hora += Math.floor(acaso() * 40 * HORA) + 1))
+        const lido = levar(a, hora, hora + Math.floor(acaso() * 3 * HORA))
+        const quem = `história ${s}, semana ${semana}`
+        expect(lido.ignorados, quem).toBe(0)
+        expect(conta(juntar(a, lido.guardado).guardado), `${quem}, no mesmo aparelho`).toEqual(conta(a))
+        b = juntar(b, lido.guardado).guardado
+        expect(conta(b), `${quem}, no outro`).toEqual(conta(a))
+        expect(conta(juntar(b, lido.guardado).guardado), `${quem}, de novo no outro`).toEqual(conta(a))
+        // De volta ao primeiro, e um backup velho aberto muito depois.
+        expect(conta(juntar(a, levar(b, hora + HORA).guardado).guardado), `${quem}, de volta`).toEqual(conta(a))
+        expect(conta(juntar(b, levar(a, hora, hora + 500 * DIA).guardado).guardado), `${quem}, aberto depois`).toEqual(conta(a))
+        hora += 7 * DIA
+      }
+    }
+  })
+  it('em muitas histórias de dois aparelhos, cada um ganha exatamente o que é do outro, e os dois ficam iguais', () => {
+    for (let s = 1; s <= 200; s++) {
+      const acaso = comSemente(s)
+      const [passoA, passoB] = [historia(acaso), historia(acaso)]
+      let hora = AGORA
+      let a: Guardado = NADA
+      let b: Guardado = NADA
+      for (let k = 0; k < 15; k++) {
+        a = passoA((hora += Math.floor(acaso() * 20 * HORA) + 1))
+        b = passoB((hora += Math.floor(acaso() * 20 * HORA) + 1))
+      }
+      const emA = juntar(a, levar(b, hora).guardado).guardado
+      const emB = juntar(b, levar(a, hora + 9 * DIA).guardado).guardado
+      const chaves = (g: Guardado) => [...g.partidas.map((p) => `${p.jogo} ${p.em} ${p.pontos}`), ...g.respostas.map((r) => `${r.id} ${r.em}`), ...g.dias.map((d) => d.dia)].sort()
+      const todas = [...new Set([...chaves(a), ...chaves(b)])].sort()
+      expect(chaves(emA), `história ${s}`).toEqual(todas)
+      expect(chaves(emB), `história ${s}`).toEqual(todas)
+      expect(conta(juntar(emA, levar(emB, hora + 20 * DIA).guardado).guardado), `história ${s}, de volta`).toEqual(conta(emA))
+      expect(conta(juntar(emB, levar(emA, hora + 30 * DIA).guardado).guardado), `história ${s}, de ida`).toEqual(conta(emB))
+      expect(pontosDe(emA), `história ${s}`).toBe(pontosDe(emB))
+    }
+  })
+  it('o que é novo de verdade entra, dos dois lados', () => {
+    const partida = (em: number, pontos: number) => ({ jogo: 'memoria', em, dia: diaCorrido(new Date(em)), pontos, certas: 6, total: 6 }) as const
+    const a = so({ partidas: [partida(AGORA + 40 * DIA, 20), partida(ontem, 7)] })
+    const b = so({ partidas: [partida(AGORA + 40 * DIA + 1, 20), partida(ontem + 5, 11)] })
+    expect(pontosDe(juntar(a, levar(b, AGORA).guardado).guardado)).toBe(58)
+    expect(pontosDe(juntar(b, levar(a, AGORA + 60 * DIA).guardado).guardado)).toBe(58)
+  })
+})
+
 describe('juntar um plano começado de novo', () => {
   const [d1, d5, d9] = [9, 5, 1].map((n) => AGORA - n * DIA)
   const t = ['MAT.1', 'MAT.2', 'MAT.3']
@@ -328,6 +410,44 @@ describe('juntar um plano começado de novo', () => {
     expect(horas(segunda, primeira)).toEqual([d9, COMECO, COMECO])
     expect(horas(primeira, segunda)).toEqual([d9, COMECO, COMECO])
   })
+  it('na terceira volta, o backup do meio da segunda não dá como lido o que a terceira ainda não leu', () => {
+    const [segunda, terceira] = [g(d1, d1 + 1, d1 + 2, COMECO), g(d5, d9, COMECO, COMECO)]
+    expect(horas(terceira, segunda)).toEqual([d9, COMECO, COMECO])
+    expect(horas(segunda, terceira)).toEqual([d9, COMECO, COMECO])
+  })
+  it('na mesma volta, quem escolheu outro ritmo em um aparelho não perde o que leu antes no outro', () => {
+    // Escolher o ritmo muda a hora do plano, mas não a volta.
+    const [aqui, la] = [g(d9, COMECO, d5, COMECO), g(d1, d1 + 1, COMECO, d5 + 1)]
+    expect(horas(aqui, la)).toEqual([d1 + 1, d5, d5 + 1])
+    expect(horas(la, aqui)).toEqual([d1 + 1, d5, d5 + 1])
+  })
+  it('em muitas histórias de um aparelho só, juntar qualquer backup antigo dele não muda o que está lido nesta volta', () => {
+    for (let s = 1; s <= 300; s++) {
+      const acaso = comSemente(s)
+      let hora = AGORA
+      const anda = () => (hora += 1 + Math.floor(acaso() * 3 * DIA))
+      const backups: Guardado[] = []
+      let agora = g(hora, null, null, null)
+      const guarda = (em: number, h: (number | null)[]) => backups.push((agora = g(em, ...h)))
+      for (let volta = 1; volta <= 4; volta++) {
+        let em = hora
+        const h: (number | null)[] = t.map(() => (volta > 1 ? COMECO : null))
+        guarda(em, h)
+        for (const i of [...t.keys()].sort(() => acaso() - 0.5)) {
+          // Escolheu outro ritmo depois de uma pausa.
+          if (acaso() < 0.3) guarda((em = anda()), h)
+          h[i] = anda()
+          guarda(em, h)
+          const lidos = (x: Guardado) => x.lidosNoPlano.filter((l) => l.em !== COMECO).map((l) => l.t).sort()
+          for (const b of backups) {
+            expect(lidos(juntar(agora, b).guardado), `história ${s}, volta ${volta}`).toEqual(lidos(agora))
+            expect(lidos(juntar(b, agora).guardado), `história ${s}, volta ${volta}, no outro sentido`).toEqual(lidos(agora))
+          }
+        }
+        anda()
+      }
+    }
+  })
   it('sem recomeço, vale a primeira hora em que leu cada trecho', () => {
     expect(horas(g(d1, d5, null, d5), g(d1, d9, d9, null))).toEqual([d5, d9, d5])
   })
@@ -346,6 +466,12 @@ describe('juntar', () => {
   it('na mesma hora, fica a do aparelho', () => {
     const a = so({ marcacoes: [{ ref: 'JHN.3.16', cor: 'azul', em: 5 }] })
     expect(juntar(a, so({ marcacoes: [{ ref: 'JHN.3.16', cor: 'rosa', em: 5 }] })).guardado).toEqual(a)
+  })
+  it('o dia que só marcas contaram continua assim só se for assim dos dois lados', () => {
+    const [marca, jogou] = [so({ dias: [{ dia: HOJE, em: 5, soMarcas: true }] }), so({ dias: [{ dia: HOJE, em: 9 }] })]
+    expect(juntar(marca, marca).guardado).toEqual(marca)
+    for (const [a, b] of [[marca, jogou], [jogou, marca]]) expect(juntar(a, b).guardado.dias).toStrictEqual([{ dia: HOJE, em: 5 }])
+    expect(ler(JSON.stringify(backup(marca))).guardado).toEqual(marca)
   })
   it('capítulo lido guarda a data mais antiga', () => {
     const [a, b] = [5, 9].map((em) => so({ leituras: [{ cap: 'JHN.3', em }] }))

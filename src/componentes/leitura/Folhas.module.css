@@ -174,25 +174,30 @@
     font-size: 15px;
   }
 }
-/* letra a 150% ou mais: cores em duas linhas, ações em uma coluna e o rótulo em cima dos botões */
+/* letra a 150% ou mais: a folha encolhe para sobrar leitura em cima dela, e a pessoa poder juntar outro versículo.
+   As cores vão em duas linhas, o ícone em cima do nome, e quem limpa a seleção é o X. */
 @media (max-width: 299px) {
   .cores {
     flex-wrap: wrap;
-    margin-inline: 0;
+    margin: 0 0 8px;
   }
   .cores button {
     flex: 1 0 30%;
-    min-height: 48px;
+    min-height: 44px;
   }
+  .cores,
   .botoes {
-    grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 4px;
   }
   .botoes button {
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 12px;
-    font-size: 16px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 0;
+  }
+  .acoes .limpar {
+    display: none;
   }
   .tamanho {
     flex-wrap: wrap;
@@ -208,6 +213,25 @@
 @media (max-width: 219px) {
   .cores {
     gap: 2px;
+  }
+  .botoes {
+    margin-inline: -8px;
+  }
+  .botoes button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 299px) and (max-height: 480px) {
+  .cores {
+    margin-bottom: 6px;
+  }
+  .cores button {
+    min-height: 36px;
+    border-bottom-width: 4px;
+  }
+  .botoes button {
+    gap: 1px;
+    min-height: 42px;
   }
 }
 /* tela deitada e baixa: tudo em uma linha, para sobrar texto */

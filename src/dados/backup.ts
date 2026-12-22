@@ -3,6 +3,7 @@ import { BackupInvalido, chaveNoBanco, diferencas, inverter, juntar, lerBackup, 
 import type { Guardado } from '@/nucleo/guardados'
 import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
 import { banco, insistir } from './banco'
+import { anotarApagou } from './jogo'
 import { soNaMemoria } from './naAba'
 import { guardarMedalhas, medalhasGuardadas } from './progresso'
 
@@ -112,16 +113,19 @@ async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes 
 }
 
 /** Os ajustes do backup só entram ao substituir, ou quando a pessoa ainda não mudou os deste aparelho. */
-export const importar = (b: BackupLido, modo: 'juntar' | 'substituir') =>
-  modo === 'substituir'
-    ? trocar(() => b.guardado, b.ajustes, b.medalhas ?? [])
-    : trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null, [...medalhasGuardadas(), ...(b.medalhas ?? [])])
+export async function importar(b: BackupLido, modo: 'juntar' | 'substituir'): Promise<Desfazer | null> {
+  if (modo === 'juntar') return trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null, [...medalhasGuardadas(), ...(b.medalhas ?? [])])
+  const desfazer = await trocar(() => b.guardado, b.ajustes, b.medalhas ?? [])
+  if (!desfazer) return null
+  const desanotar = anotarApagou()
+  return () => desfazer().then(desanotar)
+}
 
 /**
  * O que não é da pessoa e fica: os avisos já vistos e o adiamento da instalação.
- * Os ajustes, as medalhas e a data do último backup têm o próprio jeito de voltar ao começo.
+ * Os ajustes, as medalhas, a data do último backup e a hora em que tudo foi apagado têm o próprio jeito de mudar.
  */
-const FICAM = ['pronto', 'convite', 'ajustes', 'medalhas', 'ultimoBackup'].map((x) => `graoagrao.${x}`)
+const FICAM = ['pronto', 'convite', 'ajustes', 'medalhas', 'ultimoBackup', 'apagou'].map((x) => `graoagrao.${x}`)
 
 /** Tira do aparelho e desta aba o que as telas guardam fora do banco: rascunhos, modo grupo e jogos pela metade. Devolve como trazer de volta, ou nulo se não havia nada. */
 export function tirarDasTelas(): (() => void) | null {
@@ -153,11 +157,13 @@ export async function apagarTudo(): Promise<Desfazer | null> {
   const ultimo = lerUltimo()
   const desfazer = await trocar(() => NADA, PADRAO, [])
   anotarUltimo(null)
+  const desanotar = anotarApagou()
   const devolver = tirarDasTelas()
   if (!desfazer && !devolver) return null
   return async () => {
     await desfazer?.()
     devolver?.()
+    desanotar()
     anotarUltimo(ultimo)
   }
 }
