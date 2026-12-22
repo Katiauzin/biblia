@@ -8,3 +8,6 @@ next-env.d.ts
 test-results/
 playwright-report/
 .DS_Store
+
+# gerado por scripts/montar-busca.ts
+/public/busca.js

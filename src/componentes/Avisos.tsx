@@ -8,36 +8,42 @@ interface Aviso {
   acao?: { rotulo: string; fazer: () => void }
 }
 
-const NENHUM: Aviso[] = []
-let lista: Aviso[] = NENHUM
+let passageiro: Aviso | null = null
+let fixado: Aviso | null = null
 let proximo = 1
 const ouvintes = new Set<() => void>()
-const mudar = (l: Aviso[]) => {
-  lista = l
-  ouvintes.forEach((f) => f())
+const mudou = () => ouvintes.forEach((f) => f())
+export function fecharAviso(id: number) {
+  if (passageiro?.id === id) passageiro = null
+  if (fixado?.id === id) fixado = null
+  mudou()
 }
-export const fecharAviso = (id: number) => mudar(lista.filter((a) => a.id !== id))
 
-/** Mensagem curta na base da tela. Com ação (como "Desfazer"), fica mais tempo. Um aviso novo troca o anterior. */
+/**
+ * Mensagem curta na base da tela. Com ação (como "Desfazer"), fica mais tempo. Um aviso novo troca o anterior.
+ * O aviso fixo espera a pessoa: some enquanto outro aparece e volta depois.
+ */
 export function avisar(texto: string, acao?: Aviso['acao'], fixo = false): number {
   const id = proximo++
-  mudar([{ id, texto, acao }])
+  if (fixo) fixado = { id, texto, acao }
+  else passageiro = { id, texto, acao }
+  mudou()
   if (!fixo) setTimeout(() => fecharAviso(id), acao ? 8000 : 3500)
   return id
 }
 
 export function Avisos() {
-  const avisos = useSyncExternalStore(
+  const a = useSyncExternalStore(
     (f) => {
       ouvintes.add(f)
       return () => ouvintes.delete(f)
     },
-    () => lista,
-    () => NENHUM,
+    () => passageiro ?? fixado,
+    () => null,
   )
   return (
     <div className={css.pilha} role="status">
-      {avisos.map((a) => (
+      {a && (
         <div key={a.id} className={css.aviso}>
           <span>{a.texto}</span>
           {a.acao && (
@@ -52,7 +58,7 @@ export function Avisos() {
             </button>
           )}
         </div>
-      ))}
+      )}
     </div>
   )
 }

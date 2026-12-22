@@ -1,15 +1,102 @@
 'use client'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { avisar } from '@/componentes/Avisos'
+import { lerEndereco } from '@/componentes/leitura/endereco'
+import { Abrindo, Problema } from '@/componentes/leitura/Estados'
+import { TelaCapitulo, type Aberto } from '@/componentes/leitura/TelaCapitulo'
+import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
+import { banco, capitulosLidos, doCapitulo, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
-import { textoDe } from '@/nucleo/texto'
-import type { Capitulo } from '@/nucleo/tipos'
+import { infoLivro } from '@/nucleo/livros'
+import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
+import { acharVerso } from '@/nucleo/texto'
+
+/** A leitura nunca espera pelo que está guardado: sem resposta logo, segue sem. */
+const semEsperar = <T,>(p: Promise<T>, reserva: T) => Promise.race([p.catch(() => reserva), new Promise<T>((ok) => setTimeout(ok, 1500, reserva))])
+
+let jaAvisou = false
 
 export function Leitor() {
   const q = useSearchParams()
-  const l = q.get('l') ?? 'JHN'
-  const c = Number(q.get('c') ?? 1)
-  const [cap, setCap] = useState<Capitulo>()
-  useEffect(() => void carregarCapitulo(l, c).then(setCap), [l, c])
-  return <div>{cap?.versos.map((v) => <p key={v.v}>{textoDe(v)}</p>)}</div>
+  const e = lerEndereco(q.get('l'), q.get('c'), q.get('v'))
+  const naoGuarda = useNaoGuarda()
+
+  useEffect(() => {
+    if (!naoGuarda || jaAvisou) return
+    jaAvisou = true
+    avisar('Este aparelho não está deixando guardar marcações nem onde você parou. Dá para ler normalmente.', { rotulo: 'Entendi', fazer: () => {} })
+  }, [naoGuarda])
+
+  if (e.tipo === 'erro') return <Problema {...e} />
+  return <Livro l={e.l} c={e.c} v={e.v} aviso={e.aviso} />
+}
+
+function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: string }) {
+  const [aberto, setAberto] = useState<(Aberto & { chave: string; focar: boolean }) | null>(null)
+  const [demorou, setDemorou] = useState<string>()
+  const [falhou, setFalhou] = useState<string>()
+  const [tentativa, setTentativa] = useState(0)
+  const primeiro = useRef(true)
+  const chave = `${l}.${c}.${v}.${tentativa}`
+
+  useEffect(() => {
+    let vivo = true
+    if (!c) {
+      // Sem capítulo no endereço, continua de onde a pessoa parou neste livro.
+      void semEsperar(banco.posicoes.get(l), undefined).then((p) => {
+        if (!vivo) return
+        const parou = p && p.c >= 1 && p.c <= totalCapitulos(l) ? p : null
+        history.replaceState(parou ? { verso: parou.v } : {}, '', enderecoLeitura({ l, c: parou?.c ?? 1 }))
+      })
+      return () => {
+        vivo = false
+      }
+    }
+    // Enquanto o próximo capítulo chega rápido, o atual continua na tela, sem piscar.
+    const espera = setTimeout(() => setDemorou(chave), 250)
+    Promise.all([carregarCapitulo(l, c), semEsperar(doCapitulo(l, c), VAZIO), semEsperar(capitulosLidos(l), new Set<number>())]).then(
+      ([cap, dados, lidos]) => {
+        if (!vivo) return
+        clearTimeout(espera)
+        const parou = versoDoHistorico()
+        const alvo = parou ?? v
+        setAberto({ chave, l, c, cap, dados, lido: lidos.has(c), alvo: alvo && acharVerso(cap, alvo)?.v, destacar: parou === undefined && v !== undefined, focar: !primeiro.current })
+        primeiro.current = false
+        if (aviso) avisar(aviso)
+      },
+      () => vivo && setFalhou(chave),
+    )
+    return () => {
+      vivo = false
+      clearTimeout(espera)
+    }
+  }, [chave, l, c, v, aviso])
+
+  const deuErro = falhou === chave
+  useEffect(() => {
+    if (!deuErro) return
+    const voltou = () => setTentativa((n) => n + 1)
+    addEventListener('online', voltou)
+    return () => removeEventListener('online', voltou)
+  }, [deuErro])
+
+  if (deuErro) return <NaoAbriu l={l} aoTentar={() => setTentativa((n) => n + 1)} />
+  if (!aberto || (aberto.chave !== chave && demorou === chave)) return <Abrindo l={l} titulo={c ? formatar({ l, c }) : infoLivro(l)?.nome} />
+  const { chave: unica, ...resto } = aberto
+  return <TelaCapitulo key={unica} {...resto} />
+}
+
+function NaoAbriu({ l, aoTentar }: { l: string; aoTentar: () => void }) {
+  const nome = infoLivro(l)?.nome
+  const semInternet = navigator.onLine === false
+  return (
+    <Problema
+      l={l}
+      titulo={semInternet ? `${nome} ainda não está neste aparelho` : `Não deu para abrir ${nome}`}
+      texto={semInternet ? 'Você está sem internet. Quando ela voltar, o livro abre e fica guardado para ler a qualquer hora.' : 'A internet pode ter falhado no caminho. O que você marcou e anotou continua guardado.'}
+      acao="Escolher outro livro"
+      aoTentar={aoTentar}
+    />
+  )
 }

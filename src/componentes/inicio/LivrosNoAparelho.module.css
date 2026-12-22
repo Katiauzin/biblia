@@ -1,0 +1,15 @@
+.livros {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 18px var(--margem) 22px;
+  font-variant-numeric: tabular-nums;
+}
+.livros button {
+  margin-top: 4px;
+}
+@media (min-width: 900px) {
+  .livros {
+    padding: 24px 48px;
+  }
+}

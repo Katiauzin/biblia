@@ -1,0 +1,135 @@
+.faixa {
+  margin-inline: calc(var(--margem) * -1);
+}
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: 720px;
+  padding: 12px 0;
+}
+.total {
+  font: 700 18px/1.25 var(--ui);
+}
+.filtro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--raio);
+  background: var(--tela);
+  font: 600 16px/1.2 var(--ui);
+}
+.filtro span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filtro select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  /* abaixo de 16px o iPhone aproxima a tela */
+  font-size: 16px;
+}
+.filtro:focus-within:has(:focus-visible) {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.filtro option,
+.filtro optgroup {
+  background: var(--folha);
+  color: var(--texto);
+}
+.lista li {
+  max-width: 720px;
+  border-top: 1px solid var(--apagado);
+}
+.divisa {
+  padding: 26px 0 12px;
+  font: 700 18px/1.2 var(--ui);
+}
+.achado {
+  display: block;
+  margin-inline: -12px;
+  padding: 14px 12px 16px;
+  scroll-margin: calc(var(--topo-seguro) + 16px) 0 calc(var(--nav) + 12px);
+  color: var(--texto);
+  text-decoration: none;
+}
+.achado:focus-visible {
+  outline-offset: -3px;
+}
+.ref {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--link);
+  font: 600 17px/1.3 var(--ui);
+}
+.texto {
+  display: block;
+  font: 400 calc(var(--letra) * 0.95) / 1.55 var(--ler);
+}
+.texto mark {
+  background: var(--m-amarelo);
+  color: inherit;
+  box-shadow: 0 2px 0 var(--f-amarelo);
+}
+@media (hover: hover) {
+  .achado:hover {
+    background: var(--tela);
+  }
+  .achado:hover .ref {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.fora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  max-width: 720px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  background: var(--tela);
+}
+.fora p {
+  flex: 1 1 14em;
+}
+.fora button {
+  min-height: 48px;
+  font-size: 17px;
+}
+.recado {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 520px;
+  padding: 10px 0 28px;
+}
+.mais {
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+  padding: 18px 0 28px;
+  border-top: 1px solid var(--apagado);
+}
+.preparando {
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  padding: 14px 0 28px;
+  font: 600 18px/1.3 var(--ui);
+  /* rápido, nem aparece */
+  animation: surge 0.2s 0.35s both;
+}

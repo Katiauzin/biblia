@@ -3,38 +3,9 @@ import { useSyncExternalStore } from 'react'
 import { ordemLivro } from '@/nucleo/livros'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
+import { NOTA_MAX, type Cor, type Favorito, type Leitura, type Marcacao, type Nota, type Posicao } from '@/nucleo/guardados'
 
-export const CORES = ['amarelo', 'laranja', 'rosa', 'azul', 'verde'] as const
-export type Cor = (typeof CORES)[number]
-export const NOME_COR: Record<Cor, string> = { amarelo: 'Amarelo', laranja: 'Laranja', rosa: 'Rosa', azul: 'Azul', verde: 'Verde' }
-
-/** `ref` é sempre o código do versículo (JHN.3.16), sem tradução: vale para qualquer uma. `em` é a hora, em ms. */
-export interface Marcacao {
-  ref: string
-  cor: Cor
-  em: number
-}
-export interface Favorito {
-  ref: string
-  em: number
-}
-export interface Nota {
-  ref: string
-  texto: string
-  em: number
-}
-/** Onde a pessoa parou em cada livro. */
-export interface Posicao {
-  livro: string
-  c: number
-  v: number
-  em: number
-}
-/** Capítulo lido até o fim. `cap` é JHN.3. */
-export interface Leitura {
-  cap: string
-  em: number
-}
+export * from '@/nucleo/guardados'
 
 class Banco extends Dexie {
   marcacoes!: EntityTable<Marcacao, 'ref'>
@@ -55,7 +26,9 @@ class Banco extends Dexie {
 }
 
 export const banco = new Banco()
-export const NOTA_MAX = 5000
+
+/** Depois de uma falha ao abrir, o Dexie só tenta de novo se for fechado antes. */
+export const reabrir = () => banco.close({ disableAutoOpen: false })
 
 let falhou = false
 const ouvintes = new Set<() => void>()
@@ -85,6 +58,7 @@ async function gravar(f: () => Promise<unknown>): Promise<boolean> {
     }
     return true
   } catch {
+    if (!banco.isOpen()) reabrir()
     falhou = true
     ouvintes.forEach((o) => o())
     return false

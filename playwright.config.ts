@@ -19,8 +19,8 @@ export default defineConfig({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
-    // Cada teste liga o service worker só quando precisa dele.
-    serviceWorkers: 'block',
+    // Cada teste liga o service worker só quando precisa. SW=1 liga em todos.
+    serviceWorkers: process.env.SW ? 'allow' : 'block',
     trace: 'off',
   },
   webServer: base ? undefined : { command: `node scripts/servir.mjs ${porta}`, port: porta, reuseExistingServer: true },

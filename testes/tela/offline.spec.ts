@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { desligar, ligar } from './servidor'
+import { desligar, desligarTodos, ligar } from './servidor'
 import { versiculo } from './texto'
 
 test.use({ serviceWorkers: 'allow' })
+test.afterEach(async () => void (await desligarTodos()))
 
 test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho', async ({ page }) => {
   const porta = 4301
@@ -30,7 +31,7 @@ test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho
   // recarregar, seguir um link e abrir endereços direto, com parâmetros
   await page.reload()
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
-  await page.getByRole('link', { name: 'Bíblia' }).click()
+  await page.getByRole('link', { name: 'Bíblia', exact: true }).click()
   await expect(page).toHaveURL(`${site}/biblia`)
   for (const [l, c, v] of [
     ['GEN', 1, 1],
@@ -41,6 +42,9 @@ test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho
     await page.goto(`${site}/ler?l=${l}&c=${c}`)
     await expect(page.locator('main')).toContainText(versiculo(l, c, v))
   }
+  // a busca usa um arquivo à parte, que também precisa estar guardado
+  await page.goto(`${site}/biblia?q=videira+verdadeira`)
+  await expect(page.getByRole('list', { name: 'Versículos achados' })).toContainText('João 15:1')
   for (const rota of ['/guardados', '/voce', '/sobre']) {
     await page.goto(site + rota)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -63,6 +67,10 @@ test('versão nova avisa, espera a pessoa e só troca com o toque', async ({ pag
   page.on('load', () => recargas++)
   await page.reload()
   await expect(page.getByText('Nova versão disponível')).toBeVisible({ timeout: 15_000 })
+  // outro aviso passa na frente, e o da versão nova volta depois
+  await page.getByRole('button', { name: 'Favoritar' }).first().click()
+  await expect(page.getByText('Guardado nos favoritos')).toBeVisible()
+  await expect(page.getByText('Nova versão disponível')).toBeVisible({ timeout: 10_000 })
   expect(recargas).toBe(1)
   await page.getByRole('button', { name: 'Atualizar' }).click()
   await expect.poll(() => recargas).toBe(2)

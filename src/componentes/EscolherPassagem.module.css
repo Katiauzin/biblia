@@ -1,0 +1,54 @@
+/* As duas colunas dependem do espaço que existe, não da tela: dentro da folha é sempre uma só. */
+.raiz {
+  container: passagem / inline-size;
+  /* segura aqui dentro os textos de leitor de tela, que são absolutos */
+  position: relative;
+  /* onde a barra dos testamentos para e quanto espaço ela cobre */
+  --para-em: var(--topo-seguro);
+  --preso: calc(var(--topo-seguro) + 50px);
+}
+/* na folha, a altura não muda enquanto a pessoa filtra: o campo não foge para trás do teclado */
+.naFolha {
+  min-height: 70dvh;
+  /* 6px é o respiro da própria folha, em cima */
+  --para-em: 58px;
+  --preso: 108px;
+}
+.raiz:not([data-aberto]) .capitulos,
+.raiz[data-aberto] .lista {
+  display: none;
+}
+.filtro {
+  position: sticky;
+  top: -6px;
+  z-index: 3;
+  padding: 0 0 8px;
+  background: var(--folha);
+}
+.vazio {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  padding: 12px 0 24px;
+}
+@container passagem (min-width: 760px) {
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .raiz:not([data-aberto]) .capitulos,
+  .raiz[data-aberto] .lista {
+    display: block;
+  }
+  .capitulos {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    /* folga para o contorno do foco não ser cortado */
+    margin: 0 -8px;
+    padding: 0 8px 8px;
+  }
+}

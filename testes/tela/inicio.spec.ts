@@ -1,0 +1,301 @@
+import { readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { infoLivro } from '../../src/nucleo/livros'
+import { versiculo } from './texto'
+
+const DIAS = JSON.parse(readFileSync('conteudo/versiculos-do-dia.json', 'utf8')) as string[]
+/** O versículo esperado em uma data, com a conta feita aqui, à parte do código do app. */
+function doDia(ano: number, mes: number, dia: number) {
+  const [l, c, v] = DIAS[(Date.UTC(ano, mes - 1, dia) / 86_400_000) % DIAS.length].split('.')
+  return { l, c, v, nome: `${infoLivro(l)!.singular} ${c}:${v}`, texto: versiculo(l, Number(c), Number(v)) }
+}
+const HOJE = doDia(2026, 12, 22)
+const NOVE_DA_MANHA = new Date('2026-12-22T09:00:00-03:00')
+
+/** Grava direto no banco do aparelho, com o esquema de src/dados/banco.ts. O app precisa ter aberto uma vez. */
+const semear = (page: Page, dados: Record<string, object[]>) =>
+  page.evaluate(
+    (dados) =>
+      new Promise<void>((ok, falha) => {
+        const r = indexedDB.open('graoagrao', 10)
+        r.onerror = () => falha(r.error)
+        r.onsuccess = () => {
+          const t = r.result.transaction(Object.keys(dados), 'readwrite')
+          for (const [k, lista] of Object.entries(dados)) for (const x of lista) t.objectStore(k).put(x)
+          t.oncomplete = () => {
+            r.result.close()
+            ok()
+          }
+          t.onerror = () => falha(t.error)
+        }
+      }),
+    dados,
+  )
+
+const dia = (page: Page) => page.getByRole('region', { name: 'Versículo do dia' })
+/** Espera o app ficar pronto para o toque: o texto só chega depois que ele abre no aparelho. */
+async function abrir(page: Page) {
+  await page.goto('/')
+  await expect(dia(page).getByRole('blockquote')).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByRole('link', { name: 'Guardados' })).toContainText(/fica aqui|marca|favorit|anota/)
+}
+async function comDados(page: Page, dados: Record<string, object[]>) {
+  await abrir(page)
+  await semear(page, dados)
+  await abrir(page)
+}
+const convidar = (page: Page) =>
+  page.evaluate(() => {
+    const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => void ((window as unknown as { pediu: boolean }).pediu = true),
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    })
+    dispatchEvent(e)
+  })
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(NOVE_DA_MANHA)
+})
+
+test.describe('versículo do dia', () => {
+  test('mostra o versículo da data da pessoa e troca quando o dia vira', async ({ page }) => {
+    // 23h30 em São Paulo já é dia 23 em Londres. Vale a data daqui.
+    await page.clock.setFixedTime(new Date('2026-12-22T23:30:00-03:00'))
+    await abrir(page)
+    await expect(page.getByText('terça-feira, 22 de dezembro')).toBeVisible()
+    await expect(page.getByText('Boa noite')).toBeVisible()
+    await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
+    await expect(dia(page).getByText(HOJE.nome, { exact: true })).toBeVisible()
+
+    await page.clock.setFixedTime(new Date('2026-12-23T00:01:00-03:00'))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(page.getByText('quarta-feira, 23 de dezembro')).toBeVisible()
+    await expect(dia(page).getByRole('blockquote')).toHaveText(doDia(2026, 12, 23).texto)
+  })
+
+  test('leva ao versículo na Bíblia', async ({ page }) => {
+    await abrir(page)
+    await expect(dia(page).getByRole('link', { name: 'Ler na Bíblia' })).toHaveAttribute('href', `/ler?l=${HOJE.l}&c=${HOJE.c}&v=${HOJE.v}`)
+  })
+
+  test('o texto chega sem empurrar o resto da tela', async ({ page }) => {
+    let soltar = () => {}
+    const espera = new Promise<void>((ok) => (soltar = ok))
+    await page.route(`**/${HOJE.l}.json`, async (r) => {
+      await espera
+      await r.continue()
+    })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible({ timeout: 25_000 })
+    const antes = await dia(page).boundingBox()
+    soltar()
+    await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
+    expect(await dia(page).boundingBox()).toEqual(antes)
+  })
+
+  test('sem internet, explica e tenta de novo', async ({ page }) => {
+    await page.route('**/biblia/blivre/**', (r) => r.abort())
+    await page.goto('/')
+    await expect(dia(page).getByText('Não deu para abrir o versículo de hoje.')).toBeVisible({ timeout: 25_000 })
+    await page.unroute('**/biblia/blivre/**')
+    await dia(page).getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
+  })
+
+  test('favoritar guarda e desmarca', async ({ page }) => {
+    await abrir(page)
+    const botao = dia(page).getByRole('button', { name: 'Favoritar' })
+    await expect(botao).toHaveAttribute('aria-pressed', 'false')
+    await botao.click()
+    await expect(botao).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByText('Guardado nos favoritos')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Guardados' })).toContainText('1 favorito')
+    await botao.click()
+    await expect(botao).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('compartilhar copia onde o aparelho não tem compartilhamento', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await abrir(page)
+    await dia(page).getByRole('button', { name: 'Compartilhar' }).click()
+    await expect(page.getByText('Versículo copiado')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${HOJE.texto}\n\n${HOJE.nome} (Bíblia Livre)`)
+  })
+
+  test('compartilhar abre o compartilhamento do aparelho', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: async (x: ShareData) => void ((window as unknown as { enviado?: string }).enviado = x.text) }))
+    await abrir(page)
+    await dia(page).getByRole('button', { name: 'Compartilhar' }).click()
+    await expect.poll(() => page.evaluate(() => (window as unknown as { enviado?: string }).enviado)).toContain(HOJE.texto)
+    await expect(page.getByText('Versículo copiado')).toHaveCount(0)
+  })
+})
+
+test.describe('continuar lendo', () => {
+  test('quem nunca leu vê por onde começar', async ({ page }) => {
+    await abrir(page)
+    await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Marcos' })).toHaveAttribute('href', '/ler?l=MRK&c=1')
+    await expect(page.getByRole('link', { name: 'Ver os 66 livros desta edição' })).toHaveAttribute('href', '/biblia')
+    await expect(page.getByText('Continuar em')).toHaveCount(0)
+  })
+
+  test('volta ao ponto em que parou e mostra até 3 livros, do mais recente ao mais antigo', async ({ page }) => {
+    await comDados(page, {
+      posicoes: [
+        { livro: 'GEN', c: 1, v: 12, em: 100 },
+        { livro: 'JHN', c: 15, v: 9, em: 400 },
+        { livro: 'PSA', c: 23, v: 2, em: 300 },
+        { livro: 'ROM', c: 8, v: 1, em: 200 },
+        { livro: 'XXX', c: 1, v: 1, em: 900 },
+      ],
+    })
+    await expect(page.getByRole('heading', { name: 'Continuar em João 15' })).toBeVisible()
+    await expect(page.getByText('versículo 9')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Continuar lendo' })).toHaveAttribute('href', '/ler?l=JHN&c=15&v=9')
+    const outros = page.getByRole('list', { name: 'Outros livros em andamento' }).getByRole('link')
+    await expect(outros).toHaveText([/Salmo 23/, /Romanos 8/])
+    await expect(page.getByText('Por onde começar')).toHaveCount(0)
+  })
+
+  // A leitura guarda o versículo do topo da tela: no fim de João 15, é um dos últimos, e não o 27.
+  test('capítulo terminado leva ao próximo', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 21, em: 5 }], leituras: [{ cap: 'JHN.15', em: 1 }] })
+    await expect(page.getByRole('heading', { name: 'Continuar em João 16' })).toBeVisible()
+    await expect(page.getByText('João 15 lido')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Continuar lendo' })).toHaveAttribute('href', '/ler?l=JHN&c=16')
+  })
+
+  test('quem já leu o capítulo e voltou para reler continua nele', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 4, em: 5 }], leituras: [{ cap: 'JHN.15', em: 1 }] })
+    await expect(page.getByRole('link', { name: 'Continuar lendo' })).toHaveAttribute('href', '/ler?l=JHN&c=15&v=4')
+  })
+
+  test('lendo de verdade até o fim, o Início oferece o capítulo seguinte', async ({ page }) => {
+    await page.goto('/ler?l=JHN&c=15')
+    await expect(page.getByText(versiculo('JHN', 15, 1))).toBeVisible({ timeout: 25_000 })
+    await page.getByRole('link', { name: 'João 16' }).scrollIntoViewIfNeeded()
+    await expect(page.getByText('Capítulo lido')).toBeVisible()
+    await abrir(page)
+    await expect(page.getByRole('heading', { name: 'Continuar em João 16' })).toBeVisible()
+  })
+
+  test('livro terminado leva ao seguinte, e o último convida a escolher outro', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 21, v: 25, em: 1 }], leituras: [{ cap: 'JHN.21', em: 1 }] })
+    await expect(page.getByRole('heading', { name: 'Continuar em Atos 1' })).toBeVisible()
+    await comDados(page, { posicoes: [{ livro: 'REV', c: 22, v: 21, em: 2 }], leituras: [{ cap: 'REV.22', em: 2 }] })
+    await expect(page.getByRole('heading', { name: 'Você terminou Apocalipse' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Escolher outro livro' })).toHaveAttribute('href', '/biblia')
+  })
+})
+
+test.describe('convite para instalar', () => {
+  const convite = (page: Page) => page.getByRole('region', { name: 'Instale o Grão a Grão' })
+
+  test('aparece quando o navegador deixa, e "Agora não" esconde por 30 dias', async ({ page }) => {
+    await abrir(page)
+    await expect(convite(page)).toHaveCount(0)
+    await convidar(page)
+    await convite(page).getByRole('button', { name: 'Agora não' }).click()
+    await expect(convite(page)).toHaveCount(0)
+
+    await page.clock.setFixedTime(new Date('2027-01-20T09:00:00-03:00'))
+    await abrir(page)
+    await convidar(page)
+    await expect(convite(page)).toHaveCount(0)
+
+    await page.clock.setFixedTime(new Date('2027-01-22T09:00:00-03:00'))
+    await abrir(page)
+    await convidar(page)
+    await expect(convite(page)).toBeVisible()
+  })
+
+  test('instalar abre a janela do aparelho e depois some', async ({ page }) => {
+    await abrir(page)
+    await convidar(page)
+    await convite(page).getByRole('button', { name: 'Instalar' }).click()
+    await expect(convite(page)).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { pediu?: boolean }).pediu)).toBe(true)
+  })
+
+  test.describe('no iPhone', () => {
+    test.use({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' })
+
+    test('mostra o passo a passo e avisa que os dados ficam em separado', async ({ page }) => {
+      await abrir(page)
+      await convite(page).getByRole('button', { name: 'Ver como instalar' }).click()
+      const folha = page.getByRole('dialog', { name: 'Como instalar' })
+      await expect(folha.getByRole('listitem')).toHaveText([/Compartilhar/, /Adicionar à Tela de Início/, /Adicionar/])
+      await expect(folha).toContainText('guarda os dados em separado')
+      await expect(folha.getByRole('link', { name: 'Ir para Você' })).toHaveAttribute('href', '/voce')
+      await page.keyboard.press('Escape')
+      await expect(folha).toHaveCount(0)
+    })
+
+    test('não aparece no app já instalado', async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+      await abrir(page)
+      await expect(convite(page)).toHaveCount(0)
+    })
+  })
+})
+
+test.describe('uso sem internet', () => {
+  const linha = (page: Page) => page.getByRole('region', { name: 'Uso sem internet' })
+
+  test('mostra o andamento real, diz quando a internet parou e continua depois', async ({ page }) => {
+    let cair = false
+    let baixados = 0
+    let soltar = () => {}
+    const espera = new Promise<void>((ok) => (soltar = ok))
+    await page.route('**/biblia/blivre/**', async (r) => {
+      if (!r.request().url().endsWith(`/${HOJE.l}.json`) && ++baixados > 30) await espera
+      return cair ? r.abort() : r.continue()
+    })
+    await abrir(page)
+    await expect(linha(page)).toContainText(/Guardando a Bíblia no aparelho: 3\d de 66 livros/, { timeout: 15_000 })
+    cair = true
+    soltar()
+    await expect(linha(page)).toContainText(/A internet parou .* 3\d de 66 livros/)
+    cair = false
+    await linha(page).getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(linha(page)).toHaveCount(0, { timeout: 15_000 })
+  })
+
+  test('em economia de dados, pergunta antes', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
+    await abrir(page)
+    await expect(linha(page)).toContainText('economizando dados')
+    await linha(page).getByRole('button', { name: 'Guardar agora' }).click()
+    await expect(linha(page)).toHaveCount(0, { timeout: 15_000 })
+  })
+})
+
+test('sem acesso ao banco do aparelho, o Início continua funcionando', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('Bloqueado', 'SecurityError')
+    }
+  })
+  await abrir(page)
+  await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible()
+  await dia(page).getByRole('button', { name: 'Favoritar' }).click()
+  await expect(page.getByText('Não deu para guardar neste aparelho.')).toBeVisible()
+})
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`acessível e sem erros no tema ${tema}`, async ({ page }) => {
+    const erros: string[] = []
+    page.on('pageerror', (e) => erros.push(String(e)))
+    page.on('console', (m) => m.type() === 'error' && erros.push(m.text()))
+    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 2 }, { livro: 'PSA', c: 23, v: 2, em: 1 }] })
+    await convidar(page)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Instalar' })).toBeVisible()
+    expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([])
+    expect(erros).toEqual([])
+  })
+}

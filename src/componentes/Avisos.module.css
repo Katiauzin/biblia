@@ -1,6 +1,7 @@
 .pilha {
   position: fixed;
-  inset: auto 0 calc(var(--nav) + var(--base-segura) + 14px);
+  /* --coberto: a altura do que estiver aberto na base da tela, como os controles da voz */
+  inset: auto 0 calc(max(var(--nav) + var(--base-segura), var(--coberto, 0px)) + 14px);
   z-index: 60;
   display: grid;
   justify-items: center;

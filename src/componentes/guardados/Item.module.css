@@ -1,0 +1,88 @@
+/* a cor da marcação é o fio na beirada */
+.item {
+  position: relative;
+  padding: 12px var(--margem) 20px calc(var(--margem) - 8px);
+  border-left: 8px solid transparent;
+}
+.item + .item {
+  box-shadow: 0 -1px 0 var(--apagado);
+}
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topo h2 {
+  padding: 10px 0;
+  font: 600 18px/1.25 var(--ui);
+}
+.topo a {
+  color: inherit;
+  text-decoration: none;
+}
+/* o item inteiro leva à leitura */
+.topo a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.topo a:focus-visible {
+  outline: 0;
+}
+.topo a:focus-visible::after {
+  outline: 3px solid var(--foco);
+  outline-offset: -5px;
+}
+.cor {
+  flex: none;
+  padding: 5px 8px;
+  font: 500 14px/1 var(--ui);
+}
+.apaga {
+  position: relative;
+  margin: 0 -10px 0 auto;
+  color: var(--texto2);
+}
+.texto {
+  font: 400 var(--letra) / 1.55 var(--ler);
+}
+.texto:empty {
+  min-height: 3.1em;
+}
+.nota {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--tela);
+}
+.nota svg {
+  margin-top: 2px;
+  color: var(--texto2);
+}
+.nota > div {
+  flex: 1;
+}
+.nota p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nota button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin-bottom: -10px;
+  color: var(--link);
+  font: 600 16px/1 var(--ui);
+  text-align: left;
+}
+@media (hover: hover) {
+  .topo a:hover {
+    text-decoration: underline;
+  }
+}
+@media (min-width: 900px) {
+  .item {
+    padding: 16px 40px 24px;
+  }
+}

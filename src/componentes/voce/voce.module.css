@@ -1,0 +1,107 @@
+.bloco {
+  padding: 22px var(--margem);
+}
+.apoio {
+  margin: 4px 0 14px;
+}
+
+.lidos {
+  padding: 28px var(--margem) 22px;
+  background: var(--mate);
+  color: #fff;
+  --foco: #fff;
+  --falta: color-mix(in srgb, var(--jenipapo) 48%, var(--mate));
+}
+.lidos > p {
+  margin-top: 6px;
+  min-height: 2.7em;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.lidos a {
+  /* em linha, a folga aumenta a área de toque sem mexer no texto */
+  padding-block: 12px;
+  color: inherit;
+}
+.livros {
+  height: 64px;
+  margin-top: 14px;
+}
+.livros > * {
+  height: 100% !important;
+}
+/* 2 João é tão curto que sumiria */
+.livros i {
+  min-width: 1px;
+}
+.lidos .pontas,
+.lidos .legenda {
+  min-height: 0;
+  font-size: 16px;
+}
+.pontas {
+  display: flex;
+  justify-content: space-between;
+}
+.lidos .legenda {
+  margin-top: 10px;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 88px;
+  padding: 18px var(--margem);
+  background: var(--tela);
+  color: var(--texto);
+  text-decoration: none;
+}
+.linha:focus-visible {
+  outline-offset: -5px;
+}
+.linha b {
+  display: block;
+  font: 700 22px/1.15 var(--ui);
+}
+.linha span span {
+  display: block;
+  min-height: 22px;
+  margin-top: 4px;
+}
+@media (hover: hover) {
+  .linha:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* tela larga: o tecido dos livros ocupa a esquerda inteira, o resto corre à direita */
+@media (min-width: 900px) {
+  .voce {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: start;
+    margin-bottom: -48px;
+  }
+  .lidos {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 40px 48px;
+  }
+  .livros {
+    flex: 1;
+    margin-top: 24px;
+  }
+  .bloco,
+  .linha {
+    padding-inline: 48px;
+  }
+  .bloco {
+    padding-block: 28px;
+  }
+}

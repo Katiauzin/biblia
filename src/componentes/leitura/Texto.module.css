@@ -1,0 +1,185 @@
+.texto {
+  padding: 10px var(--margem) 12px;
+  font: 400 var(--letra) / 1.68 var(--ler);
+}
+.texto i {
+  font-style: italic;
+}
+
+.verso {
+  cursor: pointer;
+  text-wrap: wrap;
+  --largura-marca: 0%;
+  background: linear-gradient(var(--m, transparent), var(--m, transparent)) no-repeat 0 0 / var(--largura-marca) 100%;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 0.28em;
+  text-decoration-skip-ink: none;
+  transition:
+    background-size 0.24s ease-out,
+    text-decoration-color 0.12s 0.18s,
+    background-color 0.5s,
+    box-shadow 0.5s;
+}
+.marcado {
+  --largura-marca: 100%;
+  text-decoration-color: var(--f);
+}
+.verso[data-cor='amarelo'] {
+  --m: var(--m-amarelo);
+  --f: var(--f-amarelo);
+}
+.verso[data-cor='laranja'] {
+  --m: var(--m-laranja);
+  --f: var(--f-laranja);
+}
+.verso[data-cor='rosa'] {
+  --m: var(--m-rosa);
+  --f: var(--f-rosa);
+}
+.verso[data-cor='azul'] {
+  --m: var(--m-azul);
+  --f: var(--f-azul);
+}
+.verso[data-cor='verde'] {
+  --m: var(--m-verde);
+  --f: var(--f-verde);
+}
+/* o que está sendo lido em voz alta ou acabou de ser aberto por um link */
+.realce {
+  background-color: var(--tela);
+  box-shadow: 0 0 0 7px var(--tela);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.escolhido {
+  outline: 2px dashed var(--link);
+  outline-offset: 3px;
+}
+
+/* um versículo por linha */
+.linhas .verso {
+  position: relative;
+  margin: 0 0 0.55em;
+  padding-left: 1.5em;
+  background-position: 1.5em 0;
+}
+.linhas .realce {
+  box-shadow:
+    -8px 0 0 7px var(--tela),
+    8px 0 0 7px var(--tela);
+}
+.linhas .escolhido {
+  outline: 0;
+}
+.linhas .escolhido::before {
+  content: '';
+  position: absolute;
+  inset: -4px -15px;
+  border: 2px dashed var(--link);
+  pointer-events: none;
+}
+.linhas .numero {
+  position: absolute;
+  top: -0.38em;
+  left: -17px;
+  width: calc(2.1em + 17px);
+  height: calc(2.4em + 0.75em);
+  min-height: 44px;
+  padding: 0.38em 0 0 17px;
+  font-size: 0.7em;
+  line-height: 2.45;
+  display: flex;
+  align-items: flex-start;
+}
+.linhas .duplo {
+  left: -23px;
+  width: calc(2.1em + 23px);
+  padding-left: 9px;
+  letter-spacing: -0.03em;
+}
+
+/* texto corrido */
+.corrido .numero {
+  position: relative;
+  margin-right: 0.22em;
+  font-size: 0.6em;
+  line-height: 1;
+  vertical-align: 0.38em;
+}
+.corrido .numero::after {
+  content: '';
+  position: absolute;
+  inset: -14px -4px;
+}
+
+.numero {
+  color: var(--texto2);
+  font-family: var(--ui);
+  font-weight: 600;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.escolhido .numero,
+.realce .numero {
+  color: var(--texto);
+  font-weight: 800;
+}
+
+.junto {
+  white-space: nowrap;
+}
+.citacao {
+  color: var(--texto2);
+  font: 500 0.7em/1 var(--ui);
+}
+
+/* o asterisco vem do estilo para não sair no texto copiado */
+.sinal {
+  position: relative;
+  padding: 0 0.12em 0 0.08em;
+  color: var(--link);
+  font: 700 0.95em/1 var(--ui);
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sinal::before {
+  content: '*';
+}
+.sinal::after,
+.anotado::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.favorito,
+.anotado {
+  display: inline-block;
+  position: relative;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.favorito {
+  color: var(--f-rosa);
+}
+.anotado {
+  color: var(--link);
+}
+.aparte {
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: hover) {
+  .numero:hover {
+    color: var(--texto);
+  }
+}

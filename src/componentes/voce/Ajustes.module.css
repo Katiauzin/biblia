@@ -1,0 +1,69 @@
+.ajustes {
+  display: grid;
+  gap: 18px;
+}
+.ajustes label[for] {
+  font: 500 17px/1.25 var(--ui);
+}
+.regua {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.regua span {
+  font: 600 17px/1 var(--ler);
+}
+.regua span:last-child {
+  font-size: 30px;
+}
+.regua input {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--link);
+}
+.regua input:focus-visible {
+  outline-offset: -4px;
+}
+.amostra {
+  margin: 8px calc(var(--margem) * -1) 0;
+  padding: 16px var(--margem) 14px;
+  background: var(--tela);
+}
+.amostra blockquote {
+  font: 400 var(--letra) / 1.68 var(--ler);
+}
+.amostra span {
+  position: relative;
+  display: block;
+  margin-bottom: 0.45em;
+  padding-left: 1.5em;
+}
+.amostra sup {
+  position: absolute;
+  left: 0;
+  font: 600 0.7em/2.4 var(--ui);
+  color: var(--texto2);
+}
+.amostra[data-corrido='true'] span {
+  display: inline;
+  padding: 0;
+}
+.amostra[data-corrido='true'] sup {
+  position: static;
+  margin-right: 0.25em;
+  line-height: 0;
+  vertical-align: 0.4em;
+}
+.amostra figcaption {
+  margin-top: 8px;
+}
+.nota {
+  margin-top: 10px;
+}
+@media (min-width: 900px) {
+  .amostra {
+    margin-inline: 0;
+    padding-inline: 20px;
+  }
+}

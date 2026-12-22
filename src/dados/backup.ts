@@ -1,0 +1,114 @@
+import { useSyncExternalStore } from 'react'
+import { BackupInvalido, diferencas, inverter, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TABELAS, TAMANHO_MAX, type BackupLido, type Mudanca } from '@/nucleo/backup'
+import type { Guardado } from '@/nucleo/guardados'
+import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
+import { banco } from './banco'
+
+/** Tudo o que a pessoa guardou, em um retrato só. */
+export const lerGuardado = () =>
+  banco.transaction('r', banco.tables, async () => Object.fromEntries(await Promise.all(TABELAS.map(async (t) => [t, await banco.table(t).toArray()]))) as Guardado)
+
+const CHAVE_ULTIMO = 'graoagrao.ultimoBackup'
+const ouvintes = new Set<() => void>()
+function anotarUltimo(quando: number | null) {
+  try {
+    if (quando) localStorage.setItem(CHAVE_ULTIMO, String(quando))
+    else localStorage.removeItem(CHAVE_ULTIMO)
+  } catch {}
+  ouvintes.forEach((f) => f())
+}
+function lerUltimo(): number | null {
+  try {
+    return Number(localStorage.getItem(CHAVE_ULTIMO)) || null
+  } catch {
+    return null
+  }
+}
+/** Quando saiu o último backup deste aparelho. */
+export const useUltimoBackup = () =>
+  useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f)
+      return () => ouvintes.delete(f)
+    },
+    lerUltimo,
+    () => null,
+  )
+
+/**
+ * Entrega o arquivo de backup. Recebe os dados já lidos, porque o iPhone só abre o
+ * compartilhamento logo depois do toque. No computador, baixar é mais direto.
+ */
+export async function guardarArquivo(g: Guardado): Promise<'enviado' | 'baixado' | 'cancelado'> {
+  const agora = new Date()
+  const arquivo = new File([JSON.stringify(montarBackup(g, lerAjustes(), agora))], nomeDoArquivo(agora), { type: 'application/json' })
+  const dados = { files: [arquivo] }
+  if (navigator.canShare?.(dados) && matchMedia('(pointer: coarse)').matches) {
+    try {
+      await navigator.share(dados)
+      anotarUltimo(agora.getTime())
+      return 'enviado'
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelado'
+      // O Chrome do Android diz que aceita e depois recusa este tipo de arquivo. Segue para baixar.
+    }
+  }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(arquivo)
+  a.download = arquivo.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000)
+  anotarUltimo(agora.getTime())
+  return 'baixado'
+}
+
+/** Abre e confere o arquivo. Não grava nada. Falha com BackupInvalido, que traz o motivo. */
+export async function lerArquivo(f: File): Promise<BackupLido> {
+  if (f.size > TAMANHO_MAX) throw new BackupInvalido('Este arquivo é grande demais para ser um backup do Grão a Grão.')
+  const texto = await f.text().catch(() => {
+    throw new BackupInvalido('Não foi possível abrir o arquivo. Se ele estiver na nuvem, baixe para o aparelho e tente de novo.')
+  })
+  return lerBackup(texto)
+}
+
+async function gravar(mudancas: Mudanca[]) {
+  for (const t of TABELAS) {
+    const daqui = mudancas.filter((m) => m.tabela === t)
+    await banco.table(t).bulkPut(daqui.flatMap((m) => m.depois ?? []))
+    await banco.table(t).bulkDelete(daqui.filter((m) => !m.depois).map((m) => m.chave))
+  }
+}
+
+export type Desfazer = () => Promise<void>
+export const mesmosAjustes = (a: Ajustes, b: Ajustes) => JSON.stringify(a) === JSON.stringify(b)
+
+/** Troca o que está no aparelho em uma gravação só: ou entra tudo, ou nada muda. */
+async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes | null): Promise<Desfazer> {
+  const mudancas = await banco.transaction('rw', banco.tables, async () => {
+    const antes = await lerGuardado()
+    const m = diferencas(antes, calcular(antes))
+    await gravar(m)
+    return m
+  })
+  const ajustesDeAntes = lerAjustes()
+  if (ajustes) mudarAjustes(ajustes)
+  return async () => {
+    await banco.transaction('rw', banco.tables, async () => gravar(inverter(mudancas, await lerGuardado())))
+    if (ajustes && mesmosAjustes(lerAjustes(), ajustes)) mudarAjustes(ajustesDeAntes)
+  }
+}
+
+/** Os ajustes do backup só entram ao substituir, ou quando a pessoa ainda não mudou os deste aparelho. */
+export const importar = (b: BackupLido, modo: 'juntar' | 'substituir') =>
+  modo === 'substituir' ? trocar(() => b.guardado, b.ajustes) : trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null)
+
+/** Tira do aparelho tudo o que é da pessoa. O texto da Bíblia continua guardado. */
+export async function apagarTudo(): Promise<Desfazer> {
+  const ultimo = lerUltimo()
+  const desfazer = await trocar(() => NADA, PADRAO)
+  anotarUltimo(null)
+  return async () => {
+    await desfazer()
+    anotarUltimo(ultimo)
+  }
+}

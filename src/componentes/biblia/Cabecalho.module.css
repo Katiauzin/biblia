@@ -1,0 +1,22 @@
+.topo {
+  padding: 22px var(--margem) 14px;
+}
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tamanho {
+  margin-top: 4px;
+}
+.guardados {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 14px 6px 12px;
+  gap: 8px;
+  font-size: 16px;
+}
+.busca {
+  margin-top: 14px;
+}

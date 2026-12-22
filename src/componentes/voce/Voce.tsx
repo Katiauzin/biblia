@@ -1,0 +1,112 @@
+'use client'
+import { useLiveQuery } from 'dexie-react-hooks'
+import Link from 'next/link'
+import { useState } from 'react'
+import { lerGuardado } from '@/dados/backup'
+import { reabrir } from '@/dados/banco'
+import { TRADUCAO } from '@/dados/biblia'
+import type { Guardado, Leitura } from '@/nucleo/guardados'
+import { totalCapitulos } from '@/nucleo/referencia'
+import type { Versiculo } from '@/nucleo/tipos'
+import { Botao } from '../Botao'
+import { ConviteInstalar } from '../ConviteInstalar'
+import { Icone } from '../Icone'
+import { Tecido } from '../Tecido'
+import { Ajustes } from './Ajustes'
+import { ApagarTudo, Backup } from './Backup'
+import { conta, listar } from './contas'
+import { SemInternet } from './SemInternet'
+import css from './voce.module.css'
+
+const LIVROS = TRADUCAO.livros
+const CAPITULOS = LIVROS.reduce((n, l) => n + l.versiculos.length, 0)
+
+export function Voce({ amostra }: { amostra: Versiculo[] }) {
+  const [vez, setVez] = useState(0)
+  // Sem valor enquanto lê. Nulo se o aparelho não deixou ler.
+  const dados = useLiveQuery(() => lerGuardado().catch(() => null), [vez])
+  return (
+    <div className={css.voce}>
+      <Lidos leituras={dados === null ? [] : dados?.leituras} />
+      <div className={css.resto}>
+        {dados === null ? (
+          <section className={css.bloco} role="alert">
+            <h2>Não deu para ler o que está guardado</h2>
+            <p className={css.apoio}>O navegador não abriu os dados deste aparelho. Se a aba for privada, abra o app em uma aba comum.</p>
+            <Botao
+              variante="contorno"
+              onClick={() => {
+                reabrir()
+                setVez(vez + 1)
+              }}
+            >
+              Tentar de novo
+            </Botao>
+          </section>
+        ) : (
+          <Linha href="/guardados" titulo="Guardados" apoio={dados && (guardados(dados) || 'O que você marcar, favoritar ou anotar')} />
+        )}
+        <Ajustes amostra={amostra} />
+        <SemInternet />
+        <ConviteInstalar sempre />
+        <Backup dados={dados} />
+        <Linha href="/sobre" titulo="Sobre" apoio="Texto bíblico, correções, licenças e privacidade" />
+        <ApagarTudo dados={dados} />
+      </div>
+    </div>
+  )
+}
+
+const guardados = (d: Guardado) => listar([conta(d.marcacoes.length, 'marcação', 'marcações'), conta(d.favoritos.length, 'favorito', 'favoritos'), conta(d.notas.length, 'anotação', 'anotações')])
+
+function Linha({ href, titulo, apoio }: { href: string; titulo: string; apoio?: string }) {
+  return (
+    <Link href={href} className={css.linha}>
+      <span>
+        <b>{titulo}</b>
+        <span className="sub">{apoio}</span>
+      </span>
+      <Icone nome="avanca" tamanho={20} />
+    </Link>
+  )
+}
+
+/** Os livros desta edição em uma faixa só. Cada listra enche conforme os capítulos lidos. */
+function Lidos({ leituras }: { leituras?: Leitura[] }) {
+  const porLivro = new Map<string, number>()
+  leituras?.forEach(({ cap }) => {
+    const l = cap.slice(0, 3)
+    porLivro.set(l, (porLivro.get(l) ?? 0) + 1)
+  })
+  const cor = (i: number) => {
+    const { id } = LIVROS[i]
+    const lidos = porLivro.get(id)
+    if (!lidos) return 'var(--falta)'
+    const tinta = i < 39 ? 'var(--acafrao)' : 'var(--urucum)'
+    const parte = lidos / totalCapitulos(id)
+    if (parte >= 1) return tinta
+    // Um capítulo só em um livro grande seria um fio invisível. Por isso o mínimo.
+    return `linear-gradient(${i % 2 ? 'to top' : 'to bottom'}, ${tinta} ${Math.max(12, parte * 100)}%, var(--falta) 0)`
+  }
+  return (
+    <section className={css.lidos}>
+      <h1>Você</h1>
+      <p>
+        {leituras &&
+          (leituras.length ? (
+            `Você já leu ${leituras.length.toLocaleString('pt-BR')} dos ${CAPITULOS.toLocaleString('pt-BR')} capítulos, em ${conta(porLivro.size, 'livro', 'livros')}.`
+          ) : (
+            <>
+              O que você ler até o fim aparece aqui. <Link href="/biblia">Escolher um livro</Link>
+            </>
+          ))}
+      </p>
+      <div className={css.livros}>{leituras && <Tecido pesos={LIVROS.map((l) => l.letras)} cores={cor} altura={64} vao={1} tecer />}</div>
+      <p className={css.pontas} aria-hidden="true">
+        <span>Gênesis</span>
+        <span>Apocalipse</span>
+      </p>
+      <p className={css.legenda}>Cada listra é um livro, no tamanho real. A cor mostra o que você já leu.</p>
+    </section>
+  )
+}

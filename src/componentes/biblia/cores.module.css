@@ -1,0 +1,23 @@
+/* Uma tinta por grupo de livros. No escuro, as versões claras, para as faixas finas aparecerem. */
+.cores {
+  --g-pau: var(--pau);
+  --g-urucum: var(--urucum);
+  --g-acafrao: var(--acafrao);
+  --g-mate: var(--mate);
+  --g-anil: var(--anil);
+  /* texto por cima da tinta */
+  --s-pau: var(--claro);
+  --s-urucum: var(--jenipapo);
+  --s-acafrao: var(--jenipapo);
+  --s-mate: var(--claro);
+  --s-anil: var(--claro);
+}
+[data-tema='escuro'] .cores {
+  --g-pau: var(--f-rosa);
+  --g-urucum: var(--f-laranja);
+  --g-mate: var(--f-verde);
+  --g-anil: var(--f-azul);
+  --s-pau: var(--jenipapo);
+  --s-mate: var(--jenipapo);
+  --s-anil: var(--jenipapo);
+}

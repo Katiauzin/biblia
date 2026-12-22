@@ -1,0 +1,188 @@
+/* o texto herda a letra da leitura; a folha volta para a letra da interface */
+.folha {
+  font: 400 17px/1.45 var(--ui);
+}
+@media (min-width: 900px) {
+  dialog.folha {
+    left: var(--trilho);
+  }
+}
+.pilha {
+  display: grid;
+  gap: 14px;
+}
+
+.cores {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.cores button {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 58px;
+  border-bottom: 5px solid var(--f);
+  background: var(--m);
+  color: var(--texto);
+  font: 600 13px/1 var(--ui);
+  text-align: center;
+}
+.cores button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--f);
+}
+.cores [data-cor='amarelo'] {
+  --m: var(--m-amarelo);
+  --f: var(--f-amarelo);
+}
+.cores [data-cor='laranja'] {
+  --m: var(--m-laranja);
+  --f: var(--f-laranja);
+}
+.cores [data-cor='rosa'] {
+  --m: var(--m-rosa);
+  --f: var(--f-rosa);
+}
+.cores [data-cor='azul'] {
+  --m: var(--m-azul);
+  --f: var(--f-azul);
+}
+.cores [data-cor='verde'] {
+  --m: var(--m-verde);
+  --f: var(--f-verde);
+}
+.botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.botoes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  background: var(--tela);
+  font: 600 16px/1.1 var(--ui);
+}
+.botoes button[aria-pressed='true'] {
+  background: var(--botao);
+  color: var(--botao-texto);
+}
+.limpar {
+  min-height: 44px;
+  margin: 6px 0 -12px;
+  padding-block: 4px;
+  font-size: 16px;
+}
+
+.anotacao {
+  max-height: calc(88dvh - var(--teclado, 0px));
+}
+dialog.anotacao {
+  bottom: var(--teclado, 0px);
+}
+.campo {
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  padding: 14px 16px;
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--folha);
+  font: 400 18px/1.5 var(--ui);
+  resize: vertical;
+}
+.campo::placeholder {
+  color: var(--texto2);
+  opacity: 1;
+}
+.dupla {
+  display: flex;
+  gap: 8px;
+}
+.dupla > * {
+  flex: 1;
+}
+
+.tamanho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font: 500 17px/1.25 var(--ui);
+}
+.tamanho > span {
+  flex: 1;
+}
+.tamanho output {
+  width: 2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tamanho button {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 50px;
+  border-radius: var(--raio);
+  background: var(--tela);
+  font: 700 18px/1 var(--ui);
+}
+.tamanho button:last-child {
+  font-size: 27px;
+}
+.tamanho button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nota {
+  font: 400 19px/1.55 var(--ler);
+}
+.nota strong {
+  font-weight: 600;
+}
+.passos {
+  display: grid;
+  gap: 12px;
+}
+.passos strong {
+  display: block;
+  font-weight: 600;
+}
+
+/* tela deitada e baixa: tudo em uma linha, para sobrar texto */
+@media (max-height: 480px) {
+  .letra {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: center;
+    gap: 0 28px;
+  }
+  .letra > :nth-child(2) {
+    grid-area: 2 / 1;
+  }
+  .tamanho {
+    margin-bottom: 0;
+  }
+  .cores {
+    margin: 0 0 8px;
+  }
+  .cores button {
+    min-height: 44px;
+    border-bottom-width: 4px;
+  }
+  .botoes {
+    grid-template-columns: repeat(4, auto);
+  }
+  .botoes button {
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 15px;
+  }
+}

@@ -1,6 +1,8 @@
 'use client'
 import { useEffect } from 'react'
 import { vigiarAjustes } from '@/dados/ajustes'
+// O navegador oferece a instalação uma vez só: a escuta precisa existir em qualquer tela.
+import '@/dados/instalacao'
 import { appGuardado, iniciarDownload } from '@/dados/semInternet'
 import { avisar } from './Avisos'
 

@@ -1,0 +1,149 @@
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px var(--margem) 10px 12px;
+  background: var(--folha);
+}
+.topo h1 {
+  font-size: 28px;
+}
+.capa {
+  padding: 18px var(--margem) 0;
+  background: var(--acafrao);
+  color: var(--jenipapo);
+}
+.capa svg {
+  /* o grão encosta na margem: o quadro dele tem a mesma cor do fundo */
+  margin-left: -11px;
+}
+.capa h2 {
+  margin-top: 10px;
+  font: 800 34px/1.05 var(--ui);
+}
+.capa p {
+  margin: 6px 0 22px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.trama {
+  width: auto;
+  margin-inline: calc(var(--margem) * -1);
+}
+.bloco {
+  padding: 24px var(--margem);
+}
+.bloco h2 {
+  margin-bottom: 8px;
+}
+.bloco h3 {
+  margin-top: 16px;
+}
+.bloco p + p {
+  margin-top: 8px;
+}
+.fundo {
+  background: var(--tela);
+}
+/* em linha, a folga aumenta a área de toque sem mexer no texto */
+.ficha a,
+.letra a {
+  padding-block: 12px;
+}
+.ficha dt {
+  margin-top: 12px;
+  color: var(--texto2);
+  font-size: 16px;
+}
+.grupo {
+  border-top: 1px solid var(--borda);
+}
+.grupo:first-of-type {
+  margin-top: 18px;
+}
+.grupo:last-of-type {
+  border-bottom: 1px solid var(--borda);
+}
+.grupo > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  cursor: pointer;
+  list-style: none;
+}
+.grupo > summary::-webkit-details-marker {
+  display: none;
+}
+.grupo > summary h3 {
+  flex: 1;
+  margin: 0;
+}
+.grupo > summary span {
+  color: var(--texto2);
+  font-variant-numeric: tabular-nums;
+}
+.grupo > summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -5px 5px 0 2px;
+  border: solid currentColor;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg);
+}
+.grupo[open] > summary::after {
+  margin-top: 5px;
+  transform: rotate(225deg);
+}
+.correcao {
+  padding: 18px 0;
+}
+.correcao + .correcao {
+  border-top: 1px solid var(--apagado);
+}
+.correcao h4 {
+  margin: 0;
+  font: 600 18px/1.2 var(--ui);
+}
+.correcao h4 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.correcao dt {
+  margin-top: 8px;
+  color: var(--texto2);
+  font-size: 15px;
+}
+.verso {
+  font: 400 18px/1.5 var(--ler);
+}
+.letra + .letra {
+  margin-top: 14px;
+}
+.letra summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--texto2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.letra pre {
+  max-height: 320px;
+  overflow: auto;
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  background: var(--tela);
+  font: 400 14px/1.45 var(--ui);
+  white-space: pre-wrap;
+}
+.versao {
+  padding: 0 var(--margem) 28px;
+}

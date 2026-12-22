@@ -1,0 +1,310 @@
+'use client'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { BotaoIcone } from '@/componentes/Botao'
+import { EscolherPassagem, type Passagem } from '@/componentes/EscolherPassagem'
+import { Folha } from '@/componentes/Folha'
+import { Tecido } from '@/componentes/Tecido'
+import { useAjustes } from '@/dados/ajustes'
+import { doCapitulo, type DoCapitulo } from '@/dados/banco'
+import type { MotivoVoz } from '@/dados/voz'
+import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
+import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
+import type { Capitulo } from '@/nucleo/tipos'
+import { Acoes } from './Acoes'
+import { Anotacao } from './Anotacao'
+import { Cabecalho } from './Cabecalho'
+import { Fim } from './Fim'
+import folhas from './Folhas.module.css'
+import css from './Leitura.module.css'
+import { LetraETema } from './LetraETema'
+import { Nota } from './Nota'
+import { Controles, SemVoz } from './Ouvir'
+import { alturaCoberta, areaLivre, elementoDoVerso, irAoVerso, mostrarVerso, naTela } from './rolagem'
+import { noBloco, Partes, Texto } from './Texto'
+import { anotarNoHistorico, usePosicao } from './usePosicao'
+import { useVoz } from './useVoz'
+
+export interface Aberto {
+  l: string
+  c: number
+  cap: Capitulo
+  dados: DoCapitulo
+  lido: boolean
+  /** Versículo em que a tela abre, e se ele ganha um destaque breve. */
+  alvo?: number
+  destacar: boolean
+}
+
+type FolhaAberta =
+  | { tipo: 'passagem' | 'letra' }
+  | { tipo: 'nota'; v: number; parte: number }
+  | { tipo: 'anotacao'; v: number; quantos: number }
+  | { tipo: 'sem-voz'; motivo: MotivoVoz }
+
+const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
+
+/** Um capítulo aberto. Quem usa troca a `key` a cada capítulo, e tudo aqui recomeça. */
+export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar, focar }: Aberto & { focar: boolean }) {
+  const titulo = formatar({ l, c })
+  const ajustes = useAjustes()
+  const dados = useLiveQuery(() => doCapitulo(l, c).catch(() => iniciais), [l, c], iniciais)
+  const [escolha, setEscolha] = useState(NINGUEM)
+  const [folha, setFolha] = useState<FolhaAberta | null>(null)
+  const [chegou, setChegou] = useState(destacar ? (alvo ?? null) : null)
+  const raiz = useRef<HTMLDivElement>(null)
+  const texto = useRef<HTMLDivElement>(null)
+  const refTitulo = useRef<HTMLHeadingElement>(null)
+  const { vistos, topo } = usePosicao(l, c, texto)
+  const { fala, voz } = useVoz(ajustes.voz, (motivo) => setFolha({ tipo: 'sem-voz', motivo }))
+  const escolhidos = useMemo(() => cap.versos.filter((x) => escolha.vs.includes(x.v)), [cap, escolha])
+  const ouvindo = fala.estado !== 'parada'
+
+  const fecharFolha = useCallback(() => setFolha(null), [])
+  const limpar = useCallback(() => setEscolha(NINGUEM), [])
+  const abrir = (f: FolhaAberta) => {
+    limpar()
+    setFolha(f)
+  }
+
+  /* ---------- abrir no lugar certo ---------- */
+
+  const primeiro = cap.versos[0].v
+  useLayoutEffect(() => {
+    const abrirNoLugar = () => {
+      if (alvo && alvo !== primeiro) irAoVerso(alvo)
+      else scrollTo({ top: 0, behavior: 'instant' })
+    }
+    // O app sabe em que versículo a pessoa estava; o navegador só sabe em que pixel.
+    history.scrollRestoration = 'manual'
+    abrirNoLugar()
+    if (focar) refTitulo.current?.focus({ preventScroll: true })
+    let mexeu = false
+    const mexer = () => {
+      mexeu = true
+    }
+    const gestos = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
+    gestos.forEach((g) => addEventListener(g, mexer, { passive: true }))
+    if (alvo) void document.fonts?.ready.then(() => mexeu || abrirNoLugar())
+    return () => {
+      mexeu = true
+      gestos.forEach((g) => removeEventListener(g, mexer))
+      history.scrollRestoration = 'auto'
+    }
+  }, [alvo, primeiro, focar])
+
+  useEffect(() => {
+    document.title = `${titulo} | Grão a Grão`
+  }, [titulo])
+
+  useEffect(() => {
+    if (chegou === null) return
+    const t = setTimeout(() => setChegou(null), 2600)
+    return () => clearTimeout(t)
+  }, [chegou])
+
+  // Mudar a letra ou o jeito de ler não tira a pessoa do lugar.
+  const jeito = `${ajustes.letra} ${ajustes.corrido}`
+  const jeitoAntes = useRef(jeito)
+  useLayoutEffect(() => {
+    if (jeitoAntes.current === jeito) return
+    jeitoAntes.current = jeito
+    const { v, dy } = topo.current
+    const altura = elementoDoVerso(v)?.offsetHeight ?? 0
+    irAoVerso(v, false, 0, Math.max(dy, 40 - altura))
+  }, [jeito, topo])
+
+  /* ---------- mudar de capítulo ---------- */
+
+  const ir = useCallback((p: Passagem) => {
+    const url = enderecoLeitura(p)
+    setFolha(null)
+    if (url === location.pathname + location.search) {
+      if (p.v) {
+        irAoVerso(p.v, true)
+        setChegou(p.v)
+      } else scrollTo({ top: 0 })
+      return
+    }
+    anotarNoHistorico(l, c, topo.current.v)
+    history.pushState({}, '', url)
+  }, [l, c, topo])
+
+  // Junto com o desenho da tela: uma seta apertada assim que o texto aparece não se perde.
+  useLayoutEffect(() => {
+    const { antes, depois } = vizinhos(l, c)
+    const tecla = (e: KeyboardEvent) => {
+      const para = e.key === 'ArrowRight' ? depois : e.key === 'ArrowLeft' ? antes : null
+      if (!para || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      if (document.querySelector('dialog[open]') || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], [role="slider"]')) return
+      e.preventDefault()
+      ir(para)
+    }
+    addEventListener('keydown', tecla)
+    return () => removeEventListener('keydown', tecla)
+  }, [l, c, ir])
+
+  /* ---------- escolher versículos ---------- */
+
+  const letraAberta = folha?.tipo === 'letra'
+  const tocar = useCallback(
+    (v: number) => {
+      if (letraAberta) return setFolha(null)
+      setChegou(null)
+      setEscolha((e) => {
+        const vs = e.vs.includes(v) ? e.vs.filter((x) => x !== v) : [...e.vs, v]
+        return vs.length ? { vs, ancora: e.ancora ?? v } : NINGUEM
+      })
+    },
+    [letraAberta],
+  )
+  const abrirNota = useCallback((v: number, parte: number) => setFolha({ tipo: 'nota', v, parte }), [])
+  const abrirAnotacao = useCallback((v: number) => {
+    setEscolha(NINGUEM)
+    setFolha({ tipo: 'anotacao', v, quantos: 1 })
+  }, [])
+
+  // Abre espaço no fim da página e traz o último escolhido para fora de trás da folha.
+  const ultimo = escolha.vs.at(-1)
+  useEffect(() => {
+    const h = document.documentElement
+    h.style.setProperty('--coberto', `${alturaCoberta()}px`)
+    if (ultimo !== undefined) mostrarVerso(ultimo)
+    return () => void h.style.removeProperty('--coberto')
+  }, [ultimo, letraAberta, ouvindo])
+
+  /* ---------- ouvir ---------- */
+
+  const ouvir = () => {
+    const falas = cap.versos.map((x) => ({ v: x.v, texto: textoDe(x) }))
+    const desde = escolhidos[0]?.v ?? topo.current.v
+    limpar()
+    setFolha(null)
+    void voz.current?.tocar(falas, desde, ajustes.voz)
+  }
+  /** Os controles somem ao parar: o foco volta para o botão que começou a leitura. */
+  const parar = () => {
+    voz.current?.parar()
+    raiz.current?.querySelector<HTMLElement>('[data-ouvir]')?.focus({ preventScroll: true })
+  }
+  const ultimoToque = useRef(0)
+  useEffect(() => {
+    const tocou = () => {
+      ultimoToque.current = Date.now()
+    }
+    addEventListener('wheel', tocou, { passive: true })
+    addEventListener('touchmove', tocou, { passive: true })
+    return () => {
+      removeEventListener('wheel', tocou)
+      removeEventListener('touchmove', tocou)
+    }
+  }, [])
+  const lidoAntes = useRef<number | null>(null)
+  const parado = fala.estado !== 'falando' || escolha.vs.length > 0 || folha !== null
+  useEffect(() => {
+    if (fala.v === null) lidoAntes.current = null
+    if (fala.v === null || parado) return
+    const antes = lidoAntes.current
+    lidoAntes.current = fala.v
+    // Quem rolou para outro lugar não é puxado de volta. Quando a leitura reaparece na tela, volta a acompanhar.
+    const longe = antes !== null && !naTela(antes) && !naTela(fala.v)
+    if (longe || Date.now() - ultimoToque.current < 1500 || naTela(fala.v, true)) return
+    const r = elementoDoVerso(fala.v)!.getBoundingClientRect()
+    const { topo: alto, base } = areaLivre()
+    if (r.height < base - alto) return irAoVerso(fala.v, true, 0, 24)
+    // Versículo maior que a tela: acompanha por dentro dele.
+    const y = r.top + r.height * fala.ja
+    if (y < alto || y > alto + (base - alto) * 0.6) irAoVerso(fala.v, true, fala.ja, 24)
+  }, [fala, parado])
+
+  /* ---------- desenho ---------- */
+
+  const pesos = useMemo(() => pesosDoCapitulo(cap), [cap])
+  const vao = pesos.length > 100 ? 0 : pesos.length > 50 ? 1 : 2
+  const cores = (i: number) => {
+    const cor = noBloco(cap.versos[i], (v) => dados.marcas.get(v))
+    const base = cor ? `var(--f-${cor})` : i < vistos ? 'var(--texto)' : 'var(--apagado)'
+    // Capítulo muito longo não tem espaço para vãos: a trama aparece alternando o tom.
+    return vao || i % 2 ? base : `color-mix(in srgb, ${base} 72%, var(--folha))`
+  }
+  const partesDaNota = folha?.tipo === 'nota' ? (folha.v ? acharVerso(cap, folha.v)?.p : cap.titulo) : undefined
+  const nota = folha?.tipo === 'nota' ? partesDaNota?.[folha.parte] : undefined
+
+  return (
+    <div ref={raiz} className={css.leitura}>
+      <Cabecalho l={l} titulo={titulo} refTitulo={refTitulo} aoAbrirTitulo={() => abrir({ tipo: 'passagem' })} faixa={<Tecido pesos={pesos} cores={cores} altura={24} vao={vao} />}>
+        {fala.estado === 'falando' ? (
+          <BotaoIcone data-ouvir rotulo="Pausar" nome="pausa" onClick={() => voz.current?.pausar()} />
+        ) : fala.estado === 'pausada' ? (
+          <BotaoIcone data-ouvir rotulo="Continuar" nome="som" onClick={() => voz.current?.continuar()} />
+        ) : (
+          <BotaoIcone data-ouvir rotulo="Ouvir" nome="som" onClick={ouvir} />
+        )}
+        <BotaoIcone rotulo="Letra e tema" className={css.letra} aria-haspopup="dialog" onClick={() => (letraAberta ? fecharFolha() : abrir({ tipo: 'letra' }))}>
+          Aa
+        </BotaoIcone>
+      </Cabecalho>
+
+      <div className={css.coluna}>
+        {cap.titulo && (
+          <p className={css.salmo}>
+            <Partes p={cap.titulo} notas={ajustes.notas} aoAbrirNota={abrirNota} />
+          </p>
+        )}
+        <Texto
+          ref={texto}
+          versos={cap.versos}
+          dados={dados}
+          corrido={ajustes.corrido}
+          notas={ajustes.notas}
+          escolhidos={escolha.vs}
+          realce={fala.v ?? chegou}
+          aoTocar={tocar}
+          aoAbrirNota={abrirNota}
+          aoAbrirAnotacao={abrirAnotacao}
+          ancora={escolhidos.length ? escolha.ancora : null}
+          folha={
+            <Acoes
+              l={l}
+              c={c}
+              versos={escolhidos}
+              dados={dados}
+              aoFechar={limpar}
+              aoAnotar={() => {
+                setFolha({ tipo: 'anotacao', v: escolhidos[0].v, quantos: escolhidos.length })
+                limpar()
+              }}
+            />
+          }
+        />
+        <Fim l={l} c={c} jaLido={lido} doMeio={Boolean(alvo) && !ouvindo} aoIr={ir} />
+      </div>
+
+      {ouvindo && (
+        <Controles
+          fala={fala}
+          nome={fala.v ? `Versículo ${numeroDe(acharVerso(cap, fala.v)!)}` : ''}
+          ritmo={ajustes.voz}
+          aoPausar={() => voz.current?.pausar()}
+          aoContinuar={() => voz.current?.continuar()}
+          aoParar={parar}
+          aoAchar={() => fala.v && irAoVerso(fala.v, true, 0, 24)}
+        />
+      )}
+
+      {folha?.tipo === 'passagem' && (
+        <Folha titulo="Escolher capítulo" aoFechar={fecharFolha} className={folhas.folha}>
+          <EscolherPassagem inicial={{ l, c }} aoEscolher={ir} />
+        </Folha>
+      )}
+      {folha?.tipo === 'letra' && <LetraETema aoFechar={fecharFolha} />}
+      {folha?.tipo === 'nota' && nota && typeof nota === 'object' && 'n' in nota && (
+        <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha} />
+      )}
+      {folha?.tipo === 'anotacao' && (
+        <Anotacao l={l} c={c} verso={acharVerso(cap, folha.v)!} quantos={folha.quantos} atual={noBloco(acharVerso(cap, folha.v)!, (v) => dados.notas.get(v)) ?? ''} aoFechar={fecharFolha} />
+      )}
+      {folha?.tipo === 'sem-voz' && <SemVoz motivo={folha.motivo} aoTentar={ouvir} aoFechar={fecharFolha} />}
+    </div>
+  )
+}

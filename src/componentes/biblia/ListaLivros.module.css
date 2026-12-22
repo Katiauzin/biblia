@@ -1,0 +1,96 @@
+.salto {
+  position: sticky;
+  top: var(--para-em);
+  z-index: 2;
+  display: flex;
+  margin-inline: calc(var(--margem) * -1);
+  padding-inline: calc(var(--margem) - 8px);
+  background: var(--folha);
+  box-shadow: 0 1px 0 var(--apagado);
+}
+.salto button {
+  position: relative;
+  flex: 1;
+  min-height: 50px;
+  padding: 4px 8px;
+  color: var(--texto2);
+  font: 600 16px/1.15 var(--ui);
+  text-align: center;
+}
+.salto button[aria-current] {
+  color: var(--texto);
+}
+.salto button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px 0;
+  height: 4px;
+  background: var(--texto);
+}
+.salto button:focus-visible {
+  outline-offset: -4px;
+}
+
+.testamento {
+  scroll-margin-top: var(--preso);
+  padding-bottom: 36px;
+}
+.faixa {
+  margin-inline: calc(var(--margem) * -1);
+}
+.cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0 0;
+}
+.grupo h3 {
+  padding: 22px 0 4px;
+  color: var(--texto2);
+  font: 500 16px/1.2 var(--ui);
+}
+/* livro que é um grupo sozinho: o espaço separa, já que o nome não se repete */
+.grupo h3:global(.so) {
+  padding: 0;
+}
+.grupo h3:global(.so) + ul {
+  padding-top: 20px;
+}
+.grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 18px;
+}
+.livro {
+  --palha: color-mix(in srgb, var(--cor) 32%, var(--folha));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  width: calc(100% + 16px);
+  height: 100%;
+  min-height: 56px;
+  margin-inline: -8px;
+  padding: 7px 8px 9px;
+  border-radius: 10px;
+  /* o foco do teclado não para atrás das barras */
+  scroll-margin: calc(var(--preso) + 12px) 0 calc(var(--nav) + 12px);
+  font: 600 17px/1.15 var(--ui);
+  transition: transform 0.12s;
+}
+.livro:active {
+  transform: scale(0.97);
+}
+.livro[aria-current] {
+  background: var(--tela);
+  --palha: color-mix(in srgb, var(--cor) 38%, var(--tela));
+}
+.fios {
+  display: block;
+}
+@media (hover: hover) {
+  .livro:hover {
+    background: var(--tela);
+  }
+}

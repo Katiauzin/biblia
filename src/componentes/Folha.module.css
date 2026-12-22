@@ -35,6 +35,8 @@
   padding: 10px 14px 4px var(--margem);
 }
 .corpo {
+  /* prende aqui os textos só para leitor de tela */
+  position: relative;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px var(--margem) calc(24px + var(--base-segura));

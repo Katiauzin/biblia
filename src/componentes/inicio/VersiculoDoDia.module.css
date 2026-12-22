@@ -1,0 +1,103 @@
+/* A altura é a mesma para qualquer versículo: o tecido ocupa o que o texto deixa livre. Assim nada pula. */
+.dia {
+  --lado: var(--margem);
+  display: flex;
+  flex-direction: column;
+  min-height: calc(226px + max(20px, var(--letra)) * 10);
+  padding-bottom: 24px;
+  background: var(--bloco);
+  color: #fff;
+  --foco: #fff;
+}
+.fios {
+  flex: 1 0 56px;
+  position: relative;
+  overflow: hidden;
+  /* os fios do tear, à espera do texto */
+  background: repeating-linear-gradient(90deg, transparent 0 11px, rgb(255 255 255 / 0.22) 0 13px);
+}
+.fios > div {
+  position: absolute;
+  inset: 0;
+  height: auto !important;
+}
+.dia blockquote,
+.erro {
+  max-width: calc(564px + var(--lado) * 2);
+  padding: 22px var(--lado) 0;
+}
+.dia blockquote {
+  font: 400 max(27px, var(--letra)) / 1.32 var(--ler);
+  animation: surge 0.3s both;
+}
+.dia blockquote[data-tamanho='medio'] {
+  font-size: max(23px, var(--letra));
+}
+.dia blockquote[data-tamanho='longo'] {
+  font-size: max(20px, var(--letra));
+  line-height: 1.4;
+}
+.erro {
+  font: 500 20px/1.35 var(--ui);
+}
+.ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  min-height: 25px;
+  margin: 10px 0 18px;
+  padding: 0 var(--lado);
+}
+.ref b {
+  font-weight: 600;
+}
+.ref span {
+  font-size: 16px;
+  opacity: 0.85;
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  padding: 0 var(--lado);
+}
+.acoes > :first-child {
+  flex: 1;
+  padding-inline: 10px;
+}
+.acoes .redondo {
+  width: 56px;
+  height: 56px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+@media (min-width: 900px) {
+  .dia {
+    --lado: 48px;
+    position: sticky;
+    top: 0;
+    min-height: 100dvh;
+    padding-bottom: 48px;
+  }
+  .dia blockquote,
+  .erro {
+    padding-top: 36px;
+  }
+  .ref {
+    justify-content: flex-start;
+  }
+  .dia blockquote {
+    font-size: max(clamp(27px, 2.85vw, 36px), var(--letra));
+    line-height: 1.28;
+  }
+  .dia blockquote[data-tamanho='medio'] {
+    font-size: max(clamp(24px, 2.4vw, 31px), var(--letra));
+  }
+  .dia blockquote[data-tamanho='longo'] {
+    font-size: max(clamp(21px, 2vw, 26px), var(--letra));
+  }
+  .acoes > :first-child {
+    flex: 0 1 240px;
+  }
+}

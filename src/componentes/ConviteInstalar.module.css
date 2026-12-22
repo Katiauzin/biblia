@@ -1,0 +1,62 @@
+.convite {
+  padding: 22px var(--margem);
+  background: var(--acafrao);
+  color: var(--jenipapo);
+  --foco: var(--jenipapo);
+}
+.convite > p {
+  margin-top: 4px;
+  max-width: 44ch;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.acoes .escuro {
+  background: var(--jenipapo);
+  color: #fff;
+}
+.menu {
+  padding-bottom: 12px;
+}
+.passos {
+  counter-reset: passo;
+  display: grid;
+  gap: 14px;
+}
+.passos li {
+  counter-increment: passo;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.passos li::before {
+  content: counter(passo);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--acafrao);
+  color: var(--jenipapo);
+  font: 800 20px/1 var(--ui);
+}
+.passos svg {
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+.separado {
+  margin: 20px calc(var(--margem) * -1) 0;
+  padding: 18px var(--margem);
+  background: var(--tela);
+}
+.separado p {
+  margin: 4px 0 14px;
+}
+@media (min-width: 900px) {
+  .convite {
+    padding: 28px 48px;
+  }
+}

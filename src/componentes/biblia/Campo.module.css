@@ -1,0 +1,43 @@
+.campo {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding-right: 4px;
+  border-radius: var(--raio);
+  background: var(--folha);
+  box-shadow: inset 0 0 0 2px var(--borda);
+}
+.campo:focus-within {
+  box-shadow: inset 0 0 0 3px var(--foco);
+}
+.campo label {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 100%;
+  color: var(--texto2);
+}
+.campo input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: 500 18px/1.2 var(--ui);
+  text-overflow: ellipsis;
+  appearance: none;
+}
+/* o contorno já aparece em volta do campo todo */
+.campo input:focus-visible {
+  outline: 0;
+}
+.campo input::placeholder {
+  color: var(--texto2);
+  font-weight: 400;
+  opacity: 1;
+}
+.campo input::-webkit-search-cancel-button,
+.campo input::-webkit-search-decoration {
+  display: none;
+}

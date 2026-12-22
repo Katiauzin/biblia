@@ -1,0 +1,170 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import blivre from '@/conteudo/blivre.json'
+import { buscar, destacar, filtrarLivros, montarIndice, podeBuscar, termosDe } from '@/nucleo/busca'
+import { LIVROS } from '@/nucleo/livros'
+import type { Livro } from '@/nucleo/tipos'
+
+const livros = LIVROS.map((l) => JSON.parse(readFileSync(`public/biblia/blivre/${blivre.versao}/${l.id}.json`, 'utf8')) as Livro)
+const indice = livros.flatMap(montarIndice)
+
+/** Contagem feita por outro caminho: lê o JSON direto e procura as palavras no texto com acento separado. */
+const sozinho = livros.flatMap((livro) =>
+  livro.capitulos.flatMap((cap, i) =>
+    cap.versos.map((v) => ({
+      l: livro.id,
+      c: i + 1,
+      v: v.v,
+      palavras: v.p
+        .map((p) => (typeof p === 'string' ? p : 'a' in p ? p.a : ''))
+        .join('')
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLocaleLowerCase('pt-BR')
+        .split(/[^\p{L}\p{N}]+/u),
+    })),
+  ),
+)
+const contar = (inicio: string) => sozinho.filter((x) => x.palavras.some((w) => w.startsWith(inicio))).length
+
+const marcados = (texto: string, busca: string) =>
+  destacar(texto, termosDe(busca))
+    .filter((p) => p.marca)
+    .map((p) => p.t)
+
+describe('buscar na Bíblia inteira', () => {
+  it('monta o índice com todos os versículos', () => {
+    expect(indice).toHaveLength(31101)
+    expect(new Set(indice.map((e) => e.l)).size).toBe(66)
+  })
+
+  it.each(['amor', 'coração', 'pão', 'água', 'Jerusalém', 'misericordia'])('"%s" bate com a contagem independente', (palavra) => {
+    const inicio = palavra.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    const r = buscar(indice, palavra)
+    expect(r.total).toBeGreaterThan(20)
+    expect(r.total).toBe(contar(inicio))
+    expect(Object.values(r.porLivro).reduce((a, b) => a + b, 0)).toBe(r.total)
+  })
+
+  it('acento e maiúscula não mudam o resultado', () => {
+    const com = buscar(indice, 'coração')
+    for (const t of ['coracao', 'CORAÇÃO', ' Coração! ', 'corac\u0327a\u0303o']) expect(buscar(indice, t)).toEqual(com)
+  })
+
+  it('exige todas as palavras, pelo começo e em qualquer ordem', () => {
+    const r = buscar(indice, 'fé esperança', '', 9999)
+    expect(r.total).toBe(sozinho.filter((x) => x.palavras.some((w) => w.startsWith('fe')) && x.palavras.some((w) => w.startsWith('esperanca'))).length)
+    expect(buscar(indice, 'esperança fé', '', 9999)).toEqual(r)
+    // no meio da palavra não vale
+    expect(buscar(indice, 'oração', '', 9999).itens.some((x) => !/(^|[^a-zà-ú])oraç/i.test(x.texto))).toBe(false)
+  })
+
+  it('entre aspas, só a frase exata, mesmo com pontuação no meio', () => {
+    const frase = ['reino', 'de', 'deus']
+    const espera = sozinho.filter((x) => x.palavras.some((_, i) => frase.every((w, j) => x.palavras[i + j] === w))).length
+    expect(espera).toBeGreaterThan(20)
+    for (const t of ['"reino de Deus"', '“reino de Deus”', '«Reino, de deus»']) expect(buscar(indice, t).total).toBe(espera)
+    expect(buscar(indice, 'reino de Deus').total).toBeGreaterThan(espera)
+    // a última palavra da frase é inteira: "reino de deu" não acha nada
+    expect(buscar(indice, '"reino de deu"').total).toBe(0)
+    expect(buscar(indice, '"reino de deu').total).toBeGreaterThanOrEqual(espera)
+  })
+
+  it('não procura nas notas nem no título dos Salmos', () => {
+    const { versos, titulo } = livros.find((l) => l.id === 'PSA')!.capitulos[2]
+    expect(titulo).toBeDefined()
+    const achados = buscar(indice, 'Absalão', 'PSA', 999).itens
+    expect(achados.some((x) => x.c === 3)).toBe(false)
+    expect(versos.length).toBeGreaterThan(0)
+    const comNota = livros[0].capitulos.flatMap((c) => c.versos).find((v) => v.p.some((p) => typeof p === 'object' && 'n' in p))
+    expect(comNota).toBeDefined()
+    // "Lit." abre centenas de notas e nunca aparece no texto
+    expect(buscar(indice, '"lit"').total).toBe(0)
+  })
+
+  it('o bloco unido de Marcos 5:18-19 aparece uma vez', () => {
+    const bloco = indice.find((e) => e.l === 'MRK' && e.c === 5 && e.v === 18)!
+    const r = buscar(indice, `"${bloco.texto.replace(/["“”]/g, ' ')}"`)
+    expect(r.itens).toEqual([{ l: 'MRK', c: 5, v: 18, ate: 19, texto: bloco.texto }])
+  })
+
+  it('filtra por testamento e por livro, e a contagem por livro não muda', () => {
+    const tudo = buscar(indice, 'luz', '', 9999)
+    const at = buscar(indice, 'luz', 'AT', 9999)
+    const nt = buscar(indice, 'luz', 'NT', 9999)
+    const joao = buscar(indice, 'luz', 'JHN', 9999)
+    expect(at.total + nt.total).toBe(tudo.total)
+    expect(joao.total).toBe(tudo.porLivro.JHN)
+    expect(joao.itens.every((x) => x.l === 'JHN')).toBe(true)
+    expect(joao.porLivro).toEqual(tudo.porLivro)
+  })
+
+  it('entrega aos poucos, na ordem da Bíblia', () => {
+    const todos = buscar(indice, 'terra', '', 9999)
+    const trinta = buscar(indice, 'terra')
+    expect(trinta.itens).toEqual(todos.itens.slice(0, 30))
+    expect(trinta.total).toBe(todos.itens.length)
+    expect(todos.itens[0]).toMatchObject({ l: 'GEN', c: 1, v: 1 })
+  })
+
+  it('põe a palavra exata antes das que só começam igual', () => {
+    const exatos = sozinho.filter((x) => x.palavras.includes('amor')).map((x) => `${x.l}.${x.c}.${x.v}`)
+    const outros = sozinho.filter((x) => !x.palavras.includes('amor') && x.palavras.some((w) => w.startsWith('amor'))).map((x) => `${x.l}.${x.c}.${x.v}`)
+    const r = buscar(indice, 'amor', '', 9999)
+    expect(r.exatos).toBe(exatos.length)
+    expect(r.itens.map((x) => `${x.l}.${x.c}.${x.v}`)).toEqual([...exatos, ...outros])
+    // a virada de um grupo para o outro não perde nem repete ninguém
+    for (const ate of [1, exatos.length - 1, exatos.length, exatos.length + 1]) expect(buscar(indice, 'amor', '', ate).itens).toEqual(r.itens.slice(0, ate))
+  })
+
+  it.each(['', ' ', 'a', '"a"', 'e a', '<', '***', '""', '"', '.', '(', '\\', '😀'])('"%s" não busca nem quebra', (t) => {
+    expect(podeBuscar(t)).toBe(false)
+    expect(buscar(indice, t)).toEqual({ total: 0, exatos: 0, porLivro: {}, itens: [] })
+  })
+  it.each(['<b>', 'a de o', '"amor', 'amor"', 'c++ [luz]', '.*', 'de', '__proto__'])('"%s" não quebra', (t) => {
+    expect(() => buscar(indice, t).itens.map((x) => destacar(x.texto, termosDe(t)))).not.toThrow()
+  })
+})
+
+describe('destacar', () => {
+  // Frases inventadas para o teste: não são versículos.
+  it('marca a palavra certa mesmo com acento antes dela', () => {
+    expect(destacar('Às três, João não pôde: coração!', termosDe('coracao'))).toEqual([
+      { t: 'Às três, João não pôde: ', marca: false },
+      { t: 'coração', marca: true },
+      { t: '!', marca: false },
+    ])
+    expect(marcados('Pão, pães e PÃO', 'pao')).toEqual(['Pão', 'PÃO'])
+    expect(marcados('A\u0301gua pura', 'agua')).toEqual(['Água'])
+  })
+  it('marca a palavra inteira que começa pelo termo, e não o meio dela', () => {
+    expect(marcados('amoroso clamor amor', 'amor')).toEqual(['amoroso', 'amor'])
+  })
+  it('marca a frase inteira, com a pontuação de dentro', () => {
+    expect(marcados('O pão, a água; a casa e o pão', '"pão a água"')).toEqual(['pão, a água'])
+  })
+  it('uma letra solta só marca a palavra igual', () => {
+    expect(marcados('A árvore e a casa', 'a casa')).toEqual(['A', 'a', 'casa'])
+  })
+  it('devolve sempre o texto inteiro', () => {
+    const termos = termosDe('o "de deus" sen terra')
+    for (const e of indice) {
+      const p = destacar(e.texto, termos)
+      if (p.map((x) => x.t).join('') !== e.texto) throw new Error(`${e.l} ${e.c}:${e.v}`)
+    }
+  })
+})
+
+describe('achar o livro pelo nome', () => {
+  const nomes = (t: string) => filtrarLivros(t).map((l) => l.nome)
+  it('sem ligar para acento, número ou abreviação', () => {
+    expect(nomes('genesis')).toEqual(['Gênesis'])
+    expect(nomes('JOÃO')).toEqual(['João', '1 João', '2 João', '3 João'])
+    expect(nomes('1 cor')).toEqual(['1 Coríntios'])
+    expect(nomes('corintios')).toEqual(['1 Coríntios', '2 Coríntios'])
+    expect(nomes('sl')).toEqual(['Salmos'])
+    expect(nomes('cantares')).toEqual(['Cântico dos Cânticos'])
+    expect(nomes('xyz')).toEqual([])
+    expect(nomes('')).toHaveLength(66)
+  })
+})

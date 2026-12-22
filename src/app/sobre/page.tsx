@@ -1,12 +1,162 @@
+import { readFile } from 'node:fs/promises'
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { BotaoIcone } from '@/componentes/Botao'
+import { Marca } from '@/componentes/Marca'
 import { Pagina } from '@/componentes/Pagina'
+import { Tecido } from '@/componentes/Tecido'
+import { TRADUCAO } from '@/dados/biblia'
+import { ordemLivro } from '@/nucleo/livros'
+import { enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
+import type { CorrecaoPublicada } from '@/nucleo/tipos'
+import pacote from '../../../package.json'
+import css from './sobre.module.css'
 
 export const metadata: Metadata = { title: 'Sobre' }
 
-export default function Tela() {
+const { autores, correcoes, descricao, fonte, fonteAnterior, licenca, livros, nome, sigla, versao } = TRADUCAO
+const TRAMA = ['var(--pau)', 'var(--claro)', 'var(--jenipapo)', 'var(--urucum)', 'var(--mate)']
+
+const TIPOS: { tipo: CorrecaoPublicada['tipo']; titulo: string; sobre: string }[] = [
+  { tipo: 'revisao', titulo: 'Completados com a revisão anterior', sobre: 'Estavam cortados ou vazios. O versículo inteiro foi trocado pelo da revisão anterior da mesma tradução.' },
+  { tipo: 'cortado', titulo: 'Incompletos nas duas revisões', sobre: 'Ficam como estão no original. Na leitura, um aviso mostra que falta o fim.' },
+  { tipo: 'nota', titulo: 'Notas que estavam no meio do texto', sobre: 'Cada nota do tradutor saiu do versículo e foi para o lugar das notas.' },
+  { tipo: 'unido', titulo: 'Versículos juntos', sobre: 'O original traz dois versículos em um só. O texto não mudou, só o número.' },
+]
+
+const dia = (iso: string) => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
+/** A licença das letras pede que o aviso e o texto dela acompanhem o app. */
+const licencaDaLetra = (pasta: string) => readFile(`node_modules/@fontsource-variable/${pasta}/LICENSE`, 'utf8')
+
+export default async function Tela() {
+  const letras = [
+    { nome: 'Andada Pro', uso: 'na leitura', autores: 'Huerta Tipográfica', url: 'https://github.com/huertatipografica/Andada', licenca: await licencaDaLetra('andada-pro') },
+    { nome: 'Gabarito', uso: 'nos botões e títulos', autores: 'Naipe Foundry', url: 'https://github.com/naipefoundry/gabarito', licenca: await licencaDaLetra('gabarito') },
+  ]
   return (
     <Pagina>
-      <h1 style={{ padding: 24 }}>Sobre</h1>
+      <header className={css.topo}>
+        <BotaoIcone rotulo="Voltar para Você" nome="volta" href="/voce" />
+        <h1>Sobre</h1>
+      </header>
+
+      <section className={css.capa} aria-labelledby="app">
+        <Marca tamanho={56} />
+        <h2 id="app">Grão a Grão</h2>
+        <p>Um app para ler, buscar e marcar a Bíblia inteira em português, com ou sem internet.</p>
+        <Tecido pesos={livros.map((l) => l.letras)} cores={TRAMA} altura={40} className={css.trama} />
+      </section>
+
+      <section className={css.bloco} aria-labelledby="texto">
+        <h2 id="texto">Texto bíblico</h2>
+        <dl className={css.ficha}>
+          <dt>Edição</dt>
+          <dd>
+            {nome} ({sigla}), com {livros.length} livros. {descricao}.
+          </dd>
+          <dt>Autores</dt>
+          <dd>{autores}</dd>
+          <dt>Licença</dt>
+          <dd>
+            <a href={licenca.url}>{licenca.nome}</a>
+          </dd>
+          <dt>Fonte</dt>
+          <dd>
+            <a href={fonte.url}>{fonte.nome}</a>, baixada em {dia(fonte.baixadaEm)}
+          </dd>
+          <dt>Usada para completar</dt>
+          <dd>
+            <a href={fonteAnterior.url}>{fonteAnterior.nome}</a>
+          </dd>
+        </dl>
+      </section>
+
+      <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="mudou">
+        <h2 id="mudou">O que mudou no texto</h2>
+        <p>
+          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. No resto, só acertamos espaços perto de pontuação e de pronomes com hífen. Erros de digitação da fonte aparecem como estão.
+        </p>
+        {TIPOS.map(({ tipo, titulo, sobre }) => {
+          const daqui = correcoes.filter((c) => c.tipo === tipo).sort((a, b) => ordemLivro(a.ref.slice(0, 3)) - ordemLivro(b.ref.slice(0, 3)))
+          return (
+            <details key={tipo} className={css.grupo}>
+              <summary>
+                <h3>{titulo}</h3>
+                <span>{daqui.length}</span>
+              </summary>
+              <p className="sub">{sobre}</p>
+              <ul>
+                {daqui.map((c) => (
+                  <Correcao key={c.ref} c={c} />
+                ))}
+              </ul>
+            </details>
+          )
+        })}
+      </section>
+
+      <section className={css.bloco} aria-labelledby="sinais">
+        <h2 id="sinais">Sinais na leitura</h2>
+        <h3>Palavras em itálico</h3>
+        <p>Foram acrescentadas pelos tradutores para a frase ficar clara em português. Não estão no texto antigo.</p>
+        <h3>Notas do tradutor</h3>
+        <p>
+          Um sinal no meio do versículo abre a nota. Ela pode trazer outra tradução possível ou uma explicação. Algumas notas citam siglas. Os tradutores usam essas siglas para indicar edições do texto antigo.
+        </p>
+      </section>
+
+      <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="privacidade">
+        <h2 id="privacidade">Privacidade</h2>
+        <p>O app não tem login nem anúncio e não acompanha o que você faz. O que você marca, favorita e anota fica só neste aparelho e não é enviado para ninguém.</p>
+        <p>A internet serve para baixar o app e o texto da Bíblia.</p>
+      </section>
+
+      <section className={css.bloco} aria-labelledby="letras">
+        <h2 id="letras">Letras</h2>
+        {letras.map((l) => (
+          <div key={l.nome} className={css.letra}>
+            <p>
+              <a href={l.url}>{l.nome}</a>, da {l.autores}, {l.uso}. Licença SIL Open Font License 1.1.
+            </p>
+            <details>
+              <summary>Licença da {l.nome}, em inglês</summary>
+              <pre lang="en" tabIndex={0} aria-label={`Licença da ${l.nome}`}>
+                {l.licenca}
+              </pre>
+            </details>
+          </div>
+        ))}
+      </section>
+
+      <p className={`sub ${css.versao}`}>
+        Versão do app: {pacote.version}
+        <br />
+        Versão do texto: {versao}
+      </p>
     </Pagina>
+  )
+}
+
+function Correcao({ c }: { c: CorrecaoPublicada }) {
+  const ref = lerCodigo(c.ref)!
+  const igual = c.antes === c.depois
+  return (
+    <li className={css.correcao}>
+      <h4>
+        <Link href={enderecoLeitura(ref)}>{formatar(ref)}</Link>
+      </h4>
+      <dl>
+        {!igual && (
+          <>
+            <dt>Antes</dt>
+            <dd className={css.verso}>{c.antes || <i>Vazio</i>}</dd>
+          </>
+        )}
+        <dt>{igual ? 'Como aparece' : 'Depois'}</dt>
+        <dd className={css.verso}>{c.depois}</dd>
+        <dt>Motivo</dt>
+        <dd>{c.motivo}</dd>
+      </dl>
+    </li>
   )
 }
