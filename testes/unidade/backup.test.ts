@@ -99,8 +99,18 @@ describe('arquivo que não serve', () => {
 describe('item com defeito fica de fora e é contado', () => {
   const com = (dados: Record<string, unknown[]>) => ler(arquivo((b) => Object.entries(dados).forEach(([t, l]) => (b.dados as unknown as Record<string, unknown[]>)[t].push(...l))))
 
+  it('anotação de um trecho ou do capítulo inteiro passa; marcação, não', () => {
+    const r = com({
+      marcacoes: [{ ref: 'JHN.3', cor: 'azul', em: ontem }, { ref: 'JHN.3.16-18', cor: 'azul', em: ontem }],
+      notas: [{ ref: 'JHN.3', texto: 'capítulo', em: ontem }, { ref: 'JHN.3.17,16,18', texto: 'trecho', em: ontem }],
+    })
+    expect(r.guardado.marcacoes).toEqual(cheio.marcacoes)
+    expect(r.guardado.notas).toEqual([...cheio.notas, { ref: 'JHN.3', texto: 'capítulo', em: ontem }, { ref: 'JHN.3.16-18', texto: 'trecho', em: ontem }])
+    expect(r.ignorados).toBe(2)
+  })
+
   it('versículo, capítulo ou livro que não existe', () => {
-    const refs = ['JHN.3.37', 'JHN.0.1', 'JHN.3.0', 'XXX.1.1', 'jhn.3.16', 'JHN.3', '', 'JHN.3.16 ', '__proto__.1.1', 'JHN.-3.16', null, 3, {}]
+    const refs = ['JHN.3.37', 'JHN.0.1', 'JHN.3.0', 'XXX.1.1', 'jhn.3.16', 'JHN.99', '', 'JHN.3.16 ', '__proto__.1.1', 'JHN.-3.16', null, 3, {}]
     const r = com({
       marcacoes: refs.map((ref) => ({ ref, cor: 'azul', em: ontem })),
       favoritos: refs.map((ref) => ({ ref, em: ontem })),

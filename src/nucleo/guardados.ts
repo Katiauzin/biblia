@@ -14,6 +14,7 @@ export interface Favorito {
   ref: string
   em: number
 }
+/** Aqui `ref` é o código do trecho anotado, de src/nucleo/trecho.ts: JHN.3 (capítulo), JHN.3.16 ou JHN.3.16-18,20. */
 export interface Nota {
   ref: string
   texto: string
@@ -33,6 +34,17 @@ export interface Leitura {
 }
 
 export const NOTA_MAX = 5000
+
+/**
+ * Junta duas anotações do mesmo trecho, a primeira antes. Se uma já contém a outra, fica a maior.
+ * Nulo quando não cabem juntas: quem chama decide, porque nada pode ser cortado.
+ */
+export function juntarTextos(a: string, b: string): string | null {
+  if (a.includes(b)) return a
+  if (b.includes(a)) return b
+  const juntas = `${a}\n\n${b}`
+  return juntas.length > NOTA_MAX ? null : juntas
+}
 
 /** Tudo o que a pessoa guardou, em um retrato só. */
 export interface Guardado {

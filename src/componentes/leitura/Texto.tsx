@@ -160,7 +160,7 @@ export function Texto({
             notas={notas}
             cor={noBloco(x, (v) => dados.marcas.get(v))}
             favorito={Boolean(noBloco(x, (v) => dados.favoritos.has(v)))}
-            anotado={Boolean(noBloco(x, (v) => dados.notas.has(v)))}
+            anotado={dados.notas.some((n) => n.trecho.vs.at(-1)! >= x.v && n.trecho.vs.at(-1)! <= (x.ate ?? x.v))}
             escolhido={escolhidos.includes(x.v)}
             realce={realce === x.v}
             aoAbrirNota={aoAbrirNota}

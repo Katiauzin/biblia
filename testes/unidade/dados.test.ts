@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
+import { guardarRascunho, recuperarRascunho } from '@/dados/rascunho'
 
 /** Cache Storage mínimo, em memória. */
 class CacheFalso {
@@ -101,16 +102,57 @@ describe('o que a pessoa guarda', () => {
     expect((await b.doCapitulo('PSA', 3)).marcas.size).toBe(1)
     expect((await b.doCapitulo('JHN', 3)).marcas.size).toBe(1)
   })
+  const em316 = { l: 'JHN', c: 3, vs: [16] }
+  it('anota um trecho e o capítulo inteiro, cada um com a sua', async () => {
+    await b.anotar({ l: 'JHN', c: 3, vs: [18, 16, 17] }, 'trecho')
+    await b.anotar(em316, 'versículo')
+    await b.anotar({ l: 'JHN', c: 3, vs: [] }, 'capítulo')
+    await b.anotar({ l: 'JHN', c: 4, vs: [] }, 'outro capítulo')
+    await b.anotar({ l: 'JHN', c: 3, vs: [16, 17, 18] }, 'trecho, de novo')
+    const { notas } = await b.doCapitulo('JHN', 3)
+    expect(notas.map((n) => [n.ref, n.texto])).toEqual([
+      ['JHN.3', 'capítulo'],
+      ['JHN.3.16', 'versículo'],
+      ['JHN.3.16-18', 'trecho, de novo'],
+    ])
+    expect(notas[2].trecho.vs).toEqual([16, 17, 18])
+  })
+  it('anotação mudada em outra aba não se perde: as duas são juntadas', async () => {
+    const antes = (await b.anotar(em316, 'começo'))!
+    await new Promise((ok) => setTimeout(ok, 5))
+    await b.anotar(em316, 'começo, mais a outra aba', antes)
+    await new Promise((ok) => setTimeout(ok, 5))
+    const fim = await b.anotar(em316, 'começo, mais esta aba', antes)
+    expect(fim!.texto).toBe('começo, mais a outra aba\n\ncomeço, mais esta aba')
+    expect((await b.banco.notas.get('JHN.3.16'))!.texto).toBe(fim!.texto)
+    // apagar o que já mudou em outro lugar também não apaga o de lá
+    expect((await b.anotar(em316, '', antes))!.texto).toBe(fim!.texto)
+    // e quem estava vendo a versão atual apaga de verdade
+    expect((await b.anotar(em316, '', fim!))!.texto).toBe('')
+    expect(await b.banco.notas.count()).toBe(0)
+  })
+  it('o rascunho volta depois de fechar no meio, sem apagar nada', async () => {
+    const m = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) })
+    expect(await recuperarRascunho()).toBe(false)
+    guardarRascunho({ l: 'JHN', c: 3, vs: [16, 17] }, 'quase perdi', b.SEM_NOTA)
+    expect(await recuperarRascunho()).toBe(true)
+    expect((await b.banco.notas.get('JHN.3.16-17'))!.texto).toBe('quase perdi')
+    expect(await recuperarRascunho()).toBe(false)
+    localStorage.setItem('graoagrao.rascunho', '{"ref":"XXX.1","texto":"x"}')
+    expect(await recuperarRascunho()).toBe(false)
+    expect(localStorage.getItem('graoagrao.rascunho')).toBeNull()
+  })
   it('favorita e anota; anotação vazia apaga', async () => {
     await b.favoritar([r(16)], true)
-    await b.anotar(r(16), '  para lembrar  ')
-    expect((await b.doCapitulo('JHN', 3)).notas.get(16)).toBe('para lembrar')
-    await b.anotar(r(16), '   ')
+    await b.anotar(em316, '  para lembrar  ')
+    expect((await b.doCapitulo('JHN', 3)).notas.map((n) => n.texto)).toEqual(['para lembrar'])
+    await b.anotar(em316, '   ')
     await b.favoritar([r(16)], false)
     expect(await b.doCapitulo('JHN', 3)).toEqual(b.VAZIO)
   })
   it('apaga e desfaz, com a data de antes', async () => {
-    await b.anotar(r(16), 'uma ideia')
+    await b.anotar(em316, 'uma ideia')
     const antes = await b.banco.notas.get('JHN.3.16')
     const desfazer = await b.apagar('notas', 'JHN.3.16')
     expect(await b.banco.notas.count()).toBe(0)

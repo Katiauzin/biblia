@@ -3,12 +3,16 @@ import { useEffect } from 'react'
 import { vigiarAjustes } from '@/dados/ajustes'
 // O navegador oferece a instalação uma vez só: a escuta precisa existir em qualquer tela.
 import '@/dados/instalacao'
+import { recuperarRascunho } from '@/dados/rascunho'
 import { appGuardado, iniciarDownload } from '@/dados/semInternet'
 import { avisar } from './Avisos'
 
 /** Cuida do que roda por trás: ajustes, app sem internet, livros e versão nova. Não desenha nada. */
 export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
+
+  // A anotação que estava sendo escrita quando a página fechou de repente.
+  useEffect(() => void recuperarRascunho().then((havia) => havia && avisar('A anotação que você estava escrevendo foi guardada.')), [])
 
   useEffect(() => {
     let vivo = true

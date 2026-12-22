@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react'
 import { ordemLivro } from '@/nucleo/livros'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
-import { NOTA_MAX, type Cor, type Favorito, type Leitura, type Marcacao, type Nota, type Posicao } from '@/nucleo/guardados'
+import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
+import { juntarTextos, NOTA_MAX, type Cor, type Favorito, type Leitura, type Marcacao, type Nota, type Posicao } from '@/nucleo/guardados'
 
 export * from '@/nucleo/guardados'
 
@@ -80,12 +81,32 @@ export const favoritar = (refs: Ref[], sim: boolean) =>
     return sim ? banco.favoritos.bulkPut(ids.map((ref) => ({ ref, em }))) : banco.favoritos.bulkDelete(ids)
   })
 
-/** Guarda a anotação. Texto vazio apaga. */
-export const anotar = (ref: Ref, texto: string) =>
-  gravar(() => {
-    const t = texto.trim().slice(0, NOTA_MAX)
-    return t ? banco.notas.put({ ref: codigo(ref), texto: t, em: Date.now() }) : banco.notas.delete(codigo(ref))
-  })
+export type NotaAtual = Pick<Nota, 'texto' | 'em'>
+export const SEM_NOTA: NotaAtual = { texto: '', em: 0 }
+
+/**
+ * Guarda a anotação de um trecho e devolve como ela ficou. Texto vazio apaga. Nulo se não deu para guardar.
+ * `base` é a anotação que a pessoa estava vendo: se ela mudou em outra aba nesse meio-tempo, as duas são juntadas.
+ */
+export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): Promise<NotaAtual | null> {
+  const ref = codigoTrecho(trecho)
+  let ficou = SEM_NOTA
+  const deu = await gravar(() =>
+    banco.transaction('rw', banco.notas, async () => {
+      const la = await banco.notas.get(ref)
+      let novo = texto.trim().slice(0, NOTA_MAX)
+      if (base && la && la.em !== base.em && la.texto !== base.texto) {
+        const juntas = juntarTextos(la.texto, novo)
+        if (juntas === null) throw new Error('As duas anotações não cabem juntas')
+        novo = juntas
+      }
+      if (!novo) return banco.notas.delete(ref)
+      ficou = { texto: novo, em: Date.now() }
+      return banco.notas.put({ ref, ...ficou })
+    }),
+  )
+  return deu ? ficou : null
+}
 
 export const guardarPosicao = (l: string, c: number, v: number) => gravar(() => banco.posicoes.put({ livro: l, c, v, em: Date.now() }))
 
@@ -107,23 +128,33 @@ export async function apagar(tabela: Tabela, ref: string): Promise<(() => Promis
 export interface DoCapitulo {
   marcas: Map<number, Cor>
   favoritos: Set<number>
-  notas: Map<number, string>
+  /** Na ordem do capítulo: a do capítulo inteiro vem primeiro. */
+  notas: NotaDoCapitulo[]
 }
-export const VAZIO: DoCapitulo = { marcas: new Map(), favoritos: new Set(), notas: new Map() }
+export interface NotaDoCapitulo extends Nota {
+  trecho: Trecho
+}
+export const VAZIO: DoCapitulo = { marcas: new Map(), favoritos: new Set(), notas: [] }
 
 /** Tudo o que a pessoa guardou em um capítulo. */
 export async function doCapitulo(l: string, c: number): Promise<DoCapitulo> {
   const p = `${l}.${c}.`
   const v = (ref: string) => Number(ref.slice(p.length))
-  const [m, f, n] = await Promise.all([
+  const [m, f, n, doTodo] = await Promise.all([
     banco.marcacoes.where('ref').startsWith(p).toArray(),
     banco.favoritos.where('ref').startsWith(p).toArray(),
     banco.notas.where('ref').startsWith(p).toArray(),
+    banco.notas.get(`${l}.${c}`),
   ])
   return {
     marcas: new Map(m.map((x) => [v(x.ref), x.cor])),
     favoritos: new Set(f.map((x) => v(x.ref))),
-    notas: new Map(n.map((x) => [v(x.ref), x.texto])),
+    notas: [...(doTodo ? [doTodo] : []), ...n]
+      .flatMap((x) => {
+        const trecho = lerTrecho(x.ref)
+        return trecho ? [{ ...x, trecho }] : []
+      })
+      .sort((a, b) => compararTrechos(a.trecho, b.trecho)),
   }
 }
 

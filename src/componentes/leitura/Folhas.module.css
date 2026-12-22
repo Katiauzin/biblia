@@ -186,3 +186,12 @@ dialog.anotacao {
     font-size: 15px;
   }
 }
+/* o trecho em que a pessoa está anotando, em duas linhas */
+.citado {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--texto2);
+  font: 400 17px/1.45 var(--ler);
+}

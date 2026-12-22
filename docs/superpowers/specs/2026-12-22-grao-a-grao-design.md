@@ -124,3 +124,17 @@ O texto vira tecido: cada passagem gera uma faixa de listras com a largura real 
 5. Demais jogos, modo grupo e compartilhamento.
 
 Ao fim de cada etapa: testes, app aberto em tamanho de celular, correções e uma lista do que testar.
+
+## Anotações (pedido do usuário em 22/12/2026)
+
+Pedido: "conseguir fazer anotações, dentro da área Bíblia, naquela parte, e ter algo com todas elas". Já havia anotação em um versículo e uma lista em Guardados. O que muda:
+
+- **Anotar qualquer parte:** um versículo, vários (seguidos ou não) ou o capítulo inteiro. A anotação fica no trecho escolhido, e não só no primeiro versículo.
+- **Na leitura:** o sinal aparece no fim do trecho anotado. No fim do capítulo há a seção "Suas anotações", com todas as daquele capítulo e o botão "Anotar este capítulo".
+- **Todas juntas:** a lista Anotações, em Guardados, passa a ser um caderno. O texto da pessoa vem primeiro e o trecho bíblico depois, curto. Tem busca nas anotações, data, ordem por mais recentes ou pela Bíblia (com o nome do livro separando) e os botões Editar, Compartilhar e Apagar.
+- **Nova anotação:** botão no caderno que deixa escolher o trecho e escrever ali mesmo.
+- **Caminho curto:** a tela Bíblia mostra os botões Anotações e Guardados, com as quantidades.
+
+Dados: a chave da anotação é o código do trecho, em `src/nucleo/trecho.ts`: `JHN.3` (capítulo), `JHN.3.16` ou `JHN.3.16-18,20`. As anotações antigas, de um versículo, continuam valendo sem conversão. Cada trecho tem uma anotação. O backup continua no formato 1 e aceita os trechos.
+
+Fica de fora: anotação solta, sem trecho bíblico, e texto com formatação.

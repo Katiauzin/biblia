@@ -2,48 +2,74 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { avisar } from '@/componentes/Avisos'
 import { Botao } from '@/componentes/Botao'
 import { Folha } from '@/componentes/Folha'
-import { anotar, NOTA_MAX } from '@/dados/banco'
+import { anotar, NOTA_MAX, SEM_NOTA, type NotaAtual } from '@/dados/banco'
 import { copiar } from '@/dados/compartilhar'
-import { referenciaDe } from '@/nucleo/citacao'
-import type { Versiculo } from '@/nucleo/tipos'
+import { guardarRascunho, largarRascunho } from '@/dados/rascunho'
+import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
 import css from './Folhas.module.css'
 
-/** Fechar guarda, de qualquer jeito que a pessoa feche. Quem se arrepende usa "Desfazer". */
-export function Anotacao({ l, c, verso, quantos, atual, aoFechar }: { l: string; c: number; verso: Versiculo; quantos: number; atual: string; aoFechar: () => void }) {
-  const [inicial] = useState(atual)
-  const [texto, setTexto] = useState(inicial)
+const ESPERA = 500
+
+/**
+ * Escrever ou mudar a anotação de um trecho. Guarda sozinha enquanto a pessoa escreve, e fechar também guarda,
+ * de qualquer jeito que feche. Só apaga quando a pessoa fecha com o campo vazio ou toca em Apagar. "Desfazer" volta atrás.
+ * `citacao` é o texto bíblico do trecho, mostrado em poucas linhas para a pessoa ver em que está anotando.
+ */
+export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho; atual?: NotaAtual; citacao?: string; aoFechar: () => void }) {
+  const [inicial] = useState(atual ?? SEM_NOTA)
+  const [texto, setTexto] = useState(inicial.texto)
   const [falhou, setFalhou] = useState(false)
   const [copiou, setCopiou] = useState<boolean>()
   const campo = useRef<HTMLTextAreaElement>(null)
   /** O que está escrito e o que já foi guardado. */
-  const agora = useRef({ texto: inicial, guardado: inicial })
-  const nome = referenciaDe(l, c, [verso])
-  const { v } = verso
+  const agora = useRef({ texto: inicial.texto, guardado: inicial })
+  const fila = useRef<Promise<boolean>>(Promise.resolve(true))
+  const [alvo] = useState(trecho)
+  const nome = nomeTrecho(alvo)
 
-  const guardar = useCallback(async () => {
-    const a = agora.current
-    const novo = a.texto.trim()
-    if (novo === a.guardado) return true
-    const ok = await anotar({ l, c, v }, novo)
-    if (ok) a.guardado = novo
-    return ok
-  }, [l, c, v])
+  /** Uma gravação de cada vez, na ordem em que foram pedidas. */
+  const guardar = useCallback(
+    (podeApagar: boolean) =>
+      (fila.current = fila.current.then(async () => {
+        const a = agora.current
+        const novo = a.texto.trim()
+        if (novo === a.guardado.texto || (!novo && !podeApagar)) return true
+        const fim = await anotar(alvo, novo, a.guardado)
+        if (!fim) return false
+        a.guardado = fim
+        // Outra aba mudou a mesma anotação: as duas foram juntadas, e o campo mostra o resultado.
+        if (fim.texto !== novo && a.texto.trim() === novo) {
+          a.texto = fim.texto
+          setTexto(fim.texto)
+        }
+        if (a.texto.trim() === a.guardado.texto) largarRascunho()
+        return true
+      })),
+    [alvo],
+  )
+
+  useEffect(() => {
+    if (texto.trim() === agora.current.guardado.texto) return
+    const t = setTimeout(() => void guardar(false), ESPERA)
+    return () => clearTimeout(t)
+  }, [texto, guardar])
 
   useEffect(() => {
     // Trocar de app, voltar no navegador ou fechar a aba também guarda.
-    const saiu = () => document.visibilityState === 'hidden' && void guardar()
+    const saiu = () => document.visibilityState === 'hidden' && void guardar(false)
+    const fechou = () => void guardar(false)
     document.addEventListener('visibilitychange', saiu)
-    addEventListener('pagehide', guardar)
+    addEventListener('pagehide', fechou)
     return () => {
       document.removeEventListener('visibilitychange', saiu)
-      removeEventListener('pagehide', guardar)
-      void guardar()
+      removeEventListener('pagehide', fechou)
+      void guardar(false)
     }
   }, [guardar])
 
   useEffect(() => {
     // Só abre o teclado do celular para quem vai escrever.
-    const quadro = inicial ? 0 : requestAnimationFrame(() => campo.current?.focus({ preventScroll: true }))
+    const quadro = inicial.texto ? 0 : requestAnimationFrame(() => campo.current?.focus({ preventScroll: true }))
     // O teclado do celular cobre a base da tela: a folha sobe junto com ele.
     const tela = visualViewport
     const subir = () => campo.current?.closest('dialog')?.style.setProperty('--teclado', `${Math.max(0, Math.round(innerHeight - tela!.height - tela!.offsetTop))}px`)
@@ -55,21 +81,23 @@ export function Anotacao({ l, c, verso, quantos, atual, aoFechar }: { l: string;
   }, [inicial])
 
   const fechar = async () => {
-    if (!(await guardar())) return setFalhou(true)
+    if (!(await guardar(true))) return setFalhou(true)
+    largarRascunho()
     aoFechar()
     const { guardado } = agora.current
-    if (guardado === inicial) return
-    avisar(guardado ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void anotar({ l, c, v }, inicial) })
+    if (guardado.texto === inicial.texto) return
+    avisar(guardado.texto ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void anotar(alvo, inicial.texto, guardado) })
   }
   const mudar = (t: string) => {
     agora.current.texto = t
     setTexto(t)
+    guardarRascunho(alvo, t, agora.current.guardado)
   }
 
   return (
     <Folha titulo={`Anotação em ${nome}`} aoFechar={fechar} className={`${css.folha} ${css.anotacao}`}>
       <div className={css.pilha}>
-        {quantos > 1 && <p className="sub">Você escolheu {quantos} versículos. A anotação fica no primeiro, {nome}.</p>}
+        {citacao && <p className={css.citado}>{citacao}</p>}
         <textarea
           ref={campo}
           className={css.campo}
@@ -95,7 +123,7 @@ export function Anotacao({ l, c, verso, quantos, atual, aoFechar }: { l: string;
           </>
         ) : (
           <div className={css.dupla}>
-            {inicial && (
+            {inicial.texto && (
               <Botao
                 variante="suave"
                 onClick={() => {

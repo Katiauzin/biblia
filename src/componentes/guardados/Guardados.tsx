@@ -6,6 +6,8 @@ import { useMemo, useReducer, useState } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
 import { CORES, NOME_COR, reabrir, ultimaPosicao } from '@/dados/banco'
 import { enderecoLeitura } from '@/nucleo/referencia'
+import { textoDe } from '@/nucleo/texto'
+import { trechoDe } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
 import { Anotacao } from '../leitura/Anotacao'
 import { Tecido } from '../Tecido'
@@ -148,9 +150,8 @@ function Itens({ todos, recorte }: { todos: Guardado[]; recorte: Recorte }) {
           <Item key={i.ref} item={i} lista={lista} verso={versoDe(i)} falhou={falhas.has(i.onde.l)} aoEditar={setEditando} />
         ))}
       </ul>
-      {/* `v` é o da anotação: em um bloco como Marcos 5:18-19, ela pode estar no segundo versículo. */}
       {editando && bloco && (
-        <Anotacao l={editando.onde.l} c={editando.onde.c} verso={{ ...bloco, v: editando.onde.v }} quantos={1} atual={editando.nota ?? ''} aoFechar={() => setEditando(undefined)} />
+        <Anotacao trecho={trechoDe(editando.onde.l, editando.onde.c, [bloco])} atual={{ texto: editando.nota ?? '', em: 0 }} citacao={textoDe(bloco)} aoFechar={() => setEditando(undefined)} />
       )}
     </>
   )

@@ -1,6 +1,7 @@
 import { limparAjustes, type Ajustes } from './ajustes'
-import { CORES, NOTA_MAX, type Cor, type Guardado, type Nota } from './guardados'
+import { CORES, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Nota } from './guardados'
 import { codigo, lerCodigo } from './referencia'
+import { codigoTrecho, lerTrecho } from './trecho'
 
 /** As regras do backup. Aqui nada lê nem grava: quem mexe no aparelho é src/dados/backup.ts. */
 
@@ -115,7 +116,8 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
       return ref ? { ref } : null
     }),
     notas: ler('notas', (r) => {
-      const ref = versiculo(r.ref)
+      const trecho = typeof r.ref === 'string' ? lerTrecho(r.ref) : null
+      const ref = trecho && codigoTrecho(trecho)
       const nota = typeof r.texto === 'string' ? r.texto.trim() : ''
       return ref && nota && nota.length <= NOTA_MAX ? { ref, texto: nota } : null
     }),
@@ -159,8 +161,8 @@ export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCoube
     notas: unir((x) => x.ref, a.notas, b.notas, (x, y) => {
       if (x.texto.includes(y.texto)) return x
       // A mais antiga vem primeiro. Assim dois aparelhos que trocam backups chegam ao mesmo texto.
-      const texto = y.texto.includes(x.texto) ? y.texto : (y.em < x.em ? [y, x] : [x, y]).map((n) => n.texto).join('\n\n')
-      if (texto.length > NOTA_MAX) {
+      const texto = y.em < x.em ? juntarTextos(y.texto, x.texto) : juntarTextos(x.texto, y.texto)
+      if (texto === null) {
         naoCouberam.push(y)
         return x
       }

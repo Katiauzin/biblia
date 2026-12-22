@@ -11,6 +11,7 @@ import type { MotivoVoz } from '@/dados/voz'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
+import { codigoTrecho, ondeTermina, trechoDe, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
 import { Acoes } from './Acoes'
 import { Anotacao } from './Anotacao'
 import { Cabecalho } from './Cabecalho'
@@ -39,7 +40,7 @@ export interface Aberto {
 type FolhaAberta =
   | { tipo: 'passagem' | 'letra' }
   | { tipo: 'nota'; v: number; parte: number }
-  | { tipo: 'anotacao'; v: number; quantos: number }
+  | { tipo: 'anotacao'; trecho: Trecho }
   | { tipo: 'sem-voz'; motivo: MotivoVoz }
 
 const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
@@ -161,8 +162,10 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   const abrirNota = useCallback((v: number, parte: number) => setFolha({ tipo: 'nota', v, parte }), [])
   const abrirAnotacao = useCallback((v: number) => {
     setEscolha(NINGUEM)
-    setFolha({ tipo: 'anotacao', v, quantos: 1 })
-  }, [])
+    const x = acharVerso(cap, v)
+    const n = x && dados.notas.find((n) => ondeTermina(cap, n.trecho) === x.v)
+    if (n) setFolha({ tipo: 'anotacao', trecho: n.trecho })
+  }, [cap, dados.notas])
 
   // Abre espaço no fim da página e traz o último escolhido para fora de trás da folha.
   const ultimo = escolha.vs.at(-1)
@@ -271,7 +274,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
               dados={dados}
               aoFechar={limpar}
               aoAnotar={() => {
-                setFolha({ tipo: 'anotacao', v: escolhidos[0].v, quantos: escolhidos.length })
+                setFolha({ tipo: 'anotacao', trecho: trechoDe(l, c, escolhidos) })
                 limpar()
               }}
             />
@@ -302,7 +305,12 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
         <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha} />
       )}
       {folha?.tipo === 'anotacao' && (
-        <Anotacao l={l} c={c} verso={acharVerso(cap, folha.v)!} quantos={folha.quantos} atual={noBloco(acharVerso(cap, folha.v)!, (v) => dados.notas.get(v)) ?? ''} aoFechar={fecharFolha} />
+        <Anotacao
+          trecho={folha.trecho}
+          atual={dados.notas.find((n) => n.ref === codigoTrecho(folha.trecho))}
+          citacao={versosDoTrecho(cap, folha.trecho).map(textoDe).join(' ')}
+          aoFechar={fecharFolha}
+        />
       )}
       {folha?.tipo === 'sem-voz' && <SemVoz motivo={folha.motivo} aoTentar={ouvir} aoFechar={fecharFolha} />}
     </div>
