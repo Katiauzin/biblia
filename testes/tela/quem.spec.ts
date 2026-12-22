@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Personagem } from '../../src/nucleo/jogos'
 import { infoLivro } from '../../src/nucleo/livros'
+import { palavrasInteiras, teclaNaChegada } from './palavras'
 
 const TODOS = JSON.parse(readFileSync('conteudo/jogos/personagens.json', 'utf8')) as Personagem[]
 const VALE = [10, 8, 6, 4, 2]
@@ -203,6 +204,51 @@ test('quem sai do resultado encontra outra partida ao voltar', async ({ page }) 
   await expect(mais(page)).toBeVisible()
   expect(quem).not.toContain((await daVez(page)).q.nome)
   expect(await noBanco(page, 'partidas')).toHaveLength(1)
+})
+
+test('quem sai do resultado pelo gesto de voltar também encontra outra partida', async ({ page }) => {
+  await page.goto('/jogar')
+  await page.getByRole('link', { name: 'Quem sou eu?' }).click()
+  for (let i = 0; i < 3; i++) {
+    await descobrir(page)
+    await seguir(page, i < 2 ? 'Próximo personagem' : 'Ver resultado')
+  }
+  await expect(page.getByRole('heading', { level: 1, name: 'Você descobriu os três' })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/jogar$/)
+  await page.getByRole('link', { name: 'Quem sou eu?' }).click()
+  await expect(mais(page)).toBeVisible()
+  await expect(page.getByRole('img', { name: '0 de 3 respondidas' })).toBeVisible()
+  expect(await noBanco(page, 'partidas')).toHaveLength(1)
+})
+
+test('a tecla vale desde o instante em que os nomes aparecem', async ({ page }) => {
+  await teclaNaChegada(page, 'Quem é?', '3')
+  await page.goto('/quem-sou-eu')
+  await expect(page.getByRole('group', { name: 'Quem é?' }).getByRole('button', { name: 'Não foi esse' }).or(resposta(page))).toHaveCount(1)
+})
+
+test('com a letra a 200%, nenhuma palavra quebra no meio', async ({ page }) => {
+  await page.setViewportSize({ width: 195, height: 422 })
+  await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+  // O nome mais comprido e o jogo que o tem entre os outros.
+  const maior = (q: Personagem) => Math.max(...[q.nome, ...q.outros].flatMap((n) => n.split(/[ -]/)).map((n) => n.length))
+  const tres = [...TODOS].sort((a, b) => maior(b) - maior(a)).slice(0, 2)
+  const nomeMaior = [...TODOS].sort((a, b) => Math.max(...b.nome.split(' ').map((n) => n.length)) - Math.max(...a.nome.split(' ').map((n) => n.length))).find((q) => !tres.includes(q))!
+  await page.addInitScript(
+    (l) => sessionStorage.getItem('graoagrao.quem') || sessionStorage.setItem('graoagrao.quem', JSON.stringify({ inicio: Date.now(), atual: 0, rodadas: l.map((q) => ({ id: q.id, nomes: [q.nome, ...q.outros], abertas: 1, fora: [], fim: false, achou: false })) })),
+    [nomeMaior, ...tres],
+  )
+  await abrir(page)
+  for (let i = 0; i < 3; i++) {
+    await palavrasInteiras(page)
+    await nome(page, [nomeMaior, ...tres][i].outros[0]).click()
+    await palavrasInteiras(page)
+    await descobrir(page)
+    await palavrasInteiras(page)
+    await seguir(page, i < 2 ? 'Próximo personagem' : 'Ver resultado')
+  }
+  await palavrasInteiras(page)
 })
 
 test('dois toques rápidos contam um só', async ({ page }) => {

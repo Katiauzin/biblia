@@ -49,7 +49,7 @@ const noLugar = (ordem: readonly number[]) => ordem.filter((e, i) => e === i).le
 
 export function LinhaDoTempo() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.linha', () => null, confere)
-  const h1 = useTitulo()
+  const h1 = useTitulo(p?.resultado)
   useUmToqueSo()
 
   function comecar(id: string) {

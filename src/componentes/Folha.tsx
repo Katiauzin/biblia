@@ -46,6 +46,23 @@ export function Folha({
     }
   }, [modal])
 
+  // O teclado do celular cobre a base da tela: a folha sobe junto com ele.
+  useEffect(() => {
+    const tela = visualViewport
+    if (!tela) return
+    const subir = () => {
+      // O iPhone, além de abrir o teclado, pode deslizar a tela para mostrar o campo. Já o zoom com dois dedos também encolhe a parte à vista, e ele não é teclado.
+      const coberto = innerHeight - tela.height * tela.scale - (tela.scale === 1 ? tela.offsetTop : 0)
+      ref.current?.style.setProperty('--teclado', `${Math.max(0, Math.round(coberto))}px`)
+    }
+    tela.addEventListener('resize', subir)
+    tela.addEventListener('scroll', subir)
+    return () => {
+      tela.removeEventListener('resize', subir)
+      tela.removeEventListener('scroll', subir)
+    }
+  }, [])
+
   return (
     <dialog
       ref={ref}

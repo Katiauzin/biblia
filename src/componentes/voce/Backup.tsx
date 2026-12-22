@@ -26,6 +26,7 @@ const resumir = (d: Guardado) =>
     conta(d.partidas.length, 'partida', 'partidas'),
     conta(d.dias.length, 'dia com leitura ou jogo', 'dias com leitura ou jogo'),
     conta(d.planos.length, 'plano de leitura', 'planos de leitura'),
+    conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
   ])
 
 const comDesfazer = (texto: string, desfazer: Desfazer) =>
@@ -125,6 +126,7 @@ const LINHAS_DOS_JOGOS: [Tabela, string][] = [
   ['partidas', 'Partidas'],
   ['dias', 'Dias com leitura ou jogo'],
   ['planos', 'Planos de leitura'],
+  ['lidosNoPlano', 'Leituras nos planos'],
 ]
 
 /** Mostra o que há no backup. Só grava quando a pessoa confirma. */
@@ -151,11 +153,19 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
   if (trocar)
     return (
       <Confirmar key="trocar" titulo="Substituir tudo?" acao="Substituir tudo" dados={dados} falhou={falhou} aoConfirmar={() => trazer('substituir')} aoFechar={() => setTrocar(false)}>
+        {resumir(dados) && (
+          <p>
+            Sai deste aparelho: <b>{resumir(dados)}</b>.
+          </p>
+        )}
         <p>
-          Sai deste aparelho: <b>{resumir(dados)}</b>.
-        </p>
-        <p>
-          Entra só o que está no backup: <b>{resumir(lido.guardado)}</b>. Os ajustes também passam a ser os do backup.
+          Entra só o que está no backup
+          {resumir(lido.guardado) && (
+            <>
+              : <b>{resumir(lido.guardado)}</b>
+            </>
+          )}
+          . Os ajustes também passam a ser os do backup.
         </p>
       </Confirmar>
     )

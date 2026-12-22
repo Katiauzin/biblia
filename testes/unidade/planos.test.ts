@@ -79,11 +79,20 @@ describe('a leitura de hoje', () => {
   it('manter a data: reparte o que falta entre os dias que restam, sem mudar durante o dia', () => {
     const l = lidos({ 0: [1, 2] })
     expect(minutosMantendo(p, novo, l, D + 3)).toBe(20)
-    const a = manterData(p, novo)
+    const a = { ...manterData(p, novo), em: meio(D + 3) }
     expect(leituraDeHoje(p, a, l, D + 3)).toMatchObject({ faltam: ['GEN.3', 'GEN.4', 'GEN.5', 'GEN.6'], minutos: 20, parados: 0, fim: D + 4 })
     expect(leituraDeHoje(p, a, lidos({ 0: [1, 2], 3: [3, 4] }), D + 3)).toMatchObject({ trechos: ['GEN.3', 'GEN.4', 'GEN.5', 'GEN.6'], faltam: ['GEN.5', 'GEN.6'], feito: false })
     expect(leituraDeHoje(p, a, lidos({ 0: [1, 2], 3: [3, 4, 5, 6] }), D + 3)).toMatchObject({ feito: true })
     expect(leituraDeHoje(p, a, lidos({ 0: [1, 2], 3: [3, 4, 5, 6] }), D + 4)).toMatchObject({ faltam: ['GEN.7', 'GEN.8', 'GEN.9', 'GEN.10'], dia: 5 })
+  })
+  it('manteve a data e parou de novo: a tela sabe, até a pessoa ler ou escolher outra vez', () => {
+    const l = lidos({ 0: [1, 2] })
+    const a = { ...manterData(p, novo), em: meio(D + 1) }
+    expect(leituraDeHoje(p, a, l, D + 1).parados).toBe(0)
+    expect(leituraDeHoje(p, a, l, D + 2).parados).toBe(0)
+    expect(leituraDeHoje(p, a, l, D + 4)).toMatchObject({ parados: 2, minutos: 40, fim: D + 4 })
+    expect(leituraDeHoje(p, a, lidos({ 0: [1, 2], 3: [3] }), D + 4).parados).toBe(0)
+    expect(leituraDeHoje(p, { ...a, em: meio(D + 4) }, l, D + 4).parados).toBe(0)
   })
   it('data final que já passou: volta ao ritmo da pessoa, e não oferece manter', () => {
     const l = lidos({ 0: [1, 2] })
@@ -97,6 +106,11 @@ describe('a leitura de hoje', () => {
     expect(leituraDeHoje(p, a, l, D + 3)).toMatchObject({ dia: 4, faltam: ['GEN.7', 'GEN.8'], parados: 0, lidos: 2, fim: D + 4 })
     // ler depois conta normalmente
     expect(leituraDeHoje(p, a, lidos({ 0: [1, 2], 3: [3] }), D + 3)).toMatchObject({ lidos: 3 })
+  })
+  it('seguir a de hoje depois de ler hoje um pedaço do dia em que parou: a leitura de hoje ainda é a do calendário', () => {
+    const l = lidos({ 0: [1, 2], 3: [3] })
+    const a = seguirDeHoje(p, novo, l, D + 3)
+    expect(leituraDeHoje(p, a, new Map([...l].map(([t, em]) => [t, a.depois.includes(t) ? 0 : em])), D + 3)).toMatchObject({ dia: 4, feito: false, faltam: ['GEN.7', 'GEN.8'], lidos: 3 })
   })
   it('terminou tudo', () => {
     const l = lidos({ 0: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })

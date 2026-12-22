@@ -18,7 +18,8 @@ const FEITO: Record<Como, string> = {
  * As opções continuam aqui até a pessoa sair da tela, para ela comparar e trocar de ideia.
  */
 export function Seguir({ a, hoje }: { a: Andamento; hoje: number }) {
-  const [escolha, setEscolha] = useState<{ como: Como; base: PlanoAtivo; desfazer: Desfazer } | null>(null)
+  /** Já aparece escolhida na hora do toque. `gesto` termina quando o aparelho guardou. */
+  const [escolha, setEscolha] = useState<{ como: Como; base: PlanoAtivo; gesto: Promise<Desfazer | null> } | null>(null)
   if (!escolha && !hojeNoPlano(a, hoje).parados) return null
 
   const { plano, lidos } = a
@@ -39,17 +40,19 @@ export function Seguir({ a, hoje }: { a: Andamento; hoje: number }) {
   ]
 
   async function escolher(como: Como) {
-    if (escolha?.como === 'novo') await escolha.desfazer()
-    const desfazer = como === 'novo' ? await comecar(plano.id) : await seguir(plano.id, como, base)
-    if (!desfazer) return void avisar('Não deu para guardar neste aparelho.')
-    const voltar = async () => {
-      const deu = await desfazer()
-      if (deu) setEscolha(null)
-      else avisar('Não deu para desfazer.')
-      return deu
+    const antes = escolha
+    const gesto = (async () => {
+      // Começar de novo tira o que foi lido: antes de outra escolha, isso volta.
+      if (antes?.como === 'novo') await (await antes.gesto)?.()
+      return como === 'novo' ? comecar(plano.id) : seguir(plano.id, como, base)
+    })()
+    setEscolha({ como, base, gesto })
+    const desfazer = await gesto
+    if (!desfazer) {
+      setEscolha((e) => (e?.gesto === gesto ? antes : e))
+      return void avisar('Não deu para guardar neste aparelho.')
     }
-    setEscolha({ como, base, desfazer: voltar })
-    avisar(FEITO[como], { rotulo: 'Desfazer', fazer: () => void voltar() })
+    avisar(FEITO[como], { rotulo: 'Desfazer', fazer: () => void desfazer().then((deu) => (deu ? setEscolha(null) : avisar('Não deu para desfazer.'))) })
   }
 
   return (

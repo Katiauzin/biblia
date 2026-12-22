@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import temas from '../../conteudo/jogos/temas.json'
 import { acharPalavra, casasEntre, pontosDaCaca, prender } from '@/nucleo/caca'
-import type { Grade } from '@/nucleo/jogos'
+import { contar, montarGrade, naGrade, type Grade } from '@/nucleo/jogos'
 
 /** Meio da casa, na medida da grade: a casa 34 fica na linha 3, coluna 4. */
 const meio = (k: number): [number, number] => [Math.floor(k / 10) + 0.5, (k % 10) + 0.5]
@@ -51,4 +52,16 @@ describe('palavra marcada', () => {
 it('3 pontos por palavra, 1 quando usou a dica dela', () => {
   expect(pontosDaCaca(['a', 'b', 'c'], ['b', 'z'])).toBe(7)
   expect(pontosDaCaca([], ['b'])).toBe(0)
+})
+
+it('em todos os temas do app, as 8 palavras cabem e cada uma aparece uma vez só', () => {
+  for (const t of temas)
+    for (let semente = 1; semente <= 10; semente++) {
+      const g = montarGrade(t, 8, semente * 7919)
+      expect(new Set(g.palavras.map((p) => p.texto)).size).toBe(8)
+      for (const p of g.palavras) {
+        expect(contar(g, naGrade(p.texto)), `${t.id} ${semente} ${p.texto}`).toBe(1)
+        expect(p.casas.map((k) => g.letras[k]).join('')).toBe(naGrade(p.texto))
+      }
+    }
 })

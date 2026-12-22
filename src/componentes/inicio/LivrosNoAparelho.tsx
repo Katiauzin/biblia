@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { iniciarDownload, tudoPronto, useSemInternet, type SemInternet } from '@/dados/semInternet'
+import { iniciarDownload, recadoDaTroca, tudoPronto, useSemInternet, type SemInternet } from '@/dados/semInternet'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Tecido } from '../Tecido'
@@ -49,9 +49,10 @@ export function LivrosNoAparelho() {
 
   const o = situacao(s)
   if (!o) return null
+  const troca = recadoDaTroca(s)
   return (
     <section className={css.livros} aria-label="Uso sem internet">
-      <p className="sub">{o.texto}</p>
+      <p className="sub">{troca ?? o.texto}</p>
       <Tecido pesos={[s.livros, s.total - s.livros]} cores={['var(--texto2)', 'var(--apagado)']} altura={6} />
       {o.botao && (
         <Botao variante="contorno" onClick={() => void iniciarDownload(true)}>

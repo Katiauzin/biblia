@@ -15,7 +15,7 @@ import { Retorno, useEnderecoDoTrecho } from '../jogo/Retorno'
 import { Opcoes } from './Opcoes'
 import { abrirDica, confere, descobriu, novaPartida, pontosDe, porId, responder, SEGUIDOS, totais, valor, type Partida, type Rodada } from './partida'
 import css from './quem.module.css'
-import { aoDeixar, mostrarRetorno, useTeclas, useUmToque } from './toques'
+import { mostrarRetorno, useAoDeixar, useTeclas, useUmToque } from './toques'
 
 /** O fundo de cada tira, da primeira dica à que decide. */
 const TIRAS = ['acafrao', 'claro', 'jenipapo', 'urucum', 'algodao']
@@ -40,8 +40,8 @@ export function Quem() {
     )
   if (p.atual === SEGUIDOS)
     return (
-      <div {...umToque} onClick={aoDeixar(esquecer)}>
-        <Fim p={p} deNovo={() => mudar(null)} />
+      <div {...umToque}>
+        <Fim p={p} deNovo={() => mudar(null)} esquecer={esquecer} />
       </div>
     )
   return (
@@ -179,7 +179,8 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
 
 const TITULOS = ['Três histórias para conhecer', 'Você descobriu 1 de 3', 'Você descobriu 2 de 3', 'Você descobriu os três']
 
-function Fim({ p, deNovo }: { p: Partida; deNovo: () => void }) {
+function Fim({ p, deNovo, esquecer }: { p: Partida; deNovo: () => void; esquecer: () => void }) {
+  useAoDeixar(esquecer)
   const { pontos, certas } = totais(p.rodadas)
   return (
     <Campo cor="jenipapo">

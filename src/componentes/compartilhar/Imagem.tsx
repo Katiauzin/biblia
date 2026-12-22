@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { enviarTexto } from '@/dados/compartilhar'
+import { ehApple } from '@/dados/instalacao'
 import { compor, FORMATOS, FUNDOS, limparEscolha, nomeDoArquivo, pesosDoTecido, type Escolha as Escolhida, type Fundo } from '@/nucleo/imagem'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
@@ -35,6 +36,8 @@ export function Imagem({ texto, referencia, citacao, aoVoltar }: { texto: string
   const [letras, setLetras] = useState<Letras>()
   const [pronta, setPronta] = useState<{ chave: string; arquivo: File | null }>()
   const [comArquivo] = useState(enviaArquivo)
+  /** No iPhone, baixar põe a imagem em Arquivos, longe das fotos. O compartilhamento dele já tem "Salvar Imagem". */
+  const [baixa, setBaixa] = useState(() => !comArquivo || !ehApple())
   const tela = useRef<HTMLCanvasElement>(null)
   const ocupado = useRef(false)
 
@@ -109,24 +112,38 @@ export function Imagem({ texto, referencia, citacao, aoVoltar }: { texto: string
   const umaVez = (f: () => Promise<string>) => async () => {
     if (ocupado.current) return
     ocupado.current = true
+    // O iPhone às vezes não avisa que o compartilhamento fechou. Sem este limite, nenhum botão responderia mais.
+    const limite = setTimeout(() => (ocupado.current = false), 1500)
     const recado = await f()
+    clearTimeout(limite)
     ocupado.current = false
     if (recado) avisar(recado)
   }
-  const semImagem = () => (arquivo === null ? 'Este aparelho não conseguiu criar a imagem. Envie só o texto.' : 'A imagem está quase pronta. Toque de novo.')
+  /** O arquivo pode demorar um segundo. Quem toca antes não perde o toque: a imagem sai na hora, ainda dentro dele. */
+  const pegarArquivo = () => {
+    if (arquivo || !letras || !composicao) return arquivo
+    const e = Object.assign(document.createElement('canvas'), { width: formato.w, height: formato.h })
+    pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, letras, 1)
+    const dados = atob(e.toDataURL('image/png').split(',')[1])
+    return dados ? new File([Uint8Array.from(dados, (c) => c.charCodeAt(0))], nomeDoArquivo(referencia), { type: 'image/png' }) : null
+  }
+  const semImagem = (arquivo: File | null | undefined) => (arquivo === null ? 'Este aparelho não conseguiu criar a imagem. Envie só o texto.' : 'A imagem está quase pronta. Toque de novo.')
 
   const compartilhar = umaVez(async () => {
-    if (!arquivo) return semImagem()
+    const arquivo = pegarArquivo()
+    if (!arquivo) return semImagem(arquivo)
     try {
       await navigator.share({ files: [arquivo] })
-      return 'Imagem compartilhada.'
+      return baixa ? 'Imagem compartilhada.' : 'Pronto.'
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return ''
+      setBaixa(true)
       return 'Não deu para compartilhar. Tente de novo ou baixe a imagem.'
     }
   })
   const baixar = umaVez(async () => {
-    if (!arquivo) return semImagem()
+    const arquivo = pegarArquivo()
+    if (!arquivo) return semImagem(arquivo)
     const a = document.createElement('a')
     a.href = URL.createObjectURL(arquivo)
     a.download = arquivo.name
@@ -177,7 +194,7 @@ export function Imagem({ texto, referencia, citacao, aoVoltar }: { texto: string
               Compartilhar imagem
             </Botao>
           )}
-          {composicao !== null && (
+          {composicao !== null && baixa && (
             <Botao variante={comArquivo ? 'contorno' : 'ler'} icone={comArquivo ? undefined : 'baixa'} onClick={baixar}>
               Baixar imagem
             </Botao>
@@ -185,6 +202,7 @@ export function Imagem({ texto, referencia, citacao, aoVoltar }: { texto: string
           <Botao variante="contorno" onClick={enviar}>
             Enviar só o texto
           </Botao>
+          {composicao !== null && !baixa && <p>Para guardar em Fotos, use Compartilhar imagem.</p>}
         </div>
       </div>
     </>

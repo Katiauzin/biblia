@@ -7,6 +7,7 @@ import { Folha } from '@/componentes/Folha'
 import { Tecido } from '@/componentes/Tecido'
 import { useAjustes } from '@/dados/ajustes'
 import { doCapitulo, type DoCapitulo } from '@/dados/banco'
+import { umAdiante } from '@/dados/caminho'
 import type { MotivoVoz } from '@/dados/voz'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
@@ -131,7 +132,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
       return
     }
     anotarNoHistorico(l, c, topo.current.v)
-    history.pushState({}, '', url)
+    history.pushState({ antes: umAdiante() }, '', url)
   }, [l, c, topo, de])
 
   // Junto com o desenho da tela: uma seta apertada assim que o texto aparece não se perde.

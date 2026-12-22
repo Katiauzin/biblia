@@ -21,6 +21,7 @@
 }
 .acoes {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 12px;
 }
@@ -33,7 +34,16 @@
     font-size: 17px;
   }
 }
-@media (max-height: 480px) {
+/* letra muito ampliada: preso, o painel taparia o jogo */
+@media (max-height: 480px) and (max-width: 479px) {
+  .painel {
+    position: static;
+  }
+  :root:has(.painel) {
+    --coberto: 0px;
+  }
+}
+@media (max-height: 480px) and (min-width: 480px) {
   .painel {
     padding-block: 10px calc(10px + var(--base-segura));
   }

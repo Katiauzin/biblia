@@ -73,14 +73,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
   useEffect(() => {
     // Só abre o teclado do celular para quem vai escrever.
     const quadro = inicial.texto ? 0 : requestAnimationFrame(() => campo.current?.focus({ preventScroll: true }))
-    // O teclado do celular cobre a base da tela: a folha sobe junto com ele.
-    const tela = visualViewport
-    const subir = () => campo.current?.closest('dialog')?.style.setProperty('--teclado', `${Math.max(0, Math.round(innerHeight - tela!.height - tela!.offsetTop))}px`)
-    tela?.addEventListener('resize', subir)
-    return () => {
-      cancelAnimationFrame(quadro)
-      tela?.removeEventListener('resize', subir)
-    }
+    return () => cancelAnimationFrame(quadro)
   }, [inicial])
 
   const fechar = async (peloTeclado = false) => {
@@ -101,7 +94,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
   }
 
   return (
-    <Folha titulo={`Anotação em ${nome}`} aoFechar={() => void fechar()} className={`${css.folha} ${css.anotacao}`}>
+    <Folha titulo={`Anotação em ${nome}`} aoFechar={() => void fechar()} className={css.folha}>
       <div className={css.pilha}>
         {citacao && <p className={css.citado}>{citacao}</p>}
         <textarea

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 
 const ESPERA = 350
 
@@ -17,9 +17,9 @@ export function useUmToque() {
   }
 }
 
-/** Os números escolhem, na ordem da tela, e Enter segue. */
+/** Os números escolhem, na ordem da tela, e Enter segue. Liga antes de a tela aparecer: a tecla vale desde o primeiro instante. */
 export function useTeclas(aoEscolher: (n: number) => void, aoSeguir?: () => void) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const tecla = (e: globalThis.KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (/^[1-9]$/.test(e.key)) aoEscolher(Number(e.key) - 1)
@@ -30,10 +30,14 @@ export function useTeclas(aoEscolher: (n: number) => void, aoSeguir?: () => void
   })
 }
 
-/** No resultado, quem sai para outro lugar que não a leitura encontra uma partida nova quando voltar ao jogo. */
-export const aoDeixar = (esquecer: () => void) => (e: MouseEvent) => {
-  const a = (e.target as Element).closest('a')
-  if (a && a.pathname !== '/ler') esquecer()
+/** No resultado, quem sai para outro lugar que não a leitura encontra uma partida nova quando voltar ao jogo. Vale para o botão, o menu e o gesto de voltar. */
+export function useAoDeixar(esquecer: () => void) {
+  useEffect(() => {
+    const aqui = location.pathname
+    return () => {
+      if (location.pathname !== aqui && location.pathname !== '/ler') esquecer()
+    }
+  }, [esquecer])
 }
 
 /** Chame depois que o retorno aparece, já com o foco. Em tela baixa ele não fica preso embaixo: é preciso rolar para a ação de seguir aparecer. */

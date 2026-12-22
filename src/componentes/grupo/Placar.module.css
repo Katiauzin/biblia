@@ -9,10 +9,23 @@
   font-size: 18px;
   line-height: 1.3;
 }
+/* Com muitas equipes em tela pequena, o placar rola por baixo e o botão continua à vista. */
 .acao {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: grid;
   gap: 10px;
   padding: 18px var(--margem) calc(var(--margem) + var(--base-segura));
+  background: var(--b);
+}
+.acao > * {
+  text-wrap: balance;
+}
+@media (max-width: 259px) {
+  .acao {
+    position: static;
+  }
 }
 @media (max-height: 640px) {
   .texto h1 {
@@ -26,13 +39,19 @@
     padding-block: 12px calc(16px + var(--base-segura));
   }
 }
-/* Deitado, o botão sobe para o lado do título, e o alto que sobra fica para as colunas. */
-@media (max-height: 480px) and (min-width: 700px) {
+/* Deitado, o botão do placar sobe para o lado do título, e o alto que sobra fica para as colunas. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .acao {
+    grid-template-columns: 1fr 1fr;
+  }
+  .comLado {
+    padding-right: calc(40% + 2 * var(--margem));
+  }
   .aoLado {
     position: absolute;
-    top: 54px;
-    right: 0;
-    width: 330px;
-    padding-top: 0;
+    inset: 54px 0 auto auto;
+    grid-template-columns: 1fr;
+    width: calc(40% + var(--margem));
+    padding-block: 0;
   }
 }

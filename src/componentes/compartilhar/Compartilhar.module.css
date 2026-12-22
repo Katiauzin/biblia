@@ -1,7 +1,11 @@
 /* O aviso aparece sobre a imagem, e não sobre os botões que a pessoa acabou de tocar. */
 :root:has(.tudo) {
-  --coberto: 356px;
+  --dica: 0px;
+  --coberto: calc(356px + var(--dica) + var(--base-segura));
   scroll-padding-bottom: 12px;
+}
+:root:has(.acoes p) {
+  --dica: 31px;
 }
 .topo {
   display: flex;
@@ -10,7 +14,7 @@
   padding: 10px var(--margem) 10px 12px;
 }
 .topo h1 {
-  font: 700 28px/1.1 var(--ui);
+  font: 700 min(28px, 9.4vw)/1.1 var(--ui);
 }
 .espera {
   padding: 18px var(--margem);
@@ -23,7 +27,7 @@
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  height: clamp(300px, calc(100dvh - 422px), 560px);
+  height: clamp(300px, calc(100dvh - 422px - var(--dica) - var(--topo-seguro) - var(--base-segura)), 560px);
   padding: 4px var(--margem);
 }
 .tela {
@@ -130,8 +134,29 @@ input:focus-visible + .miniatura::after {
   padding-inline: 10px;
   text-wrap: balance;
 }
-.acoes > :is(:first-child, :nth-child(2):last-child) {
+/* com número ímpar de botões, o primeiro ocupa a linha toda; com dois, cada um tem a sua */
+.acoes > :is(button:first-child, button:nth-child(2):not(:has(~ button)), p) {
   grid-column: 1 / -1;
+}
+.acoes p {
+  color: var(--texto2);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Com a letra do navegador a 200%, cada botão fica em uma linha, e os fundos em duas. */
+@media (max-width: 259px) {
+  .fundos {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .acoes {
+    grid-template-columns: 1fr;
+  }
+  .acoes svg {
+    display: none;
+  }
 }
 
 /* deitado ou em tela larga: as escolhas de um lado, a imagem do outro */

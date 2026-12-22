@@ -9,6 +9,7 @@ import PARES from '../../../conteudo/jogos/pares.json'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
+import { useTitulo, useUmToqueSo } from '../ordem/gestos'
 import { ListaDeTrechos } from './ListaDeTrechos'
 import css from './Memoria.module.css'
 import { Mesa } from './Mesa'
@@ -30,6 +31,8 @@ export const parDe = (id: string) => TODOS.find((p) => p.id === id)!
 export function Memoria() {
   // Nulo enquanto as cartas ainda não foram distribuídas.
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.memoria', () => null, confere)
+  const h1 = useTitulo(p?.fim)
+  useUmToqueSo()
 
   useEffect(() => {
     if (p !== null) return
@@ -46,7 +49,7 @@ export function Memoria() {
 
   if (p?.fim)
     return (
-      // Quem sai do resultado para outra tela do app começa outra partida quando volta. Quem vai ler encontra o resultado aqui.
+      // Quem termina e sai para outra tela do app começa outra partida quando volta. Quem vai ler encontra o resultado aqui.
       <div className={css.fim} onClickCapture={(e) => (e.target as Element).closest('a:not([href^="/ler"])') && esquecer()}>
         <Campo cor="jenipapo">
           <Resultado titulo={`Você achou os ${QUANTOS} pares`} pesos={p.cartas.flatMap((c) => c.texto.split(' ').map((w) => w.length))} novo={{ nome: 'Jogar de novo', aoTocar: () => mudar(null) }} guardou={p.guardou}>
@@ -59,7 +62,7 @@ export function Memoria() {
       </div>
     )
   return p ? (
-    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={() => mudar({ ...p, fim: true })} />
+    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={() => mudar({ ...p, fim: true })} sair={esquecer} h1={h1} />
   ) : (
     <Campo cor="jenipapo">
       <Barra titulo="Memória" />

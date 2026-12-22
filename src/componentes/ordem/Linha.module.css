@@ -226,6 +226,27 @@ a.peca:active {
     padding-left: 12px;
   }
 }
+/* letra muito ampliada: os botões ficam embaixo do texto */
+@media (max-width: 259px) {
+  .fio {
+    --margem: 12px;
+  }
+  .peca {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 8px 10px;
+    font-size: 16px;
+  }
+  .peca > span:first-child {
+    flex-basis: 100%;
+  }
+  a.peca {
+    flex-wrap: nowrap;
+  }
+  .setas {
+    flex-direction: row;
+  }
+}
 @media (max-height: 700px) {
   .titulo {
     padding-bottom: 14px;

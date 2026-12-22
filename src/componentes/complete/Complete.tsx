@@ -13,7 +13,7 @@ import { Resultado } from '../jogo/Resultado'
 import { Retorno } from '../jogo/Retorno'
 import { useTextos } from '../jogo/useTextos'
 import { Opcoes, type Opcao } from '../quem/Opcoes'
-import { aoDeixar, mostrarRetorno, useTeclas, useUmToque } from '../quem/toques'
+import { mostrarRetorno, useAoDeixar, useTeclas, useUmToque } from '../quem/toques'
 import css from './complete.module.css'
 import { acertou, confere, novaPartida, porId, tamanhoDaLetra, totais, VERSICULOS, type Partida } from './partida'
 
@@ -33,8 +33,8 @@ export function Complete() {
 
   if (p?.atual === VERSICULOS && (textos || erro))
     return (
-      <div {...umToque} onClick={aoDeixar(esquecer)}>
-        <Fim p={p} textos={textos} deNovo={() => mudar(null)} />
+      <div {...umToque}>
+        <Fim p={p} textos={textos} deNovo={() => mudar(null)} esquecer={esquecer} />
       </div>
     )
   const texto = p && textos?.get(porId(p.itens[p.atual]?.id)?.ref)
@@ -197,7 +197,8 @@ function SemTexto({ tentar }: { tentar: () => void }) {
   )
 }
 
-function Fim({ p, textos, deNovo }: { p: Partida; textos?: ReadonlyMap<string, string>; deNovo: () => void }) {
+function Fim({ p, textos, deNovo, esquecer }: { p: Partida; textos?: ReadonlyMap<string, string>; deNovo: () => void; esquecer: () => void }) {
+  useAoDeixar(esquecer)
   const { pontos, certas, total } = totais(p.itens)
   const refs = p.itens.map((i) => porId(i.id).ref)
   return (

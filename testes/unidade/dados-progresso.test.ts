@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PLANOS from '@/conteudo/planos.json'
+import { apagarTudo, importar } from '@/dados/backup'
 import { banco } from '@/dados/banco'
-import { ganhas, feitosDe, lerFeitos, medalhasNovas, planosLidos, pontosDe, proximas, semana, type Base } from '@/dados/progresso'
+import { ganhas, feitosDe, guardarMedalhas, lerFeitos, medalhasGuardadas, medalhasNovas, planosLidos, pontosDe, proximas, semana, type Base } from '@/dados/progresso'
+import { lerBackup, montarBackup, NADA } from '@/nucleo/backup'
+import { PADRAO } from '@/nucleo/ajustes'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Partida, Resposta } from '@/nucleo/guardados'
 import { MEDALHAS, type Feitos } from '@/nucleo/progresso'
@@ -66,6 +69,7 @@ describe('medalha nova', () => {
   beforeEach(() => {
     guardado = new Map()
     vi.stubGlobal('localStorage', { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => void guardado.set(k, v), removeItem: (k: string) => void guardado.delete(k) })
+    vi.stubGlobal('document', { documentElement: { dataset: {}, style: { setProperty() {} } }, querySelector: () => null })
   })
   // Cada teste usa medalhas diferentes, porque o módulo lembra as desta visita.
   it('é contada uma vez só, mesmo depois de abrir de novo', () => {
@@ -99,6 +103,26 @@ describe('medalha nova', () => {
       },
     })
     expect(medalhasNovas({ ...nada, jogos: 8 })).toEqual([])
+  })
+  it('vai no backup e volta dele, sem aviso de medalha nova e sem ids inventados', async () => {
+    const levar = (medalhas: string[], g = { ...NADA, dias: [{ dia: hoje, em: TERCA.getTime() }] }) => lerBackup(JSON.stringify(montarBackup(g, PADRAO, TERCA, medalhas)), TERCA.getTime())
+    expect(levar(['desafios', 'inventada', 'poucas-dicas']).medalhas).toEqual(['desafios', 'poucas-dicas'])
+    expect(levar([]).medalhas).toBeUndefined()
+    guardarMedalhas(['tear'])
+    const desfazer = await importar(levar(['desafios']), 'juntar')
+    expect(medalhasGuardadas()).toEqual(['tear', 'desafios'])
+    expect(medalhasNovas({ ...nada, dias: 1 })).toEqual([])
+    await desfazer()
+    expect(medalhasGuardadas()).toEqual(['tear'])
+    await importar(levar(['desafios']), 'substituir')
+    expect(medalhasGuardadas()).toEqual(['desafios'])
+  })
+  it('apagar tudo e desfazer devolve até a de anotações que a pessoa já apagou', async () => {
+    guardarMedalhas(['anotacoes'])
+    const desfazer = await apagarTudo()
+    expect(medalhasGuardadas()).toEqual([])
+    await desfazer()
+    expect(medalhasGuardadas()).toEqual(['anotacoes'])
   })
   it('todas têm id sem vírgula, que é o que separa a lista guardada', () => expect(MEDALHAS.filter((m) => m.id.includes(','))).toEqual([]))
 })

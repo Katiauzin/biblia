@@ -39,22 +39,32 @@ export function Planos() {
     ;(document.getElementById('plano') ?? document.querySelector('h1'))?.focus({ preventScroll: true })
   }, [qual])
 
-  async function trocar(fazer: () => Promise<Desfazer | null>, feito: string) {
-    if (trocando.current) return
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const travar = () => {
+    clearTimeout(espera.current)
     trocando.current = true
+  }
+  const soltar = () => (espera.current = setTimeout(() => (trocando.current = false), 500))
+  async function trocar(fazer: () => Promise<Desfazer | null>, feito: string) {
+    travar()
     const desfazer = await fazer()
     if (desfazer) comDesfazer(feito, desfazer)
     else avisar('Este aparelho não deixou guardar o plano. Se a aba for privada, abra o app em uma aba comum.')
-    setTimeout(() => (trocando.current = false), 500)
+    soltar()
   }
   const aoComecar = (id: IdPlano) => {
+    if (trocando.current) return
     usarPlano(id)
     void trocar(() => comecar(id), 'Plano começado')
   }
-  const aoParar = (id: IdPlano, feito: string) => void trocar(() => parar(id), feito)
+  const aoEncerrar = (id: IdPlano) => {
+    if (!trocando.current) void trocar(() => parar(id), 'Plano encerrado')
+  }
+  // A pessoa acabou de confirmar em uma folha: este toque nunca é o segundo de dois.
+  const aoParar = (id: IdPlano) => void trocar(() => parar(id), 'Plano parado')
   const aoAbrir = (id: IdPlano) => {
-    trocando.current = true
-    setTimeout(() => (trocando.current = false), 500)
+    travar()
+    soltar()
     usarPlano(id)
     redesenhar()
   }
@@ -69,7 +79,7 @@ export function Planos() {
       {!meus || hoje === null ? (
         <div className={css.espera} />
       ) : atual ? (
-        <EmAndamento key={atual.plano.id} a={atual} meus={meus} hoje={hoje} aoComecar={aoComecar} aoParar={aoParar} aoAbrir={aoAbrir} />
+        <EmAndamento key={atual.plano.id} a={atual} meus={meus} hoje={hoje} aoComecar={aoComecar} aoEncerrar={aoEncerrar} aoParar={aoParar} aoAbrir={aoAbrir} />
       ) : (
         <ul className={css.ofertas}>
           {PLANOS_DE_LEITURA.map((p) => (
@@ -103,6 +113,7 @@ function EmAndamento({
   meus,
   hoje,
   aoComecar,
+  aoEncerrar,
   aoParar,
   aoAbrir,
 }: {
@@ -110,7 +121,8 @@ function EmAndamento({
   meus: MeusPlanos
   hoje: number
   aoComecar: (id: IdPlano) => void
-  aoParar: (id: IdPlano, feito: string) => void
+  aoEncerrar: (id: IdPlano) => void
+  aoParar: (id: IdPlano) => void
   aoAbrir: (id: IdPlano) => void
 }) {
   const [parando, setParando] = useState(false)
@@ -141,7 +153,7 @@ function EmAndamento({
     <>
       <section className={css.cartao} style={tinta(id)} aria-labelledby="plano">
         {h.terminou ? (
-          <Chegou a={a} faltam={faltaDepois} aoComecar={() => aoComecar(id)} aoEncerrar={() => aoParar(id, 'Plano encerrado')} />
+          <Chegou a={a} faltam={faltaDepois} aoComecar={() => aoComecar(id)} aoEncerrar={() => aoEncerrar(id)} />
         ) : (
           <>
             <div>
@@ -224,13 +236,13 @@ function EmAndamento({
 
       {parando && (
         <Folha titulo="Parar este plano?" aoFechar={() => setParando(false)}>
-          <p>{nome} sai desta tela. Se você começar de novo, ele volta ao dia 1. O que você já leu continua marcado na Bíblia.</p>
+          <p>{nome} sai desta tela. Se você começar de novo, ele volta ao dia 1. O que você leu na Bíblia continua marcado lá.</p>
           <div className={css.botoes}>
             <Botao
               cheio
               onClick={() => {
                 setParando(false)
-                aoParar(id, 'Plano parado')
+                aoParar(id)
               }}
             >
               Parar o plano

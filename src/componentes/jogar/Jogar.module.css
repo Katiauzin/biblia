@@ -1,5 +1,5 @@
 .jogar h1 {
-  padding: calc(26px + var(--topo-seguro)) var(--margem) 20px;
+  padding: 26px var(--margem) 20px;
 }
 .grade {
   display: grid;

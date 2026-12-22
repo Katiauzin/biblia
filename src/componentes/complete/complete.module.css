@@ -112,6 +112,15 @@
     font-size: max(calc(var(--tam) * 0.86), var(--letra));
   }
 }
+/* tela ampliada a 200%: a palavra mais comprida precisa caber na linha */
+@media (max-width: 259px) {
+  .jogo {
+    --margem: 14px;
+  }
+  .verso {
+    font-size: max(calc(var(--tam) * 0.6), min(var(--letra), 9.5vw));
+  }
+}
 @media (max-height: 700px) {
   .titulo {
     padding-top: 0;

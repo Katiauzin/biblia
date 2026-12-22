@@ -164,6 +164,22 @@ test.describe('medalha nova', () => {
     await expect(aviso(page)).toHaveCount(0)
   })
 
+  test('quem segue para o próximo capítulo não leva o aviso junto, e um toque nele fecha', async ({ page }) => {
+    await page.goto('/ler?l=PSA&c=117')
+    await page.getByRole('button', { name: 'Marcar como lido' }).click({ timeout: 25_000 })
+    await expect(aviso(page)).toBeVisible()
+    await page.waitForTimeout(1600)
+    await page.getByRole('link', { name: 'Salmo 118' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Salmo 118' })).toBeVisible()
+    await expect(aviso(page)).toHaveCount(0, { timeout: 500 })
+    await page.evaluate(() => localStorage.removeItem('graoagrao.medalhas'))
+    await page.reload()
+    await expect(aviso(page)).toBeVisible({ timeout: 25_000 })
+    await page.waitForTimeout(1600)
+    await aviso(page).getByText('Medalha nova').click()
+    await expect(aviso(page)).toHaveCount(0, { timeout: 500 })
+  })
+
   test('some sozinha', async ({ page }) => {
     await abrir(page, '/', { leituras: [{ cap: 'JHN.3', em }], dias: dias(0) })
     await expect(aviso(page)).toBeVisible()

@@ -121,12 +121,13 @@ export type Ritmo = 'ritmo' | 'data' | 'hoje'
 export async function seguir(id: IdPlano, como: Ritmo, base: PlanoAtivo): Promise<Desfazer | null> {
   const deu = await mudar([id], ({ lidos }, plano, hoje) => {
     const l = naVez({ plano, ativo: base, lidos: agora(lidos) })
-    return { lidos, ativo: como === 'ritmo' ? noMeuRitmo(plano, base, l, hoje) : como === 'data' ? manterData(plano, base) : seguirDeHoje(plano, base, l, hoje) }
+    const ativo = como === 'ritmo' ? noMeuRitmo(plano, base, l, hoje) : como === 'data' ? manterData(plano, base) : seguirDeHoje(plano, base, l, hoje)
+    return { lidos, ativo: { ...ativo, em: Date.now() } }
   })
   return deu && (() => tudo(() => banco.planos.put(base)))
 }
 
-/** Marca como lidos, e o dia conta. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou. */
+/** Marca como lidos, e o dia conta. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou ou manteve a data. */
 async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[]): Promise<Desfazer | null> {
   const desfazer = await mudar(ids, ({ ativo, lidos }, plano, hoje) => {
     if (!ativo) return { ativo, lidos }
@@ -134,7 +135,8 @@ async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[]): Promise
     for (const t of ts(plano)) if ((lidos.get(t) ?? DE_ANTES) === DE_ANTES) depois.set(t, Date.now())
     const { parados, faltam } = hojeNoPlano({ plano, ativo, lidos: agora(lidos) }, hoje)
     const a = { plano, ativo, lidos: agora(depois) }
-    const continuou = parados > 0 && faltam.every((t) => a.lidos.has(t))
+    const mantem = ativo.fim !== undefined && ativo.fim >= hoje
+    const continuou = parados > 0 && !mantem && faltam.every((t) => a.lidos.has(t))
     return { ativo: continuou ? noMeuRitmo(plano, ativo, naVez(a), hoje) : ativo, lidos: depois }
   })
   if (desfazer) await gravar(() => contarDia())

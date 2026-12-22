@@ -53,6 +53,8 @@
 }
 .opcoes {
   display: flex;
+  /* em tela estreita ou com letra grande, o que não cabe desce */
+  flex-wrap: wrap;
   gap: 8px;
 }
 .opcao {
@@ -73,6 +75,7 @@
 .opcao span {
   display: grid;
   place-items: center;
+  min-width: 44px;
   min-height: 50px;
   padding: 4px;
   border-radius: var(--raio);

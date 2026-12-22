@@ -19,11 +19,11 @@ export function Palavras({ palavras, p, aoPedirDica }: { palavras: Achada[]; p: 
         return (
           <li key={w.texto} style={corDaFita(i)} className={achada ? css.achada : p.etapa === 'jogo' ? '' : css.mostrada}>
             {achada || p.etapa !== 'jogo' ? (
-              <Link href={endereco(w.ref)} aria-label={`${w.texto}${achada ? ', achada' : ''}. Ler ${onde}`}>
+              <Link href={endereco(w.ref)} aria-label={`${w.texto}, ${onde}${achada ? ', achada' : ''}. Ler na Bíblia`}>
                 <span className={css.nome}>
                   <span className={css.risco}>{w.texto}</span>
                   {achada && <Icone nome="certo" tamanho={18} traco={3.6} />}
-                </span>
+                </span>{' '}
                 <span className={css.onde}>{onde}</span>
               </Link>
             ) : (

@@ -1,7 +1,7 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNaAba } from '@/dados/naAba'
 import { diaCorrido } from '@/nucleo/calendario'
 import { useAgora } from '../inicio/useAgora'
@@ -23,11 +23,13 @@ const semPedido = () => history.replaceState(null, '', '/quiz')
 
 export function Quiz() {
   const pedido = useSearchParams().get('modo') === 'dia'
-  const { rodada, revelada, jogar, tocar, adiante, fechar, sair, travado } = usePartida(pedido)
   const agora = useAgora()
   const hoje = agora && diaCorrido(agora)
+  const { rodada, revelada, jogar, tocar, adiante, fechar, sair, travado, largado, retomar } = usePartida(pedido, hoje)
   const feito = useLiveQuery(async () => (hoje === null ? undefined : desafioFeito(hoje)), [hoje])
   const [guardada, escolher] = useNaAba<Escolha | null>(`${CHAVE}.escolha`, () => null, confereEscolha)
+
+  const [querDia, setQuerDia] = useState(false)
 
   const pronto = rodada !== undefined && guardada !== undefined && feito !== undefined && hoje !== null
   const direto = pronto && pedido && !rodada && !feito
@@ -36,6 +38,15 @@ export function Quiz() {
   useEffect(() => {
     if (direto) void comeca.current('dia').then(semPedido)
   }, [direto])
+  // O pedido já foi atendido. Se ficasse no endereço, a virada do dia trocaria o resultado pelo desafio seguinte.
+  const atendido = pronto && pedido && Boolean(rodada)
+  const retoma = useRef(retomar)
+  useEffect(() => void (retoma.current = retomar))
+  useEffect(() => {
+    if (!atendido) return
+    retoma.current()
+    semPedido()
+  }, [atendido])
 
   const segurar = (e: MouseEvent) => {
     // Quem usa teclado ou leitor de tela não toca duas vezes sem querer.
@@ -53,7 +64,12 @@ export function Quiz() {
 
   if (!pronto || direto) return campo('acafrao', <Abertura />)
 
-  const escolha: Escolha = guardada && !(guardada.modo === 'dia' && feito) ? guardada : { ...guardada, modo: feito ? 'treino' : 'dia' }
+  // Com o desafio feito, a tela já abre no treino, a não ser que a pessoa toque no desafio para rever o resultado.
+  const escolha: Escolha = guardada && (guardada.modo !== 'dia' || !feito || querDia) ? guardada : { ...guardada, modo: feito ? 'treino' : 'dia' }
+  const mudarEscolha = (e: Escolha) => {
+    setQuerDia(e.modo === 'dia')
+    escolher(e)
+  }
   const treinar = {
     nome: 'Fazer um treino',
     aoTocar() {
@@ -67,13 +83,19 @@ export function Quiz() {
 
   if (!rodada) {
     const placar = feito ? `${feito.certas} de ${feito.total}` : undefined
+    const comecarEscolha = () => {
+      if (escolha.modo !== 'dia') void jogar(escolha.modo, escolha)
+      else if (feito) history.replaceState(null, '', '/quiz?modo=dia')
+      else if (largado) retomar()
+      else void jogar('dia')
+    }
     return campo(
       'acafrao',
       <>
         <Barra titulo="Quiz" />
-        <Escolher escolha={escolha} aoMudar={escolher} feito={placar} doDia={perguntasDoDia(hoje).map((p) => p.id)} />
+        <Escolher escolha={escolha} aoMudar={mudarEscolha} feito={placar} largado={largado} doDia={perguntasDoDia(hoje).map((p) => p.id)} />
       </>,
-      <Comecar escolha={escolha} feito={placar} aoComecar={() => (escolha.modo === 'dia' && feito ? history.replaceState(null, '', '/quiz?modo=dia') : void jogar(escolha.modo, escolha))} />,
+      <Comecar escolha={escolha} feito={placar} largado={largado} aoComecar={comecarEscolha} />,
     )
   }
 
@@ -90,7 +112,7 @@ export function Quiz() {
         perguntas={perguntas.slice(0, Math.max(1, conta.total)).map((q) => q.pergunta)}
         guardou={!rodada.naoGuardou}
         aoMudar={modo === 'dia' ? undefined : fechar}
-        novo={modo !== 'dia' ? { nome: 'Jogar de novo', aoTocar: () => void jogar(modo, filtro) } : feito ? treinar : { nome: 'Fazer o desafio de hoje', aoTocar: () => void jogar('dia') }}
+        novo={modo !== 'dia' ? { nome: 'Jogar de novo', aoTocar: () => void jogar(modo, filtro) } : feito || diaCorrido(new Date(rodada.em)) === hoje ? treinar : { nome: 'Fazer o desafio de hoje', aoTocar: () => void jogar('dia') }}
       />,
     )
 

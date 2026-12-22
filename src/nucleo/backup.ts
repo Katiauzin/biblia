@@ -2,6 +2,7 @@ import { limparAjustes, type Ajustes } from './ajustes'
 import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type Nota } from './guardados'
 import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
 import { PLANOS, type IdPlano } from './planos'
+import { MEDALHAS } from './progresso'
 import { codigo, lerCodigo } from './referencia'
 import { codigoTrecho, lerTrecho } from './trecho'
 
@@ -40,17 +41,18 @@ export interface Backup {
   formato: 1
   app: 'grao-a-grao'
   criadoEm: string
-  dados: Guardado & { ajustes: Ajustes }
+  /** `medalhas` são as que a pessoa já ganhou. Pode faltar em um arquivo antigo. */
+  dados: Guardado & { ajustes: Ajustes; medalhas?: string[] }
 }
 const FORMATO = 1
 const APP = 'grao-a-grao'
 export const TAMANHO_MAX = 20 * 1024 * 1024
 
-export const montarBackup = (g: Guardado, ajustes: Ajustes, agora = new Date()): Backup => ({
+export const montarBackup = (g: Guardado, ajustes: Ajustes, agora = new Date(), medalhas: string[] = []): Backup => ({
   formato: FORMATO,
   app: APP,
   criadoEm: agora.toISOString(),
-  dados: { ...g, ajustes },
+  dados: { ...g, ajustes, ...(medalhas.length && { medalhas }) },
 })
 
 /** Com a data do aparelho, não a de Londres. */
@@ -69,6 +71,8 @@ export interface BackupLido {
   criadoEm: number | null
   guardado: Guardado
   ajustes: Ajustes
+  /** Sem valor em um arquivo antigo, que não as trazia. */
+  medalhas?: string[]
   /** Itens com defeito, que ficaram de fora. */
   ignorados: number
   /** Itens bons com data impossível, que foi acertada. */
@@ -190,7 +194,8 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
   // Um item repetido no arquivo segue as mesmas regras de juntar.
   const { guardado, naoCouberam } = juntar(NADA, lido)
   if (!quantos(guardado)) throw new BackupInvalido('Este backup não traz nada que dê para guardar.')
-  return { criadoEm, guardado, ajustes: limparAjustes(d.ajustes), ignorados: ignorados + naoCouberam.length, datasAcertadas }
+  const medalhas = Array.isArray(d.medalhas) ? MEDALHAS.map((m) => m.id).filter((id) => (d.medalhas as unknown[]).includes(id)) : undefined
+  return { criadoEm, guardado, ajustes: limparAjustes(d.ajustes), medalhas, ignorados: ignorados + naoCouberam.length, datasAcertadas }
 }
 
 function unir<T>(chave: (x: T) => string, a: T[], b: T[], regra: (a: T, b: T) => T): T[] {

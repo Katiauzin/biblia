@@ -129,6 +129,7 @@ a.dica:focus-visible {
 /* no fim: quem era */
 .nome {
   display: inline-block;
+  max-width: 100%;
 }
 .resumo {
   padding: 0 var(--margem) 20px;
@@ -168,6 +169,19 @@ a.dica:focus-visible {
   .resumo {
     padding-bottom: 14px;
     font-size: 17px;
+  }
+}
+
+/* tela ampliada a 200% */
+@media (max-width: 259px) {
+  .titulo {
+    font-size: 24px;
+  }
+  .dica {
+    gap: 6px;
+  }
+  .dica b {
+    font-size: 20px;
   }
 }
 

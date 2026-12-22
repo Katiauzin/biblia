@@ -51,7 +51,8 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
         <b>{pedido && (verso ? referenciaDe(pedido.l, pedido.c, [verso]) : formatar(pedido))}</b>
         <span>versículo de hoje</span>
       </p>
-      <div className={css.acoes}>
+      {/* Antes de saber o versículo, os botões levariam a uma tela sem ele. */}
+      <div className={css.acoes} data-espera={!pedido}>
         {erro ? (
           <Botao variante="claro" onClick={tentar}>
             Tentar de novo

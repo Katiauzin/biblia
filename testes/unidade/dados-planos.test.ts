@@ -145,6 +145,26 @@ describe('depois de uma pausa', () => {
     expect(await hoje('nt90', 5)).toMatchObject({ dia: 2, feito: true })
     expect(await hoje('nt90', 6)).toMatchObject({ dia: 3, parados: 0, fim: HOJE + 93 })
   })
+  it('leu hoje um pedaço do dia em que parou e escolheu seguir a partir de hoje: a leitura de hoje é a do calendário', async () => {
+    const [a] = dia('nt90', 2)
+    await marcar('nt90', a, true)
+    await seguir('nt90', 'hoje', (await aberto('nt90')).ativo)
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 6, feito: false, faltam: dia('nt90', 6), fim: HOJE + 89 })
+  })
+  it('manteve a data e parou de novo: pode escolher outra vez, e quem só lê a de hoje continua com a mesma data', async () => {
+    await seguir('nt90', 'data', (await aberto('nt90')).ativo)
+    em(6)
+    expect(await hoje('nt90', 6)).toMatchObject({ parados: 0 })
+    em(12)
+    const h = await hoje('nt90', 12)
+    expect(h).toMatchObject({ parados: 6, fim: HOJE + 89 })
+    await ler('nt90', h.trechos)
+    expect(await hoje('nt90', 12)).toMatchObject({ feito: true, parados: 0, fim: HOJE + 89 })
+    em(15)
+    await seguir('nt90', 'ritmo', (await aberto('nt90')).ativo)
+    expect((await aberto('nt90')).ativo.fim).toBeUndefined()
+    expect(await hoje('nt90', 15)).toMatchObject({ parados: 0 })
+  })
   it('ler um trecho de "Ler depois" não conta como a leitura de hoje', async () => {
     await seguir('nt90', 'hoje', (await aberto('nt90')).ativo)
     const [a] = (await aberto('nt90')).ativo.depois
@@ -214,7 +234,15 @@ it('todo plano cabe na tela: a leitura de cada dia se calcula depressa, mesmo ma
   em(300)
   await seguir('ano', 'data', (await aberto('ano')).ativo)
   const a: Andamento = await aberto('ano')
-  const t = performance.now()
+  // Tempo de processador, e não de relógio: outro programa pesado na máquina não muda a conta.
+  const gasto = (t?: NodeJS.CpuUsage) => process.cpuUsage(t).user / 1000
+  const t = process.cpuUsage()
   expect(hojeNoPlano(a, HOJE + 300).faltam.length).toBeGreaterThan(5)
-  expect(performance.now() - t).toBeLessThan(200)
+  expect(gasto(t)).toBeLessThan(200)
+  // A tela pergunta de novo a cada toque. Mesmo em um celular simples, isso não pode pesar.
+  await marcar('ano', 'GEN.1', true)
+  const depois = await aberto('ano')
+  const t2 = process.cpuUsage()
+  for (let i = 0; i < 10; i++) hojeNoPlano(depois, HOJE + 300)
+  expect(gasto(t2)).toBeLessThan(100)
 })

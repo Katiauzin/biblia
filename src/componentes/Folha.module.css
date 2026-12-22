@@ -1,10 +1,10 @@
 .folha {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 var(--teclado, 0px);
   z-index: 40;
   width: 100%;
   max-width: 600px;
-  max-height: 88dvh;
+  max-height: calc(88dvh - var(--teclado, 0px));
   margin: 0 auto;
   border: 0;
   padding: 0;
@@ -12,6 +12,12 @@
   color: var(--texto);
   overflow: hidden;
   flex-direction: column;
+}
+/* no toque, o texto de trás não rola: quem fecha a folha continua onde estava */
+@media (pointer: coarse) {
+  html:has(dialog.folha:modal) {
+    overflow: hidden;
+  }
 }
 .folha[open] {
   display: flex;

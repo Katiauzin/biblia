@@ -31,6 +31,24 @@ const lidos = (id: IdPlano, comecou: number, n: number, hoje = 0) => [
   ...(dias(id)[n]?.t.slice(0, hoje).map((t) => ({ plano: id, t, em: em(0) })) ?? []),
 ]
 
+/** Tira os planos de uma tela, para os da próxima não se somarem a eles. */
+const esvaziar = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((ok, falha) => {
+        const r = indexedDB.open('graoagrao')
+        r.onsuccess = () => {
+          const t = r.result.transaction(['planos', 'lidosNoPlano'], 'readwrite')
+          t.objectStore('planos').clear()
+          t.objectStore('lidosNoPlano').clear()
+          t.oncomplete = () => {
+            r.result.close()
+            ok()
+          }
+          t.onerror = () => falha(t.error)
+        }
+      }),
+  )
 const semear = (page: Page, dados: Record<string, object[]>) =>
   page.evaluate(
     (dados) =>
@@ -91,6 +109,20 @@ async function conferir(page: Page, onde: string) {
   const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
   expect(violations.map((v) => `${onde}: ${v.id} ${v.nodes.map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([])
 }
+/** Palavras que não couberam na linha e continuam na de baixo. */
+const partidas = (page: Page) =>
+  page.evaluate(() => {
+    const l: string[] = []
+    const passeio = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT)
+    for (let n = passeio.nextNode(); n; n = passeio.nextNode())
+      for (const m of n.nodeValue!.matchAll(/\p{L}+/gu)) {
+        const r = document.createRange()
+        r.setStart(n, m.index)
+        r.setEnd(n, m.index + m[0].length)
+        if (new Set([...r.getClientRects()].map((c) => Math.round(c.top))).size > 1) l.push(m[0])
+      }
+    return l
+  })
 const sobra = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 
 test.beforeEach(async ({ page }) => {
@@ -222,6 +254,40 @@ test.describe('depois de uma pausa', () => {
     await expect(opcoes).toBeHidden()
   })
 
+  test('leu hoje um pedaço e escolheu seguir a partir de hoje: a leitura de hoje ainda é a do calendário', async ({ page }) => {
+    await comPlanos(page, { planos: [ativo('nt90', 39)], lidosNoPlano: lidos('nt90', 39, 36, 1) })
+    await page.getByRole('radio', { name: /Seguir a partir de hoje/ }).check()
+    await expect(cartao(page)).toContainText('Dia 40 de 90')
+    await expect(principal(page)).toHaveText(`Ler ${nome(dias('nt90')[39].t[0])}`)
+    // Cada trecho aparece uma vez só na tela.
+    const nomes = await page.getByRole('checkbox').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label')))
+    expect(new Set(nomes).size).toBe(nomes.length)
+  })
+
+  test('manteve a data e parou de novo: as escolhas voltam, sem cobrança', async ({ page }) => {
+    await comPlanos(page, { planos: [ativo('nt90', 49, { fim: HOJE + 40, em: em(-20) })], lidosNoPlano: lidos('nt90', 49, 20) })
+    const opcoes = page.getByRole('radiogroup', { name: 'Como você quer seguir?' })
+    await expect(opcoes.getByRole('radio')).toHaveCount(3)
+    await expect(cartao(page)).toContainText('Termina em 31 de janeiro')
+    await expect(page.locator('main')).not.toContainText(/atras|perd|devia|parad/i)
+    await opcoes.getByRole('radio', { name: /Manter a data final.*31 de janeiro/ }).check()
+    await abrir(page)
+    await expect(cartao(page)).toContainText('Termina em 31 de janeiro')
+    await expect(opcoes).toBeHidden()
+  })
+
+  test('a escolha e a caixinha respondem no toque, sem esperar o aparelho guardar', async ({ page }) => {
+    await comPlanos(page, pausa)
+    const noToque = (e: HTMLInputElement) => {
+      e.click()
+      return new Promise((ok) => queueMicrotask(() => ok(e.checked)))
+    }
+    expect(await page.getByRole('radio', { name: /Continuar de onde parei/ }).evaluate(noToque)).toBe(true)
+    expect(await quadrado(page, dias('nt90')[36].t[0]).evaluate(noToque)).toBe(true)
+    await expect(cartao(page)).toContainText('Termina em 13 de fevereiro')
+    await expect.poll(() => lidosDe(page, 'nt90')).toContain(dias('nt90')[36].t[0])
+  })
+
   test('a lista Ler depois não conta como a leitura de hoje', async ({ page }) => {
     const guardados = dias('nt90').slice(30, 39).flatMap((d) => d.t)
     await comPlanos(page, { planos: [ativo('nt90', 39, { depois: guardados })], lidosNoPlano: lidos('nt90', 39, 30) })
@@ -285,7 +351,7 @@ test.describe('na leitura', () => {
     }
     await expect(quadro(page).getByRole('status')).toHaveText('Leitura de hoje feita')
     await expect(quadro(page).getByRole('link')).toHaveCount(0)
-    await page.getByRole('link', { name: 'Voltar ao plano' }).click()
+    await page.getByRole('button', { name: 'Voltar ao plano' }).click()
     await expect(cartao(page)).toContainText('Dia 1 de 90')
     await expect(cartao(page)).toContainText('Leitura de hoje feita')
   })
@@ -310,6 +376,24 @@ test.describe('na leitura', () => {
     await desfazer(page).click()
     await expect(page.getByRole('button', { name: 'Marcar como lido' })).toBeVisible()
     expect(await lidosDe(page, 'nt90')).toEqual([hoje.t[0]])
+  })
+
+  test('quem teve tempo de ler e segue assim que chega ao fim não perde o capítulo; quem só passou não marca', async ({ page }) => {
+    await comPlanos(page, { planos: [ativo('nt90', 0)] })
+    await principal(page).click()
+    await expect(page.getByRole('heading', { level: 1, name: nome(hoje.t[0]), exact: true })).toBeVisible({ timeout: 25_000 })
+    const seguir = async (i: number) => {
+      const proxima = quadro(page).getByRole('link', { name: `Próxima leitura do plano ${nome(hoje.t[i])}` })
+      await proxima.scrollIntoViewIfNeeded()
+      await proxima.click()
+      await expect(page.getByRole('heading', { level: 1, name: nome(hoje.t[i]), exact: true })).toBeVisible()
+    }
+    await seguir(1)
+    await page.clock.setFixedTime(new Date(AGORA.getTime() + 10 * 60_000))
+    await seguir(2)
+    await expect(quadro(page).getByRole('status')).toHaveText(`1 de ${hoje.t.length} lidos hoje`)
+    expect(await lidosDe(page, 'nt90')).toEqual([hoje.t[1]])
+    expect((await tabela(page, 'leituras')).map((x) => x.cap)).toEqual([hoje.t[1]])
   })
 
   test('quem adianta segue até o fim do dia de amanhã', async ({ page }) => {
@@ -403,8 +487,27 @@ for (const tema of ['claro', 'escuro'])
     await ler(page, '/ler?l=MAT&c=1&de=planos', 'Mateus 1')
     await quadro(page).scrollIntoViewIfNeeded()
     await conferir(page, 'na leitura')
-    // A letra do navegador em 200%.
-    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => (document.documentElement.style.fontSize = '200%')))
+  })
+
+// Os celulares de 390 e de 320 com a tela ampliada a 200%.
+for (const [width, height] of [
+  [195, 422],
+  [160, 284],
+])
+  test(`tela ampliada a 200%, ${width} de largura: nada passa do lado, e nenhuma palavra se parte no meio`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const telas: [string, Record<string, object[]>][] = [
+      ['Plano completo', { planos: [ativo('salmos30', 29, { em: em(-29) }), ativo('nt90', 5)], lidosNoPlano: lidos('salmos30', 29, 30) }],
+      ['Você chegou ao último dia', { planos: [ativo('salmos30', 29, { depois: ['PSA.19'] })], lidosNoPlano: lidos('salmos30', 29, 30).filter((x) => x.t !== 'PSA.19') }],
+      ['Bíblia em 1 ano', { planos: [ativo('ano', 60)], lidosNoPlano: lidos('ano', 60, 50) }],
+    ]
     await abrir(page)
-    expect(await sobra(page)).toBe(0)
+    for (const [titulo, dados] of telas) {
+      await esvaziar(page)
+      await semear(page, dados)
+      await abrir(page)
+      await expect(cartao(page).getByRole('heading')).toHaveText(titulo)
+      expect(await sobra(page), titulo).toBe(0)
+      expect(await partidas(page), titulo).toEqual([])
+    }
   })

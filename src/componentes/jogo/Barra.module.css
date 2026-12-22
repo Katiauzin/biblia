@@ -32,6 +32,17 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* letra muito ampliada: o nome do jogo fica inteiro, e os pontos descem se faltar lugar */
+@media (max-width: 259px) {
+  .barra {
+    flex-wrap: wrap;
+    padding-right: 12px;
+  }
+  .titulo {
+    flex-basis: min-content;
+    min-width: min-content;
+  }
+}
 @media (forced-colors: active) {
   .passos i {
     border: 1px solid;

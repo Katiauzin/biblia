@@ -71,10 +71,16 @@ export const useNaoGuarda = () =>
   )
 
 let pediu = false
-/** Toda gravação passa por aqui. Devolve false se o aparelho não deixou guardar. */
+/**
+ * Toda gravação passa por aqui, em uma transação só. Devolve false se o aparelho não deixou guardar.
+ * O iPhone derruba a ligação com o banco quando o app fica em segundo plano, e o que estava sendo gravado falha: vale uma segunda tentativa.
+ */
 export async function gravar(f: () => Promise<unknown>): Promise<boolean> {
   try {
-    await f()
+    await f().catch(() => {
+      reabrir()
+      return f()
+    })
     if (falhou) {
       falhou = false
       ouvintes.forEach((o) => o())

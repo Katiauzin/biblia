@@ -24,6 +24,15 @@
     transform 0.12s,
     opacity 0.2s;
 }
+/* o selo fica ao lado; se uma palavra comprida não couber inteira com ele, ele desce */
+.pecas:not(.duas) .peca {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.pecas:not(.duas) .peca > span:first-child {
+  flex: 1 1 0;
+  min-width: min-content;
+}
 .duas .peca {
   min-height: 56px;
   padding: 8px 14px;
@@ -62,6 +71,15 @@
   }
   .peca {
     min-height: 54px;
+  }
+}
+/* tela ampliada a 200%: uma coluna, para nenhuma palavra quebrar no meio */
+@media (max-width: 259px) {
+  .duas {
+    grid-template-columns: 1fr;
+  }
+  .peca {
+    padding-inline: 14px;
   }
 }
 @media (forced-colors: active) {

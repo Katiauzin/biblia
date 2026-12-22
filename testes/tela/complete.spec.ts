@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Lacuna } from '../../src/nucleo/jogos'
 import { infoLivro } from '../../src/nucleo/livros'
+import { palavrasInteiras, teclaNaChegada } from './palavras'
 import { versiculo } from './texto'
 
 const TODAS = JSON.parse(readFileSync('conteudo/jogos/lacunas.json', 'utf8')) as Lacuna[]
@@ -13,7 +14,7 @@ const nomeDaRef = (l: Lacuna) => `${infoLivro(partes(l)[0])!.singular} ${partes(
 const texto = (l: Lacuna) => versiculo(partes(l)[0], Number(partes(l)[1]), Number(partes(l)[2])).split(/\s+/).join(' ')
 
 const palavras = (page: Page) => page.getByRole('group', { name: 'Palavras' }).getByRole('button')
-const palavra = (page: Page, p: string) => page.getByRole('group', { name: 'Palavras' }).getByRole('button', { name: p })
+const palavra = (page: Page, p: string) => palavras(page).filter({ has: page.getByText(p, { exact: true }) })
 const resposta = (page: Page) => page.getByRole('group', { name: 'Resposta' })
 const verso = (page: Page) => page.locator('p', { has: page.locator('[data-cheio]') })
 const respiro = (page: Page) => page.waitForTimeout(400)
@@ -146,6 +147,50 @@ test('teclas 1 a 4 respondem e Enter segue, uma vez cada', async ({ page }) => {
   await expect(resposta(page)).toContainText('Não foi essa.')
   await expect(resposta(page)).toBeFocused()
 })
+
+test('a tecla vale desde o instante em que as palavras aparecem', async ({ page }) => {
+  await partidaCom(page, SEIS.map((l) => l.id), 3)
+  await teclaNaChegada(page, 'Palavras', '4')
+  await page.goto('/complete')
+  await expect(resposta(page)).toContainText('Isso!')
+})
+
+test('quem sai do resultado pelo gesto de voltar encontra outra partida', async ({ page }) => {
+  await page.goto('/jogar')
+  await page.getByRole('link', { name: 'Complete o versículo' }).click()
+  await expect(palavras(page)).toHaveCount(4)
+  const seis = await daPartida(page)
+  for (const [i, l] of seis.entries()) {
+    await responder(page, l)
+    await seguir(page, i < 5 ? 'Próximo' : 'Ver resultado')
+  }
+  await expect(page.getByRole('heading', { level: 1, name: 'Você completou os seis' })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/jogar$/)
+  await page.getByRole('link', { name: 'Complete o versículo' }).click()
+  await expect(page.getByRole('img', { name: '0 de 6 respondidas' })).toBeVisible()
+  expect(await noBanco(page, 'partidas')).toHaveLength(1)
+})
+
+for (const [width, height] of [
+  [320, 568],
+  [195, 422], // 390 com a letra a 200%
+])
+  test(`as palavras mais compridas ficam inteiras em ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+    const maiores = (n: string) => [...TODAS].filter((l) => l.nivel === n).sort((a, b) => b.palavra.length - a.palavra.length)
+    const seis = (['facil', 'medio', 'dificil'] as const).flatMap((n) => maiores(n).slice(0, 2))
+    await partidaCom(page, seis.map((l) => l.id))
+    await abrir(page)
+    for (const [i, l] of seis.entries()) {
+      await palavrasInteiras(page)
+      await responder(page, l, i % 2 === 0)
+      await palavrasInteiras(page)
+      await seguir(page, i < 5 ? 'Próximo' : 'Ver resultado')
+    }
+    await palavrasInteiras(page)
+  })
 
 test('dois toques rápidos contam um só', async ({ page }) => {
   await partidaCom(page, SEIS.map((l) => l.id))

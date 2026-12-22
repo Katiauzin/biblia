@@ -193,6 +193,32 @@ dialog .botoes {
     grid-template-columns: 1fr;
   }
 }
+/* celular com a tela ampliada a 200%: nenhuma palavra se parte no meio */
+@media (max-width: 259px) {
+  .planos {
+    --margem: 16px;
+  }
+  .cartao .completo {
+    font-size: 31px;
+  }
+  .outros b {
+    font-size: 17px;
+  }
+  .outro {
+    column-gap: 4px;
+  }
+  .outro > span {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 179px) {
+  .planos {
+    --margem: 10px;
+  }
+  .outro > svg {
+    display: none;
+  }
+}
 
 /* deitado ou no computador, os três lado a lado */
 @media (min-width: 700px) {
@@ -284,6 +310,10 @@ dialog .botoes {
   .outros:last-child {
     min-height: 100%;
     padding-bottom: 48px;
+  }
+  /* depois de terminar um plano, não há leitura de hoje entre o título e esta lista */
+  .outros:first-child {
+    margin-top: 28px;
   }
 }
 /* celular deitado: a ação principal cabe na primeira tela */

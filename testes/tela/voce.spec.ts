@@ -99,6 +99,68 @@ test('leva tudo de um aparelho para outro por um arquivo', async ({ page, browse
   await outro.context().close()
 })
 
+test('backup feito, tudo apagado e trazido de volta: planos, partidas, respostas, dias e medalhas', async ({ page }) => {
+  const dia = Math.floor(em / 86_400_000)
+  const jogou: Dados = {
+    ...MEUS,
+    respostas: [{ id: 'reis-001', em, tema: 'reis', nivel: 'facil', certa: true }],
+    partidas: [{ jogo: 'quiz', em, dia, modo: 'treino', pontos: 45, certas: 4, total: 10 }],
+    vistos: [{ item: 'quem/davi', em }],
+    dias: [{ dia, em }],
+    planos: [{ id: 'salmos30', inicio: dia - 3, fim: dia + 26, depois: ['PSA.119.1-88', 'PSA.3'], em }],
+    lidosNoPlano: [{ plano: 'salmos30', t: 'PSA.1', em }, { plano: 'salmos30', t: 'PSA.119.89-176', em }],
+  }
+  await abrir(page, jogou)
+  // Uma medalha das anotações, que a pessoa já apagou: só a lista das ganhas sabe dela.
+  await page.evaluate(() => localStorage.setItem('graoagrao.medalhas', 'primeiro-fio,anotacoes'))
+  await page.reload()
+  const antes = await noAparelho(page)
+  const punho = page.getByRole('region', { name: 'Medalhas' }).getByRole('button', { name: 'De próprio punho' })
+  await expect(punho).toBeVisible()
+  await expect(page.getByText('65 pontos. Faltam 35 para o nível 2.')).toBeVisible()
+  const espera = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Fazer backup' }).click()
+  const baixado = await (await espera).path()
+
+  await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Apagar tudo' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
+  expect(Object.values(await noAparelho(page)).flat()).toEqual([])
+  await page.waitForTimeout(1000)
+  // Outro dia, o app aberto de novo.
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
+  await expect(punho).toHaveCount(0)
+
+  await page.getByLabel('Arquivo de backup').setInputFiles(baixado)
+  const f = folha(page, 'Trazer este backup?')
+  await expect(linhaDaTabela(f, 'Leituras nos planos')).toHaveText(['2', '2', '0'])
+  await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
+  await expect(page.getByText('65 pontos. Faltam 35 para o nível 2.')).toBeVisible()
+  await expect(punho).toBeVisible()
+  expect(await noAparelho(page)).toEqual(antes)
+  // Quem já tinha as medalhas não recebe a notícia de novo.
+  await page.waitForTimeout(1500)
+  await expect(page.getByText(/Medalha nova|medalhas novas/)).toHaveCount(0)
+})
+
+test('só com itens de jogo já vistos: a frase do que sai não fica pela metade', async ({ page }) => {
+  await abrir(page)
+  await page.evaluate(async () => {
+    const r = indexedDB.open('graoagrao')
+    await new Promise((ok) => (r.onsuccess = ok))
+    r.result.transaction('vistos', 'readwrite').objectStore('vistos').put({ item: 'quem/davi', em: Date.parse('2026-12-20T12:00:00Z') })
+    r.result.close()
+  })
+  await page.reload()
+  await expect(page.getByText('aparece aqui')).toBeVisible()
+  await escolher(page, arquivo(MEUS))
+  await folha(page, 'Trazer este backup?').getByRole('button', { name: 'Substituir tudo' }).click()
+  const f = folha(page, 'Substituir tudo?')
+  await expect(f.getByText('Entra só o que está no backup')).toBeVisible()
+  expect(await f.innerText()).not.toMatch(/:\s*\./)
+})
+
 test('junta as anotações diferentes e desfaz', async ({ page }) => {
   await abrir(page, MEUS)
   await escolher(page, arquivo({ notas: [{ ref: 'ROM.8.28', texto: 'do outro aparelho', em: em + 1 }], favoritos: [{ ref: 'GEN.1.1', em }, { ref: 'GEN.99.1', em }] }))
@@ -223,18 +285,23 @@ test('ajustes valem na hora e depois de abrir de novo', async ({ page }) => {
   await conferir()
 })
 
-test('download dos livros: diz a verdade quando a internet cai', async ({ page }) => {
-  await abrir(page)
-  const secao = page.getByRole('region', { name: 'Usar sem internet' })
-  await expect(secao.getByText('A internet parou no meio.')).toBeVisible({ timeout: 15_000 })
-  // Quem está em uma versão velha do app não resolve tentando de novo.
-  await expect(secao.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
-  await expect(secao.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0 de 66 livros')
-  await page.unroute('**/biblia/blivre/**')
-  await secao.getByRole('button', { name: 'Tentar de novo' }).click()
-  await expect(secao.getByText('66 de 66 livros')).toBeVisible({ timeout: 20_000 })
-  // Aqui o app em si não está guardado, então ainda não pode dizer que está pronto.
-  await expect(secao.getByText('Pronto para usar sem internet')).toHaveCount(0)
+test.describe('sem o app guardado no aparelho', () => {
+  // Com ele guardado, dizer que está pronto seria verdade.
+  test.use({ serviceWorkers: 'block' })
+
+  test('download dos livros: diz a verdade quando a internet cai', async ({ page }) => {
+    await abrir(page)
+    const secao = page.getByRole('region', { name: 'Usar sem internet' })
+    await expect(secao.getByText('A internet parou no meio.')).toBeVisible({ timeout: 15_000 })
+    // Quem está em uma versão velha do app não resolve tentando de novo.
+    await expect(secao.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
+    await expect(secao.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0 de 66 livros')
+    await page.unroute('**/biblia/blivre/**')
+    await secao.getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(secao.getByText('66 de 66 livros')).toBeVisible({ timeout: 20_000 })
+    // Aqui o app em si não está guardado, então ainda não pode dizer que está pronto.
+    await expect(secao.getByText('Pronto para usar sem internet')).toHaveCount(0)
+  })
 })
 
 test('se o aparelho não deixar ler os dados, explica e deixa tentar de novo', async ({ page }) => {

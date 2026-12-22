@@ -24,6 +24,8 @@ export function Grupo() {
   /** A pessoa quer montar outra. A partida guardada só sai quando a nova começa. */
   const [outra, setOutra] = useState(false)
   const solta = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** O sorteio lê o que já foi visto, e em aparelho lento isso demora mais que a espera. */
+  const sorteando = useRef(false)
   const router = useRouter()
   useEffect(() => () => clearTimeout(solta.current), [])
 
@@ -38,9 +40,11 @@ export function Grupo() {
     mudar({ partida: f(guardado.partida) })
   }
   const jogar = async (m: Montagem) => {
-    if (travada) return
+    if (travada || sorteando.current) return
+    sorteando.current = true
     travar()
     await comecar(m)
+    sorteando.current = false
     setOutra(false)
   }
 

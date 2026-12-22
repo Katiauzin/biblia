@@ -93,6 +93,21 @@ const lerAnunciadas = () => {
   }
 }
 
+/** Falso quando o aparelho não deixou guardar. */
+function gravarAnunciadas(s: string): boolean {
+  try {
+    if (s) localStorage.setItem(CHAVE, s)
+    else localStorage.removeItem(CHAVE)
+  } catch {
+    return false
+  }
+  ouvintes.forEach((o) => o())
+  return true
+}
+/** Para o backup. */
+export const medalhasGuardadas = () => separar(lerAnunciadas())
+export const guardarMedalhas = (ids: readonly string[]) => void gravarAnunciadas([...new Set(ids)].join())
+
 /** As medalhas já anunciadas neste aparelho. */
 export function useAnunciadas(): string[] {
   const s = useSyncExternalStore(
@@ -116,16 +131,9 @@ export function medalhasNovas(f: Feitos): string[] {
   const tem = ganhas(f, separar(antes))
   const novas = tem.filter((id) => !nestaVisita.has(id))
   const agora = tem.join()
-  if (agora === antes) return []
-  try {
-    if (agora) localStorage.setItem(CHAVE, agora)
-    else localStorage.removeItem(CHAVE)
-  } catch {
-    // Sem onde guardar, o aviso se repetiria a cada vez que o app abrisse.
-    return []
-  }
+  // Sem onde guardar, o aviso se repetiria a cada vez que o app abrisse.
+  if (agora === antes || !gravarAnunciadas(agora)) return []
   novas.forEach((id) => nestaVisita.add(id))
-  ouvintes.forEach((o) => o())
   return novas
 }
 

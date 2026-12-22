@@ -1,7 +1,8 @@
 .topo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   min-height: 64px;
   padding: 10px var(--margem) 10px 12px;
   font: 600 17px/1.1 var(--ui);
@@ -12,13 +13,26 @@
   height: 28px;
   --u: 0.8px;
 }
+/* A palavra comprida fica inteira: se faltar lugar, quem desce é o relógio. */
 .nome {
-  flex: 1;
-  overflow-wrap: anywhere;
+  flex: 1 1 min-content;
+  overflow-wrap: break-word;
 }
 .lado {
   flex: none;
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
+}
+/* Com a letra do navegador a 200%, o nome desce para uma linha só dele. */
+@media (max-width: 259px) {
+  .nome {
+    flex-basis: 100%;
+    order: 1;
+    padding-left: 12px;
+  }
+  .nome:empty {
+    display: none;
+  }
 }
 @media (max-height: 640px) {
   .topo {

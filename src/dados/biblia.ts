@@ -53,12 +53,13 @@ async function daRede(id: string, cache: Cache | null, sinal?: AbortSignal): Pro
   return ok.livro
 }
 
+const versoesAntigas = async () => (await caches.keys()).filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE)
+
 /** Livro de uma versão anterior do texto. Serve até a nova chegar. */
 async function deAntes(id: string): Promise<Livro | null> {
   if (!temCache()) return null
   try {
-    for (const nome of await caches.keys()) {
-      if (!nome.startsWith(PREFIXO) || nome === CACHE) continue
+    for (const nome of await versoesAntigas()) {
       const c = await caches.open(nome)
       const chave = (await c.keys()).find((k) => k.url.endsWith(`/${id}.json`))
       const r = chave && (await c.match(chave))
@@ -68,13 +69,23 @@ async function deAntes(id: string): Promise<Livro | null> {
   return null
 }
 
+/** A Bíblia inteira de uma versão anterior do texto ainda está no aparelho, e continua valendo até a nova chegar inteira. */
+export async function temTextoAnterior(): Promise<boolean> {
+  try {
+    for (const nome of temCache() ? await versoesAntigas() : []) if ((await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS) return true
+  } catch {}
+  return false
+}
+
 /** Sinal fraco ou wi-fi que pede senha: o pedido sai e a resposta nunca vem. Menor que o prazo da busca, faria ela esperar livro por livro. */
 const PRAZO = 15_000
+/** Quem já tem o livro em uma versão anterior do texto não espera tanto para ler. */
+const PRAZO_CURTO = 3000
 
 /** Para de esperar, mas não corta o download: em uma internet lenta, ele termina por trás e fica guardado. */
-function comPrazo(id: string, pedido: Promise<Livro>): Promise<Livro> {
+function comPrazo(id: string, pedido: Promise<Livro>, prazo: number): Promise<Livro> {
   let t: ReturnType<typeof setTimeout>
-  const fim = new Promise<never>((_, nao) => (t = setTimeout(() => nao(new LivroIndisponivel(id)), PRAZO)))
+  const fim = new Promise<never>((_, nao) => (t = setTimeout(() => nao(new LivroIndisponivel(id)), prazo)))
   return Promise.race([pedido, fim]).finally(() => clearTimeout(t))
 }
 
@@ -88,15 +99,15 @@ async function buscar(id: string): Promise<Livro> {
     if (ok) return ok.livro
     await cache!.delete(endereco(id)).catch(() => false)
   }
+  const antigo = await deAntes(id)
   try {
     // Sem espaço para guardar? Ler continua funcionando.
     const pedido = daRede(id, cache).catch((e) => {
       if (e instanceof LivroIndisponivel || !cache) throw e
       return daRede(id, null)
     })
-    return await comPrazo(id, pedido)
+    return await comPrazo(id, pedido, antigo ? PRAZO_CURTO : PRAZO)
   } catch (e) {
-    const antigo = await deAntes(id)
     if (antigo) return antigo
     throw e
   }
@@ -165,7 +176,7 @@ export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: Abo
 }
 
 async function limparVersoesAntigas() {
-  for (const nome of await caches.keys()) if (nome.startsWith(PREFIXO) && nome !== CACHE) await caches.delete(nome)
+  for (const nome of await versoesAntigas()) await caches.delete(nome)
 }
 
 /** Só para testes: esquece o que está na memória. */

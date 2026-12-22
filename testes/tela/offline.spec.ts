@@ -131,3 +131,55 @@ for (const [quando, outra] of [
     }
     await desligar(servidor)
   })
+
+test('texto corrigido da Bíblia: o de antes vale até o novo chegar inteiro, e o que a pessoa guardou fica', async ({ page }) => {
+  test.setTimeout(60_000)
+  const porta = 4306
+  const site = `http://localhost:${porta}`
+  const servidor = await ligar(porta)
+  const livros = () =>
+    page.evaluate(async () => {
+      const s: Record<string, number> = {}
+      for (const n of await caches.keys()) if (n.startsWith('biblia-blivre-')) s[n.slice(14)] = (await (await caches.open(n)).keys()).length
+      return s
+    })
+  await page.goto(site)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
+  await expect.poll(async () => Object.values(await livros()), { timeout: 30_000 }).toEqual([66])
+  const [versao] = Object.keys(await livros())
+  await page.goto(`${site}/ler?l=JHN&c=3&v=16`)
+  await page.getByRole('button', { name: 'Versículo 16', exact: true }).click()
+  await page.getByRole('button', { name: 'Amarelo' }).click()
+  await expect(page.locator('[data-v="16"][data-cor="amarelo"]')).toBeVisible()
+
+  // O aparelho como fica logo depois de atualizar o app: só os livros da versão anterior, e a internet cai. Cai antes, para o app não começar a baixar os novos no meio da troca.
+  await desligar(servidor)
+  await page.evaluate(async (versao) => {
+    const novo = await caches.open(`biblia-blivre-${versao}`)
+    const velho = await caches.open('biblia-blivre-anterior')
+    for (const k of await novo.keys()) {
+      const texto = await (await novo.match(k))!.text()
+      await velho.put(k.url.replace(versao, 'anterior'), new Response(k.url.endsWith('/JHN.json') ? texto.replaceAll('amou', 'AMOU') : texto))
+    }
+    await caches.delete(`biblia-blivre-${versao}`)
+  }, versao)
+  // O navegador também guarda por conta própria o que baixou agora há pouco. Um texto novo de verdade não estaria lá.
+  await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache')
+  await page.goto(`${site}/ler?l=JHN&c=3&v=16`)
+  await expect(page.locator('[data-v="16"]')).toContainText('AMOU')
+  await expect(page.locator('[data-v="16"]')).toHaveAttribute('data-cor', 'amarelo')
+  // Nada de dizer que a pessoa ficou sem a Bíblia.
+  for (const tela of ['/', '/voce']) {
+    await page.goto(site + tela)
+    await expect(page.getByText(/^Chegou uma versão corrigida do texto da Bíblia: 0 de 66 livros\. A de antes continua aqui/)).toBeVisible()
+  }
+  expect(await livros()).toMatchObject({ anterior: 66 })
+
+  await ligar(porta)
+  await page.evaluate(() => dispatchEvent(new Event('online')))
+  await expect.poll(livros, { timeout: 30_000 }).toEqual({ [versao]: 66 })
+  await expect(page.getByText('Pronto para usar sem internet')).toBeVisible()
+  await page.goto(`${site}/ler?l=JHN&c=3&v=16`)
+  await expect(page.locator('[data-v="16"]')).toContainText(versiculo('JHN', 3, 16))
+  await expect(page.locator('[data-v="16"]')).toHaveAttribute('data-cor', 'amarelo')
+})

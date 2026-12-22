@@ -74,6 +74,9 @@
   gap: 10px;
   padding: 0 var(--lado);
 }
+.acoes[data-espera='true'] {
+  visibility: hidden;
+}
 .acoes > :first-child {
   flex: 1;
   padding-inline: 10px;

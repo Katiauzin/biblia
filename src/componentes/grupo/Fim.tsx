@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { colocacao, naFrente, semAcerto, type Partida } from '@/nucleo/grupo'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
@@ -28,7 +28,8 @@ export function Fim({ partida, aoRepetir, aoTrocar, aoSair }: { partida: Partida
     scrollTo({ top: 0, behavior: 'instant' })
     alto.current?.focus({ preventScroll: true })
   }, [])
-  const cores = venceram.flatMap((e) => [`var(--${CORES[e].cor})`, CORES[e].fios[0]])
+  // O jenipapo é a cor desta tela: um fio dele apagaria pedaços do texto.
+  const cores = venceram.flatMap((e) => [`var(--${CORES[e].cor})`, CORES[e].fios.find((f) => f !== 'var(--jenipapo)')!])
   return (
     <Campo cor="jenipapo" largura={1200}>
       <div className={css.festa} aria-hidden="true">
@@ -39,7 +40,9 @@ export function Fim({ partida, aoRepetir, aoTrocar, aoSair }: { partida: Partida
       <div className={css.tela}>
         <div className={`${texto.texto} ${css.titulo}`}>
           <h1 ref={alto} tabIndex={-1}>
-            {nomes.length === 1 ? `${maiuscula(daEquipe(nomes[0]))} venceu!` : 'Vitória dividida!'}
+            {nomes.length === 1
+              ? `${maiuscula(daEquipe(nomes[0]))} venceu!`.split(' ').map((p, i) => <Fragment key={i}>{i > 0 && ' '}{p.includes('-') ? <span className={css.inteiro}>{p}</span> : p}</Fragment>)
+              : 'Vitória dividida!'}
           </h1>
           <p>
             {nomes.length === 1

@@ -73,7 +73,7 @@ const saldo = ({ ids, respostas }: Partida) => ({
 
 export function VersiculoEmbaralhado() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.embaralhado', () => null, confere)
-  const h1 = useTitulo()
+  const h1 = useTitulo(p?.fim)
   useUmToqueSo()
 
   useEffect(() => {

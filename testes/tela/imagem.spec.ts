@@ -127,6 +127,35 @@ test('cancelar não é erro; recusa explica o que fazer', async ({ page, browser
   await outra.close()
 })
 
+test('se o aparelho não avisa que o compartilhamento fechou, os botões continuam respondendo', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => true
+    navigator.share = () => new Promise(() => {})
+  })
+  await abrir(page, 'JHN.3.16')
+  await page.waitForTimeout(500)
+  await botao(page, 'Compartilhar imagem').click()
+  await page.waitForTimeout(1700)
+  expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.png')
+})
+
+test('quem baixa antes de a imagem ficar pronta recebe a imagem inteira', async ({ page, browser }) => {
+  const bytes = async (p: Page) => {
+    await semEnvio(p)
+    await abrir(p, 'EST.8.9')
+    await radio(p, 'Status').check()
+    return readFileSync(await (await baixar(p)).path())
+  }
+  const lenta = await browser.newPage()
+  await lenta.addInitScript(() => (HTMLCanvasElement.prototype.toBlob = () => {}))
+  const naHora = await bytes(lenta)
+  // Largura e altura do PNG.
+  expect([naHora.readUInt32BE(16), naHora.readUInt32BE(20)]).toEqual([1080, 1920])
+  await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+  expect(naHora.equals(await bytes(page))).toBe(true)
+  await lenta.close()
+})
+
 test('envia só o texto, com a referência', async ({ page, browser }) => {
   await comEnvio(page)
   await abrir(page, 'MRK.5.19')
@@ -181,6 +210,152 @@ test('trocar o formato não tira os botões do lugar', async ({ page }) => {
   }
 })
 
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+test.describe('no iPhone', () => {
+  test.use({ userAgent: IPHONE })
+  const dica = (page: Page) => page.getByText('Para guardar em Fotos, use Compartilhar imagem.')
+
+  test('compartilhar já guarda em Fotos: baixar só aparece se o envio for recusado', async ({ page }) => {
+    await comEnvio(page, 'NotAllowedError')
+    await abrir(page, 'JHN.3.16')
+    await expect(dica(page)).toBeVisible()
+    await expect(botao(page, 'Baixar imagem')).toHaveCount(0)
+    await page.waitForTimeout(500)
+    await botao(page, 'Compartilhar imagem').click()
+    await expect(page.getByText('Não deu para compartilhar. Tente de novo ou baixe a imagem.')).toBeVisible()
+    await expect(dica(page)).toHaveCount(0)
+    expect((await baixar(page)).suggestedFilename()).toBe('joao-3-16.png')
+  })
+
+  test('quem salvou em Fotos não lê que a imagem foi compartilhada', async ({ page }) => {
+    await comEnvio(page)
+    await abrir(page, 'JHN.3.16')
+    await page.waitForTimeout(500)
+    await botao(page, 'Compartilhar imagem').click()
+    await expect(page.locator('[data-aviso]')).toHaveText('Pronto.')
+  })
+
+  test('o que não compartilha arquivo continua baixando', async ({ page }) => {
+    await semEnvio(page)
+    await abrir(page, 'JHN.3.16')
+    await expect(dica(page)).toHaveCount(0)
+    await expect(botao(page, 'Baixar imagem')).toBeVisible()
+  })
+
+  for (const [quando, demora] of [
+    ['com a imagem já pronta', false],
+    ['mesmo antes de a imagem ficar pronta', true],
+  ] as const)
+    test(`o envio acontece no próprio toque, ${quando}`, async ({ page }) => {
+      await comEnvio(page)
+      await page.addInitScript((demora) => {
+        const w = window as unknown as { noToque: boolean; veio: boolean[] }
+        w.veio = []
+        const mc = new MessageChannel()
+        mc.port1.onmessage = () => (w.noToque = false)
+        addEventListener('click', () => ((w.noToque = true), mc.port2.postMessage(0)), true)
+        const share = navigator.share
+        navigator.share = (d) => (w.veio.push(w.noToque), share.call(navigator, d))
+        if (demora) HTMLCanvasElement.prototype.toBlob = () => {}
+      }, demora)
+      await abrir(page, 'JHN.3.16')
+      for (const [i, formato] of ['Status', 'Retrato'].entries()) {
+        await radio(page, formato).check()
+        await botao(page, 'Compartilhar imagem').click()
+        await expect.poll(() => page.evaluate(() => (window as unknown as { veio: boolean[] }).veio)).toEqual([true, true].slice(0, i + 1))
+        await page.waitForTimeout(400)
+      }
+      expect(await enviados(page)).toEqual(Array(2).fill({ nome: 'joao-3-16.png', tipo: 'image/png', texto: undefined }))
+    })
+
+  test('com o relógio em cima e a barra embaixo, tudo cabe e o aviso não tapa botão', async ({ page }) => {
+    await comEnvio(page)
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, topMax: 47, bottom: 34, bottomMax: 34 } })
+    await abrir(page, 'JHN.3.16')
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+    await expect(dica(page)).toBeInViewport({ ratio: 1 })
+    await botao(page, 'Enviar só o texto').click()
+    expect(await tapados(page)).toEqual([])
+  })
+})
+
+test('navegador sem as funções novas do canvas faz a mesma imagem', async ({ page, browser }) => {
+  const imagem = async (p: Page) => {
+    await p.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+    await abrir(p, 'JHN.3.16')
+    return previa(p).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  }
+  const outra = await browser.newPage()
+  await outra.addInitScript(() => {
+    for (const k of ['letterSpacing', 'wordSpacing', 'filter', 'fontKerning', 'fontStretch', 'fontVariantCaps', 'textRendering', 'roundRect', 'createConicGradient', 'reset']) delete (CanvasRenderingContext2D.prototype as unknown as Record<string, unknown>)[k]
+  })
+  expect(await imagem(outra)).toBe(await imagem(page))
+  await outra.close()
+})
+
+test.describe('o que fica escrito na imagem', () => {
+  type Linha = { s: string; x: number; y: number; w: number; letra: number }
+  /** Anota cada linha escrita no canvas da prévia desde a última vez em que ele foi pintado inteiro. */
+  const anotar = (page: Page) =>
+    page.addInitScript(() => {
+      const w = window as unknown as { linhas: Linha[] }
+      const { fillRect, fillText } = CanvasRenderingContext2D.prototype
+      CanvasRenderingContext2D.prototype.fillRect = function (x, y, l, a) {
+        if (this.canvas.role === 'img' && !x && !y && l === this.canvas.width && a === this.canvas.height) w.linhas = []
+        fillRect.call(this, x, y, l, a)
+      }
+      CanvasRenderingContext2D.prototype.fillText = function (s, x, y) {
+        if (this.canvas.role === 'img') w.linhas.push({ s, x, y, w: this.measureText(s).width, letra: Number(/(\d+)px/.exec(this.font)![1]) })
+        fillText.call(this, s, x, y)
+      }
+    })
+
+  for (const [qual, ref, texto, referencia] of [
+    ['o versículo mais curto', 'JHN.11.35', versiculo('JHN', 11, 35), 'João 11:35'],
+    ['o mais comprido', 'EST.8.9', versiculo('EST', 8, 9), 'Ester 8:9'],
+    ['um com aviso de que está incompleto na fonte', 'DEU.5.14', versiculo('DEU', 5, 14), 'Deuteronômio 5:14'],
+    ['um com aviso da revisão', 'ACT.28.29', versiculo('ACT', 28, 29), 'Atos 28:29'],
+    ['salteados', 'PSA.23.1,3-4', `${versiculo('PSA', 23, 1)} [...] ${seguidos('PSA', 23, 3, 4)}`, 'Salmo 23:1, 3-4'],
+  ] as const)
+    test(`${qual}: inteiro, com a referência e o nome da tradução, nos 12 jeitos`, async ({ page }) => {
+      await anotar(page)
+      await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+      await abrir(page, ref)
+      for (const [formato, w, h] of FORMATOS) {
+        await radio(page, formato).check()
+        for (const fundo of FUNDOS) {
+          await radio(page, fundo).check()
+          const l = await page.evaluate(() => (window as unknown as { linhas: Linha[] }).linhas)
+          const onde = `${fundo} ${formato}`
+          expect(l.map((x) => x.s).join(' '), onde).toBe(`${texto} ${referencia} Bíblia Livre (BLIVRE)`)
+          expect(Math.min(...l.map((x) => x.letra)), onde).toBeGreaterThanOrEqual(38)
+          for (const x of l) expect(x.x >= 70 && x.x + x.w <= w - 70, `${onde}: ${x.s}`).toBe(true)
+          for (const [i, x] of l.entries()) expect(x.y - (l[i - 1]?.y ?? 0), `${onde}: ${x.s}`).toBeGreaterThanOrEqual(x.letra)
+          // No Status, os botões do aplicativo cobrem o alto e o pé.
+          expect(l.at(-1)!.y, onde).toBeLessThanOrEqual(formato === 'Status' ? h - 300 : h - 70)
+          if (formato === 'Status') expect(l[0].y, onde).toBeGreaterThan(300)
+        }
+      }
+    })
+})
+
+/** Os botões e as escolhas que ficam embaixo do aviso. */
+async function tapados(page: Page) {
+  const aviso = page.locator('[data-aviso]')
+  await expect(aviso).toBeVisible()
+  await page.waitForTimeout(300)
+  return aviso.evaluate((a) => {
+    const r = a.getBoundingClientRect()
+    return [...document.querySelectorAll('main button, main label')]
+      .filter((e) => {
+        const b = e.getBoundingClientRect()
+        return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top
+      })
+      .map((e) => e.textContent)
+  })
+}
+
 for (const [width, height] of [
   [320, 568],
   [390, 664],
@@ -193,19 +368,7 @@ for (const [width, height] of [
     await comEnvio(page)
     await abrir(page, 'JHN.3.16')
     await botao(page, 'Enviar só o texto').click()
-    const aviso = page.locator('[data-aviso]')
-    await expect(aviso).toBeVisible()
-    await page.waitForTimeout(300)
-    const tapados = await aviso.evaluate((a) => {
-      const r = a.getBoundingClientRect()
-      return [...document.querySelectorAll('main button, main label')]
-        .filter((e) => {
-          const b = e.getBoundingClientRect()
-          return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top
-        })
-        .map((e) => e.textContent)
-    })
-    expect(tapados).toEqual([])
+    expect(await tapados(page)).toEqual([])
   })
 
 test.describe('texto comprido', () => {
@@ -313,9 +476,24 @@ for (const tema of ['claro', 'escuro'])
     ]) {
       await page.setViewportSize({ width, height })
       await page.waitForTimeout(400)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}`).toBeLessThanOrEqual(0)
-      const cortados = await page.evaluate(() => [...document.querySelectorAll('main button, main label')].filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44).map((e) => e.textContent))
-      expect(cortados, `${width}`).toEqual([])
+      // No celular de mentira, innerWidth cresce junto com o que sobra. Vale a largura pedida.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width)
+      const ruins = await page.evaluate((width) => {
+        const l = [...document.querySelectorAll('main button, main label')].filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().right > width).map((e) => e.textContent)
+        // Nenhuma palavra quebra no meio.
+        for (const e of document.querySelectorAll('main :is(h1, label, button)')) {
+          const passo = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+          for (let n = passo.nextNode(); n; n = passo.nextNode())
+            for (const m of n.textContent!.matchAll(/\S+/g)) {
+              const r = document.createRange()
+              r.setStart(n, m.index)
+              r.setEnd(n, m.index + m[0].length)
+              if (r.getClientRects().length > 1) l.push(m[0])
+            }
+        }
+        return l
+      }, width)
+      expect(ruins, `${width}`).toEqual([])
       const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
       expect(violations.map((v) => `${width} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([])
     }

@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Partida, Resposta } from '../../src/nucleo/guardados'
 import type { Pergunta } from '../../src/nucleo/perguntas'
+import { palavrasInteiras, teclaNaChegada } from './palavras'
 
 const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as Pergunta[]
 const TARDE = new Date('2026-12-22T15:00:00-03:00')
@@ -134,7 +135,10 @@ test.describe('partida', () => {
       expect(partidas[0]).toMatchObject({ jogo: 'quiz', modo: 'treino', certas: 8, total: 10, pontos })
     }
     await conferir()
-    await page.reload()
+    // Os acertos entram no tema, na tela Você, com as erradas na conta.
+    await page.goto('/voce')
+    await expect(page.getByRole('region', { name: 'Acertos por tema' }).getByRole('listitem')).toHaveText(/^Parábolas\s*8 de 10\s*80%$/)
+    await page.goto('/quiz')
     await expect(titulo(page)).toHaveText('Você acertou 8 de 10')
     await reler.getByRole('link').first().click()
     await page.getByRole('button', { name: 'Voltar ao quiz' }).click()
@@ -159,8 +163,11 @@ test.describe('partida', () => {
     // Nenhum acerto também termina com acolhimento.
     await expect(titulo(page)).toHaveText('Você foi até o fim')
     await expect(page.getByText('É uma boa hora para reler os trechos.')).toBeVisible()
+    await respirar(page)
     await page.getByRole('button', { name: 'Mudar tema ou nível' }).click()
     await expect(page.getByRole('radio', { name: 'Personagens' })).toBeChecked()
+    // O botão tocado saiu da tela: o foco vai para o título, não para o nada.
+    await expect(titulo(page)).toBeFocused()
   })
 
   test('ir ler, voltar e recarregar não muda a pergunta, a ordem nem os pontos', async ({ page }) => {
@@ -215,6 +222,7 @@ test.describe('partida', () => {
     await responder(page)
     await avancar(page)
     const p = await daTela(page)
+    await respirar(page)
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Início' }).click()
     await page.waitForURL((u) => u.pathname === '/')
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Jogar' }).click()
@@ -287,6 +295,40 @@ test.describe('partida', () => {
     await partida(page, Array(5).fill(true))
     await expect(titulo(page)).toHaveText('Você acertou todas as 5')
     await expect(page.getByText('Este aparelho não deixou guardar os pontos desta partida.')).toBeVisible()
+    // O de hoje acabou de ser feito: a tela não o oferece de novo.
+    await expect(page.getByRole('button', { name: 'Fazer um treino' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Fazer o desafio de hoje' })).toHaveCount(0)
+  })
+
+  test('a tecla vale desde o instante em que a pergunta aparece', async ({ page }) => {
+    await teclaNaChegada(page, 'Alternativas', '2')
+    await page.goto('/quiz?modo=dia')
+    await expect(retorno(page)).toBeVisible()
+    await expect(pecas(page).nth(1)).toContainText(/Certo|Não foi essa/)
+  })
+
+  test('com muita coisa guardada, tocar duas vezes em Começar não troca a pergunta que apareceu', async ({ page }) => {
+    await abrir(page)
+    await page.getByRole('radio', { name: 'Treino' }).check()
+    await page.evaluate(async () => {
+      const pedido = indexedDB.open('graoagrao')
+      await new Promise((ok) => (pedido.onsuccess = ok))
+      const t = pedido.result.transaction('respostas', 'readwrite')
+      for (let em = 1; em <= 20_000; em++) t.objectStore('respostas').put({ id: `x-${em % 300}`, em, tema: 'reis', nivel: 'facil', certa: true })
+      await new Promise((ok) => (t.oncomplete = ok))
+      pedido.result.close()
+      const vistas: string[] = ((window as unknown as { vistas: string[] }).vistas = [])
+      new MutationObserver(() => {
+        const h = document.querySelector('[aria-label="Alternativas"]') && document.querySelector('h1')!.textContent!
+        if (h && vistas.at(-1) !== h) vistas.push(h)
+      }).observe(document.body, { childList: true, subtree: true, characterData: true })
+    })
+    const comecar = page.getByRole('button', { name: 'Começar' })
+    await comecar.click()
+    await comecar.click({ timeout: 300 }).catch(() => {})
+    await expect(pecas(page)).toHaveCount(4)
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(() => (window as unknown as { vistas: string[] }).vistas)).toHaveLength(1)
   })
 })
 
@@ -305,6 +347,7 @@ test.describe('desafio do dia', () => {
     await expect(titulo(page)).toHaveText('Você acertou 4 de 5')
     await expect(page.getByRole('button', { name: 'Jogar de novo' })).toHaveCount(0)
 
+    await respirar(page)
     await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
     await expect(cartao(page)).toContainText('Feito hoje: 4 de 5')
     await expect(cartao(page).getByRole('link')).toHaveAttribute('href', '/quiz')
@@ -359,6 +402,77 @@ test.describe('desafio do dia', () => {
     expect((await guardado(page)).partidas.map((x) => x.dia).sort()).toEqual([HOJE, HOJE + 1])
   })
 
+  test('quem sai pelo X no meio continua de onde parou, sem rever o que já respondeu', async ({ page }) => {
+    await abrir(page, '/quiz?modo=dia')
+    await partida(page, [false, true])
+    const terceira = await daTela(page)
+    await respirar(page)
+    await page.getByRole('link', { name: 'Sair do jogo' }).click()
+    await page.waitForURL('**/jogar')
+    await cartao(page).getByRole('link', { name: 'Continuar' }).click()
+    await expect(titulo(page)).toHaveText(terceira.pergunta)
+    await expect(page.getByRole('img', { name: '2 de 5 respondidas' })).toBeVisible()
+
+    // Quem larga de novo e abre o quiz não fica preso no desafio: escolhe, e pode continuar por ali também.
+    await respirar(page)
+    await page.getByRole('link', { name: 'Sair do jogo' }).click()
+    await page.getByRole('link', { name: 'Quiz', exact: true }).click()
+    await expect(titulo(page)).toHaveText('Como você quer jogar?')
+    await expect(page.getByRole('radio', { name: 'Desafio do dia Continue de onde parou' })).toBeChecked()
+    await page.getByRole('button', { name: 'Continuar' }).click()
+    await expect(titulo(page)).toHaveText(terceira.pergunta)
+    await page.reload()
+    await expect(titulo(page)).toHaveText(terceira.pergunta)
+    await partida(page, [true, true, true])
+    await expect(titulo(page)).toHaveText('Você acertou 4 de 5')
+    const { respostas, partidas } = await guardado(page)
+    expect(respostas).toHaveLength(5)
+    expect(partidas).toHaveLength(1)
+  })
+
+  test('o desafio que a pessoa largou ontem dá lugar ao de hoje', async ({ page }) => {
+    await page.clock.setFixedTime(TARDE)
+    await abrir(page, '/quiz?modo=dia')
+    const [ontem] = await partida(page, [true])
+    await respirar(page)
+    await page.getByRole('link', { name: 'Sair do jogo' }).click()
+    await page.clock.setFixedTime(new Date('2026-12-23T08:00:00-03:00'))
+    await page.goto('/jogar')
+    await cartao(page).getByRole('link', { name: 'Começar' }).click()
+    await expect(page.getByRole('img', { name: '0 de 5 respondidas' })).toBeVisible()
+    expect((await daTela(page)).id).not.toBe(ontem.id)
+  })
+
+  test('quem vai ler na última resposta e não volta já fez o de hoje', async ({ page }) => {
+    await abrir(page, '/quiz?modo=dia')
+    await partida(page, Array(4).fill(true))
+    await responder(page, false)
+    await respirar(page)
+    await retorno(page).getByRole('link', { name: 'Ler na Bíblia' }).click()
+    await expect(page.getByRole('button', { name: 'Voltar ao quiz' })).toBeVisible()
+    await page.goto('/jogar')
+    await expect(cartao(page)).toContainText('Feito hoje: 4 de 5')
+    await expect(cartao(page).getByRole('link')).toHaveText('Treinar')
+    // O resultado que a pessoa ainda não viu continua lá.
+    await cartao(page).getByRole('link').click()
+    await seguir(page).click()
+    await expect(titulo(page)).toHaveText('Você acertou 4 de 5')
+  })
+
+  test('continuado pelo cartão e terminado depois da meia-noite, mostra o resultado', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-22T23:50:00-03:00'))
+    await abrir(page, '/quiz?modo=dia')
+    await partida(page, [true])
+    await page.goto('/jogar')
+    await cartao(page).getByRole('link', { name: 'Continuar' }).click()
+    await partida(page, [true, true])
+    await page.clock.setFixedTime(new Date('2026-12-23T00:05:00-03:00'))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await partida(page, [true, true])
+    await expect(titulo(page)).toHaveText('Você acertou todas as 5')
+    await expect(page.getByRole('button', { name: 'Fazer o desafio de hoje' })).toBeVisible()
+  })
+
   test('quem pediu o desafio não cai no treino pela metade', async ({ page }) => {
     await abrir(page)
     await escolher(page, 'Treino')
@@ -384,7 +498,8 @@ test.describe('contra o tempo', () => {
     await page.clock.pauseAt(new Date(TARDE.getTime() + 600_000))
   })
   const resta = async (page: Page) => {
-    const [m, s] = (await relogio(page).innerText()).split(':').map(Number)
+    // Parado, ele também diz isso ao leitor de tela: "Relógio parado em 1:20".
+    const [, m, s] = /(\d+):(\d\d)$/.exec(await relogio(page).innerText())!.map(Number)
     return m * 60 + s
   }
   const toque = async (page: Page, certo = true) => {
@@ -461,15 +576,17 @@ test('contra o tempo: responder todas as perguntas do recorte também termina', 
 test.describe('tamanhos', () => {
   const maisLonga = PERGUNTAS.reduce((a, b) => (b.pergunta.length + b.explicacao.length > a.pergunta.length + a.explicacao.length ? b : a))
   const maiorAlternativa = PERGUNTAS.reduce((a, b) => (Math.max(...b.alternativas.map((x) => x.length)) > Math.max(...a.alternativas.map((x) => x.length)) ? b : a))
+  const palavraMaior = (p: Pergunta) => Math.max(...p.alternativas.flatMap((a) => a.split(' ')).map((x) => x.length))
+  const maiorPalavra = PERGUNTAS.reduce((a, b) => (palavraMaior(b) > palavraMaior(a) ? b : a))
   for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1280, 800]])
     test(`${width}x${height}: nada corta, e a explicação não tapa a resposta`, async ({ browser }) => {
       const page = await (await browser.newContext({ viewport: { width, height }, isMobile: width < 900, hasTouch: true, reducedMotion: 'reduce' })).newPage()
       await page.goto('/quiz')
-      const semSobra = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+      const semSobra = () => palavrasInteiras(page)
       await expect(page.getByRole('button', { name: 'Começar' })).toBeInViewport({ ratio: 1, timeout: 25_000 })
       await page.getByRole('radio', { name: 'Treino' }).check()
       await semSobra()
-      for (const p of [maisLonga, maiorAlternativa]) {
+      for (const p of [maisLonga, maiorAlternativa, maiorPalavra]) {
         await page.evaluate((id) => sessionStorage.setItem('graoagrao.quiz', JSON.stringify({ modo: 'treino', em: Date.now(), filtro: {}, questoes: [{ id, ordem: [3, 1, 2, 0] }], toques: [], aberta: false, resta: 90000, fim: false })), p.id)
         await page.reload()
         await responder(page, false)
@@ -482,6 +599,27 @@ test.describe('tamanhos', () => {
       }
       await page.context().close()
     })
+
+  test('com a letra a 200%, nenhuma palavra quebra no meio', async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: { width: 195, height: 422 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).newPage()
+    await page.goto('/jogar')
+    await expect(cartao(page).getByRole('link')).toBeVisible()
+    expect(await cartao(page).getByRole('heading').evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(60)
+    await abrir(page)
+    await page.getByRole('radio', { name: 'Treino' }).check()
+    await palavrasInteiras(page)
+    for (const [p, modo] of [[maisLonga, 'tempo'], [maiorAlternativa, 'treino'], [maiorPalavra, 'treino']] as const) {
+      await page.evaluate(([id, modo]) => sessionStorage.setItem('graoagrao.quiz', JSON.stringify({ modo, em: Date.now(), filtro: {}, questoes: [{ id, ordem: [3, 1, 2, 0] }], toques: [], aberta: false, resta: 90000, fim: false })), [p.id, modo])
+      await page.reload()
+      await daTela(page)
+      await palavrasInteiras(page)
+      await responder(page, false)
+      await palavrasInteiras(page)
+      await avancar(page)
+      await palavrasInteiras(page)
+    }
+    await page.context().close()
+  })
 })
 
 test.describe('acesso', () => {

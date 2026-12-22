@@ -3,6 +3,7 @@ import { BackupInvalido, chaveNoBanco, diferencas, inverter, juntar, lerBackup, 
 import type { Guardado } from '@/nucleo/guardados'
 import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
 import { banco } from './banco'
+import { guardarMedalhas, medalhasGuardadas } from './progresso'
 import { tirarRascunhos } from './rascunho'
 
 /** Tudo o que a pessoa guardou, em um retrato só. */
@@ -42,7 +43,7 @@ export const useUltimoBackup = () =>
  */
 export async function guardarArquivo(g: Guardado): Promise<'enviado' | 'baixado' | 'cancelado'> {
   const agora = new Date()
-  const arquivo = new File([JSON.stringify(montarBackup(g, lerAjustes(), agora))], nomeDoArquivo(agora), { type: 'application/json' })
+  const arquivo = new File([JSON.stringify(montarBackup(g, lerAjustes(), agora, medalhasGuardadas()))], nomeDoArquivo(agora), { type: 'application/json' })
   const dados = { files: [arquivo] }
   if (navigator.canShare?.(dados) && matchMedia('(pointer: coarse)').matches) {
     try {
@@ -84,7 +85,7 @@ export type Desfazer = () => Promise<void>
 export const mesmosAjustes = (a: Ajustes, b: Ajustes) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Troca o que está no aparelho em uma gravação só: ou entra tudo, ou nada muda. */
-async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes | null): Promise<Desfazer> {
+async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes | null, medalhas: string[]): Promise<Desfazer> {
   const mudancas = await banco.transaction('rw', banco.tables, async () => {
     const antes = await lerGuardado()
     const m = diferencas(antes, calcular(antes))
@@ -93,20 +94,26 @@ async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes 
   })
   const ajustesDeAntes = lerAjustes()
   if (ajustes) mudarAjustes(ajustes)
+  // Uma medalha das anotações continua com a pessoa mesmo que ela apague as anotações. Por isso a lista também vai e volta.
+  const medalhasDeAntes = medalhasGuardadas()
+  guardarMedalhas(medalhas)
   return async () => {
     await banco.transaction('rw', banco.tables, async () => gravar(inverter(mudancas, await lerGuardado())))
     if (ajustes && mesmosAjustes(lerAjustes(), ajustes)) mudarAjustes(ajustesDeAntes)
+    guardarMedalhas(medalhasDeAntes)
   }
 }
 
 /** Os ajustes do backup só entram ao substituir, ou quando a pessoa ainda não mudou os deste aparelho. */
 export const importar = (b: BackupLido, modo: 'juntar' | 'substituir') =>
-  modo === 'substituir' ? trocar(() => b.guardado, b.ajustes) : trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null)
+  modo === 'substituir'
+    ? trocar(() => b.guardado, b.ajustes, b.medalhas ?? [])
+    : trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null, [...medalhasGuardadas(), ...(b.medalhas ?? [])])
 
 /** Tira do aparelho tudo o que é da pessoa. O texto da Bíblia continua guardado. */
 export async function apagarTudo(): Promise<Desfazer> {
   const ultimo = lerUltimo()
-  const desfazer = await trocar(() => NADA, PADRAO)
+  const desfazer = await trocar(() => NADA, PADRAO, [])
   anotarUltimo(null)
   const devolver = tirarRascunhos()
   return async () => {

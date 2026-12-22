@@ -1,5 +1,6 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { telaDeAntes } from '@/dados/caminho'
 import { lerOrigem, volta } from '@/nucleo/origens'
 import css from './VoltarAoJogo.module.css'
 
@@ -12,10 +13,8 @@ export function useVoltar(l?: string) {
   return () => {
     // Lido só no toque: o cabeçalho também aparece enquanto a página carrega, quando ainda não há endereço.
     const de = lerOrigem(new URLSearchParams(location.search).get('de'))
-    const nav = window.navigation as Navigation | undefined
-    const aqui = nav?.currentEntry?.index ?? 0
-    const antes = nav?.entries().findLast((e) => e.index < aqui && e.url && new URL(e.url).pathname !== '/ler')
-    if (antes && (!de || new URL(antes.url!).pathname === volta(de).href)) history.go(antes.index - aqui)
+    const antes = telaDeAntes()
+    if (antes && (!de || antes.rota === volta(de).href)) history.go(-antes.passos)
     else router.push(de ? volta(de).href : l ? `/biblia?l=${l}` : '/biblia')
   }
 }

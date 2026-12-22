@@ -31,6 +31,12 @@
   flex: 1;
   padding-inline: 12px;
 }
+/* letra muito ampliada: um botão embaixo do outro */
+@media (max-width: 259px) {
+  .acoes {
+    flex-direction: column;
+  }
+}
 @media (max-height: 480px) {
   .retorno {
     position: static;

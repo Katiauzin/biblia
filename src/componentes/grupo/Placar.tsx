@@ -32,7 +32,7 @@ export function Placar({ partida, aoSair, aoSeguir }: { partida: Partida; aoSair
   return (
     <Campo cor="jenipapo" largura={1200}>
       <Topo aoSair={aoSair}>{desempate ? 'Desempate' : `Rodada ${feitas} de ${partida.rodadas}`}</Topo>
-      <div className={css.texto}>
+      <div className={`${css.texto} ${css.comLado}`}>
         <h1 ref={alto} tabIndex={-1}>
           {extra ? 'Ainda empatado' : desempate ? 'Empate em primeiro lugar' : `Placar da rodada ${feitas}`}
         </h1>

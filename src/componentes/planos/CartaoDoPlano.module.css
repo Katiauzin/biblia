@@ -24,6 +24,9 @@
 .dentro > div {
   flex: 1 1 260px;
 }
+.dentro h2 {
+  text-wrap: balance;
+}
 .dentro > a {
   flex: 1 0 auto;
   max-width: 100%;

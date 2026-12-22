@@ -39,7 +39,8 @@ export function Pergunta({ questao, toque, revelada, aoTocar }: { questao: Quest
   }
   const tecla = useRef(tocar)
   useEffect(() => void (tecla.current = tocar))
-  useEffect(() => {
+  // Antes de a tela aparecer: a tecla vale desde o primeiro instante.
+  useLayoutEffect(() => {
     if (revelada) return
     const f = (e: KeyboardEvent) => {
       if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) tecla.current(Number(e.key) - 1)

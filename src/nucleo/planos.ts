@@ -22,6 +22,7 @@ export interface PlanoAtivo {
   fim?: number
   /** Trechos que a pessoa deixou para ler depois. Nunca contam como lidos. */
   depois: string[]
+  /** Quando começou ou, se já escolheu como seguir depois de uma pausa, quando escolheu. */
   em: number
 }
 
@@ -39,7 +40,7 @@ export interface Hoje {
   terminou: boolean
   /** A próxima leitura, para quem já fez a de hoje e quer adiantar. */
   adiante: string[]
-  /** Dias do plano que ficaram para trás no calendário. Zero para quem segue no próprio ritmo. */
+  /** Dias do plano que ficaram para trás no calendário ou, para quem mantém a data final, dias sem ler. Zero para quem segue no próprio ritmo. */
   parados: number
   /** Dia corrido em que termina, seguindo assim. */
   fim: number
@@ -86,6 +87,15 @@ export function repartir(pesos: readonly number[], n: number): number[] {
 
 const doDia = (ms: number) => diaCorrido(new Date(ms))
 
+const divisoes = new Map<IdPlano, { chave: string; n: number }>()
+/** Quantos trechos ler hoje para acabar em `dias` dias. A conta é pesada e só muda de um dia para o outro: fica guardada, e o toque não espera por ela. */
+function parteDeHoje(id: IdPlano, abertos: readonly { x: string; m: number }[], dias: number): number {
+  const chave = `${dias} ${abertos.map((a) => a.x).join()}`
+  let r = divisoes.get(id)
+  if (r?.chave !== chave) divisoes.set(id, (r = { chave, n: repartir(abertos.map((a) => a.m), dias)[0] }))
+  return r.n
+}
+
 /** A leitura de hoje. Ler adiantado ou fora de ordem conta, e nada aparece como atraso. */
 export function leituraDeHoje(plano: Plano, ativo: PlanoAtivo, lidos: Lidos, hoje: number): Hoje {
   const depois = new Set(ativo.depois)
@@ -105,11 +115,13 @@ export function leituraDeHoje(plano: Plano, ativo: PlanoAtivo, lidos: Lidos, hoj
       return t.map((x) => ({ x, m: d.m / d.t.length }))
     })
     if (abertosAntes.length) {
-      const n = repartir(abertosAntes.map((a) => a.m), ativo.fim - hoje + 1)[0]
+      const n = parteDeHoje(plano.id, abertosAntes, ativo.fim - hoje + 1)
       const parte = abertosAntes.slice(0, n)
       const faltam = parte.map((a) => a.x).filter((x) => !lidos.has(x))
       const dia = Math.min(plano.dias.length, plano.dias.length - (ativo.fim - hoje))
-      return { ...base, dia: Math.max(1, dia), trechos: parte.map((a) => a.x), faltam, minutos: Math.max(1, Math.round(parte.reduce((s, a) => s + a.m, 0))), feito: !faltam.length, terminou: !abertos, parados: 0, fim: ativo.fim }
+      // A cada dia sem ler, os que restam ficam maiores: quem parou de novo pode escolher outra vez.
+      const parados = faltam.length ? Math.max(0, hoje - doDia(Math.max(ativo.em, ...lidos.values())) - 1) : 0
+      return { ...base, dia: Math.max(1, dia), trechos: parte.map((a) => a.x), faltam, minutos: Math.max(1, Math.round(parte.reduce((s, a) => s + a.m, 0))), feito: !faltam.length, terminou: !abertos, parados, fim: ativo.fim }
     }
   }
 
@@ -136,10 +148,10 @@ export const noMeuRitmo = (plano: Plano, a: PlanoAtivo, lidos: Lidos, hoje: numb
 /** Manter a data final: o que falta é repartido entre os dias que restam. */
 export const manterData = (plano: Plano, a: PlanoAtivo): PlanoAtivo => ({ ...a, fim: a.fim ?? a.inicio + plano.dias.length - 1 })
 
-/** Seguir a leitura de hoje: o que ficou para trás vai para "Ler depois". */
+/** Seguir a leitura de hoje: o que ficou para trás vai para "Ler depois", mesmo o que foi lido hoje, que não é a leitura de hoje. */
 export function seguirDeHoje(plano: Plano, a: PlanoAtivo, lidos: Lidos, hoje: number): PlanoAtivo {
   const atras = plano.dias.slice(0, Math.max(0, hoje - a.inicio)).flatMap((d) => d.t)
-  return { ...a, fim: undefined, depois: [...new Set([...a.depois, ...atras.filter((t) => !lidos.has(t))])] }
+  return { ...a, fim: undefined, depois: [...new Set([...a.depois, ...atras.filter((t) => !(lidos.has(t) && doDia(lidos.get(t)!) < hoje))])] }
 }
 
 /** Minutos por dia, se a pessoa mantiver a data final. Nulo quando a data já passou. */

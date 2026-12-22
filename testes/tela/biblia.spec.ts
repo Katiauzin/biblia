@@ -53,6 +53,22 @@ async function semear(page: Page, linhas: Record<string, object[]>) {
   )
 }
 
+/**
+ * Corta a internet para alguns livros. `soltar` devolve, mas só depois de o app também ter tentado sozinho, uns instantes depois de abrir:
+ * senão ele acharia os livros por conta própria e o botão de tentar de novo sairia da tela antes do toque.
+ */
+async function semLivros(page: Page, quais: RegExp, um: string) {
+  let vezes = 0
+  await page.context().route(quais, (r) => {
+    if (r.request().url().endsWith(`/${um}.json`)) vezes++
+    return r.abort()
+  })
+  return async () => {
+    await expect.poll(() => vezes, { timeout: 20_000 }).toBeGreaterThan(1)
+    await page.context().unroute(quais)
+  }
+}
+
 test.setTimeout(90_000)
 
 test.describe('navegar', () => {
@@ -530,22 +546,22 @@ test.describe('buscar', () => {
     expect(erros).toEqual([])
   })
 
-  test('sem todos os livros, busca nos que tem e diz quantos faltam', async ({ page, context }) => {
-    await context.route(/\/(PSA|JHN)\.json$/, (r) => r.abort())
+  test('sem todos os livros, busca nos que tem e diz quantos faltam', async ({ page }) => {
+    const soltar = await semLivros(page, /\/(PSA|JHN)\.json$/, 'PSA')
     await page.goto('/biblia?q=luz')
     await expect(estado(page)).toHaveText(total(conta('luz').filter((x) => x.l !== 'PSA' && x.l !== 'JHN').length))
     await expect(page.getByText('2 livros ficaram de fora porque ainda não estão neste aparelho.')).toBeVisible()
-    await context.unroute(/\/(PSA|JHN)\.json$/)
+    await soltar()
     await page.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(estado(page)).toHaveText(total(conta('luz').length))
     await expect(page.getByText('ficaram de fora')).toBeHidden()
   })
 
-  test('sem nenhum livro, explica e deixa tentar de novo', async ({ page, context }) => {
-    await context.route(/\/biblia\/blivre\//, (r) => r.abort())
+  test('sem nenhum livro, explica e deixa tentar de novo', async ({ page }) => {
+    const soltar = await semLivros(page, /\/biblia\/blivre\//, 'GEN')
     await page.goto('/biblia?q=luz')
     await expect(page.getByRole('heading', { name: 'A Bíblia ainda não está neste aparelho' })).toBeVisible()
-    await context.unroute(/\/biblia\/blivre\//)
+    await soltar()
     await page.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(estado(page)).toHaveText(total(conta('luz').length))
   })

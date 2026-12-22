@@ -1,8 +1,10 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { vigiarAjustes } from '@/dados/ajustes'
+import { lembrarRota } from '@/dados/caminho'
 // O navegador oferece a instalação uma vez só: a escuta precisa existir em qualquer tela.
-import '@/dados/instalacao'
+import { abertoComoApp } from '@/dados/instalacao'
 import { copiar } from '@/dados/compartilhar'
 import { recuperarRascunhos } from '@/dados/rascunho'
 import { appGuardado, iniciarDownload } from '@/dados/semInternet'
@@ -13,6 +15,8 @@ import { MedalhaNova } from './progresso/MedalhaNova'
 /** Cuida do que roda por trás: ajustes, app sem internet, livros, versão nova e medalhas. Só desenha o aviso de medalha nova. */
 export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
+  const rota = usePathname()
+  useEffect(() => lembrarRota(rota), [rota])
 
   // A anotação que estava sendo escrita quando a página fechou de repente.
   useEffect(() => {
@@ -27,6 +31,12 @@ export function Guardiao() {
         },
       })
     }).catch(() => {})
+  }, [])
+
+  // Sem espaço, o aparelho apaga o que os sites guardaram. Pede para as anotações e os livros ficarem de fora disso.
+  // Só no app instalado, onde o navegador responde sozinho, sem uma pergunta que a pessoa não entenderia.
+  useEffect(() => {
+    if (abertoComoApp()) void navigator.storage?.persist?.().catch(() => {})
   }, [])
 
   useEffect(() => {

@@ -209,10 +209,14 @@ test.describe('ordem dos livros', () => {
       const certos = await naOrdem(page)
       expect(await nomes(page)).not.toEqual(certos)
       if (g === 1) {
+        const parada = (n: string) => opcao(page, n).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+        await parada(certos.at(-1)!)
         const lugar = await opcao(page, certos.at(-1)!).boundingBox()
         await opcao(page, certos.at(-1)!).click()
         await expect(page.getByText('Ainda não. Qual destes vem primeiro?')).toBeVisible()
         await expect(opcao(page, certos.at(-1)!)).toContainText('Ainda não')
+        // Depois do balanço, o botão está no mesmo lugar e do mesmo tamanho.
+        await parada(certos.at(-1)!)
         expect(await opcao(page, certos.at(-1)!).boundingBox()).toEqual(lugar)
         await expect(opcoes(page)).toHaveCount(certos.length)
       }
@@ -418,7 +422,8 @@ test.describe('versículo embaralhado', () => {
       await semRolarParaOLado(page)
       for (const b of await linha(page).getByRole('button').all()) {
         const r = (await b.boundingBox())!
-        expect(r.height).toBeGreaterThanOrEqual(44)
+        // O navegador devolve 43,99998 para 44.
+        expect(Math.round(r.height * 100) / 100).toBeGreaterThanOrEqual(44)
         expect(r.x + r.width).toBeLessThanOrEqual(320)
       }
       expect(await naVista(conferir(page))).toBe(true)
@@ -475,5 +480,56 @@ test('nenhuma das telas rola para o lado em 320 px', async ({ page }) => {
   await page.goto('/ordem-dos-livros')
   await page.getByRole('button', { name: /Sem relógio/ }).click({ timeout: 25_000 })
   for (let i = 0; i < 18; i++) await page.keyboard.press(String((i % 6) + 1))
+  await semRolarParaOLado(page)
+})
+
+// O resultado foi a primeira coisa a aparecer: a pessoa recarregou, ou voltou da leitura.
+const comeco = TRECHOS_DE_LIVROS.map((t) => t.id)
+const grupo = { parte: 'evangelhos', livros: ['MAT', 'MRK', 'LUK', 'JHN', 'ACT'], opcoes: ['ACT', 'JHN', 'LUK', 'MRK', 'MAT'], postos: 5, engano: false }
+for (const [rota, chave, p] of [
+  ['linha-do-tempo', 'linha', { id: 'jose', ordem: [0, 1, 2, 3, 4, 5, 6], primeira: [6, 5, 4, 3, 2, 1, 0], conferida: [6, 5, 4, 3, 2, 1, 0], fim: 'viu', resultado: true, em: 1 }],
+  ['ordem-dos-livros', 'livros', { modo: 'livre', fila: comeco, grupos: [grupo], resta: 90_000, fim: true, em: 1 }],
+  ['embaralhado', 'embaralhado', { ids: ITENS.slice(0, 5).map((e) => e.id), ordem: ITENS[4].cortes.concat(0).map((_, i) => i), postos: [], firmes: 0, conferiu: false, tentou: false, respostas: Array(5).fill('viu'), vez: 4, fim: true, em: 1 }],
+] as const)
+  test(`${rota}: jogar outra a partir do resultado reaberto leva o foco ao título novo`, async ({ page }) => {
+    await comPartida(page, chave, p)
+    await page.goto(`/${rota}`)
+    const h1 = page.getByRole('heading', { level: 1 })
+    await expect(h1).toBeFocused({ timeout: 25_000 })
+    const antes = await h1.textContent()
+    await page.getByRole('button', { name: /^Jogar/ }).click()
+    await expect(h1).not.toHaveText(antes!)
+    await expect(h1).toBeFocused()
+  })
+
+// 195 é a tela de 390 com a letra a 200%.
+test('com a letra a 200%, os três jogos continuam jogáveis', async ({ page }) => {
+  await page.setViewportSize({ width: 195, height: 422 })
+  /** Rolando até ele, dá para tocar: nada preso na tela fica por cima. */
+  const alcanca = async (l: Locator) => {
+    await l.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    expect(await naVista(l)).toBe(true)
+  }
+  await page.goto('/linha-do-tempo')
+  await page.getByRole('button', { name: 'Começar' }).click({ timeout: 25_000 })
+  for (const b of await page.getByRole('button', { name: /^(Subir|Descer)/ }).all()) await alcanca(b)
+  await alcanca(page.getByRole('button', { name: 'Conferir ordem' }))
+  await page.getByRole('button', { name: 'Conferir ordem' }).click()
+  await alcanca(page.getByRole('button', { name: 'Ver a ordem' }))
+  await semRolarParaOLado(page)
+
+  await page.goto('/ordem-dos-livros')
+  await page.getByRole('button', { name: /Sem relógio/ }).click({ timeout: 25_000 })
+  await semRolarParaOLado(page)
+  for (const l of await page.getByRole('list', { name: 'Estante' }).getByRole('listitem').all()) {
+    const r = (await l.boundingBox())!
+    expect(r.x + r.width).toBeLessThanOrEqual(195)
+  }
+  for (const b of await page.getByRole('group', { name: 'Livros para pôr na estante' }).getByRole('button').all()) await alcanca(b)
+
+  await page.goto('/embaralhado')
+  await expect(page.getByRole('button', { name: 'Conferir' })).toBeVisible({ timeout: 25_000 })
+  for (const b of await page.getByRole('group', { name: 'Pedaços do versículo' }).getByRole('button').all()) await alcanca(b)
+  await alcanca(page.getByRole('button', { name: 'Conferir' }))
   await semRolarParaOLado(page)
 })

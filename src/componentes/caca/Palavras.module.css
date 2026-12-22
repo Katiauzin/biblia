@@ -6,6 +6,7 @@
 .palavras li {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   min-height: 54px;
   overflow: hidden;
   border-radius: 6px;
@@ -13,8 +14,12 @@
   color: var(--jenipapo);
   transition: background 0.3s;
 }
+/* se a palavra não cabe ao lado da dica, a dica desce */
 .palavras li > .nome {
-  flex: 1;
+  display: block;
+  flex: 1 0 min-content;
+  align-self: center;
+  max-width: 100%;
   padding-left: 14px;
 }
 .nome {
@@ -26,6 +31,8 @@
 .palavras button {
   flex: none;
   min-width: 56px;
+  min-height: 44px;
+  margin-left: auto;
   padding: 0 10px;
   border-left: 1px solid color-mix(in srgb, var(--jenipapo) 22%, transparent);
   font: 500 16px/1.1 var(--ui);
@@ -80,7 +87,8 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
-@media (max-width: 359px) {
+/* "Bartolomeu" e "Vale 1" cabem lado a lado */
+@media (max-width: 389px) {
   .palavras li > .nome {
     padding-left: 10px;
   }
@@ -88,11 +96,29 @@
     font-size: 17px;
   }
   .palavras button {
-    min-width: 48px;
+    width: min-content;
+    min-width: 46px;
     padding: 0 6px;
   }
   .palavras a {
     padding-left: 16px;
+  }
+}
+@media (max-width: 339px) {
+  .palavras li > .nome {
+    padding-left: 8px;
+  }
+  .nome {
+    font-size: 16px;
+  }
+  .palavras button {
+    padding: 0 4px;
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .palavras {
+    grid-template-columns: 1fr;
   }
 }
 @media (forced-colors: active) {

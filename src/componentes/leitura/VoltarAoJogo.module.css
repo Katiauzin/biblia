@@ -2,7 +2,7 @@
   position: fixed;
   inset: auto 0 0 var(--trilho);
   z-index: 15;
-  padding: 10px var(--margem) calc(10px + var(--base-segura));
+  padding: 10px calc(var(--margem) + var(--direita)) calc(10px + var(--base-segura)) calc(var(--margem) + var(--esquerda));
   background: var(--folha);
   box-shadow: 0 -1px 0 var(--apagado);
 }

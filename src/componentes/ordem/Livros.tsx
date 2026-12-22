@@ -62,7 +62,7 @@ function confere(x: unknown): x is Partida | null {
 
 export function OrdemDosLivros() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.livros', () => null, confere)
-  const h1 = useTitulo()
+  const h1 = useTitulo(p?.fim)
   useUmToqueSo()
   const comecando = useRef(false)
 

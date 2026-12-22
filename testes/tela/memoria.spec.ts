@@ -16,6 +16,10 @@ type Carta = { par: string; lado: 'personagem' | 'acontecimento'; texto: string 
 
 const cartas = (page: Page) => page.getByRole('button', { name: /^Carta \d/ })
 const carta = (page: Page, i: number) => cartas(page).nth(i)
+/** O nome da carta aberta diz tudo o que está escrito nela. */
+const LADO = { personagem: 'Quem', acontecimento: 'O que viveu' }
+const aberta = (m: Carta[], i: number, par = 0) => `Carta ${i + 1}, ${par ? `Par ${par}` : LADO[m[i].lado]}: ${m[i].texto}`
+const falou = (page: Page) => page.getByRole('main').getByRole('status')
 const fechadas = (page: Page) => page.getByRole('button', { name: /, fechada$/ })
 const noDestaque = (page: Page, texto: string | RegExp) => page.locator('main').getByText(texto).last()
 
@@ -31,7 +35,7 @@ async function achar(page: Page, m: Carta[], quais: string[]) {
   for (const id of quais)
     for (const i of lugares(m, id)) {
       await carta(page, i).click()
-      await expect(carta(page, i)).toHaveAccessibleName(new RegExp(`^Carta ${i + 1}(, par \\d)?: `))
+      await expect(carta(page, i)).toHaveAccessibleName(new RegExp(`^Carta ${i + 1}, (Quem|O que viveu|Par \\d): `))
     }
 }
 /** Abre duas que não combinam. */
@@ -59,7 +63,7 @@ test('carta fechada não entrega o que está escrito, nem na página', async ({ 
   await expect(carta(page, 4)).toHaveAccessibleName('Carta 5, fechada')
   const [a, b] = await errar(page, await mesaDe(page))
   const m = await mesaDe(page)
-  await expect(carta(page, a)).toHaveAccessibleName(`Carta ${a + 1}: ${m[a].texto}`)
+  await expect(carta(page, a)).toHaveAccessibleName(aberta(m, a))
   await expect(fechadas(page)).toHaveCount(12)
   for (const i of [a, b]) await expect(page.locator('main ul')).not.toContainText(m[i].texto)
 })
@@ -76,9 +80,9 @@ test('joga até o fim, guarda uma vez e leva à leitura dos 6 pares', async ({ p
   }
   const [primeiro, ...outros] = ids(m)
   await achar(page, m, [primeiro])
-  await expect(page.getByRole('status')).toContainText(`Formam um par. ${par(primeiro).personagem}: ${par(primeiro).acontecimento}.`)
+  await expect(falou(page)).toContainText(`Formam um par. ${par(primeiro).personagem}: ${par(primeiro).acontecimento}.`)
   await expect(page.getByRole('link', { name: 'Ler na Bíblia' })).toHaveAttribute('href', onde(par(primeiro).ref).href)
-  for (const i of lugares(m, primeiro)) await expect(carta(page, i)).toHaveAccessibleName(`Carta ${i + 1}, par 1: ${m[i].texto}`)
+  for (const i of lugares(m, primeiro)) await expect(carta(page, i)).toHaveAccessibleName(aberta(m, i, 1))
   expect(await tabela(page, 'partidas')).toEqual([])
   await achar(page, m, outros)
 
@@ -105,6 +109,7 @@ test('joga até o fim, guarda uma vez e leva à leitura dos 6 pares', async ({ p
   expect(await tabela(page, 'partidas')).toHaveLength(1)
 
   await page.getByRole('button', { name: 'Jogar de novo' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ache os 6 pares' })).toBeFocused()
   await expect(fechadas(page)).toHaveCount(12)
   // Os pares novos vêm antes dos que já apareceram.
   expect(ids(await mesaDe(page)).filter((id) => ids(m).includes(id))).toEqual([])
@@ -116,7 +121,7 @@ test('as duas que não combinam ficam o tempo de ler, e o próximo toque não es
   const [a, b] = await errar(page, m)
   await expect(noDestaque(page, 'Estas duas não formam um par.')).toBeVisible()
   await page.waitForTimeout(900)
-  for (const i of [a, b]) await expect(carta(page, i)).toHaveAccessibleName(`Carta ${i + 1}: ${m[i].texto}`)
+  for (const i of [a, b]) await expect(carta(page, i)).toHaveAccessibleName(aberta(m, i))
   await expect(fechadas(page)).toHaveCount(12)
 
   await errar(page, m)
@@ -124,7 +129,7 @@ test('as duas que não combinam ficam o tempo de ler, e o próximo toque não es
   const outra = m.findIndex((_, i) => i !== a && i !== b)
   await carta(page, outra).click()
   await expect(fechadas(page)).toHaveCount(11)
-  await expect(carta(page, outra)).toHaveAccessibleName(`Carta ${outra + 1}: ${m[outra].texto}`)
+  await expect(carta(page, outra)).toHaveAccessibleName(aberta(m, outra))
 })
 
 test('toque duplo conta um só', async ({ page }) => {
@@ -132,7 +137,7 @@ test('toque duplo conta um só', async ({ page }) => {
   const m = await mesaDe(page)
   const [a, b] = [lugares(m, ids(m)[0])[0], lugares(m, ids(m)[1])[0]]
   await carta(page, a).dblclick()
-  await expect(carta(page, a)).toHaveAccessibleName(`Carta ${a + 1}: ${m[a].texto}`)
+  await expect(carta(page, a)).toHaveAccessibleName(aberta(m, a))
   await expect(page.getByText('0 jogadas')).toBeVisible()
   await carta(page, b).dblclick()
   await expect(page.getByText('1 jogada', { exact: true })).toBeVisible()
@@ -163,8 +168,38 @@ test('sair do resultado para outra tela começa outra partida na volta', async (
   await expect(fechadas(page)).toHaveCount(12)
 })
 
-test('pelo teclado: setas andam na mesa e Enter vira', async ({ page }) => {
+test('sair do jogo com os 6 pares na mesa: na volta, outra partida', async ({ page }) => {
   await abrir(page)
+  await achar(page, await mesaDe(page), ids(await mesaDe(page)))
+  await page.getByRole('link', { name: 'Sair do jogo' }).click()
+  await page.getByRole('link', { name: 'Memória' }).click({ timeout: 25_000 })
+  await expect(fechadas(page)).toHaveCount(12)
+  expect(await tabela(page, 'partidas')).toHaveLength(1)
+})
+
+test('sair no meio: a mesa espera', async ({ page }) => {
+  await abrir(page)
+  const m = await mesaDe(page)
+  await achar(page, m, ids(m).slice(0, 1))
+  await page.getByRole('link', { name: 'Sair do jogo' }).click()
+  await page.getByRole('link', { name: 'Memória' }).click({ timeout: 25_000 })
+  await expect(fechadas(page)).toHaveCount(10)
+  expect(await mesaDe(page)).toEqual(m)
+})
+
+test('dois toques em "Ver resultado" não abrem o trecho que aparece no lugar do botão', async ({ page }) => {
+  await abrir(page)
+  await achar(page, await mesaDe(page), ids(await mesaDe(page)))
+  await page.getByRole('button', { name: 'Ver resultado' }).dblclick()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Você achou os 6 pares')
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/memoria$/)
+})
+
+test('pelo teclado: setas andam na mesa, mesmo com as cartas ainda chegando, e Enter vira', async ({ page }) => {
+  await abrir(page)
+  // Congela as cartas no meio do caminho: cada uma está em uma altura.
+  await page.evaluate(() => document.getAnimations().forEach((a) => (a.pause(), (a.currentTime = 200))))
   await carta(page, 0).focus()
   await page.keyboard.press('ArrowDown')
   await expect(carta(page, 3)).toBeFocused()
@@ -173,7 +208,7 @@ test('pelo teclado: setas andam na mesa e Enter vira', async ({ page }) => {
   await page.keyboard.press('ArrowUp')
   await expect(carta(page, 1)).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('status')).toHaveText(`Carta 2: ${(await mesaDe(page))[1].texto}.`)
+  await expect(falou(page)).toHaveText(`Carta 2: ${(await mesaDe(page))[1].texto}.`)
   await expect(carta(page, 1)).toBeFocused()
 })
 
@@ -205,7 +240,8 @@ test('a mesa inteira cabe na tela do celular', async ({ page }) => {
   expect(ultima.y + ultima.height).toBeLessThan(destaque.y)
 })
 
-for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]] as const) {
+// 195 é a tela de 390 com a letra a 200%: uma palavra comprida pode ir para outra linha, mas nada é cortado.
+for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800], [195, 422]] as const) {
   test(`todo par é lido inteiro em ${largura}x${altura}`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: altura })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -219,6 +255,7 @@ for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]
       await expect(cartas(page)).toHaveCount(12)
       const problemas = await cartas(page).evaluateAll((l) =>
         l.flatMap((b) => {
+          const estreita = innerWidth < 260
           const face = b.querySelector('small')!.parentElement!
           const no = face.querySelector('small + span')!.firstChild!
           // Uma palavra partida ocupa mais de uma linha.
@@ -228,7 +265,7 @@ for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]
             r.setEnd(no, w.index + w[0].length)
             return r.getClientRects().length > 1
           })
-          return partida || face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth ? [no.textContent] : []
+          return (partida && !estreita) || face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth ? [no.textContent] : []
         }),
       )
       expect(problemas).toEqual([])

@@ -79,12 +79,6 @@
   font-size: 16px;
 }
 
-.anotacao {
-  max-height: calc(88dvh - var(--teclado, 0px));
-}
-dialog.anotacao {
-  bottom: var(--teclado, 0px);
-}
 .campo {
   display: block;
   width: 100%;

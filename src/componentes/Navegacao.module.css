@@ -4,7 +4,7 @@
   z-index: 20;
   display: flex;
   height: calc(var(--nav) + var(--base-segura));
-  padding-bottom: var(--base-segura);
+  padding: 0 var(--direita) var(--base-segura) var(--esquerda);
   background: var(--folha);
   box-shadow: 0 -1px 0 var(--apagado);
 }
@@ -44,9 +44,9 @@
     inset: 0 auto 0 0;
     flex-direction: column;
     gap: 6px;
-    width: var(--trilho);
+    width: calc(var(--trilho) + var(--esquerda));
     height: auto;
-    padding: 24px 0;
+    padding: 24px 0 24px var(--esquerda);
     box-shadow: 1px 0 0 var(--apagado);
   }
   .nav a {

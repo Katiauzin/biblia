@@ -66,7 +66,8 @@
 }
 .personagem .texto {
   font-weight: 800;
-  font-size: clamp(15px, 15cqi, 32px);
+  /* o nome mais comprido, Nicodemos, cabe em uma linha */
+  font-size: clamp(14px, 14cqi, 32px);
   line-height: 1.05;
 }
 .acontecimento {
@@ -105,6 +106,9 @@
   }
   .texto {
     line-height: 1.1;
+  }
+  .personagem {
+    padding-right: 4cqi;
   }
 }
 @media (max-height: 480px) {

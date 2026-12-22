@@ -1,5 +1,7 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
+import { anotarAntes, telaDeAntes } from '@/dados/caminho'
 import { citar } from '@/nucleo/citacao'
 import { infoLivro } from '@/nucleo/livros'
 import { lerOrigem } from '@/nucleo/origens'
@@ -18,6 +20,7 @@ export function Compartilhar() {
   const pedido = lerTrecho(q.get('ref')?.toUpperCase() ?? '')
   const { cap, erro, tentar } = useCapitulo(pedido?.l, pedido?.c)
   const versos = cap && pedido ? versosDoTrecho(cap, pedido) : []
+  useEffect(anotarAntes, [])
 
   if (!pedido || !pedido.vs.length)
     return (
@@ -43,10 +46,11 @@ export function Compartilhar() {
       />
     )
 
-  /** De volta ao que a pessoa estava lendo. Onde o navegador não conta por onde ela passou, vai direto ao versículo. */
+  /** De volta ao que a pessoa estava lendo. Quem abriu este endereço direto vai ao versículo. */
   const voltar = () => {
     const de = q.get('de')
-    if ((window.navigation as Navigation | undefined)?.canGoBack) history.back()
+    const antes = telaDeAntes()
+    if (antes) history.go(-antes.passos)
     else router.push(de === 'inicio' ? '/' : enderecoLeitura({ l: pedido.l, c: pedido.c, v: pedido.vs[0], de: lerOrigem(de) }))
   }
   // Um bloco unido, como Marcos 5:18-19, vai inteiro, com os dois números.

@@ -29,6 +29,9 @@
   --cabecalho: 116px;
   --base-segura: env(safe-area-inset-bottom, 0px);
   --topo-seguro: env(safe-area-inset-top, 0px);
+  /* celular deitado: a câmera come um pedaço do lado */
+  --esquerda: env(safe-area-inset-left, 0px);
+  --direita: env(safe-area-inset-right, 0px);
 
   color-scheme: light;
   --tela: #e1eae8;
@@ -109,6 +112,7 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  padding-inline: var(--esquerda) var(--direita);
   background: var(--folha);
   color: var(--texto);
   font: 400 17px/1.45 var(--ui);

@@ -8,12 +8,14 @@ import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
 import { ListaDeTrechos } from '../memoria/ListaDeTrechos'
+import { useUmToqueSo } from '../ordem/gestos'
 import { CHAVE, confere, QUANTAS, semTema, TEMAS, type Aba, type Partida } from './aba'
 import { Jogo } from './Jogo'
 import { Temas } from './Temas'
 
 export function Caca() {
   const [aba, mudar] = useNaAba<Aba>(CHAVE, () => ({ tema: null, partidas: {} }), confere)
+  useUmToqueSo()
   const tema = TEMAS.find((t) => t.id === aba?.tema)
   const p = tema && aba!.partidas[tema.id]
 
@@ -36,7 +38,17 @@ export function Caca() {
     if (p.etapa !== 'jogo') return
     daVez({ achadas, etapa: 'fim' })
     void marcarVistos('caca', [tema.id])
-    void guardarPartida({ jogo: 'caca', pontos: pontosDaCaca(achadas, p.dicas), certas: achadas.length, total: QUANTAS }, new Date(p.inicio)).then((guardou) => daVez({ guardou }))
+    // Quem só pediu para ver as palavras não jogou.
+    if (achadas.length || p.dicas.length) void guardarPartida({ jogo: 'caca', pontos: pontosDaCaca(achadas, p.dicas), certas: achadas.length, total: QUANTAS }, new Date(p.inicio)).then((guardou) => daVez({ guardou }))
+  }
+
+  // Quem termina e sai para outra tela do app começa pelos temas quando volta. Quem vai ler encontra o resultado aqui.
+  const aoSair = () => {
+    try {
+      sessionStorage.setItem(CHAVE, JSON.stringify(semTema(aba, tema.id)))
+    } catch {
+      // Sem espaço ou bloqueado: a aba já não guardava nada.
+    }
   }
 
   if (p.etapa !== 'resultado')
@@ -51,19 +63,12 @@ export function Caca() {
         aoDesistir={() => terminar(p.achadas)}
         aoTrocar={() => mudar((a) => ({ ...a, tema: null }))}
         aoSeguir={() => daVez({ etapa: 'resultado' })}
+        aoSair={aoSair}
       />
     )
 
   const n = p.achadas.length
   const pontos = pontosDaCaca(p.achadas, p.dicas)
-  // Quem sai do resultado para outra tela do app começa pelos temas quando volta. Quem vai ler encontra o resultado aqui.
-  const aoSair = () => {
-    try {
-      sessionStorage.setItem(CHAVE, JSON.stringify(semTema(aba, tema.id)))
-    } catch {
-      // Sem espaço ou bloqueado: a aba já não guardava nada.
-    }
-  }
   return (
     <div style={{ display: 'contents' }} onClickCapture={(e) => (e.target as Element).closest('a:not([href^="/ler"])') && aoSair()}>
       <Campo cor="jenipapo">

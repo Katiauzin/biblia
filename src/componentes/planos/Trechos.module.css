@@ -24,6 +24,8 @@
 }
 .marca input {
   position: absolute;
+  /* por cima do desenho: o toque cai na própria caixinha */
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -97,6 +99,16 @@
 }
 .lista li[data-lido='true'] b {
   color: var(--texto2);
+}
+/* celular com a tela ampliada a 200%: o lugar da seta fica para o nome do livro */
+@media (max-width: 259px) {
+  .lista b {
+    font-size: 17px;
+    hyphens: auto;
+  }
+  .lista a > svg {
+    display: none;
+  }
 }
 @media (hover: hover) {
   .lista a:hover b {

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from 'react'
 import { marcarVistos } from '@/dados/jogo'
 import { tempoDeLer, virar } from '@/nucleo/memoria'
 import { andarComSetas } from '../biblia/setas'
@@ -15,7 +15,7 @@ import css from './Memoria.module.css'
 const MESMO_TOQUE = 400
 const frase = (id: string) => `${parDe(id).personagem}: ${parDe(id).acontecimento}.`
 
-export function Mesa({ p, jogar, verResultado }: { p: Partida; jogar: (novo: Partida) => void; verResultado: () => void }) {
+export function Mesa({ p, jogar, verResultado, sair, h1 }: { p: Partida; jogar: (novo: Partida) => void; verResultado: () => void; sair: () => void; h1: Ref<HTMLHeadingElement> }) {
   const [fala, setFala] = useState('')
   /** O par que aparece embaixo: o último achado, ou o que a pessoa tocou para ver de novo. */
   const [visto, setVisto] = useState<string>()
@@ -89,10 +89,12 @@ export function Mesa({ p, jogar, verResultado }: { p: Partida; jogar: (novo: Par
         </div>
       }
     >
-      <Barra titulo="Memória">
+      <Barra titulo="Memória" aoSair={pronto ? sair : undefined}>
         {p.jogadas} {p.jogadas === 1 ? 'jogada' : 'jogadas'}
       </Barra>
-      <h1 className={css.titulo}>Ache os {total} pares</h1>
+      <h1 ref={h1} tabIndex={-1} className={css.titulo}>
+        Ache os {total} pares
+      </h1>
       <ul className={`${css.mesa} ${pronto ? css.pronta : ''}`} onKeyDown={andarComSetas}>
         {p.cartas.map((c, i) => (
           <li key={i} style={{ '--n': i } as CSSProperties}>

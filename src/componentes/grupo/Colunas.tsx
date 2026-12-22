@@ -55,7 +55,8 @@ export function Colunas({ partida, modo }: { partida: Partida; modo: 'rodada' | 
               <strong>
                 {l.pontos}
                 <span className="so">
-                   pontos{modo === 'rodada' && l.ganhou > 0 && `, ${l.ganhou} nesta rodada`}
+                  {' pontos'}
+                  {modo === 'rodada' && l.ganhou > 0 && `, ${l.ganhou} nesta rodada`}
                 </span>
               </strong>
             </li>

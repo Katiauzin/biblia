@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest'
-import { desafioNaAba, esquecerTerminada, CHAVE, type Rodada } from '@/componentes/quiz/aba'
-import { comecar, confere, contas, esgotou, montada, PERGUNTAS, quantas, responder, seguir } from '@/componentes/quiz/rodada'
+import { desafioNaAba, esquecerTerminada, largarDesafio, CHAVE, type Rodada } from '@/componentes/quiz/aba'
+import { comecar, confere, contas, esgotou, montada, passarTempo, PERGUNTAS, quantas, responder, seguir } from '@/componentes/quiz/rodada'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
 import { rodadaDoDia } from '@/nucleo/quiz'
@@ -69,6 +69,18 @@ describe('partida do quiz', () => {
     expect(seguir(r).fim).toBe(true)
   })
 
+  it('o relógio só anda no contra o tempo, com a pergunta aberta, e nunca passa de zero', () => {
+    const r = nova('tempo')
+    expect(passarTempo(passarTempo(r, 200), 300).resta).toBe(89_500)
+    expect(passarTempo(r, 95_000).resta).toBe(0)
+    const lendo = toque(r, true)
+    expect(passarTempo(lendo, 200)).toBe(lendo)
+    const zerada = { ...r, resta: 0 }
+    expect(passarTempo(zerada, 200)).toBe(zerada)
+    const treino = nova('treino')
+    expect(passarTempo(treino, 200)).toBe(treino)
+  })
+
   it('no contra o tempo, responder o recorte inteiro também termina', () => {
     let r = nova('tempo', { tema: 'cartas', nivel: 'facil' })
     const n = r.questoes.length
@@ -96,17 +108,37 @@ describe('partida do quiz', () => {
 describe('o que o cartão do desafio lê na aba', () => {
   afterEach(() => sessionStorage.clear())
   const por = (x: unknown) => sessionStorage.setItem(CHAVE, JSON.stringify(x))
+  const HOJE = diaCorrido(AGORA)
 
   it('só o desafio pela metade oferece continuar', () => {
-    expect(desafioNaAba()).toBe(false)
+    expect(desafioNaAba(HOJE)).toBe(false)
     por(nova('treino'))
-    expect(desafioNaAba()).toBe(false)
+    expect(desafioNaAba(HOJE)).toBe(false)
     por(nova('dia'))
-    expect(desafioNaAba()).toBe(true)
+    expect(desafioNaAba(HOJE)).toBe(true)
     por({ ...nova('dia'), fim: true })
-    expect(desafioNaAba()).toBe(false)
+    expect(desafioNaAba(HOJE)).toBe(false)
     sessionStorage.setItem(CHAVE, '{estragado')
-    expect(desafioNaAba()).toBe(false)
+    expect(desafioNaAba(HOJE)).toBe(false)
+  })
+
+  it('com a última respondida, o desafio já foi feito', () => {
+    let r = nova('dia')
+    for (let i = 0; i < 4; i++) r = seguir(toque(r, true))
+    por(r)
+    expect(desafioNaAba(HOJE)).toBe(true)
+    por(toque(r, true))
+    expect(desafioNaAba(HOJE)).toBe(false)
+  })
+
+  it('o que a pessoa largou pelo X espera até o fim do dia; o que passou da meia-noite sem sair continua', () => {
+    por(toque(nova('dia'), true))
+    largarDesafio()
+    expect(JSON.parse(sessionStorage.getItem(CHAVE)!)).toMatchObject({ modo: 'dia', largada: true, aberta: true })
+    expect(desafioNaAba(HOJE)).toBe(true)
+    expect(desafioNaAba(HOJE + 1)).toBe(false)
+    por(nova('dia'))
+    expect(desafioNaAba(HOJE + 1)).toBe(true)
   })
 
   it('quem saiu do resultado não o encontra de novo, e a partida pela metade fica', () => {

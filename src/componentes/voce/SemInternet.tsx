@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { iniciarDownload, pararDownload, tudoPronto, useSemInternet, type SemInternet as Situacao } from '@/dados/semInternet'
+import { iniciarDownload, pararDownload, recadoDaTroca, tudoPronto, useSemInternet, type SemInternet as Situacao } from '@/dados/semInternet'
 import { Botao } from '../Botao'
 import { Icone } from '../Icone'
 import { Tecido } from '../Tecido'
@@ -46,7 +46,7 @@ export function SemInternet() {
       <h2 id="sem-internet">Usar sem internet</h2>
       <p role="status" className={`${css.texto} ${pronto ? css.pronto : ''}`}>
         {pronto && <Icone nome="certo" traco={3} />}
-        {texto}
+        {recadoDaTroca(s) ?? texto}
       </p>
       <div role="progressbar" aria-label="Livros guardados no aparelho" aria-valuemin={0} aria-valuemax={s.total} aria-valuenow={s.livros} aria-valuetext={`${s.livros} de ${s.total} livros`}>
         <Tecido pesos={LETRAS} cores={(i) => (i < s.livros ? 'var(--acafrao)' : 'var(--falta)')} altura={34} vao={1} />

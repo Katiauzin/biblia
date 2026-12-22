@@ -55,8 +55,12 @@
 .pano [role='row'] {
   display: grid;
 }
+/* a letra ampliada pelo aparelho não empurra a linha: as tiras continuam embaixo das palavras */
+.pano [role='grid'] {
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+}
 .pano [role='row'] {
-  grid-template-columns: repeat(10, 1fr);
+  grid-template: minmax(0, 1fr) / repeat(10, 1fr);
 }
 .pano [role='gridcell'] {
   display: grid;

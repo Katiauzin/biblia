@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, TRADUCAO } from '@/dados/biblia'
+import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
 import { guardarRascunho, largarRascunho, recuperarRascunhos, tirarRascunhos } from '@/dados/rascunho'
@@ -95,7 +95,8 @@ describe('livros no aparelho', () => {
     vi.useFakeTimers()
     rede = () => new Promise(() => {})
     const pedido = carregarLivro('RUT')
-    await vi.advanceTimersByTimeAsync(15_000)
+    // Quem já tem o livro não fica 15 segundos olhando uma tela vazia.
+    await vi.advanceTimersByTimeAsync(3000)
     vi.useRealTimers()
     expect((await pedido).id).toBe('RUT')
   })
@@ -113,8 +114,12 @@ describe('livros no aparelho', () => {
     guardados.set('biblia-blivre-velha', velho)
     rede = async () => Promise.reject(new TypeError('sem rede'))
     expect((await carregarLivro('RUT')).id).toBe('RUT')
+    expect(await temTextoAnterior()).toBe(false)
+    for (const l of TRADUCAO.livros) velho.m.set(`/biblia/blivre/velha/${l.id}.json`, new Response('{}'))
+    expect(await temTextoAnterior()).toBe(true)
     rede = async (u) => new Response(arquivo(u))
     expect(await baixarTudo(() => {})).toBe('pronto')
+    expect(await temTextoAnterior()).toBe(false)
     expect([...guardados.keys()]).toEqual([`biblia-blivre-${TRADUCAO.versao}`])
   })
 })
@@ -129,6 +134,16 @@ describe('o que a pessoa guarda', () => {
     expect((await b.doCapitulo('JHN', 3)).marcas).toEqual(new Map([[16, 'verde'], [17, 'azul']]))
     await b.marcar([r(16)], null)
     expect((await b.doCapitulo('JHN', 3)).marcas.size).toBe(1)
+  })
+  it('o iPhone derruba o banco com o app em segundo plano: grava na segunda tentativa, sem dizer que o aparelho não guarda', async () => {
+    const cair = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(() => {
+      throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+    })
+    expect(await b.marcar([r(16)], 'amarelo')).toBe(true)
+    expect(cair).toHaveBeenCalledTimes(2)
+    expect(b.naoGuarda()).toBe(false)
+    expect((await b.doCapitulo('JHN', 3)).marcas.get(16)).toBe('amarelo')
+    cair.mockRestore()
   })
   it('João 3 não se mistura com João 30, 1 João nem outro capítulo', async () => {
     await b.marcar([r(1, 'PSA', 3), r(1, 'PSA', 30), r(1, '1JN', 3), r(1, 'JHN', 3)], 'rosa')

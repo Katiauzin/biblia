@@ -43,9 +43,9 @@ export function adiarConvite() {
 }
 
 /** O iPad se apresenta como Mac, mas tem tela de toque. */
-const ehApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+export const ehApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-const abertoComoApp = () =>
+export const abertoComoApp = () =>
   matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 const agora = (): Instalacao => (instalou || abertoComoApp() ? 'instalado' : evento ? 'botao' : ehApple() ? 'apple' : 'menu')

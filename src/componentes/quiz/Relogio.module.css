@@ -33,6 +33,14 @@
   opacity: 0.22;
   transform: scaleY(0.4);
 }
+/* tela ampliada a 200% */
+@media (max-width: 259px) {
+  .relogio {
+    padding-inline: 6px;
+    margin-right: -6px;
+    font-size: 20px;
+  }
+}
 @media (forced-colors: active) {
   .fios {
     forced-color-adjust: none;

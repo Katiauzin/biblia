@@ -21,13 +21,14 @@ export function Carta({ numero, carta, par, aberta, errada, aoTocar }: { numero:
     const t = setTimeout(() => setFechando(false), VIRANDO)
     return () => clearTimeout(t)
   }, [fechando])
+  const alto = par ? `Par ${par}` : LADO[carta.lado]
 
   return (
     <button
       type="button"
       data-celula
       className={`${css.carta} ${frente ? css.aberta : ''} ${errada ? css.errada : ''} ${par ? css.par : ''}`}
-      aria-label={frente ? `Carta ${numero}${par ? `, par ${par}` : ''}: ${carta.texto}` : `Carta ${numero}, fechada`}
+      aria-label={`Carta ${numero}, ${frente ? `${alto}: ${carta.texto}` : 'fechada'}`}
       onClick={aoTocar}
     >
       <span className={css.dentro}>
@@ -36,15 +37,9 @@ export function Carta({ numero, carta, par, aberta, errada, aoTocar }: { numero:
           {(frente || fechando) && (
             <>
               <small>
-                {par ? (
-                  <>
-                    <Icone nome="certo" tamanho={15} traco={4} />
-                    Par {par}
-                  </>
-                ) : (
-                  LADO[carta.lado]
-                )}
-              </small>
+                {par > 0 && <Icone nome="certo" tamanho={15} traco={4} />}
+                {alto}
+              </small>{' '}
               <span className={css.texto}>{carta.texto}</span>
               {par > 0 && <span className={css.fio} />}
             </>

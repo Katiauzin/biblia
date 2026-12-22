@@ -61,6 +61,8 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
     addEventListener('keydown', mexeu)
     return () => {
       clearTimeout(espera)
+      // Quem teve tempo de ler, chegou ao fim e já tocou em seguir ou em voltar não precisa esperar os 2 segundos.
+      if (aqui && conta.current && Date.now() - abriu >= (letras / RITMO) * 1000) void marcar()
       vigia.disconnect()
       removeEventListener('wheel', mexeu)
       removeEventListener('touchmove', mexeu)

@@ -6,7 +6,7 @@
   display: grid;
   justify-items: center;
   gap: 8px;
-  padding: 0 var(--margem);
+  padding: 0 calc(var(--margem) + var(--direita)) 0 calc(var(--margem) + var(--esquerda));
   pointer-events: none;
 }
 .aviso {

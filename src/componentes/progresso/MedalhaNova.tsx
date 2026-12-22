@@ -13,6 +13,8 @@ import { Pano } from './Pano'
 /** Espera a tela da partida ou do fim do capítulo assentar, e junta o que chega em duas gravações seguidas. */
 const RESPIRO = 700
 const DURA = 7000
+/** Tempo de ler o aviso. Depois dele, qualquer toque o fecha. */
+const VISTO = 1500
 const PANOS = 3
 
 const emUso = (e: HTMLElement | null) => Boolean(e?.matches(':focus-within') || (matchMedia('(hover: hover)').matches && e?.matches(':hover')))
@@ -63,7 +65,14 @@ export function MedalhaNova() {
     let t: ReturnType<typeof setTimeout>
     const fechar = () => void (emUso(caixa.current) ? (t = setTimeout(fechar, 2000)) : setNovas([]))
     t = setTimeout(fechar, DURA)
-    return () => clearTimeout(t)
+    // Quem segue para outro capítulo ou joga de novo não leva o aviso junto: ele cobriria o título, o relógio e o botão de sair.
+    const seguiu = () => setNovas([])
+    const visto = setTimeout(() => addEventListener('click', seguiu), VISTO)
+    return () => {
+      clearTimeout(t)
+      clearTimeout(visto)
+      removeEventListener('click', seguiu)
+    }
   }, [novas])
 
   const nome = MEDALHAS.find((m) => m.id === novas[0])?.nome

@@ -9,6 +9,7 @@ import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
 import { useDeOnde } from '@/componentes/leitura/VoltarAoJogo'
 import { banco, capitulosLidos, doCapitulo, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
+import { anotarAntes } from '@/dados/caminho'
 import { infoLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
@@ -41,6 +42,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
   const primeiro = useRef(true)
   const de = useDeOnde()
   const chave = `${l}.${c}.${v}.${tentativa}`
+  useEffect(anotarAntes, [chave])
 
   useEffect(() => {
     let vivo = true
@@ -49,7 +51,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
       void semEsperar(banco.posicoes.get(l), undefined).then((p) => {
         if (!vivo) return
         const parou = p && p.c >= 1 && p.c <= totalCapitulos(l) ? p : null
-        history.replaceState(parou ? { verso: parou.v } : {}, '', enderecoLeitura({ l, c: parou?.c ?? 1, de }))
+        history.replaceState({ antes: history.state?.antes, verso: parou?.v }, '', enderecoLeitura({ l, c: parou?.c ?? 1, de }))
       })
       return () => {
         vivo = false

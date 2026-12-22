@@ -1,5 +1,5 @@
 'use client'
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { NIVEIS, NOME_DO_NIVEL, NOME_DO_TEMA, TEMAS, type Nivel, type Tema } from '@/nucleo/perguntas'
 import { filtrar, POR_DIA, POR_RODADA, TEMPO, type Filtro, type Modo } from '@/nucleo/quiz'
 import { Botao } from '../Botao'
@@ -18,18 +18,26 @@ const TUDO = { valor: undefined, nome: 'Todos' }
 const DOS_TEMAS = [TUDO, ...TEMAS.map((valor) => ({ valor, nome: NOME_DO_TEMA[valor] }))]
 const DOS_NIVEIS = [TUDO, ...NIVEIS.map((valor) => ({ valor, nome: NOME_DO_NIVEL[valor] }))]
 
-/** O que jogar. `feito` é o placar do desafio de hoje, se já foi feito. `doDia` são as perguntas dele. */
-export function Escolher({ escolha, aoMudar, feito, doDia }: { escolha: Escolha; aoMudar: (e: Escolha) => void; feito?: string; doDia: readonly string[] }) {
+/** O que jogar. `feito` é o placar do desafio de hoje, se já foi feito; `largado`, se ficou pela metade. `doDia` são as perguntas dele. */
+export function Escolher({ escolha, aoMudar, feito, largado, doDia }: { escolha: Escolha; aoMudar: (e: Escolha) => void; feito?: string; largado: boolean; doDia: readonly string[] }) {
+  const alto = useRef<HTMLHeadingElement>(null)
+  // Quem veio do resultado tocou em um botão que não existe mais: o foco vem para cá.
+  useEffect(() => {
+    scrollTo({ top: 0, behavior: 'instant' })
+    alto.current?.focus({ preventScroll: true })
+  }, [])
   const { modo, tema, nivel } = escolha
   const dentro = modo === 'dia' ? doDia : filtrar(PERGUNTAS, escolha).map((p) => p.id)
   return (
     <>
-      <h1 className={css.titulo}>Como você quer jogar?</h1>
+      <h1 ref={alto} tabIndex={-1} className={css.titulo}>
+        Como você quer jogar?
+      </h1>
       <fieldset className={css.modos}>
         <legend className="so">Modo</legend>
         {(
           [
-            ['dia', 'Desafio do dia', feito ? `Feito hoje: ${feito}` : `${POR_DIA} perguntas, iguais para todos`],
+            ['dia', 'Desafio do dia', feito ? `Feito hoje: ${feito}` : largado ? 'Continue de onde parou' : `${POR_DIA} perguntas, iguais para todos`],
             ['treino', 'Treino', `${POR_RODADA} perguntas, sem pressa`],
             ['tempo', 'Contra o tempo', `${TEMPO} segundos, com pausa para ler`],
           ] as const
@@ -99,13 +107,14 @@ function contar(modo: Modo, n: number, feito?: string) {
 }
 
 /** Preso embaixo: quantas perguntas há e o botão que começa. */
-export function Comecar({ escolha, feito, aoComecar }: { escolha: Escolha; feito?: string; aoComecar: () => void }) {
+export function Comecar({ escolha, feito, largado, aoComecar }: { escolha: Escolha; feito?: string; largado: boolean; aoComecar: () => void }) {
+  const dia = escolha.modo === 'dia'
   return (
     <div className={css.comecar}>
       <div>
         <p role="status">{contar(escolha.modo, filtrar(PERGUNTAS, escolha).length, feito)}</p>
         <Botao cheio onClick={aoComecar}>
-          {escolha.modo === 'dia' && feito ? 'Ver resultado' : 'Começar'}
+          {dia && feito ? 'Ver resultado' : dia && largado ? 'Continuar' : 'Começar'}
         </Botao>
       </div>
     </div>

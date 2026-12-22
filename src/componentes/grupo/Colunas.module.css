@@ -169,3 +169,38 @@
     font-size: 17px;
   }
 }
+@media (max-height: 480px) {
+  .conjunto {
+    --minimo: 100px;
+    padding-bottom: 12px;
+  }
+  .conjunto[data-modo='podio'] {
+    --minimo: 130px;
+  }
+  .colunas {
+    flex-basis: 150px;
+  }
+  .nome {
+    padding-top: 6px;
+    font-size: 16px;
+  }
+}
+/* Com a letra a 200%, o nome vai para baixo do lugar e dos pontos. */
+@container quadro (max-width: 259px) {
+  [data-muitas='true'] .trilho > :is(b, small) {
+    font-size: 19px;
+    letter-spacing: -0.03em;
+  }
+  .lista li {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    font-size: 16px;
+  }
+  .lista li > span {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .lista strong {
+    margin-left: auto;
+  }
+}

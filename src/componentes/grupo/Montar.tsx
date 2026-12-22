@@ -28,9 +28,13 @@ export function Montar({ inicial, aoComecar }: { inicial: Montagem; aoComecar: (
   const recorte = tema ? `${NOME_DO_TEMA[tema]}${doNivel ? ` no ${doNivel}` : ''}` : `o ${doNivel}`
 
   const comecar = () => {
-    if (!repetidos.length) return aoComecar(m)
+    // No iPhone, tocar em Começar não tira o foco do campo: o nome chega aqui como foi digitado.
+    const nomes = m.nomes.map((n, i) => limparNome(n) || NOMES[i])
+    const iguais = nomesRepetidos(nomes.slice(0, quantas))
+    if (!iguais.length) return aoComecar({ ...m, nomes })
+    mudar({ nomes })
     setTentou(true)
-    lista.current?.querySelectorAll('input')[repetidos[0]].focus()
+    lista.current?.querySelectorAll('input')[iguais[0]].focus()
   }
 
   return (
@@ -71,7 +75,15 @@ export function Montar({ inicial, aoComecar }: { inicial: Montagem; aoComecar: (
                         aria-invalid={igual || undefined}
                         aria-describedby={igual ? `igual-${i}` : undefined}
                         autoComplete="off"
-                        enterKeyHint="done"
+                        enterKeyHint={i < quantas - 1 ? 'next' : 'done'}
+                        onKeyDown={(e) => {
+                          // O Enter do teclado do celular passa para o próximo nome. Ele não começa a partida com os outros por preencher.
+                          if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+                          e.preventDefault()
+                          const campos = lista.current!.querySelectorAll('input')
+                          if (i < quantas - 1) campos[i + 1].focus()
+                          else e.currentTarget.blur()
+                        }}
                         onFocus={(e) => e.target.select()}
                         onChange={(e) => nomear(i, cortarNome(e.target.value))}
                         onBlur={() => nomear(i, limparNome(nome) || NOMES[i])}
