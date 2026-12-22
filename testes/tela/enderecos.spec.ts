@@ -157,7 +157,11 @@ for (const { quando, outra, semInternet, porta } of [
         cargas = 0
         const link = page.locator(`a[href="${href}"]:visible`).first()
         // Da lista de anotações para o texto do mesmo capítulo, a página só rola: o endereço fica o de antes.
-        const daqui = await link.evaluate((a: HTMLAnchorElement) => a.closest('[data-anotacoes]') !== null && a.pathname === location.pathname)
+        let daqui = false
+        // Com as telas de outra publicação, a página recarrega ao voltar, e a leitura do link pode cair no meio.
+        await expect(async () => {
+          daqui = await link.evaluate((a: HTMLAnchorElement) => a.closest('[data-anotacoes]') !== null && a.pathname === location.pathname)
+        }).toPass({ timeout: 15_000 })
         await link.click()
         await expect(page, `${tela} para ${href}`).toHaveURL(daqui ? antes : href === '/quiz?modo=dia' ? /\/quiz(\?modo=dia)?$/ : site + href)
         await conferirTela(page, href)
