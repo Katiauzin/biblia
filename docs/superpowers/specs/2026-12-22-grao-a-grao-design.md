@@ -58,7 +58,7 @@ Uma aba só aparece no menu quando a etapa dela fica pronta.
 | Mt 5:44; Rm 5:1; 1Co 13:10 | uma nota do tradutor entrou no meio do versículo | a nota vai para o lugar das notas |
 | Mc 5:19 | o texto está dentro do versículo 18 | aparece como "18-19", e a busca por 5:19 abre ali |
 
-A revisão anterior vem do projeto público open-bibles (Bíblia Livre, Textus Receptus, fevereiro de 2018, CC BY 3.0 BR). Erros de digitação do original aparecem como estão. Só ajustamos espaços antes de pontuação.
+A revisão anterior vem do projeto público open-bibles (Bíblia Livre, Textus Receptus, fevereiro de 2018, CC BY 3.0 BR). Erros de digitação do original aparecem como estão. Só ajustamos espaços em volta de pontuação e de pronomes com hífen.
 
 - **Trechos bloqueados:** versículos com falha no arquivo ou que não aparecem em todos os manuscritos antigos ficam em uma lista única, fora de quiz, jogos e versículo do dia.
 - **Outras traduções:** cada uma tem pasta e ficha próprias (licença, autores, livros). Marcações e notas usam só livro, capítulo e versículo, então valem para qualquer tradução.
@@ -69,7 +69,7 @@ Todo versículo tem um código único no padrão USFM, como `JHN.3.16`. Ele liga
 
 ```ts
 type Ref = { l: string; c: number; v: number }
-type Parte = string | { a: string } | { n: string }          // texto, palavra acrescentada, nota
+type Parte = string | { a: string } | { n: string; k?: string } | { r: string }  // texto, palavra acrescentada, nota, citação de outro trecho
 type Versiculo = { v: number; ate?: number; p: Parte[]; aviso?: 'revisao' | 'cortado' }
 type Capitulo = { titulo?: Parte[]; versos: Versiculo[] }
 type Livro = { id: string; capitulos: Capitulo[] }

@@ -1,0 +1,33 @@
+/** Depois do `next build`: gera out/sw.js com a lista de arquivos do app. */
+import { statSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { injectManifest } from '@serwist/build'
+import { build } from 'esbuild'
+import { RAIZ } from './importar-biblia'
+
+const out = join(RAIZ, 'out')
+const temporario = join(out, 'sw-base.js')
+
+await build({
+  entryPoints: [join(RAIZ, 'src/sw/sw.ts')],
+  outfile: temporario,
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  target: 'es2022',
+  define: { 'process.env.NODE_ENV': '"production"' },
+})
+
+const { count, size, warnings } = await injectManifest({
+  swSrc: temporario,
+  swDest: join(out, 'sw.js'),
+  globDirectory: out,
+  globPatterns: ['**/*.{html,js,css,txt,woff2,png,svg,webmanifest,json}'],
+  // Os livros têm cache próprio, com andamento na tela.
+  globIgnores: ['biblia/**', 'sw.js', 'sw-base.js', '**/*.map', 'robots.txt'],
+  dontCacheBustURLsMatching: /^_next\/static\//,
+  maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+})
+rmSync(temporario)
+if (warnings.length) throw new Error(warnings.join('\n'))
+console.log(`sw.js (${Math.round(statSync(join(out, 'sw.js')).size / 1024)} KB): ${count} arquivos, ${Math.round(size / 1024)} KB para guardar`)

@@ -1,0 +1,22 @@
+.tecido {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+.tecido i {
+  display: block;
+  flex: var(--p) 1 0;
+}
+/* sem vão, as listras se encostam sem deixar fresta */
+.junto i {
+  margin-inline: -0.5px;
+}
+.tece i {
+  animation: tece 0.36s calc(var(--n) * 18ms) var(--mola) both;
+}
+.tece i:nth-child(odd) {
+  transform-origin: top;
+}
+.tece i:nth-child(even) {
+  transform-origin: bottom;
+}

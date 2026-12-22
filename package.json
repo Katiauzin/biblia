@@ -1,0 +1,51 @@
+{
+  "name": "grao-a-grao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "biblia": "tsx scripts/importar-biblia.ts",
+    "icones": "node scripts/icones.mjs",
+    "build": "next build && tsx scripts/montar-sw.ts",
+    "servir": "node scripts/servir.mjs",
+    "tipos": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "testar": "vitest run",
+    "testar:tela": "playwright test",
+    "conferir": "npm run tipos && npm run lint && npm run testar"
+  },
+  "dependencies": {
+    "@fontsource-variable/andada-pro": "^5.3.1",
+    "@fontsource-variable/gabarito": "^5.3.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@serwist/build": "^9.6.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "fake-indexeddb": "^6.2.9",
+    "fflate": "^0.8.4",
+    "happy-dom": "^21.0.4",
+    "serwist": "^9.6.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

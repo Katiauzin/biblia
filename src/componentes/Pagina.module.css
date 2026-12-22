@@ -1,0 +1,20 @@
+.pagina {
+  display: block;
+  min-height: 100dvh;
+  padding-top: var(--topo-seguro);
+  padding-bottom: calc(var(--nav) + var(--base-segura));
+}
+.sozinha {
+  padding-bottom: var(--base-segura);
+}
+.miolo {
+  width: 100%;
+  max-width: var(--largura, 640px);
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .pagina {
+    padding-left: var(--trilho);
+    padding-bottom: 48px;
+  }
+}

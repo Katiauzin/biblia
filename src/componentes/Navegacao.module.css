@@ -1,0 +1,66 @@
+.nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  display: flex;
+  height: calc(var(--nav) + var(--base-segura));
+  padding-bottom: var(--base-segura);
+  background: var(--folha);
+  box-shadow: 0 -1px 0 var(--apagado);
+}
+.nav a {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--texto2);
+  font: 500 13px/1 var(--ui);
+  text-decoration: none;
+}
+.nav a:focus-visible {
+  outline-offset: -4px;
+}
+.nav a[aria-current='page'] {
+  color: var(--texto);
+  font-weight: 700;
+}
+.nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 5px;
+  background: linear-gradient(90deg, var(--acafrao) 0 38%, var(--urucum) 0 56%, var(--mate) 0);
+}
+.marca {
+  display: none;
+}
+@media (min-width: 900px) {
+  .nav {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    gap: 6px;
+    width: var(--trilho);
+    height: auto;
+    padding: 24px 0;
+    box-shadow: 1px 0 0 var(--apagado);
+  }
+  .nav a {
+    flex: none;
+    height: 76px;
+  }
+  .nav a[aria-current='page']::before {
+    inset: 14% auto 14% 0;
+    width: 5px;
+    height: auto;
+    background: linear-gradient(var(--acafrao) 0 38%, var(--urucum) 0 56%, var(--mate) 0);
+  }
+  .marca {
+    display: block;
+    margin: 0 auto 18px;
+  }
+}

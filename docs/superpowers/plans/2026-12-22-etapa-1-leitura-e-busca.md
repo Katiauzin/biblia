@@ -98,7 +98,9 @@ textoDe(v: Versiculo): string; normalizar(s: string): string
 
 ## Tarefa 7: livros e busca (`/biblia?q=`)
 
+- [ ] A Bíblia inteira, navegável: escolher livro, capítulo e, se quiser, versículo.
 - [ ] Livros por testamento e grupo; capítulos em grade, com os lidos preenchidos.
+- [ ] Na leitura, tocar no título ("João 15") abre a mesma escolha, sem sair do texto.
 - [ ] Um campo só: referência mostra "Ir para"; palavra busca em toda a Bíblia, sem ligar para acento.
 - [ ] Busca em Web Worker, com filtro por testamento e livro, termos destacados e total de resultados.
 - [ ] Meta: resposta em menos de 150 ms depois de preparada.

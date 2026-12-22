@@ -1,0 +1,124 @@
+/**
+ * Transforma o USFM original em um JSON por livro.
+ * Uso: npm run biblia
+ */
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { strFromU8, unzipSync } from 'fflate'
+import { LIVROS } from '../src/nucleo/livros'
+import { textoDasPartes } from '../src/nucleo/texto'
+import type { CorrecaoPublicada, FichaLivro, Livro, Traducao } from '../src/nucleo/tipos'
+import { lerUsfm, partes } from './usfm'
+
+export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..')
+const ARQUIVO = 'porbr2018_usfm.zip'
+export const SHA256 = '806c23cea78938186e131c3b6b42e94fedc7c75c86f211dfcff4f5f58ff4f1c4'
+
+export interface Correcao {
+  ref: string
+  tipo: CorrecaoPublicada['tipo']
+  ate?: number
+  /** Texto exato que está no original. Se a fonte mudar, a importação para. */
+  de: string
+  para: string
+  motivo: string
+}
+
+const sha = (dados: string | Uint8Array) => createHash('sha256').update(dados).digest('hex')
+
+export function lerCorrecoes(): Correcao[] {
+  return JSON.parse(readFileSync(join(RAIZ, 'conteudo/correcoes-blivre.json'), 'utf8'))
+}
+
+export function abrirFonte(): Map<string, string> {
+  const zip = readFileSync(join(RAIZ, 'conteudo/fontes/blivre', ARQUIVO))
+  if (sha(zip) !== SHA256) throw new Error('O arquivo original mudou: SHA-256 diferente do registrado.')
+  const livros = new Map<string, string>()
+  for (const [nome, bytes] of Object.entries(unzipSync(zip))) {
+    const m = /^\d+-([A-Z0-9]{3})porbr2018\.usfm$/.exec(nome)
+    if (m) livros.set(m[1], strFromU8(bytes))
+  }
+  return livros
+}
+
+export interface Importacao {
+  livros: Livro[]
+  arquivos: Map<string, string>
+  ficha: Traducao
+}
+
+export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes()): Importacao {
+  const porRef = new Map(correcoes.map((c) => [c.ref, c]))
+  const usadas = new Set<string>()
+  const livros: Livro[] = LIVROS.map(({ id }) => {
+    const bruto = fonte.get(id)
+    if (!bruto) throw new Error(`Falta o livro ${id} no original.`)
+    const { capitulos, id: lido } = lerUsfm(bruto, (ref, texto) => {
+      const c = porRef.get(ref)
+      if (!c) return { bruto: texto }
+      if (c.de !== texto) throw new Error(`${ref}: o original não bate com a correção registrada.`)
+      usadas.add(ref)
+      const aviso = c.tipo === 'revisao' || c.tipo === 'cortado' ? c.tipo : undefined
+      return { bruto: c.para, ate: c.ate, aviso }
+    })
+    if (lido !== id) throw new Error(`Esperava ${id} e veio ${lido}.`)
+    return { id, capitulos }
+  })
+  const sobra = correcoes.filter((c) => !usadas.has(c.ref))
+  if (sobra.length) throw new Error(`Correções sem versículo: ${sobra.map((c) => c.ref).join(', ')}`)
+
+  const arquivos = new Map(livros.map((l) => [l.id, JSON.stringify(l)]))
+  const fichas: FichaLivro[] = livros.map((l) => ({
+    id: l.id,
+    versiculos: l.capitulos.map((c) => {
+      const ultimo = c.versos[c.versos.length - 1]
+      return ultimo.ate ?? ultimo.v
+    }),
+    letras: l.capitulos.reduce((a, c) => a + c.versos.reduce((b, v) => b + textoDasPartes(v.p).length, 0), 0),
+    bytes: Buffer.byteLength(arquivos.get(l.id)!),
+  }))
+  const ficha: Traducao = {
+    id: 'blivre',
+    sigla: 'BLIVRE',
+    nome: 'Bíblia Livre',
+    descricao: 'Edição Textus Receptus, atualizada a partir da tradução de 1819 de João Ferreira de Almeida',
+    autores: 'Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018',
+    licenca: { nome: 'Creative Commons Atribuição 3.0 Brasil', url: 'https://creativecommons.org/licenses/by/3.0/br/' },
+    fonte: {
+      nome: 'eBible.org, edição porbr2018',
+      url: 'https://ebible.org/details.php?id=porbr2018',
+      arquivo: ARQUIVO,
+      sha256: SHA256,
+      baixadaEm: '2026-12-22',
+    },
+    fonteAnterior: {
+      nome: 'Projeto open-bibles, revisão anterior da Bíblia Livre',
+      url: 'https://github.com/seven1m/open-bibles',
+      sha256: '3d25649aa3c413a8793aa0e00902a55e429d5731498c56fb143503101a735ec7',
+    },
+    versao: sha([...arquivos.values()].join('\n')).slice(0, 10),
+    livros: fichas,
+    correcoes: correcoes.map((c) => ({
+      ref: c.ref,
+      tipo: c.tipo,
+      antes: textoDasPartes(partes(c.de, c.ref)),
+      depois: textoDasPartes(partes(c.para, c.ref)),
+      motivo: c.motivo,
+    })),
+  }
+  return { livros, arquivos, ficha }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { arquivos, ficha } = importar()
+  const base = join(RAIZ, 'public/biblia/blivre')
+  if (existsSync(base)) rmSync(base, { recursive: true })
+  mkdirSync(join(base, ficha.versao), { recursive: true })
+  for (const [id, json] of arquivos) writeFileSync(join(base, ficha.versao, `${id}.json`), json)
+  mkdirSync(join(RAIZ, 'src/conteudo'), { recursive: true })
+  writeFileSync(join(RAIZ, 'src/conteudo/blivre.json'), JSON.stringify(ficha) + '\n')
+  const versos = ficha.livros.reduce((a, l) => a + l.versiculos.reduce((x, y) => x + y, 0), 0)
+  console.log(`${ficha.livros.length} livros, ${versos} versículos, versão ${ficha.versao}`)
+}

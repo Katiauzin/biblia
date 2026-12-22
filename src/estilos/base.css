@@ -1,0 +1,240 @@
+/* Trama: as cores e medidas do Grão a Grão. Nenhuma tela inventa cor própria. */
+:root {
+  /* tintas: iguais nos dois temas, usadas em campos coloridos */
+  --acafrao: #f5b82e;
+  --urucum: #f5814a;
+  --pau: #a81e57;
+  --anil: #2450a8;
+  --mate: #17694a;
+  --jenipapo: #12313a;
+  --algodao: #e1eae8;
+  --claro: #fbfcfb;
+
+  --ui: var(--fonte-ui), system-ui, sans-serif;
+  --ler: var(--fonte-ler), Georgia, serif;
+  --letra: 20px;
+
+  --raio: 14px;
+  --margem: 24px;
+  --nav: 74px;
+  --mola: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --base-segura: env(safe-area-inset-bottom, 0px);
+  --topo-seguro: env(safe-area-inset-top, 0px);
+
+  color-scheme: light;
+  --tela: #e1eae8;
+  --folha: #fbfcfb;
+  --texto: #12313a;
+  --texto2: #48616a;
+  --apagado: #b9cacb;
+  --borda: #6a848c;
+  --botao: #12313a;
+  --botao-texto: #fbfcfb;
+  --link: #2450a8;
+  --link-texto: #ffffff;
+  --foco: #2450a8;
+  /* bloco escuro: capa do versículo do dia, avisos */
+  --bloco: #12313a;
+  --erro: #a81e57;
+  /* marcações: m é o fundo, f é o fio */
+  --m-amarelo: #fbe59a;
+  --f-amarelo: #a37a00;
+  --m-laranja: #ffd6bc;
+  --f-laranja: #b5430c;
+  --m-rosa: #fccfdd;
+  --f-rosa: #cc3f79;
+  --m-azul: #cbddfb;
+  --f-azul: #2450a8;
+  --m-verde: #b9e6cb;
+  --f-verde: #0f5c40;
+}
+
+[data-tema='escuro'] {
+  color-scheme: dark;
+  --tela: #0c2027;
+  --folha: #132c35;
+  --texto: #e3edeb;
+  --texto2: #a5bbc0;
+  --apagado: #36525c;
+  --borda: #6f8c95;
+  --botao: #e3edeb;
+  --botao-texto: #12313a;
+  --link: #9dbdf7;
+  --link-texto: #0c2027;
+  --foco: #9dbdf7;
+  --bloco: #1f4753;
+  --erro: #f7a3c1;
+  --m-amarelo: #4d410f;
+  --f-amarelo: #e8be3c;
+  --m-laranja: #5a2f1a;
+  --f-laranja: #f0803f;
+  --m-rosa: #5a2140;
+  --f-rosa: #f7a3c1;
+  --m-azul: #21427e;
+  --f-azul: #8fb4f7;
+  --m-verde: #17503c;
+  --f-verde: #4fb981;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  background: var(--folha);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--folha);
+  color: var(--texto);
+  font: 400 17px/1.45 var(--ui);
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+blockquote,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1 {
+  font: 800 38px/1.02 var(--ui);
+  text-wrap: balance;
+}
+
+h2 {
+  font: 700 22px/1.15 var(--ui);
+}
+
+h3 {
+  font: 600 18px/1.2 var(--ui);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+
+h1:focus,
+h2:focus,
+main:focus {
+  outline: 0;
+}
+
+/* só para leitor de tela */
+.so {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* texto de apoio */
+.sub {
+  color: var(--texto2);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+@keyframes sobe {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+@keyframes tece {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes surge {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "Reduzir animações", do app ou do aparelho */
+[data-calmo='true'] *,
+[data-calmo='true'] *::before,
+[data-calmo='true'] *::after,
+[data-calmo='true'] *::backdrop {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+:root {
+  --trilho: 0px;
+}
+@media (min-width: 900px) {
+  :root {
+    --trilho: 104px;
+  }
+}
+/* na leitura, o menu só aparece em tela larga */
+@media (max-width: 899px) {
+  [data-menu='largo'] {
+    display: none;
+  }
+}

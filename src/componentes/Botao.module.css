@@ -1,0 +1,68 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 22px;
+  border-radius: var(--raio);
+  background: var(--botao);
+  color: var(--botao-texto);
+  font: 600 18px/1.15 var(--ui);
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+.botao:active {
+  transform: scale(0.97);
+}
+.botao:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+.cheio {
+  display: flex;
+  width: 100%;
+}
+.claro {
+  background: var(--claro);
+  color: var(--jenipapo);
+}
+.ler {
+  background: var(--link);
+  color: var(--link-texto);
+}
+.contorno {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.suave {
+  background: var(--tela);
+  color: var(--texto);
+}
+.texto {
+  background: none;
+  color: inherit;
+}
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio);
+  color: inherit;
+  font: 700 19px/1 var(--ui);
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+.icone:active {
+  transform: scale(0.92);
+}
+@media (hover: hover) {
+  .icone:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
