@@ -3,16 +3,38 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lerEndereco } from '@/componentes/leitura/endereco'
 import { TRADUCAO } from '@/dados/biblia'
 import { criarVoz, dividir, escolherVoz, type Fala } from '@/dados/voz'
+import { enderecoLeitura } from '@/nucleo/referencia'
 import { textoDe } from '@/nucleo/texto'
 import type { Livro } from '@/nucleo/tipos'
+import { lerTrecho } from '@/nucleo/trecho'
 
 const livro = (id: string) => JSON.parse(readFileSync(`public/biblia/blivre/${TRADUCAO.versao}/${id}.json`, 'utf8')) as Livro
 
 describe('endereço da leitura', () => {
   it('aceita livro, capítulo e versículo', () => {
-    expect(lerEndereco('JHN', '3', '16')).toEqual({ tipo: 'ok', l: 'JHN', c: 3, v: 16 })
+    expect(lerEndereco('JHN', '3', '16')).toEqual({ tipo: 'ok', l: 'JHN', c: 3, vs: [16] })
     expect(lerEndereco('jhn', '3', null)).toEqual({ tipo: 'ok', l: 'JHN', c: 3 })
     expect(lerEndereco('JHN', null, null)).toEqual({ tipo: 'ok', l: 'JHN' })
+  })
+  it.each([
+    ['2-4', [2, 3, 4]],
+    ['14,2-4', [2, 3, 4, 14]],
+    ['2-4,3-5', [2, 3, 4, 5]],
+    ['4-4', [4]],
+    // o que passa do fim do capítulo, ou segue no próximo, vai até o fim deste
+    ['34-99', [34, 35, 36]],
+    ['35-4:2', [35, 36]],
+    ['35-4.2', [35, 36]],
+    // de trás para a frente, vale o primeiro
+    ['4-2', [4]],
+  ])('aceita o trecho %s', (v, vs) => expect(lerEndereco('JHN', '3', v)).toEqual({ tipo: 'ok', l: 'JHN', c: 3, vs }))
+  it('lê de volta o que enderecoLeitura monta', () => {
+    for (const ref of ['JHN.3', 'JHN.3.16', 'PSA.119.89-176', 'GEN.6.14,17-18,22']) {
+      const t = lerTrecho(ref)!
+      const q = new URLSearchParams(enderecoLeitura(t).split('?')[1])
+      const { vs = [] } = lerEndereco(q.get('l'), q.get('c'), q.get('v')) as { vs?: number[] }
+      expect(vs).toEqual(t.vs)
+    }
   })
   it('explica o que existe quando o número passa do fim', () => {
     expect(lerEndereco('JHN', '99', null)).toMatchObject({ tipo: 'erro', l: 'JHN', titulo: 'João tem 21 capítulos', texto: 'O capítulo 99 não existe neste livro.' })
@@ -23,7 +45,7 @@ describe('endereço da leitura', () => {
     expect(lerEndereco(null, '3', null).tipo).toBe('erro')
     expect(lerEndereco('XYZ', '1', null).tipo).toBe('erro')
     for (const c of ['0', '-1', '1.5', 'abc', '3a', '1e2', ' ']) expect(lerEndereco('JHN', c, null)).toMatchObject({ tipo: 'erro', l: 'JHN' })
-    for (const v of ['0', 'x', '-3']) expect(lerEndereco('JHN', '3', v)).toMatchObject({ tipo: 'ok', c: 3, aviso: expect.any(String) })
+    for (const v of ['0', 'x', '-3', '99', '37-40', '2-', '2-4,99', '2-4,x', '1-99999']) expect(lerEndereco('JHN', '3', v)).toMatchObject({ tipo: 'ok', c: 3, aviso: expect.any(String) })
   })
 })
 

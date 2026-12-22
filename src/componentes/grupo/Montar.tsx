@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cortarNome, limparNome, nomesRepetidos, NOMES, QUANTAS, RELOGIOS, RODADAS, rodadasPossiveis, type Montagem } from '@/nucleo/grupo'
 import { NIVEIS, NOME_DO_NIVEL, NOME_DO_TEMA, TEMAS } from '@/nucleo/perguntas'
 import { Botao } from '../Botao'
@@ -17,6 +17,11 @@ export function Montar({ inicial, aoComecar }: { inicial: Montagem; aoComecar: (
   const [m, setM] = useState(inicial)
   const [tentou, setTentou] = useState(false)
   const lista = useRef<HTMLOListElement>(null)
+  const alto = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    scrollTo({ top: 0, behavior: 'instant' })
+    alto.current?.focus({ preventScroll: true })
+  }, [])
   const mudar = (parte: Partial<Montagem>) => setM((antes) => ({ ...antes, ...parte }))
   const nomear = (i: number, nome: string) => mudar({ nomes: m.nomes.map((x, j) => (j === i ? nome : x)) })
 
@@ -43,12 +48,14 @@ export function Montar({ inicial, aoComecar }: { inicial: Montagem; aoComecar: (
         <header className={css.capa}>
           <Topo />
           <div className={css.titulo}>
-            <h1>Modo grupo</h1>
+            <h1 ref={alto} tabIndex={-1}>
+              Modo grupo
+            </h1>
             <p>Cada equipe responde na sua vez, no mesmo aparelho. Os pontos são só do grupo e não entram no seu progresso.</p>
           </div>
           <div className={css.panos} aria-hidden="true">
             {NOMES.map((n, i) => (
-              <Pano key={n} equipe={i} className={i < quantas ? '' : css.fora} />
+              <Pano key={n} equipe={i} grande className={i < quantas ? '' : css.fora} />
             ))}
           </div>
         </header>

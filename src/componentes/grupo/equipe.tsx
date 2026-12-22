@@ -12,9 +12,9 @@ export const CORES: readonly { cor: CorDoCampo; fios: string[] }[] = [
   { cor: 'algodao', fios: ['var(--anil)', 'var(--claro)', 'var(--jenipapo)', 'var(--urucum)'] },
 ]
 
-/** O tecido da equipe. Cada uma tem um desenho diferente, porque a cor nunca fala sozinha. */
-export const Pano = ({ equipe, className = '', style }: { equipe: number; className?: string; style?: CSSProperties }) => (
-  <i className={`${css.pano} ${className}`} data-equipe={equipe} style={style} aria-hidden="true" />
+/** O tecido da equipe. Cada uma tem um desenho diferente, porque a cor nunca fala sozinha. `grande` é a bandeira, com dobras e franja. */
+export const Pano = ({ equipe, grande, className = '', style }: { equipe: number; grande?: boolean; className?: string; style?: CSSProperties }) => (
+  <i className={`${css.pano} ${grande ? css.grande : ''} ${className}`} data-equipe={equipe} style={{ '--n': equipe, ...style } as CSSProperties} aria-hidden="true" />
 )
 
 const JA_DIZ = /^(equipe|time|grupo|turma|família)(?=\s|$)/i

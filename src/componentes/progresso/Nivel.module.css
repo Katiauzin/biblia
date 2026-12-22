@@ -1,5 +1,5 @@
 .nivel {
-  padding: calc(28px + var(--topo-seguro)) var(--margem) 26px;
+  padding: 28px var(--margem) 26px;
   background: var(--mate);
   color: #fff;
   --foco: #fff;
@@ -48,6 +48,16 @@
   }
   to {
     clip-path: inset(0);
+  }
+}
+@media (max-width: 259px) {
+  .nivel h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 179px) {
+  .nivel h1 {
+    font-size: 27px;
   }
 }
 @media (min-width: 900px) {

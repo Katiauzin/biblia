@@ -65,6 +65,10 @@
 [data-escuro='true'] .fora {
   background: color-mix(in srgb, var(--claro) 78%, transparent);
 }
+/* em tela baixa, depois da resposta: ver assentar.ts */
+[data-so='marcadas'] .fora {
+  display: none;
+}
 @media (max-height: 700px) {
   .pecas {
     gap: 8px;

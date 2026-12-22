@@ -39,12 +39,12 @@
 }
 .semana i {
   display: grid;
-  height: 40px;
+  height: 48px;
   margin-bottom: 9px;
   place-items: center;
   forced-color-adjust: none;
 }
-/* o fio de um dia sem leitura */
+/* o fio de um dia de pausa */
 .semana i::before {
   width: 100%;
   height: 4px;
@@ -53,7 +53,14 @@
 }
 .semana [data-como='foi'] i::before {
   height: 100%;
-  background: linear-gradient(90deg, var(--k) 0 26%, var(--x) 0 40%, var(--k) 0 62%, var(--x) 0 68%, var(--k) 0);
+  background:
+    linear-gradient(transparent calc(100% - 13px), rgb(10 16 30 / 0.34) calc(100% - 9px), transparent calc(100% - 8px)),
+    linear-gradient(90deg, rgb(10 16 30 / 0.22), transparent 30%, rgb(255 255 255 / 0.2) 52%, transparent 74%, rgb(10 16 30 / 0.24)),
+    var(--trama) 0 0 / 48px,
+    linear-gradient(90deg, var(--k) 0 26%, var(--x) 0 40%, var(--k) 0 62%, var(--x) 0 68%, var(--k) 0);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat,
+    var(--franja) 0 100% / 40px 11px repeat-x;
   animation: tece 0.4s calc(var(--i) * 45ms) var(--mola) both;
 }
 /* hoje ainda por tecer: o mesmo contorno das medalhas que faltam */
@@ -64,16 +71,29 @@
     repeating-linear-gradient(var(--borda) 0 6px, transparent 6px 10px) left / 2px 100% no-repeat,
     repeating-linear-gradient(var(--borda) 0 6px, transparent 6px 10px) right / 2px 100% no-repeat;
 }
-.semana [data-como='vem'] i::before {
+.semana :is([data-como='vem'], [data-como='antes']) i::before {
   width: 7px;
   height: 7px;
   background: var(--apagado);
 }
-.semana [data-como='vem'] {
+.semana :is([data-como='vem'], [data-como='antes']) {
   color: var(--texto2);
 }
 .semana [data-hoje='true'] {
   font-weight: 800;
+}
+/* com a letra maior, o nome do dia vira a inicial */
+@media (max-width: 319px) {
+  .semana ol {
+    gap: 4px;
+  }
+  .semana [data-letra] {
+    font-size: 0;
+  }
+  .semana [data-letra]::before {
+    font-size: 15px;
+    content: attr(data-letra);
+  }
 }
 @media (hover: hover) {
   .semana:hover a {
@@ -88,6 +108,6 @@
     gap: 10px;
   }
   .semana i {
-    height: 48px;
+    height: 56px;
   }
 }

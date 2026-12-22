@@ -1,5 +1,5 @@
 .alto {
-  padding: calc(26px + var(--topo-seguro)) var(--margem) 18px;
+  padding: 26px var(--margem) 18px;
 }
 .alto p {
   margin-top: 10px;
@@ -195,9 +195,6 @@ dialog .botoes {
 }
 /* celular com a tela ampliada a 200%: nenhuma palavra se parte no meio */
 @media (max-width: 259px) {
-  .planos {
-    --margem: 16px;
-  }
   .cartao .completo {
     font-size: 31px;
   }
@@ -212,9 +209,6 @@ dialog .botoes {
   }
 }
 @media (max-width: 179px) {
-  .planos {
-    --margem: 10px;
-  }
   .outro > svg {
     display: none;
   }

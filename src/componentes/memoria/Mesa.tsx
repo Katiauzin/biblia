@@ -15,7 +15,7 @@ import css from './Memoria.module.css'
 const MESMO_TOQUE = 400
 const frase = (id: string) => `${parDe(id).personagem}: ${parDe(id).acontecimento}.`
 
-export function Mesa({ p, jogar, verResultado, sair, h1 }: { p: Partida; jogar: (novo: Partida) => void; verResultado: () => void; sair: () => void; h1: Ref<HTMLHeadingElement> }) {
+export function Mesa({ p, jogar, verResultado, h1 }: { p: Partida; jogar: (novo: Partida) => void; verResultado: () => void; h1: Ref<HTMLHeadingElement> }) {
   const [fala, setFala] = useState('')
   /** O par que aparece embaixo: o último achado, ou o que a pessoa tocou para ver de novo. */
   const [visto, setVisto] = useState<string>()
@@ -89,7 +89,7 @@ export function Mesa({ p, jogar, verResultado, sair, h1 }: { p: Partida; jogar: 
         </div>
       }
     >
-      <Barra titulo="Memória" aoSair={pronto ? sair : undefined}>
+      <Barra titulo="Memória">
         {p.jogadas} {p.jogadas === 1 ? 'jogada' : 'jogadas'}
       </Barra>
       <h1 ref={h1} tabIndex={-1} className={css.titulo}>

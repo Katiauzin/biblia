@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
 import { useAgora } from '../inicio/useAgora'
 import { pedirCortina } from '../jogo/Cortina'
 import { CartaoDoDesafio } from '../quiz/CartaoDoDesafio'
-import { Capa } from './Capa'
+import { Capa, TramaDaCapa } from './Capa'
 import css from './Jogar.module.css'
 import { JOGOS } from './lista'
 
@@ -17,6 +17,7 @@ export function Jogar() {
     <div className={css.jogar}>
       <h1>O que vamos jogar hoje?</h1>
       <CartaoDoDesafio hoje={agora} />
+      <TramaDaCapa />
       <ul className={css.grade}>
         {JOGOS.slice(0, 4).map(cartao)}
         <li className={css.largo}>

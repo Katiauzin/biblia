@@ -55,6 +55,22 @@
 .nome > :last-child {
   grid-column: 1 / -1;
 }
+/* com a letra a 200%, o nome do livro usa a linha toda e não fica preso, porque a tela é baixa */
+@media (max-width: 299px) {
+  .nome {
+    position: static;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .nome h2 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 179px) {
+  .nome h2 {
+    font-size: 18px;
+  }
+}
 
 @media (min-width: 900px) {
   .topo {

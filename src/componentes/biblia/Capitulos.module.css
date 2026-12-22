@@ -55,6 +55,30 @@
     inset 0 0 0 3px var(--texto),
     inset 0 0 0 5px var(--folha);
 }
+/* "1 Tessalonicenses" cabe ao lado da contagem */
+@media (max-width: 374px) {
+  .topo h2 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 339px) {
+  .topo h2 {
+    font-size: 20px;
+  }
+}
+/* letra do navegador a 150% ou mais: o nome do livro fica com a linha toda */
+@media (max-width: 319px) {
+  .topo {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-bottom: 6px;
+  }
+  .topo h2 {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 22px;
+  }
+}
 @media (hover: hover) {
   .celula:not(.lido):hover {
     background: var(--palha);

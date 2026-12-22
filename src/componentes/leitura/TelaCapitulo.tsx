@@ -9,6 +9,7 @@ import { useAjustes } from '@/dados/ajustes'
 import { doCapitulo, type DoCapitulo } from '@/dados/banco'
 import { umAdiante } from '@/dados/caminho'
 import type { MotivoVoz } from '@/dados/voz'
+import { referenciaDe } from '@/nucleo/citacao'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
@@ -35,37 +36,43 @@ export interface Aberto {
   cap: Capitulo
   dados: DoCapitulo
   lido: boolean
-  /** Versículo em que a tela abre, e se ele ganha um destaque breve. */
+  /** Versículo em que a tela abre. */
   alvo?: number
-  destacar: boolean
+  /** Os do trecho que a pessoa pediu para ver, como a resposta de um jogo: abrem destacados. */
+  pedidos: readonly number[]
 }
 
 type FolhaAberta =
   | { tipo: 'passagem' | 'letra' }
   | { tipo: 'nota'; v: number; parte: number }
   | { tipo: 'anotacao'; trecho: Trecho }
-  | { tipo: 'sem-voz'; motivo: MotivoVoz }
 
 const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
 const NENHUM: readonly number[] = []
+/** Quanto dura o destaque: o tempo de achar o trecho e ler com calma, em milésimos por letra. */
+const DESTAQUE = { letra: 60, menor: 2600, maior: 30_000 }
 
 /** Um capítulo aberto. Quem usa troca a `key` a cada capítulo, e tudo aqui recomeça. */
-export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar, focar }: Aberto & { focar: boolean }) {
+export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, focar }: Aberto & { focar: boolean }) {
   const titulo = formatar({ l, c })
   const de = useDeOnde()
   const ajustes = useAjustes()
   const dados = useLiveQuery(() => doCapitulo(l, c).catch(() => iniciais), [l, c], iniciais)
   const [escolha, setEscolha] = useState(NINGUEM)
   const [folha, setFolha] = useState<FolhaAberta | null>(null)
-  /** Versículos com destaque breve, para a pessoa achar o que pediu. */
-  const [chegou, setChegou] = useState(destacar && alvo ? [alvo] : NENHUM)
+  /** Versículos em destaque, para a pessoa achar o que pediu. */
+  const [chegou, setChegou] = useState(pedidos)
+  /** Os mesmos, ditos ao leitor de tela. */
+  const [dito, setDito] = useState('')
   const raiz = useRef<HTMLDivElement>(null)
   const texto = useRef<HTMLDivElement>(null)
   const refTitulo = useRef<HTMLHeadingElement>(null)
-  const { fala, voz } = useVoz(ajustes.voz, (motivo) => setFolha({ tipo: 'sem-voz', motivo }))
+  /** Por que não deu para ouvir. A resposta demora: se a pessoa abriu outra coisa nesse tempo, a explicação espera a vez. */
+  const [semVoz, setSemVoz] = useState<MotivoVoz | null>(null)
+  const { fala, voz } = useVoz(ajustes.voz, setSemVoz)
   const escolhidos = useMemo(() => cap.versos.filter((x) => escolha.vs.includes(x.v)), [cap, escolha])
   const ouvindo = fala.estado !== 'parada'
-  const { vistos, topo, voltarAoLugar } = usePosicao(l, c, texto, destacar, ouvindo)
+  const { vistos, topo, voltarAoLugar } = usePosicao(l, c, texto, pedidos.length > 0, ouvindo)
 
   const fecharFolha = useCallback(() => setFolha(null), [])
   const limpar = useCallback(() => setEscolha(NINGUEM), [])
@@ -106,9 +113,17 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
 
   useEffect(() => {
     if (!chegou.length) return
-    const t = setTimeout(() => setChegou(NENHUM), 2600)
-    return () => clearTimeout(t)
-  }, [chegou])
+    const versos = cap.versos.filter((x) => chegou.includes(x.v))
+    const letras = versos.reduce((n, x) => n + textoDe(x).length, 0)
+    // Um instante depois, porque o leitor de tela só anuncia o que muda na página já aberta.
+    const dizer = setTimeout(() => setDito(`Em destaque: ${referenciaDe(l, c, versos)}`), 300)
+    const apagar = setTimeout(() => setChegou(NENHUM), Math.min(DESTAQUE.maior, Math.max(DESTAQUE.menor, letras * DESTAQUE.letra)))
+    return () => {
+      clearTimeout(dizer)
+      clearTimeout(apagar)
+      setDito('')
+    }
+  }, [chegou, cap, l, c])
 
   // Mudar a letra ou o jeito de ler não tira a pessoa do lugar.
   const jeito = `${ajustes.letra} ${ajustes.corrido}`
@@ -126,14 +141,15 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     setFolha(null)
     if (url === location.pathname + location.search) {
       if (p.v) {
-        irAoVerso(p.v, true)
-        setChegou([p.v])
+        const { v, ate = v } = p
+        irAoVerso(acharVerso(cap, v)!.v, true)
+        setChegou(cap.versos.filter((x) => (x.ate ?? x.v) >= v && x.v <= ate).map((x) => x.v))
       } else scrollTo({ top: 0 })
       return
     }
     anotarNoHistorico(l, c, topo.current.v)
     history.pushState({ antes: umAdiante() }, '', url)
-  }, [l, c, topo, de])
+  }, [l, c, cap, topo, de])
 
   // Junto com o desenho da tela: uma seta apertada assim que o texto aparece não se perde.
   useLayoutEffect(() => {
@@ -212,6 +228,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     setComecou(desde)
     limpar()
     setFolha(null)
+    setSemVoz(null)
     void voz.current?.tocar(falas, desde, ajustes.voz)
   }
   const ultimoVerso = cap.versos.at(-1)!.v
@@ -269,13 +286,16 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
 
   return (
     <div ref={raiz} className={css.leitura}>
+      <p role="status" className="so">
+        {dito}
+      </p>
       <Cabecalho l={l} titulo={titulo} refTitulo={refTitulo} aoAbrirTitulo={() => abrir({ tipo: 'passagem' })} faixa={<Tecido pesos={pesos} cores={cores} altura={24} vao={vao} />}>
         {fala.estado === 'falando' ? (
           <BotaoIcone data-ouvir rotulo="Pausar" nome="pausa" onClick={() => voz.current?.pausar()} />
         ) : fala.estado === 'pausada' ? (
           <BotaoIcone data-ouvir rotulo="Continuar" nome="som" onClick={() => voz.current?.continuar()} />
         ) : (
-          <BotaoIcone data-ouvir rotulo="Ouvir" nome="som" onClick={ouvir} />
+          <BotaoIcone data-ouvir rotulo="Ouvir" nome="som" aria-busy={ouvindo} className={ouvindo ? css.procura : ''} onClick={ouvir} />
         )}
         <BotaoIcone rotulo="Letra e tema" className={css.letra} aria-haspopup="dialog" onClick={() => (letraAberta ? fecharFolha() : abrir({ tipo: 'letra' }))}>
           Aa
@@ -306,6 +326,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
           cap={cap}
           dados={dados}
           corrido={ajustes.corrido}
+          grande={ajustes.letra >= 28}
           notas={ajustes.notas}
           escolhidos={escolha.vs}
           realce={realce}
@@ -347,7 +368,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
           aoFechar={fecharFolha}
         />
       )}
-      {folha?.tipo === 'sem-voz' && <SemVoz motivo={folha.motivo} aoTentar={ouvir} aoFechar={fecharFolha} />}
+      {semVoz && !folha && !escolhidos.length && <SemVoz motivo={semVoz} aoTentar={ouvir} aoFechar={() => setSemVoz(null)} />}
     </div>
   )
 }

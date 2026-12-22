@@ -1,3 +1,4 @@
+import { DE_UMA_VEZ } from '@/dados/jogo'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Filtro, Modo } from '@/nucleo/quiz'
 
@@ -23,6 +24,8 @@ export interface Rodada {
   largada?: boolean
   /** O aparelho não deixou guardar os pontos. */
   naoGuardou?: boolean
+  /** O mesmo desafio já tinha terminado em outra aba, com outro resultado: vale aquele. */
+  valeOutro?: boolean
 }
 
 function espiar(): Partial<Rodada> | null {
@@ -33,13 +36,24 @@ function espiar(): Partial<Rodada> | null {
   }
 }
 
-/** O resultado, ou o desafio largado, é de outro dia: quem pede o desafio quer o de hoje. */
-export const deOutroDia = (r: Pick<Rodada, 'em' | 'fim' | 'largada'>, hoje: number | null) => Boolean(r.fim || r.largada) && diaCorrido(new Date(r.em)) !== hoje
+const respondeuTudo = (r: Rodada) => (r.toques?.length ?? 0) >= (r.questoes?.length ?? 0)
+
+/** O desafio terminado, ou largado, é de outro dia: quem pede o desafio quer o de hoje. */
+export const deOutroDia = (r: Rodada, hoje: number | null) => Boolean(r.fim || r.largada || respondeuTudo(r)) && diaCorrido(new Date(r.em)) !== hoje
+
+/**
+ * O desafio que ficou pela metade em outro dia, sem a pessoa sair pelo X. Só vale perguntar isto a quem chega à tela:
+ * quem está jogando segue até o fim, mesmo que a meia-noite passe. Por isso também vale o que começou há pouco, ontem à noite.
+ */
+export function ficouParaTras(r: Rodada): boolean {
+  const agora = new Date()
+  return r.modo === 'dia' && !r.fim && !respondeuTudo(r) && diaCorrido(new Date(r.em)) !== diaCorrido(agora) && Math.abs(agora.getTime() - r.em) > DE_UMA_VEZ
+}
 
 /** Há um desafio do dia pela metade nesta aba. Com as 5 respondidas ele já valeu, mesmo que falte ver o resultado. */
 export function desafioNaAba(hoje: number) {
   const r = espiar() as Rodada | null
-  return r?.modo === 'dia' && r.fim === false && (r.toques?.length ?? 0) < (r.questoes?.length ?? 0) && !deOutroDia(r, hoje)
+  return r?.modo === 'dia' && r.fim === false && !respondeuTudo(r) && !deOutroDia(r, hoje) && !ficouParaTras(r)
 }
 
 /** O X no meio do desafio: começar de novo seria responder o que já se viu. */

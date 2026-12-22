@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Par } from '../../src/nucleo/jogos'
 import { infoLivro } from '../../src/nucleo/livros'
+import { bancoLento } from './lento'
 
 const PARES = JSON.parse(readFileSync('conteudo/jogos/pares.json', 'utf8')) as Par[]
 const par = (id: string) => PARES.find((p) => p.id === id)!
@@ -10,7 +11,7 @@ const CHAVE = 'graoagrao.memoria'
 /** GEN.6.14,17 vira "Gênesis 6:14, 17" e o endereço do versículo 14. A conta é feita aqui, à parte do código do app. */
 function onde(ref: string) {
   const [l, c, vs] = ref.split('.')
-  return { nome: `${infoLivro(l)!.singular} ${c}:${vs.replaceAll(',', ', ')}`, href: `/ler?l=${l}&c=${c}&v=${parseInt(vs)}&de=memoria` }
+  return { nome: `${infoLivro(l)!.singular} ${c}:${vs.replaceAll(',', ', ')}`, href: `/ler?l=${l}&c=${c}&v=${vs}&de=memoria` }
 }
 type Carta = { par: string; lado: 'personagem' | 'acontecimento'; texto: string }
 
@@ -168,6 +169,49 @@ test('sair do resultado para outra tela começa outra partida na volta', async (
   await expect(fechadas(page)).toHaveCount(12)
 })
 
+for (const resultado of [true, false])
+  test(`com o voltar do aparelho ${resultado ? 'no resultado' : 'com os 6 pares na mesa'}, o jogo abre outra partida`, async ({ page }) => {
+    await page.goto('/jogar')
+    const jogo = page.getByRole('link', { name: 'Memória' })
+    await jogo.click({ timeout: 25_000 })
+    await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
+    await achar(page, await mesaDe(page), ids(await mesaDe(page)))
+    if (resultado) await page.getByRole('button', { name: 'Ver resultado' }).click()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/jogar$/)
+    await jogo.click()
+    await expect(fechadas(page)).toHaveCount(12)
+    expect(await tabela(page, 'partidas')).toHaveLength(1)
+  })
+
+test('em aparelho lento, sair antes de a partida ser guardada também leva a outra partida', async ({ page }) => {
+  await bancoLento(page)
+  await page.goto('/jogar')
+  const jogo = page.getByRole('link', { name: 'Memória' })
+  await jogo.click({ timeout: 25_000 })
+  await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
+  await achar(page, await mesaDe(page), ids(await mesaDe(page)))
+  await page.goBack()
+  await expect(page).toHaveURL(/\/jogar$/)
+  await page.waitForTimeout(1500)
+  await jogo.click()
+  await expect(fechadas(page)).toHaveCount(12)
+})
+
+test('pelo teclado, o jogo abre com o foco no título', async ({ page }) => {
+  await page.goto('/jogar')
+  await page.getByRole('link', { name: 'Memória' }).press('Enter', { timeout: 25_000 })
+  await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Ache os 6 pares' })).toBeFocused()
+})
+
+test('o verso é um pano, igual em todas as cartas', async ({ page }) => {
+  await abrir(page)
+  const versos = await cartas(page).evaluateAll((l) => l.map((b) => getComputedStyle(b.querySelector('span > span')!).background))
+  expect(new Set(versos).size).toBe(1)
+  expect(versos[0]).toContain('/pano/trama.png')
+})
+
 test('sair do jogo com os 6 pares na mesa: na volta, outra partida', async ({ page }) => {
   await abrir(page)
   await achar(page, await mesaDe(page), ids(await mesaDe(page)))
@@ -233,14 +277,15 @@ test('sem acesso ao banco do aparelho, joga do mesmo jeito', async ({ page }) =>
 
 test('a mesa inteira cabe na tela do celular', async ({ page }) => {
   await abrir(page)
-  const base = await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])
-  expect(base).toEqual([0, 0])
+  // No celular de mentira, innerWidth cresce junto com o que sobra. Vale a largura pedida.
+  const base = await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth])
+  expect(base).toEqual([0, 390])
   const ultima = (await carta(page, 11).boundingBox())!
   const destaque = (await page.getByText('Vire duas cartas').boundingBox())!
   expect(ultima.y + ultima.height).toBeLessThan(destaque.y)
 })
 
-// 195 é a tela de 390 com a letra a 200%: uma palavra comprida pode ir para outra linha, mas nada é cortado.
+// 195 é a tela de 390 com a letra a 200%.
 for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800], [195, 422]] as const) {
   test(`todo par é lido inteiro em ${largura}x${altura}`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: altura })
@@ -255,7 +300,6 @@ for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]
       await expect(cartas(page)).toHaveCount(12)
       const problemas = await cartas(page).evaluateAll((l) =>
         l.flatMap((b) => {
-          const estreita = innerWidth < 260
           const face = b.querySelector('small')!.parentElement!
           const no = face.querySelector('small + span')!.firstChild!
           // Uma palavra partida ocupa mais de uma linha.
@@ -265,11 +309,11 @@ for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]
             r.setEnd(no, w.index + w[0].length)
             return r.getClientRects().length > 1
           })
-          return (partida && !estreita) || face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth ? [no.textContent] : []
+          return partida || face.scrollHeight > face.clientHeight || face.scrollWidth > face.clientWidth ? [no.textContent] : []
         }),
       )
       expect(problemas).toEqual([])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
     }
   })
 }

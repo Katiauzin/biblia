@@ -26,7 +26,7 @@ export function Colunas({ partida, modo }: { partida: Partida; modo: 'rodada' | 
             <div
               key={l.equipe}
               className={css.coluna}
-              style={{ '--agora': l.pontos / teto, '--antes': antes(l) / teto, '--n': modo === 'podio' ? lugares.length - lugares.indexOf(l) : 1 } as CSSProperties}
+              style={{ '--agora': l.pontos / teto, '--antes': antes(l) / teto, '--e': l.equipe, '--n': modo === 'podio' ? lugares.length - lugares.indexOf(l) : 1 } as CSSProperties}
             >
               <div className={css.trilho}>
                 {modo === 'rodada' && l.ganhou > 0 && <small>+{l.ganhou}</small>}

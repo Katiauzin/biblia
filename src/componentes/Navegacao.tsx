@@ -25,7 +25,7 @@ export function Navegacao() {
       {ABAS.map((a) => (
         <Link key={a.href} href={a.href} aria-current={rota === a.href || a.tambem?.includes(rota) ? 'page' : undefined}>
           <Icone nome={a.icone} tamanho={26} />
-          {a.nome}
+          <span>{a.nome}</span>
         </Link>
       ))}
     </nav>

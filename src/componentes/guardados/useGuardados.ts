@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useReducer, useState } from 'react'
 import { carregarLivro } from '@/dados/biblia'
-import { banco, CORES, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
+import { banco, CORES, insistir, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
 import type { Capitulo, Livro, Ref } from '@/nucleo/tipos'
 import { compararTrechos, lerTrecho } from '@/nucleo/trecho'
@@ -31,7 +31,7 @@ let ultimo: Guardados | undefined
 /** Um código estragado fica de fora sem derrubar o resto. O que não mudou continua sendo o mesmo objeto, para não redesenhar centenas de itens a cada toque. */
 async function ler(): Promise<Guardados | 'erro'> {
   try {
-    const [marcacoes, favoritos, anotadas] = await Promise.all([banco.marcacoes.toArray(), banco.favoritos.toArray(), banco.notas.toArray()])
+    const [marcacoes, favoritos, anotadas] = await insistir(() => Promise.all([banco.marcacoes.toArray(), banco.favoritos.toArray(), banco.notas.toArray()]))
 
     const lidas = new Map(ultimo?.notas.map((n) => [n.ref, n]))
     const notas = anotadas

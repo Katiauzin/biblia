@@ -73,6 +73,13 @@
   inset: auto 0 0;
   height: var(--bainha);
 }
+/* As dobras vão da ponta ao chão, por cima de todos os pedaços. */
+.tear::after {
+  position: absolute;
+  inset: 0;
+  background: var(--dobras) calc(var(--e) * -73px) 0 / 390px 100%;
+  content: '';
+}
 @keyframes cresce {
   from {
     height: calc(var(--bainha) + var(--base));

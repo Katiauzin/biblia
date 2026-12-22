@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Download, type Page } from '@playwright/test'
+import { desligar, desligarTodos, ligar } from './servidor'
 import { versiculo } from './texto'
 
 const JOAO = versiculo('JHN', 3, 16)
@@ -78,10 +79,98 @@ test('baixa um PNG com nome legível, igual à prévia', async ({ page }) => {
   // O arquivo saiu antes da animação, já inteiro: tem de ser a mesma imagem que ficou na tela.
   const naTela = await previa(page).evaluate((c: HTMLCanvasElement) => c.toDataURL('image/png').split(',')[1])
   expect(readFileSync(await d.path()).toString('base64')).toBe(naTela)
-  const { w, h, cores } = await abrirPng(page, d, [20, 1070])
+  const { w, h, cores } = await abrirPng(page, d, [20])
   expect([w, h]).toEqual([1080, 1080])
   expect(cores[0]).toBeGreaterThan(3)
-  expect(cores[1]).toBe(1)
+})
+
+test('o chão da imagem é pano, e em nenhum fio o texto perde contraste', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+  await abrir(page, 'JHN.3.16')
+  for (const [fundo, letra] of [
+    ['Rede', '#fbfcfb'],
+    ['Trama', '#fbfcfb'],
+    ['Franja', '#12313a'],
+    ['Novelo', '#12313a'],
+  ]) {
+    await radio(page, fundo).check()
+    // Embaixo do crédito só há o chão.
+    const { cores, pior } = await previa(page).evaluate((c: HTMLCanvasElement, letra) => {
+      const luz = (cor: number[]) => cor.map((x) => (x / 255 <= 0.04045 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0)
+      const l = luz([1, 3, 5].map((i) => parseInt(letra.slice(i, i + 2), 16)))
+      const d = c.getContext('2d')!.getImageData(0, 1015, 1080, 60).data
+      const cores = new Map<string, number>()
+      for (let i = 0; i < d.length; i += 4) {
+        const cor = [d[i], d[i + 1], d[i + 2]]
+        if (!cores.has(cor.join())) cores.set(cor.join(), luz(cor))
+      }
+      return { cores: cores.size, pior: Math.min(...[...cores.values()].map((x) => (Math.max(x, l) + 0.05) / (Math.min(x, l) + 0.05))) }
+    }, letra)
+    expect(cores, fundo).toBeGreaterThan(10)
+    expect(pior, fundo).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+test('se as peças do pano não chegarem, a imagem sai lisa, mas sai', async ({ page }) => {
+  await semEnvio(page)
+  await page.route('**/pano/**', (r) => r.abort())
+  await abrir(page, 'JHN.3.16')
+  await page.waitForTimeout(500)
+  const { w, cores } = await abrirPng(page, await baixar(page), [20, 1070])
+  expect([w, cores[1]]).toEqual([1080, 1])
+  expect(cores[0]).toBeGreaterThan(3)
+})
+
+test.describe('sem internet', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test.afterEach(async () => void (await desligarTodos()))
+
+  test('com o servidor desligado, a imagem sai igual, com o pano', async ({ page }) => {
+    const servidor = await ligar(4327)
+    await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+    const imagem = () => previa(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+    await page.goto('http://localhost:4327/')
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
+    await page.goto('http://localhost:4327/compartilhar?ref=JHN.3.16')
+    await expect(previa(page)).toBeVisible({ timeout: 25_000 })
+    await page.waitForTimeout(800)
+    const antes = await imagem()
+    await desligar(servidor)
+    await page.reload()
+    await expect(previa(page)).toBeVisible({ timeout: 25_000 })
+    await expect.poll(imagem).toBe(antes)
+  })
+})
+
+test('versículo incompleto na fonte: avisa antes, sem impedir nem mudar os botões de lugar', async ({ page }) => {
+  const aviso = page.getByText(/^Nesta edição, falta o fim de/)
+  await comEnvio(page)
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [195, 422],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await abrir(page, 'JHN.3.16')
+    await expect(aviso).toHaveCount(0)
+    const lugar = await botao(page, 'Compartilhar imagem').boundingBox()
+    for (const [ref, nome] of [
+      ['1KI.12.32', '1 Reis 12:32'],
+      ['2CH.28.8-9', '2 Crônicas 28:9'],
+      ['DEU.5.14', 'Deuteronômio 5:14'],
+    ]) {
+      await abrir(page, ref)
+      await expect(aviso).toHaveText(`Nesta edição, falta o fim de ${nome}.`)
+      if (width > 320) await expect(aviso).toBeInViewport({ ratio: 1 })
+      expect(await botao(page, 'Compartilhar imagem').boundingBox()).toEqual(lugar)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      const [i, a] = [(await previa(page).boundingBox())!, (await aviso.boundingBox())!]
+      expect(i.y + i.height).toBeLessThanOrEqual(a.y)
+    }
+  }
+  await botao(page, 'Compartilhar imagem').click()
+  await expect.poll(async () => (await enviados(page)).length).toBe(1)
 })
 
 test('os 4 fundos nos 3 formatos dão 12 imagens diferentes, no tamanho certo', async ({ page }) => {

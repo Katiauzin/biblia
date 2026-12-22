@@ -3,15 +3,29 @@
   background: var(--acafrao);
   color: var(--jenipapo);
 }
-/* uma listra por pergunta: fios soltos até responder, tecido depois */
+/* uma fita com um retalho por pergunta: pano cru até responder, colorido depois */
 .fios {
+  position: relative;
   display: flex;
-  height: 18px;
-  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, currentColor 55%, transparent) 0 13px);
+  gap: 3px;
+  height: 36px;
+  padding-block: 5px;
+  background: var(--jenipapo);
   forced-color-adjust: none;
+}
+.fios::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 48px;
+  content: '';
 }
 .fios i {
   flex: 3;
+  background: var(--algodao);
+  outline: 1.5px dashed rgb(18 49 58 / 0.55);
+  outline-offset: -4.5px;
 }
 .fios i:nth-child(2) {
   flex: 5;
@@ -24,12 +38,13 @@
 }
 .fios [data-como='certa'] {
   background: var(--pau);
+  outline-color: rgb(255 255 255 / 0.8);
 }
 .fios [data-como='certa']:nth-child(even) {
   background: var(--mate);
 }
 .fios [data-como='outra'] {
-  background: repeating-linear-gradient(90deg, var(--jenipapo) 0 3px, var(--acafrao) 0 6px);
+  background: repeating-linear-gradient(90deg, var(--acafrao) 0 9px, var(--jenipapo) 0 13px);
 }
 .dentro {
   display: flex;

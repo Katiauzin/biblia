@@ -31,11 +31,38 @@
   padding: 8px 0;
 }
 .aviso button {
+  min-width: 44px;
   min-height: 44px;
   padding: 0 14px;
   border-radius: 10px;
   color: var(--acafrao);
   font: 700 16px/1 var(--ui);
+}
+.aviso .fecha {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: -14px;
+  padding: 0;
+  color: inherit;
+}
+/* com a letra a 200%, os botões descem e o texto fica com a linha inteira */
+@media (max-width: 259px) {
+  .pilha {
+    padding-inline: 10px;
+  }
+  .aviso {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    padding: 6px 4px 4px 14px;
+  }
+  .aviso span {
+    flex: 1 0 100%;
+  }
+  .aviso button {
+    margin-left: -14px;
+  }
 }
 @media (forced-colors: active) {
   .aviso {

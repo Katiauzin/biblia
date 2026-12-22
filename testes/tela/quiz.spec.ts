@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Partida, Resposta } from '../../src/nucleo/guardados'
 import type { Pergunta } from '../../src/nucleo/perguntas'
-import { palavrasInteiras, teclaNaChegada } from './palavras'
+import { palavrasInteiras, respostaAVista, teclaNaChegada } from './palavras'
 
 const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as Pergunta[]
 const TARDE = new Date('2026-12-22T15:00:00-03:00')
@@ -179,8 +179,8 @@ test.describe('partida', () => {
     const ordem = await pecas(page).allInnerTexts()
     const pontos = await page.getByText(/^\d+ pontos$/).innerText()
     const ler = retorno(page).getByRole('link', { name: 'Ler na Bíblia' })
-    const [l, c] = p.referencia.split('.')
-    await expect(ler).toHaveAttribute('href', new RegExp(`^/ler\\?l=${l}&c=${c}&v=\\d+&de=quiz$`))
+    const [l, c, v] = p.referencia.split('.')
+    await expect(ler).toHaveAttribute('href', `/ler?l=${l}&c=${c}&v=${v}&de=quiz`)
     await respirar(page)
     await ler.click()
     await page.getByRole('button', { name: 'Voltar ao quiz' }).click()
@@ -599,6 +599,28 @@ test.describe('tamanhos', () => {
       }
       await page.context().close()
     })
+
+  for (const [width, height] of [[360, 640], [390, 664], [390, 844]])
+    test(`${width}x${height}: depois da resposta, a barra do alto fica inteira ou sai inteira`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+      await page.goto('/quiz')
+      for (const { id } of PERGUNTAS.filter((_, i) => i % 11 === 0)) {
+        await page.evaluate((id) => sessionStorage.setItem('graoagrao.quiz', JSON.stringify({ modo: 'treino', em: Date.now(), filtro: {}, questoes: [{ id, ordem: [3, 1, 2, 0] }], toques: [0], aberta: true, resta: 90000, fim: false })), id)
+        await page.reload()
+        await expect(retorno(page)).toBeVisible({ timeout: 25_000 })
+        await respostaAVista(page, id)
+      }
+    })
+
+  test('com o celular deitado, a faixa da resposta certa fica no retorno, e não no alto da tela', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await abrir(page)
+    await escolher(page, 'Treino')
+    await responder(page)
+    const [caixa, faixa] = [await retorno(page).boundingBox(), await retorno(page).locator('> span').boundingBox()]
+    expect(Math.abs(faixa!.y - caixa!.y)).toBeLessThan(1)
+  })
 
   test('com a letra a 200%, nenhuma palavra quebra no meio', async ({ browser }) => {
     const page = await (await browser.newContext({ viewport: { width: 195, height: 422 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })).newPage()

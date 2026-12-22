@@ -21,10 +21,6 @@
   text-decoration: none;
   transition: transform 0.16s var(--mola);
 }
-.jogo svg {
-  width: 100%;
-  height: 96px;
-}
 .jogo span {
   display: block;
   flex: 1;
@@ -48,9 +44,32 @@
     font-size: 17px;
   }
 }
+/* com a letra maior, um jogo por linha */
+@media (max-width: 319px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}
 @media (hover: hover) {
   .jogo:hover {
     transform: translateY(-3px);
+  }
+}
+@media (min-width: 700px) {
+  .grade {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  /* o modo grupo ocupa a linha inteira: o varal fica de um lado, e o nome do outro */
+  .largo .jogo {
+    flex-direction: row;
+    align-items: center;
+  }
+  .largo svg {
+    width: 50%;
+    overflow: visible;
+  }
+  .largo span {
+    padding-inline: 32px;
   }
 }
 @media (min-width: 900px) {
@@ -59,12 +78,8 @@
     font-size: 48px;
   }
   .grade {
-    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
     padding: 24px 48px 48px;
-  }
-  .jogo svg {
-    height: 132px;
   }
   .jogo span {
     padding: 14px 18px 20px;

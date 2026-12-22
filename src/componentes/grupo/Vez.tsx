@@ -1,9 +1,10 @@
 'use client'
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { acertou, proximaEtapa, vezAtual, type Partida } from '@/nucleo/grupo'
 import { PONTOS } from '@/nucleo/quiz'
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { Campo } from '../jogo/Campo'
+import { assentar } from '../jogo/assentar'
 import { Peca, Pecas } from '../jogo/Pecas'
 import { Retorno } from '../jogo/Retorno'
 import { Urdume } from '../jogo/Urdume'
@@ -39,15 +40,17 @@ export function Vez({
   const escolha = respondeu ? partida.respostas[i] : undefined
   const pontos = PONTOS[pergunta.nivel]
   const alto = useRef<HTMLHeadingElement>(null)
+  const pecas = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    scrollTo({ top: 0, behavior: 'instant' })
-    alto.current?.focus({ preventScroll: true })
+    if (!respondeu) alto.current?.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a pergunta: depois, quem recebe o foco é a explicação
   }, [])
 
   // A explicação entra embaixo. Se ela cobrir as alternativas, a tela rola até elas aparecerem de novo.
-  useEffect(() => {
-    if (respondeu) scrollTo({ top: document.documentElement.scrollHeight, behavior: document.documentElement.dataset.calmo === 'true' ? 'instant' : 'smooth' })
+  useLayoutEffect(() => {
+    if (!respondeu) return void scrollTo({ top: 0, behavior: 'instant' })
+    return assentar(pecas.current!, { behavior: document.documentElement.dataset.calmo === 'true' ? 'instant' : 'smooth' })
   }, [respondeu])
 
   // Guarda um passo por segundo, e não a cada batida do relógio.
@@ -57,8 +60,9 @@ export function Vez({
     if (gasto.current < Math.min(1000, resta)) return
     const falta = Math.max(0, resta - gasto.current)
     gasto.current = 0
-    if (falta) aoGastar(falta)
-    else aoResponder(null)
+    // O zero também é guardado: o relógio mostra 0:00 quando o tempo acaba.
+    aoGastar(falta)
+    if (!falta) aoResponder(null)
   })
 
   useEffect(() => {
@@ -116,7 +120,7 @@ export function Vez({
         {pergunta.pergunta}
       </h1>
       <Urdume pesos={pesosDasPalavras(pergunta.pergunta)} pronto={respondeu} cores={CORES[equipe].fios} />
-      <div className={css.alternativas}>
+      <div ref={pecas} className={css.alternativas}>
         <Pecas rotulo="Alternativas">
           {alternativas.map((a, n) => {
             const estado = !respondeu ? 'livre' : n === certa ? 'certa' : n === escolha ? 'errada' : 'fora'

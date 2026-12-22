@@ -27,12 +27,17 @@
 .aberta .dentro {
   transform: rotateY(180deg);
 }
-/* o verso é um pano listrado, igual em todas */
+/* o verso é um retalho de pano com a bainha costurada, igual em todas. De cima para baixo: a luz, a trama, as listras deitadas e as em pé. */
 .verso {
-  --sombra: color-mix(in srgb, var(--jenipapo) 48%, transparent);
+  --sombra: rgb(10 16 30 / 0.34);
   background:
-    linear-gradient(90deg, transparent 14%, var(--acafrao) 0 20%, transparent 0 26%, var(--urucum) 0 44%, transparent 0 50%, var(--algodao) 0 53%, transparent 0),
-    linear-gradient(transparent 62%, var(--sombra) 0 80%, transparent 0 84%, var(--sombra) 0 88%, transparent 0), #34616e;
+    linear-gradient(100deg, rgb(255 255 255 / 0.16), transparent 30% 62%, var(--sombra)),
+    var(--trama) 0 0 / 52px,
+    linear-gradient(transparent 60%, var(--sombra) 0 78%, transparent 0 83%, var(--sombra) 0 87%, transparent 0),
+    linear-gradient(90deg, transparent 14%, var(--acafrao) 0 21%, transparent 0 27%, var(--urucum) 0 46%, transparent 0 52%, var(--algodao) 0 56%, transparent 0),
+    #34616e;
+  outline: 1.5px dashed rgb(251 252 251 / 0.6);
+  outline-offset: -8px;
 }
 .frente {
   position: relative;
@@ -52,12 +57,12 @@
 .par small {
   font-weight: 700;
 }
+/* --l: as letras da palavra mais comprida, que cabe sempre em uma linha. Uma letra ocupa, no máximo, 0,56 da altura dela. */
 .texto {
   display: grid;
   flex: 1;
   align-content: center;
-  font: 600 clamp(14px, 13.4cqi, 22px) / 1.14 var(--ui);
-  overflow-wrap: anywhere;
+  font: 600 min(clamp(14px, 13.4cqi, 22px), 153cqi / var(--l)) / 1.14 var(--ui);
 }
 /* quem: fios em pé. O que viveu: fios deitados. */
 .personagem {
@@ -66,8 +71,7 @@
 }
 .personagem .texto {
   font-weight: 800;
-  /* o nome mais comprido, Nicodemos, cabe em uma linha */
-  font-size: clamp(14px, 14cqi, 32px);
+  font-size: min(clamp(14px, 14cqi, 32px), 126cqi / var(--l));
   line-height: 1.05;
 }
 .acontecimento {
@@ -113,7 +117,7 @@
 }
 @media (max-height: 480px) {
   .acontecimento .texto {
-    font-size: 15px;
+    font-size: min(15px, 153cqi / var(--l));
   }
 }
 @media (forced-colors: active) {

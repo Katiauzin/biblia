@@ -1,18 +1,22 @@
-/* O pano da equipe desce de cima, com a franja solta embaixo. */
-.pano {
+/* A bandeira da equipe desce de cima, presa em uma haste. O campo é da mesma cor: a sombra é que solta o pano dele. */
+.bandeira {
   --u: 2.6px;
   position: relative;
+  display: grid;
   flex: 1 1 140px;
   min-height: 90px;
-  margin: 0 var(--margem) 26px;
+  margin: 4px var(--margem) 14px;
+  filter: drop-shadow(0 3px 4px rgb(10 16 30 / 0.45));
   transform-origin: top;
   animation: desce 0.42s var(--mola);
 }
-.pano::after {
+.bandeira::before {
   position: absolute;
-  inset: 100% 0 auto;
-  height: 16px;
-  background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 0 9px);
+  inset: -4px -8px auto;
+  z-index: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--c);
   content: '';
 }
 .dentro {
@@ -52,10 +56,10 @@
   }
 }
 @media (max-height: 640px) {
-  .pano {
+  .bandeira {
     flex-basis: 70px;
     min-height: 56px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
   }
   .dentro {
     padding-block: 8px calc(16px + var(--base-segura));
@@ -79,7 +83,7 @@
 }
 /* Deitado, sobra pouco alto para o pano. */
 @media (max-height: 480px) {
-  .pano {
+  .bandeira {
     flex-basis: 40px;
     min-height: 40px;
   }

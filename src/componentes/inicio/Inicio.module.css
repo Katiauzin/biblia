@@ -5,6 +5,9 @@
   min-height: 64px;
   padding: 10px var(--margem);
 }
+.topo img {
+  flex: none;
+}
 .topo p {
   display: grid;
   gap: 2px;
@@ -64,10 +67,9 @@
     grid-area: 1 / 2;
     padding: 36px 48px 12px;
   }
-  /* o menu lateral já traz a marca. Escondida sem display: none, que apagaria o recorte usado pelas duas. */
-  .topo svg {
-    position: absolute;
-    clip-path: inset(50%);
+  /* o menu lateral já traz a marca */
+  .topo img {
+    display: none !important;
   }
   .topo b {
     font-size: 30px;

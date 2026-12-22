@@ -7,6 +7,7 @@ import { NOME_DO_NIVEL } from '@/nucleo/perguntas'
 import { PONTOS } from '@/nucleo/quiz'
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { Botao } from '../Botao'
+import { assentar } from '../jogo/assentar'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
@@ -75,15 +76,16 @@ function Vez({ p, texto, mudar }: { p: Partida; texto: string; mudar: Mudar }) {
 
   // A palavra certa sai da peça e entra no vão.
   useLayoutEffect(() => {
+    if (!respondeu || !palavra.current || !opcoes.current) return
+    const desfazer = assentar(opcoes.current, { foco: palavra.current })
     const a = antes.current
     antes.current = null
-    if (!a || !palavra.current || !opcoes.current) return
-    palavra.current.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-    if (document.documentElement.dataset.calmo === 'true') return
+    if (!a || document.documentElement.dataset.calmo === 'true') return desfazer
     const para = palavra.current.getBoundingClientRect()
     const mola = { easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards' } as const
     palavra.current.animate([{ transform: `translate(${a.palavra.left - para.left}px, ${a.palavra.top - para.top}px) scale(${a.palavra.height / para.height})` }, { transform: 'none' }], { ...mola, duration: 480 })
     opcoes.current.animate([{ transform: `translateY(${a.topo - opcoes.current.getBoundingClientRect().top}px)` }, { transform: 'none' }], { ...mola, duration: 260 })
+    return desfazer
   }, [respondeu])
 
   function escolher(n: number) {

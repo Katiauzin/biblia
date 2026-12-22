@@ -14,6 +14,7 @@ const palavras = LIVROS.flatMap((l) =>
     c.versos.map((v) => ({
       testamento: l.testamento,
       l: l.id,
+      texto: v.p.map((p) => (typeof p === 'string' ? p : 'a' in p ? p.a : '')).join(''),
       w: v.p
         .map((p) => (typeof p === 'string' ? p : 'a' in p ? p.a : ''))
         .join('')
@@ -34,6 +35,8 @@ const aviso = (p: Page) => p.locator('main').getByRole('status').first()
 const achados = (p: Page) => p.getByRole('list', { name: 'Versículos achados' }).getByRole('link')
 const livro = (p: Page, nome: string) => p.getByRole('button', { name: new RegExp(`^${nome} \\d+ capítulo`) })
 const capitulo = (p: Page, n: number) => p.getByRole('button', { name: new RegExp(`^Capítulo ${n}( lido)?$`) })
+/** Quanto a página passa da tela. innerWidth não serve: ele cresce junto com o que sobra. */
+const sobraNaLargura = async (page: Page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width
 const naTela = (p: Page, l: ReturnType<typeof livro>) => expect(l).toBeInViewport()
 
 /** Põe linhas direto no banco do aparelho, como se fossem de outro dia. */
@@ -420,11 +423,14 @@ test.describe('buscar', () => {
   })
 
   test('diz quantos têm a palavra igual e quantos só começam assim', async ({ page }) => {
-    const iguais = palavras.filter(({ w }) => w.includes('fe')).length
+    // "Fê-lo" é outra palavra: não conta como "fé" nem vem antes dela.
+    const iguais = palavras.filter(({ texto }) => /(?<!\p{L})fé(?!\p{L})/iu.test(texto)).length
+    expect(iguais).toBeLessThan(palavras.filter(({ w }) => w.includes('fe')).length)
     expect(iguais).toBeLessThan(conta('fe').length)
     await page.goto('/biblia?q=fé')
     await expect(estado(page)).toHaveText(total(conta('fe').length))
     await expect(page.getByText(`${iguais} com a palavra “fé”. Os outros têm palavras que começam assim.`)).toBeVisible()
+    for (const t of await achados(page).locator('mark').allTextContents()) expect(t).not.toMatch(/^fê/i)
     // quando todos são iguais, o total já diz tudo
     await campo(page).fill('"reino de Deus"')
     await expect(estado(page)).not.toHaveText(total(conta('fe').length))
@@ -529,6 +535,42 @@ test.describe('buscar', () => {
     await expect(livro(page, 'Gênesis')).toBeVisible()
   })
 
+  test('nome conhecido que não está no texto da Bíblia leva ao trecho', async ({ page }) => {
+    const passagens = page.getByRole('list', { name: 'Passagens com esse nome' })
+    await page.goto('/biblia')
+    await campo(page).fill('parábola do filho pródigo')
+    await expect(passagens.getByRole('heading')).toHaveText(['O filho pródigo'])
+    await expect(aviso(page)).toHaveText('O filho pródigo')
+    await campo(page).fill('filho pródigo')
+    await expect(estado(page)).toHaveText('Nenhum versículo com “filho pródigo”')
+    // só oferece palavra que acha alguma coisa
+    await expect(page.getByRole('button', { name: /^Buscar só/ })).toHaveText(['Buscar só “filho”'])
+    await passagens.getByRole('link', { name: 'Lucas 15:11-32' }).click()
+    await expect(page).toHaveURL(/\/ler\?l=LUK&c=15&v=11-32$/)
+    await expect(page.locator('[data-v="11"]')).toBeInViewport()
+    await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+    await expect(campo(page)).toHaveValue('filho pródigo')
+    // o que está em mais de um lugar mostra todos, e os versículos continuam embaixo
+    await campo(page).fill('pai nosso')
+    await expect(passagens.getByRole('link')).toHaveText(['Mateus 6:9-13', 'Lucas 11:1-4'])
+    await expect(achados(page)).toHaveCount(30)
+    // palavra comum não vira passagem
+    await campo(page).fill('jesus')
+    await expect(estado(page)).toHaveText(total(conta('jesus').length))
+    await expect(passagens).toHaveCount(0)
+  })
+
+  test('sem nenhuma palavra que ache, não oferece caminho que não leva a nada', async ({ page }) => {
+    await page.goto('/biblia?q=xilofone violoncelo')
+    await expect(estado(page)).toHaveText('Nenhum versículo com “xilofone violoncelo”')
+    await expect(page.getByText('Tente outra palavra ou só o começo dela.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Buscar/ })).toHaveCount(0)
+    await campo(page).fill('“amor deus”')
+    await page.getByRole('button', { name: 'Buscar sem as aspas' }).click()
+    await expect(campo(page)).toHaveValue('amor deus')
+    await expect(achados(page).first()).toBeVisible()
+  })
+
   test('texto estranho não quebra', async ({ page }) => {
     const erros: string[] = []
     page.on('pageerror', (e) => erros.push(String(e)))
@@ -607,6 +649,50 @@ test.describe('em economia de dados', () => {
   })
 })
 
+test('com a letra do navegador a 200% e em celular pequeno, nada passa da largura e nenhum nome se parte', async ({ page }) => {
+  for (const [width, height] of [
+    [195, 422],
+    [240, 426],
+    [260, 563],
+    [299, 600],
+    [320, 568],
+    [360, 640],
+  ]) {
+    await page.setViewportSize({ width, height })
+    for (const [endereco, pronto] of [
+      ['/biblia', () => livro(page, 'Apocalipse')],
+      ['/biblia?l=1TH', () => capitulo(page, 5)],
+      ['/biblia?l=DEU', () => capitulo(page, 34)],
+      ['/biblia?l=PSA', () => capitulo(page, 150)],
+      ['/biblia?l=SNG&c=2', () => page.getByRole('button', { name: 'Versículo 1', exact: true })],
+      ['/biblia?q=misericordia', () => achados(page).first()],
+      ['/biblia?q=multiplicação dos pães', () => page.getByRole('link', { name: 'João 6:1-15' })],
+    ] as const) {
+      await page.goto(endereco)
+      await expect(pronto()).toBeVisible()
+      expect.soft(await sobraNaLargura(page), `${endereco} em ${width}`).toBeLessThanOrEqual(0)
+      // Uma palavra em duas linhas tem mais de um retângulo. O texto da Bíblia tem as regras dele.
+      const partidas = await page.locator('main').evaluate((m, largura) => {
+        const ruins: string[] = []
+        const nos = document.createTreeWalker(m, NodeFilter.SHOW_TEXT)
+        for (let n = nos.nextNode(); n; n = nos.nextNode()) {
+          const e = n.parentElement!
+          if (!e.checkVisibility() || e.closest('.so, select, li a[href*="/ler"] > span:last-child')) continue
+          for (const p of n.textContent!.matchAll(/[\p{L}\p{N}]+/gu)) {
+            const r = document.createRange()
+            r.setStart(n, p.index)
+            r.setEnd(n, p.index + p[0].length)
+            const caixas = [...r.getClientRects()]
+            if (new Set(caixas.map((c) => Math.round(c.top))).size > 1 || caixas.some((c) => c.right > largura + 0.5 && c.width > 1)) ruins.push(p[0])
+          }
+        }
+        return [...new Set(ruins)]
+      }, width)
+      expect.soft(partidas, `${endereco} em ${width}`).toEqual([])
+    }
+  }
+})
+
 test('no alto contraste do aparelho, o campo e os capítulos continuam visíveis', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.goto('/biblia')
@@ -632,13 +718,14 @@ for (const tema of ['claro', 'escuro'] as const) {
       ['/biblia?q=amor&em=PSA', () => estado(page)],
       ['/biblia?q=Jo 3', () => page.getByRole('button', { name: 'Ir para Jó 3' })],
       ['/biblia?q=amor xilofone', () => estado(page)],
+      ['/biblia?q=última ceia', () => estado(page)],
     ] as const) {
       await page.goto(endereco)
       await expect(pronto()).toBeVisible()
       await expect(page.locator('html')).toHaveAttribute('data-tema', tema)
       const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
       expect(violations.map((v) => `${endereco} ${v.id}: ${v.nodes[0].html}`)).toEqual([])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+      expect(await sobraNaLargura(page), endereco).toBeLessThanOrEqual(0)
     }
   })
 }

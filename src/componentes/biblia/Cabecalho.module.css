@@ -73,6 +73,17 @@
     display: none;
   }
 }
+/* letra do navegador a 150% ou mais: a contagem vai para baixo do título */
+@media (max-width: 299px) {
+  .titulo {
+    display: grid;
+    justify-content: start;
+    gap: 4px;
+  }
+  .titulo p {
+    text-align: left;
+  }
+}
 @media (hover: hover) {
   .caminho:hover {
     text-decoration: underline;

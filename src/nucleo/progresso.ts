@@ -1,3 +1,5 @@
+import { diaCorrido } from './calendario'
+import type { DiaAtivo, Leitura } from './guardados'
 import { LIVROS } from './livros'
 import { TEMAS, type Tema } from './perguntas'
 
@@ -22,6 +24,16 @@ export function porTema(respostas: Iterable<{ tema: Tema; certa: boolean }>): { 
     if (r.certa) x.certas++
   }
   return [...m.values()].filter((x) => x.total)
+}
+
+/** Os dias em que a pessoa terminou capítulos, com a hora do primeiro de cada dia. Para o que foi guardado antes de o app contar os dias. */
+export function diasDasLeituras(leituras: readonly Leitura[]): DiaAtivo[] {
+  const dias = new Map<number, DiaAtivo>()
+  for (const { em } of leituras) {
+    const dia = diaCorrido(new Date(em))
+    if (em < (dias.get(dia)?.em ?? Infinity)) dias.set(dia, { dia, em })
+  }
+  return [...dias.values()].sort((a, b) => a.dia - b.dia)
 }
 
 /** Livros lidos por inteiro, a partir dos capítulos lidos (GEN.1) e do total de capítulos de cada livro. */

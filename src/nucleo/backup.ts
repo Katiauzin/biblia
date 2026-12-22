@@ -1,8 +1,9 @@
 import { limparAjustes, type Ajustes } from './ajustes'
-import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type Nota } from './guardados'
+import { diaCorrido } from './calendario'
+import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type LidoNoPlano, type Nota } from './guardados'
 import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
 import { PLANOS, type IdPlano } from './planos'
-import { MEDALHAS } from './progresso'
+import { diasDasLeituras, MEDALHAS } from './progresso'
 import { codigo, lerCodigo } from './referencia'
 import { codigoTrecho, lerTrecho } from './trecho'
 
@@ -80,8 +81,8 @@ export interface BackupLido {
 }
 
 const DIA = 86_400_000
-/** O app não existia antes disso. */
-const COMECO = Date.UTC(2026, 0, 1)
+/** O app não existia antes disso. A hora exata marca também os trechos de um plano já terminado que a pessoa começou de novo. */
+export const COMECO = Date.UTC(2026, 0, 1)
 
 const objeto = (x: unknown) => (typeof x === 'object' && x && !Array.isArray(x) ? (x as Record<string, unknown>) : null)
 
@@ -109,27 +110,46 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
   let datasAcertadas = 0
   const criadoEm = criado >= COMECO && criado <= agora + DIA ? criado : null
   // Nada pode ser mais novo do que o próprio backup. O dia de folga cobre relógios um pouco diferentes.
-  const teto = (criadoEm ?? agora) + DIA
-  const acertar = (em: number) => {
+  // Se o backup parece vir do futuro, o relógio errado pode ser o deste aparelho: vale o mais adiantado dos dois.
+  const teto = Math.min((criadoEm ?? Math.max(criado, agora)) + DIA, 8.64e15)
+  const inteiro = (n: unknown, de: number, ate: number): n is number => Number.isInteger(n) && (n as number) >= de && (n as number) <= ate
+
+  let acertou = false
+  const horas = new Map<string, number>()
+  function hora(tabela: Tabela, r: Record<string, unknown>): number | null {
+    const { em } = r
+    if (typeof em !== 'number' || !Number.isFinite(em)) return null
     if (em >= COMECO && em <= teto) return em
-    datasAcertadas++
-    return criadoEm ?? COMECO
+    acertou = true
+    // Um lugar de leitura sem data certa não passa na frente dos outros.
+    const nova = tabela === 'posicoes' ? COMECO + 1 : (criadoEm ?? COMECO + 1)
+    if (!CHAVE[tabela].includes('em')) return nova
+    // Nas respostas e nas partidas a hora faz parte da chave: com todas na mesma, uma apagaria a outra.
+    const qual = [tabela, r.id, r.jogo, em].join()
+    if (!horas.has(qual)) horas.set(qual, nova + horas.size + 1)
+    return horas.get(qual)!
+  }
+  const diaPossivel = (n: unknown): n is number => inteiro(n, COMECO / DIA, Math.ceil(teto / DIA))
+  /** Um dia impossível passa a ser o da hora do item, que já está certa. */
+  function doDia(em: number): number {
+    acertou = true
+    return Math.max(COMECO / DIA, diaCorrido(new Date(em)))
   }
   /** Copia só os campos conhecidos. O resto do arquivo não passa daqui. */
-  function ler<T>(tabela: Tabela, campos: (r: Record<string, unknown>) => T | null): (T & { em: number })[] {
+  function ler<T>(tabela: Tabela, campos: (r: Record<string, unknown>, em: number) => T | null): (T & { em: number })[] {
     return ((d![tabela] ?? []) as unknown[]).flatMap((item) => {
+      acertou = false
       const r = objeto(item)
-      const bom = r && campos(r)
-      if (!bom || typeof r.em !== 'number' || !Number.isFinite(r.em)) {
+      const em = r && hora(tabela, r)
+      const bom = r && em !== null && campos(r, em)
+      if (!bom) {
         ignorados++
         return []
       }
-      return [{ ...bom, em: acertar(r.em) }]
+      if (acertou) datasAcertadas++
+      return [{ ...bom, em }]
     })
   }
-  const inteiro = (n: unknown, de: number, ate: number): n is number => Number.isInteger(n) && (n as number) >= de && (n as number) <= ate
-  /** Dia corrido possível: do começo do app até um dia depois do backup. */
-  const dia = (n: unknown): n is number => inteiro(n, COMECO / DIA, Math.ceil(teto / DIA))
   const trechoValido = (s: unknown) => {
     const t = typeof s === 'string' ? lerTrecho(s) : null
     return t && codigoTrecho(t)
@@ -139,6 +159,10 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
     return r && codigo(r)
   }
 
+  const leituras = ler('leituras', (r) => {
+    const p = typeof r.cap === 'string' ? lerCodigo(`${r.cap}.1`) : null
+    return p && { cap: `${p.l}.${p.c}` }
+  })
   const lido: Guardado = {
     marcacoes: ler('marcacoes', (r) => {
       const ref = versiculo(r.ref)
@@ -157,34 +181,34 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
       const p = typeof r.livro === 'string' && typeof r.c === 'number' && typeof r.v === 'number' ? lerCodigo(`${r.livro}.${r.c}.${r.v}`) : null
       return p && { livro: p.l, c: p.c, v: p.v }
     }),
-    leituras: ler('leituras', (r) => {
-      const p = typeof r.cap === 'string' ? lerCodigo(`${r.cap}.1`) : null
-      return p && { cap: `${p.l}.${p.c}` }
-    }),
+    leituras,
     respostas: ler('respostas', (r) =>
       typeof r.id === 'string' && /^[a-z-]{1,30}-\d{3}$/.test(r.id) && TEMAS.includes(r.tema as Tema) && NIVEIS.includes(r.nivel as Nivel) && typeof r.certa === 'boolean'
         ? { id: r.id, tema: r.tema as Tema, nivel: r.nivel as Nivel, certa: r.certa }
         : null,
     ),
-    partidas: ler('partidas', (r) => {
-      if (!JOGOS.includes(r.jogo as Jogo) || !dia(r.dia) || !inteiro(r.pontos, 0, 10_000) || !inteiro(r.total, 0, 1000) || !inteiro(r.certas, 0, r.total)) return null
+    partidas: ler('partidas', (r, em) => {
+      if (!JOGOS.includes(r.jogo as Jogo) || !Number.isInteger(r.dia) || !inteiro(r.pontos, 0, 10_000) || !inteiro(r.total, 0, 1000) || !inteiro(r.certas, 0, r.total)) return null
+      const possivel = diaPossivel(r.dia)
       return {
         jogo: r.jogo as Jogo,
-        dia: r.dia,
+        dia: possivel ? (r.dia as number) : doDia(em),
         pontos: r.pontos,
         certas: r.certas,
         total: r.total,
-        ...(typeof r.modo === 'string' && /^[a-z0-9-]{1,20}$/.test(r.modo) && { modo: r.modo }),
+        // O desafio de um dia que não existiu vira um jogo comum: os pontos ficam, e ele não toma o lugar do desafio de outro dia.
+        ...(typeof r.modo === 'string' && /^[a-z0-9-]{1,20}$/.test(r.modo) && (possivel || r.modo !== 'dia') && { modo: r.modo }),
         ...(inteiro(r.poucasDicas, 0, r.total) && { poucasDicas: r.poucasDicas }),
       }
     }),
     vistos: ler('vistos', (r) => (typeof r.item === 'string' && /^[a-z]{1,20}\/[a-z0-9-]{1,60}$/.test(r.item) ? { item: r.item } : null)),
-    dias: ler('dias', (r) => (dia(r.dia) ? { dia: r.dia } : null)),
-    planos: ler('planos', (r) => {
+    // O primeiro formato não trazia os dias. Eles saem das leituras, como na atualização do banco do aparelho.
+    dias: d.dias ? ler('dias', (r, em) => (Number.isInteger(r.dia) ? { dia: diaPossivel(r.dia) ? r.dia : doDia(em) } : null)) : diasDasLeituras(leituras),
+    planos: ler('planos', (r, em) => {
       // O começo pode ser anterior ao app: quem adianta a leitura leva a data para trás.
       const data = (n: unknown): n is number => inteiro(n, COMECO / DIA - 400, teto / DIA + 800)
-      if (!PLANOS.includes(r.id as IdPlano) || !data(r.inicio) || !Array.isArray(r.depois)) return null
-      return { id: r.id as IdPlano, inicio: r.inicio, ...(data(r.fim) && { fim: r.fim }), depois: [...new Set(r.depois.flatMap((t) => trechoValido(t) ?? []))] }
+      if (!PLANOS.includes(r.id as IdPlano) || !Number.isInteger(r.inicio) || !Array.isArray(r.depois)) return null
+      return { id: r.id as IdPlano, inicio: data(r.inicio) ? r.inicio : doDia(em), ...(data(r.fim) && { fim: r.fim }), depois: [...new Set(r.depois.flatMap((t) => trechoValido(t) ?? []))] }
     }),
     lidosNoPlano: ler('lidosNoPlano', (r) => {
       const t = trechoValido(r.t)
@@ -210,12 +234,28 @@ const maisNovo = <T extends { em: number }>(a: T, b: T) => (b.em > a.em ? b : a)
 const primeiro = <T extends { em: number }>(a: T, b: T) => (b.em < a.em ? b : a)
 
 /**
+ * Quando começou a volta de agora em um plano. Quem já o terminou uma vez e começou de novo tem os trechos com a hora COMECO,
+ * e o que os dois lados leram antes desta volta é da anterior. A hora exata não fica guardada: vale a mais antiga das que vieram depois dela.
+ */
+function comecoDaVolta(id: IdPlano, a: Guardado, b: Guardado): number {
+  const lados = [a, b].flatMap((g) => {
+    const plano = g.planos.find((p) => p.id === id)
+    const lidos = g.lidosNoPlano.filter((x) => x.plano === id).map((x) => x.em)
+    return plano ? [{ em: plano.em, lidos, deNovo: lidos.includes(COMECO) }] : []
+  })
+  if (!lados.length || !lados.reduce(maisNovo).deNovo) return COMECO + 1
+  return Math.min(...lados.filter((l) => l.deNovo).flatMap((l) => [l.em, ...l.lidos.filter((em) => em !== COMECO)]))
+}
+
+/**
  * Soma o backup ao que já está no aparelho. Repetir com o mesmo backup não muda mais nada.
  * Quando duas anotações juntas passariam de NOTA_MAX, a do aparelho fica como está e a do
  * backup volta em `naoCouberam`, para a tela mostrar o texto inteiro. Nada é cortado.
  */
 export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCouberam: Nota[] } {
   const naoCouberam: Nota[] = []
+  const voltas = new Map(PLANOS.map((id) => [id, comecoDaVolta(id, a, b)]))
+  const daVoltaAnterior = (x: LidoNoPlano) => x.em < voltas.get(x.plano)!
   const guardado: Guardado = {
     marcacoes: unir((x) => x.ref, a.marcacoes, b.marcacoes, maisNovo),
     favoritos: unir((x) => x.ref, a.favoritos, b.favoritos, maisNovo),
@@ -227,7 +267,7 @@ export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCoube
     vistos: unir((x) => x.item, a.vistos, b.vistos, maisNovo),
     dias: unir((x) => String(x.dia), a.dias, b.dias, primeiro),
     planos: unir((x) => x.id, a.planos, b.planos, maisNovo),
-    lidosNoPlano: unir((x) => `${x.plano}/${x.t}`, a.lidosNoPlano, b.lidosNoPlano, primeiro),
+    lidosNoPlano: unir((x) => `${x.plano}/${x.t}`, a.lidosNoPlano, b.lidosNoPlano, (x, y) => (daVoltaAnterior(x) === daVoltaAnterior(y) ? primeiro(x, y) : daVoltaAnterior(x) ? y : x)),
     notas: unir((x) => x.ref, a.notas, b.notas, (x, y) => {
       if (x.texto.includes(y.texto)) return x
       // A mais antiga vem primeiro. Assim dois aparelhos que trocam backups chegam ao mesmo texto.

@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Botao } from '@/componentes/Botao'
 import type { NotaDoCapitulo } from '@/dados/banco'
-import { enderecoLeitura, formatar } from '@/nucleo/referencia'
+import { enderecoLeitura } from '@/nucleo/referencia'
 import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
 import css from './Anotacoes.module.css'
 import { useDeOnde } from './VoltarAoJogo'
 
 /** Quantas aparecem antes de a pessoa pedir as outras. */
 const PRIMEIRAS = 5
+const TITULO = 'Suas anotações neste capítulo'
 
 /** As anotações da pessoa neste capítulo, no fim da leitura. Sem nenhuma, é só um convite. */
 export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number; notas: NotaDoCapitulo[]; aoAbrir: (t: Trecho) => void; aoIr: (t: Trecho) => void }) {
   const [todas, setTodas] = useState(false)
   const lista = useRef<HTMLUListElement>(null)
-  const nome = formatar({ l, c })
   // Uma só a mais não vale um botão.
   const corte = todas || notas.length <= PRIMEIRAS + 1 ? notas.length : PRIMEIRAS
   const doCapitulo = notas.some((n) => !n.trecho.vs.length)
@@ -30,15 +30,15 @@ export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number
   )
   if (!notas.length)
     return (
-      <section className={css.convite} aria-label={`Suas anotações em ${nome}`} data-anotacoes>
-        <p>Quer lembrar de algo de {nome}?</p>
+      <section className={css.convite} aria-label={TITULO} data-anotacoes>
+        <p>Quer anotar algo deste capítulo?</p>
         {anotar}
       </section>
     )
   return (
     <section className={css.anotacoes} aria-labelledby="suas-anotacoes" data-anotacoes>
       <h2 id="suas-anotacoes" tabIndex={-1}>
-        Suas anotações em {nome}
+        {TITULO}
       </h2>
       <ul ref={lista}>
         {notas.slice(0, corte).map((n) => (
@@ -80,7 +80,7 @@ function Item({ nota: { trecho, texto }, aoAbrir, aoIr }: { nota: NotaDoCapitulo
         <h3>
           {trecho.vs.length ? (
             <a
-              href={enderecoLeitura({ l: trecho.l, c: trecho.c, v: trecho.vs[0], de })}
+              href={enderecoLeitura({ ...trecho, de })}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                 e.preventDefault()

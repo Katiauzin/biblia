@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import bloqueios from '../../conteudo/bloqueios.json'
 import { citar, referenciaDe } from '@/nucleo/citacao'
-import { codigo, formatar, interpretar, lerCodigo, sugerirLivros, trechos, vizinhos } from '@/nucleo/referencia'
+import { codigo, enderecoLeitura, formatar, interpretar, lerCodigo, sugerirLivros, trechos, vizinhos } from '@/nucleo/referencia'
 
 const ok = (t: string) => {
   const p = interpretar(t)
@@ -52,6 +52,10 @@ describe('interpretar', () => {
     ['Salmos 1 até 3', 'PSA.1'],
     ['Rute 1 e 2', 'RUT.1'],
     ['Judas 3-5', 'JUD.1.3'],
+    // o trecho passa para outro capítulo: vai até o fim do primeiro
+    ['Gênesis 1:1-2:3', 'GEN.1.1.31'],
+    ['Gn 1.1 a 2.3', 'GEN.1.1.31'],
+    ['Marcos 5:19-6:3', 'MRK.5.19.43'],
     // no meio da digitação
     ['Salmo 23.', 'PSA.23'],
     ['João 3:', 'JHN.3'],
@@ -103,6 +107,17 @@ describe('interpretar', () => {
   it.each(['amor', 'amor de Deus', '', '   ', '3:16', '144', 'pai nosso', 'no', 'deus 1', 'a', '12 tribos', '7 igrejas', 'capítulo 3', 'versículo 16', '3 reis 1', 'amor.', 'paz:'])('"%s" não é referência', (t) =>
     expect(interpretar(t)).toBeNull(),
   )
+})
+
+describe('endereço da leitura', () => {
+  it.each([
+    [{ l: 'JHN' }, '/ler?l=JHN&c=1'],
+    [{ l: 'JHN', c: 3, v: 16 }, '/ler?l=JHN&c=3&v=16'],
+    [{ l: 'JHN', c: 3, v: 2, ate: 4 }, '/ler?l=JHN&c=3&v=2-4'],
+    [{ l: 'JHN', c: 3, v: 2, ate: 2 }, '/ler?l=JHN&c=3&v=2'],
+    [{ l: 'JHN', c: 3, vs: [] }, '/ler?l=JHN&c=3'],
+    [{ l: 'GEN', c: 6, vs: [14, 17, 18, 22], de: 'memoria' }, '/ler?l=GEN&c=6&v=14,17-18,22&de=memoria'],
+  ])('%o vira %s', (r, endereco) => expect(enderecoLeitura(r)).toBe(endereco))
 })
 
 describe('códigos e formatos', () => {

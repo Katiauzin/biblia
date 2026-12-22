@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import planos from '@/conteudo/planos.json' with { type: 'json' }
+import { COMECO } from '@/nucleo/backup'
 import { diaCorrido } from '@/nucleo/calendario'
 import { leituraDeHoje, manterData, noMeuRitmo, seguirDeHoje, type Hoje, type IdPlano, type Lidos, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { lerTrecho } from '@/nucleo/trecho'
-import { banco, contarDia, gravar } from './banco'
+import { banco, contarDia, gravar, insistir } from './banco'
 
 export const PLANOS_DE_LEITURA = planos as Plano[]
 const acharPlano = (id: IdPlano) => PLANOS_DE_LEITURA.find((p) => p.id === id)!
@@ -13,7 +14,7 @@ export const trechosDo = (p: Plano) => p.dias.flatMap((d) => d.t)
  * Hora que fica nos trechos de quem terminou o plano e começou de novo: não contam como lidos agora,
  * mas provam que o plano já foi completado. O app não existia nesse dia, então nenhuma leitura tem esta hora.
  */
-const DE_ANTES = Date.UTC(2026, 0, 1)
+const DE_ANTES = COMECO
 
 /** Um plano em andamento e o que já foi lido nele. */
 export interface Andamento {
@@ -39,7 +40,7 @@ let ultimos: MeusPlanos | undefined
 
 export async function lerPlanos(): Promise<MeusPlanos> {
   try {
-    const [ativos, lidos] = await Promise.all([banco.planos.toArray(), banco.lidosNoPlano.toArray()])
+    const [ativos, lidos] = await insistir(() => Promise.all([banco.planos.toArray(), banco.lidosNoPlano.toArray()]))
     const de = (p: Plano): Lidos => new Map(lidos.filter((x) => x.plano === p.id).map((x) => [x.t, x.em]))
     return (ultimos = {
       ativos: PLANOS_DE_LEITURA.flatMap((plano) => {

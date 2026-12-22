@@ -42,11 +42,8 @@ export function quais(ts: readonly string[]): string {
   return lista.format(partes.map(({ l, de, ate, t }) => (de === ate ? nomeTrecho(lerTrecho(t)!) : `${infoLivro(l)!.nome} ${de} ${ate === de + 1 ? 'e' : 'a'} ${ate}`)))
 }
 
-/** A leitura no começo do trecho, com o caminho de volta para o plano. O capítulo inteiro abre no alto, sem versículo marcado. */
-export function enderecoDoTrecho(t: string): string {
-  const { l, c, vs } = lerTrecho(t)!
-  return enderecoLeitura({ l, c, v: vs[0], de: 'planos' })
-}
+/** A leitura no trecho, com o caminho de volta para o plano. O capítulo inteiro abre no alto, sem versículo marcado. */
+export const enderecoDoTrecho = (t: string) => enderecoLeitura({ ...lerTrecho(t)!, de: 'planos' })
 export const nomeDoTrecho = (t: string) => nomeTrecho(lerTrecho(t)!)
 /** O último dia pode chegar com trechos ainda em "Ler depois". */
 export const chegou = (h: Hoje) => (h.lidos === h.total ? 'Plano completo' : 'Você chegou ao último dia')

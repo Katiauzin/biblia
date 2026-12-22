@@ -1,4 +1,7 @@
 .texto {
+  /* quanto o texto entra para dar lugar ao número, em letras */
+  --recuo: 1.5;
+  --numero: 0.7em;
   padding: 10px var(--margem) 12px;
   font: 400 var(--letra) / 1.68 var(--ler);
 }
@@ -62,8 +65,8 @@
 .linhas .verso {
   position: relative;
   margin: 0 0 0.55em;
-  padding-left: 1.5em;
-  background-position: 1.5em 0;
+  padding-left: calc(var(--recuo) * 1em);
+  background-position: calc(var(--recuo) * 1em) 0;
 }
 .linhas .realce {
   box-shadow:
@@ -88,8 +91,8 @@
   height: calc(2.4em + 0.75em);
   min-height: 44px;
   padding: 0.38em 0 0 17px;
-  font-size: 0.7em;
-  line-height: 2.45;
+  font-size: var(--numero);
+  line-height: calc(var(--letra) * 1.715);
   display: flex;
   align-items: flex-start;
 }
@@ -220,11 +223,33 @@
   -webkit-user-select: none;
 }
 .linhas .observacao {
-  padding-left: calc(var(--letra) * 1.5);
+  padding-left: calc(var(--letra) * var(--recuo));
 }
 .aparte {
   user-select: none;
   -webkit-user-select: none;
+}
+/* Palavra comprida em letra grande: a linha ganha espaço, e o que ainda não couber se parte com hífen, na sílaba. */
+@media (max-width: 430px) {
+  .grande {
+    --recuo: 1.2;
+    --numero: 0.6em;
+    padding-inline: 16px;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+}
+/* o mesmo com a letra do navegador a 150% ou mais */
+@media (max-width: 299px) {
+  .texto {
+    --recuo: 1.2;
+    --numero: 0.6em;
+    padding-inline: min(16px, var(--margem));
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
 }
 @media (hover: hover) {
   .numero:hover {

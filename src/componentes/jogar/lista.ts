@@ -13,3 +13,6 @@ export const JOGOS: readonly { id: Jogo; href: string; nome: string; cor: CorDoJ
   { id: 'memoria', href: '/memoria', nome: 'Memória', cor: 'jenipapo' },
   { id: 'caca', href: '/caca-palavras', nome: 'Caça-palavras', cor: 'acafrao' },
 ]
+
+/** Telas em que um aviso por cima atrapalharia: os jogos e o modo grupo. */
+export const emJogo = (rota: string) => rota === '/grupo' || JOGOS.some((j) => j.href === rota)

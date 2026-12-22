@@ -30,7 +30,7 @@ export function formatar(r: { l: string; c?: number; v?: number; ate?: number },
 }
 
 /** Junta versículos soltos em trechos: [1,2,3,5] vira "1-3, 5". */
-export function trechos(vs: number[]): string {
+export function trechos(vs: readonly number[]): string {
   const o = [...new Set(vs)].sort((a, b) => a - b)
   const saida: string[] = []
   for (let i = 0; i < o.length; ) {
@@ -41,6 +41,8 @@ export function trechos(vs: number[]): string {
   }
   return saida.join(', ')
 }
+/** O mesmo sem espaços, para endereços e códigos: "1-3,5". */
+export const trechosJuntos = (vs: readonly number[]) => trechos(vs).replaceAll(', ', ',')
 
 export type Pedido =
   | { tipo: 'ok'; l: string; c?: number; v?: number; ate?: number; outros: string[] }
@@ -90,8 +92,9 @@ const arrumar = (texto: string) =>
 /** Entende o que a pessoa digitou. Devolve null quando não parece uma referência. */
 export function interpretar(texto: string): Pedido | null {
   // Depois do capítulo vem o versículo ou, como em "Mateus 5 a 7", outro capítulo: aí vale o primeiro.
+  // "Gênesis 1:1-2:3" também passa para outro capítulo: vale o trecho até o fim do primeiro.
   const m =
-    /^((?:[1-3]|i{1,3}(?=\s))?\s?[ªºao]?\s?[^\d:]*?[^\d\s:.,][^\d:,]*?)[\s.,]*(?:(\d{1,3})(?:\s*[:.,\s]\s*(\d{1,3})(?:\s*(?:-|–|—|a|até)\s*(\d{1,3}))?.*|\s*(?:-|–|—|a|e|até)\s*\d{1,3}.*)?)?$/i.exec(
+    /^((?:[1-3]|i{1,3}(?=\s))?\s?[ªºao]?\s?[^\d:]*?[^\d\s:.,][^\d:,]*?)[\s.,]*(?:(\d{1,3})(?:\s*[:.,\s]\s*(\d{1,3})(?:\s*(?:-|–|—|a|até)\s*(\d{1,3})([:.]\d)?)?.*|\s*(?:-|–|—|a|e|até)\s*\d{1,3}.*)?)?$/i.exec(
       arrumar(texto),
     )
   if (!m) return null
@@ -104,7 +107,7 @@ export function interpretar(texto: string): Pedido | null {
   // "jo 30" só pode ser Jó: João vai até o 21. "timóteo 3:17" só pode ser o segundo.
   const l = achados.find(temTudo) ?? achados.find(temCapitulo) ?? achados[0]
   const outros = achados.filter((x) => x !== l)
-  let ate = m[4] ? Number(m[4]) : undefined
+  let ate = m[5] ? Infinity : m[4] ? Number(m[4]) : undefined
   // "san" sozinho pode ser uma palavra. Só vale como livro se for o nome todo ou se tiver número.
   if (c === undefined) return achados.length === 1 || chave(m[1]) === 'jo' ? { tipo: 'ok', l, outros } : null
   const caps = totalCapitulos(l)
@@ -127,9 +130,15 @@ export function sugerirLivros(texto: string): InfoLivro[] {
   return [...new Set([...certos, ...filtrarLivros(texto)])]
 }
 
-/** `de` é a tela para onde a pessoa volta, uma das chaves de origens.ts. */
-export const enderecoLeitura = (r: { l: string; c?: number; v?: number; de?: string }) =>
-  `/ler?l=${r.l}&c=${r.c ?? 1}${r.v ? `&v=${r.v}` : ''}${r.de ? `&de=${r.de}` : ''}`
+/**
+ * O endereço da leitura, sempre montado aqui e lido por lerEndereco: /ler?l=JHN&c=3&v=2-4,7.
+ * Os versículos vêm em `v`, com `ate` se for um trecho, ou todos em `vs`, como em Trecho.
+ * `de` é a tela para onde a pessoa volta, uma das chaves de origens.ts.
+ */
+export function enderecoLeitura({ l, c = 1, v, ate, vs, de }: { l: string; c?: number; v?: number; ate?: number; vs?: readonly number[]; de?: string }): string {
+  const versos = vs ? trechosJuntos(vs) : v && ate && ate > v ? `${v}-${ate}` : v
+  return `/ler?l=${l}&c=${c}${versos ? `&v=${versos}` : ''}${de ? `&de=${de}` : ''}`
+}
 
 /** Capítulo antes e depois, passando de um livro para outro. */
 export function vizinhos(l: string, c: number): { antes?: { l: string; c: number }; depois?: { l: string; c: number } } {

@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
-import { guardarRascunho, largarRascunho, recuperarRascunhos, tirarRascunhos } from '@/dados/rascunho'
+import { tirarDasTelas } from '@/dados/backup'
+import { emAndamento } from '@/componentes/inicio/retomar'
+import { guardarRascunho, largarRascunho, recuperarRascunhos } from '@/dados/rascunho'
 
 /** Cache Storage mínimo, em memória. */
 class CacheFalso {
@@ -241,6 +243,19 @@ describe('o que a pessoa guarda', () => {
     expect(await b.ultimaPosicao()).toMatchObject({ livro: 'JHN', c: 16, v: 2 })
     expect(await b.banco.posicoes.count()).toBe(2)
   })
+  it('uma leitura com o relógio adiantado não prende o "Continuar lendo"', async () => {
+    vi.useFakeTimers({ now: new Date(2027, 11, 22), toFake: ['Date'] })
+    await b.guardarPosicao('GEN', 5, 3)
+    vi.setSystemTime(new Date(2026, 11, 22))
+    // Sem outra, ela ainda serve para continuar.
+    expect(await b.ultimaPosicao()).toMatchObject({ livro: 'GEN' })
+    await b.guardarPosicao('PSA', 23, 1)
+    vi.setSystemTime(new Date(2026, 11, 23))
+    await b.guardarPosicao('JHN', 4, 2)
+    expect(await b.ultimaPosicao()).toMatchObject({ livro: 'JHN', c: 4 })
+    expect((await emAndamento()).map((r) => r.l)).toEqual(['JHN', 'PSA', 'GEN'])
+    vi.useRealTimers()
+  })
   it('capítulo lido guarda a primeira data', async () => {
     await b.marcarLido('JHN', 3)
     const um = await b.banco.leituras.get('JHN.3')
@@ -413,7 +428,7 @@ describe('rascunho da anotação', () => {
   it('apagar tudo leva os rascunhos, e desfazer traz de volta', () => {
     armario.setItem('graoagrao.rascunho.x.JHN.3', 'a')
     armario.setItem('graoagrao.ajustes', '{}')
-    const devolver = tirarRascunhos()
+    const devolver = tirarDasTelas()!
     expect([...armario.m.keys()]).toEqual(['graoagrao.ajustes'])
     devolver()
     expect(armario.getItem('graoagrao.rascunho.x.JHN.3')).toBe('a')

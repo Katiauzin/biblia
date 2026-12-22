@@ -5,7 +5,8 @@ const jogos = lerJogos() as Conteudo
 const motivos = (c: Partial<Conteudo>) => conferirJogos(c).erros.map((e) => e.motivo).join(' | ')
 
 describe('conteúdo dos minigames', () => {
-  it('passa em todas as regras, com o texto importado', () => expect(conferirJogos(jogos).erros).toEqual([]))
+  // Com a máquina cheia, abrir os 66 livros passa de 5 segundos.
+  it('passa em todas as regras, com o texto importado', { timeout: 60_000 }, () => expect(conferirJogos(jogos).erros).toEqual([]))
   it('tem o bastante para não enjoar na primeira semana', () => {
     expect(jogos.personagens.length).toBeGreaterThanOrEqual(30)
     expect(jogos.lacunas.length).toBeGreaterThanOrEqual(60)

@@ -30,7 +30,6 @@ export function Jogo({
   aoDesistir,
   aoTrocar,
   aoSeguir,
-  aoSair,
 }: {
   tema: TemaDaGrade
   p: Partida
@@ -41,8 +40,6 @@ export function Jogo({
   aoDesistir: () => void
   aoTrocar: () => void
   aoSeguir: () => void
-  /** Sair depois do fim. No meio, a partida espera. */
-  aoSair: () => void
 }) {
   const titulo = useFocoNoTitulo()
   const pano = useRef<HTMLDivElement>(null)
@@ -101,7 +98,7 @@ export function Jogo({
         )
       }
     >
-      <Barra titulo="Caça-palavras" aoSair={acabou ? aoSair : undefined}>
+      <Barra titulo="Caça-palavras">
         {p.achadas.length} de {QUANTAS}
         <span className="so"> palavras achadas</span>
       </Barra>

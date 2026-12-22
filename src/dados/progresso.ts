@@ -4,7 +4,7 @@ import { diaCorrido } from '@/nucleo/calendario'
 import type { DiaAtivo, Leitura, LidoNoPlano, Partida, Resposta } from '@/nucleo/guardados'
 import { conquistadas, livrosLidos, MEDALHAS, PONTOS_CAPITULO, type Feitos, type Medalha } from '@/nucleo/progresso'
 import { sequencia } from '@/nucleo/sequencia'
-import { banco } from './banco'
+import { banco, insistir } from './banco'
 import { TRADUCAO } from './biblia'
 
 /** O que o progresso olha, de tudo o que a pessoa guardou. */
@@ -19,7 +19,14 @@ export interface Base {
 
 const TOTAIS = new Map(TRADUCAO.livros.map((l) => [l.id, l.versiculos.length]))
 
-export const pontosDe = (g: Pick<Base, 'leituras' | 'partidas'>) => g.partidas.reduce((n, p) => n + p.pontos, g.leituras.length * PONTOS_CAPITULO)
+const doDesafio = (p: Partida) => p.jogo === 'quiz' && p.modo === 'dia'
+
+/** O desafio do dia vale uma vez por dia. Quem o fez em dois aparelhos e juntou os dois fica com o primeiro, que é o que a tela do quiz mostra. */
+export function pontosDe({ leituras, partidas }: Pick<Base, 'leituras' | 'partidas'>): number {
+  const vale = new Map<number, Partida>()
+  for (const p of partidas) if (doDesafio(p) && p.em < (vale.get(p.dia)?.em ?? Infinity)) vale.set(p.dia, p)
+  return partidas.reduce((n, p) => n + (doDesafio(p) && vale.get(p.dia) !== p ? 0 : p.pontos), leituras.length * PONTOS_CAPITULO)
+}
 
 /** Planos com todos os trechos lidos. O que ficou para ler depois não conta. */
 export function planosLidos(lidos: readonly LidoNoPlano[]): number {
@@ -43,7 +50,7 @@ export function feitosDe(g: Base, hoje: number): Feitos {
     maiorSequencia: maior,
     certas: g.respostas.filter((r) => r.certa).length,
     perguntas: new Set(g.respostas.map((r) => r.id)).size,
-    desafios: new Set(g.partidas.filter((p) => p.jogo === 'quiz' && p.modo === 'dia').map((p) => p.dia)).size,
+    desafios: new Set(g.partidas.filter(doDesafio).map((p) => p.dia)).size,
     jogos: new Set(g.partidas.map((p) => p.jogo)).size,
     comPoucasDicas: g.partidas.reduce((n, p) => n + (p.poucasDicas ?? 0), 0),
     planos: planosLidos(g.lidosNoPlano),
@@ -53,17 +60,19 @@ export function feitosDe(g: Base, hoje: number): Feitos {
 
 /** Os feitos de agora, direto do aparelho. */
 export const lerFeitos = (hoje = diaCorrido(new Date())) =>
-  banco.transaction('r', [banco.leituras, banco.respostas, banco.partidas, banco.dias, banco.notas, banco.lidosNoPlano], async () => {
-    const [leituras, respostas, partidas, dias, notas, lidosNoPlano] = await Promise.all([
-      banco.leituras.toArray(),
-      banco.respostas.toArray(),
-      banco.partidas.toArray(),
-      banco.dias.toArray(),
-      banco.notas.count(),
-      banco.lidosNoPlano.toArray(),
-    ])
-    return feitosDe({ leituras, respostas, partidas, dias, notas: { length: notas }, lidosNoPlano }, hoje)
-  })
+  insistir(() =>
+    banco.transaction('r', [banco.leituras, banco.respostas, banco.partidas, banco.dias, banco.notas, banco.lidosNoPlano], async () => {
+      const [leituras, respostas, partidas, dias, notas, lidosNoPlano] = await Promise.all([
+        banco.leituras.toArray(),
+        banco.respostas.toArray(),
+        banco.partidas.toArray(),
+        banco.dias.toArray(),
+        banco.notas.count(),
+        banco.lidosNoPlano.toArray(),
+      ])
+      return feitosDe({ leituras, respostas, partidas, dias, notas: { length: notas }, lidosNoPlano }, hoje)
+    }),
+  )
 
 const semNada = (f: Feitos) => Object.values(f).every((x) => (typeof x === 'number' ? !x : !x.length))
 

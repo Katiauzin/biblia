@@ -1,6 +1,9 @@
 'use client'
 import { useCallback, useEffect, useState, type SetStateAction } from 'react'
 
+/** O que uma tela só conseguiu guardar na memória, porque o aparelho não deixou. Some ao fechar o app, e "Apagar tudo" também o leva. */
+export const soNaMemoria = new Map<string, string>()
+
 /**
  * Como useState, mas o valor sobrevive a ir ler na Bíblia e voltar, e a recarregar a página. Some ao fechar a aba.
  * Enquanto não leu o que estava guardado, devolve `undefined`: assim a tela não pisca com um jogo que não é o da pessoa.

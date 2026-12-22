@@ -28,7 +28,9 @@ export function Passar({ partida, aoSair, aoSeguir }: { partida: Partida; aoSair
   return (
     <Campo cor={CORES[equipe].cor} largura={1200}>
       <Topo aoSair={aoSair}>{nomeDaRodada(partida)}</Topo>
-      <Pano equipe={equipe} className={css.pano} />
+      <div className={css.bandeira}>
+        <Pano equipe={equipe} grande />
+      </div>
       <div className={css.dentro}>
         <h1 ref={alto} tabIndex={-1} style={{ '--t': nome.length, '--l': Math.max(...nome.split(' ').map((x) => x.length), nome.length / 2.2) } as CSSProperties}>
           <small>{vezDe(nome)}</small> {nome}

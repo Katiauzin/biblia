@@ -12,6 +12,9 @@ import { nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from './Avisos'
 import { MedalhaNova } from './progresso/MedalhaNova'
 
+/** Fora do app por este tempo, voltar é abri-lo de novo. */
+const OUTRA_ABERTURA = 60 * 60_000
+
 /** Cuida do que roda por trás: ajustes, app sem internet, livros, versão nova e medalhas. Só desenha o aviso de medalha nova. */
 export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
@@ -50,13 +53,25 @@ export function Guardiao() {
     if (sw && process.env.NODE_ENV === 'production') {
       sw.register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
-          const pronto = () => vivo && avisar('Nova versão disponível', { rotulo: 'Atualizar', fazer: () => reg.waiting?.postMessage({ type: 'SKIP_WAITING' }) }, true)
+          // Só por este aviso a pessoa recebe os consertos. Quem o fecha o vê de novo na próxima vez que abrir o app.
+          const atualizar = () => {
+            avisar('Atualizando o app')
+            reg.waiting?.postMessage({ type: 'SKIP_WAITING' })
+            // A troca espera a versão antiga terminar o que faz para esta tela, e às vezes não acaba. Abrir a tela de novo a solta.
+            setTimeout(() => reg.waiting && location.reload(), 3000)
+          }
+          const pronto = () => vivo && avisar('Nova versão disponível', { rotulo: 'Atualizar', fazer: atualizar }, true)
           if (reg.waiting && sw.controller) pronto()
-          reg.addEventListener('updatefound', () => {
-            const novo = reg.installing
-            novo?.addEventListener('statechange', () => novo.state === 'installed' && sw.controller && pronto())
-          })
-          const olhar = () => document.visibilityState === 'visible' && void reg.update().catch(() => {})
+          const seguir = (novo = reg.installing) => novo?.addEventListener('statechange', () => novo.state === 'installed' && sw.controller && pronto())
+          // O navegador pode ter achado a versão nova antes de esta tela ficar pronta.
+          seguir()
+          reg.addEventListener('updatefound', () => seguir())
+          let saiu = Infinity
+          const olhar = () => {
+            if (document.visibilityState === 'hidden') return void (saiu = Date.now())
+            if (reg.waiting && Date.now() - saiu > OUTRA_ABERTURA) pronto()
+            void reg.update().catch(() => {})
+          }
           document.addEventListener('visibilitychange', olhar)
         })
         .catch(() => {})

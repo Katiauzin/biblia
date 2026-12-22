@@ -8,13 +8,10 @@ import { Botao } from '../Botao'
 import { Fio } from './Fio'
 import css from './Retorno.module.css'
 
-/** Endereço da leitura no começo do trecho, já com o caminho de volta para o jogo desta tela. */
+/** Endereço da leitura no trecho, já com o caminho de volta para o jogo desta tela. */
 export function useEnderecoDoTrecho() {
   const de = origemDaRota(usePathname())
-  return (ref: string) => {
-    const t = lerTrecho(ref)!
-    return enderecoLeitura({ l: t.l, c: t.c, v: t.vs[0] ?? 1, de })
-  }
+  return (ref: string) => enderecoLeitura({ ...lerTrecho(ref)!, de })
 }
 
 /**

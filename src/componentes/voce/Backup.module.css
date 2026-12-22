@@ -67,6 +67,9 @@
   color: var(--erro);
   font-weight: 600;
 }
+.botoes [aria-disabled='true'] {
+  opacity: 0.6;
+}
 .botoes .perigo {
   background: var(--pau);
   color: #fff;

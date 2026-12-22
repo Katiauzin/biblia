@@ -1,13 +1,17 @@
-import Dexie from 'dexie'
+import Dexie, { liveQuery } from 'dexie'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { banco, contarDia, marcarLido } from '@/dados/banco'
-import { guardarPartida, guardarResposta, itensVistos, marcarVistos, partidaDoDia, perguntasVistas } from '@/dados/jogo'
+import { lerGuardado } from '@/dados/backup'
+import { banco, capitulosLidos, contarDia, doCapitulo, marcar, marcarLido, reabrir, ultimaPosicao } from '@/dados/banco'
+import { guardarPartida, guardarResposta, itensVistos, marcarVistos, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
+import { lerFeitos } from '@/dados/progresso'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Pergunta } from '@/nucleo/perguntas'
 
 const p = { id: 'reis-001', tema: 'reis', nivel: 'facil' } as Pergunta
 const q = { id: 'reis-002', tema: 'reis', nivel: 'medio' } as Pergunta
 const desafio = { jogo: 'quiz', modo: 'dia', pontos: 60, certas: 4, total: 5 } as const
+
+const dias = async () => (await banco.dias.toArray()).map((d) => d.dia)
 
 beforeEach(async () => {
   await banco.open()
@@ -23,6 +27,7 @@ describe('respostas', () => {
     const vistas = await perguntasVistas()
     expect([...vistas.keys()].sort()).toEqual(['reis-001', 'reis-002'])
     expect(vistas.get('reis-001')).toBe(Math.max(...l.filter((x) => x.id === p.id).map((x) => x.em)))
+    expect(await Promise.all([respondida(p.id, 0), respondida(p.id, Date.now() + 1000), respondida('reis-003', 0)])).toEqual([true, false, false])
   })
 })
 
@@ -33,13 +38,40 @@ describe('partidas', () => {
     await guardarPartida(desafio, comecou)
     expect(await partidaDoDia(diaCorrido(comecou))).toMatchObject({ certas: 4, pontos: 60 })
     expect(await partidaDoDia(diaCorrido(new Date()))).toBeUndefined()
-    expect((await banco.dias.toArray()).map((d) => d.dia)).toEqual([diaCorrido(comecou)])
+    // Jogou nos dois dias, de uma vez só.
+    expect(await dias()).toEqual([diaCorrido(comecou), diaCorrido(new Date())])
+  })
+  it('a que ficou pela metade e terminou dias depois conta para o dia em que terminou', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 24, 20), toFake: ['Date'] })
+    expect(await guardarPartida({ jogo: 'memoria', pontos: 20, certas: 6, total: 6 }, new Date(2026, 11, 21, 22))).toBe(true)
+    expect(await dias()).toEqual([diaCorrido(new Date())])
+    // Com o relógio adiantado no começo e acertado depois, também não inventa um dia.
+    await guardarPartida({ jogo: 'linha', pontos: 20, certas: 6, total: 6 }, new Date(2027, 3, 1))
+    expect(await dias()).toEqual([diaCorrido(new Date())])
+  })
+  it('a mesma partida conta uma vez só, com o placar que chegou primeiro; outra partida do mesmo jogo conta', async () => {
+    const comecou = new Date(Date.now() - 60_000)
+    const treino = { ...desafio, modo: 'treino' }
+    // Duas abas terminam ao mesmo tempo.
+    expect(await Promise.all([guardarPartida(treino, comecou), guardarPartida({ ...treino, certas: 3, pontos: 45 }, comecou)])).toEqual([true, true])
+    expect(await banco.partidas.toArray()).toMatchObject([{ certas: 4, pontos: 60 }])
+    await guardarPartida(treino, new Date(comecou.getTime() + 1))
+    expect(await banco.partidas.count()).toBe(2)
+  })
+  it('guardada pela versão anterior, com a hora do fim, não entra de novo', async () => {
+    const comecou = new Date(Date.now() - 60_000)
+    const treino = { ...desafio, modo: 'treino' }
+    await banco.partidas.add({ ...treino, em: Date.now() - 5000, dia: diaCorrido(comecou) })
+    await guardarPartida(treino, comecou, true)
+    expect(await banco.partidas.count()).toBe(1)
+    await guardarPartida({ ...treino, certas: 3 }, comecou, true)
+    expect(await banco.partidas.count()).toBe(2)
   })
   it('no desafio repetido, vale o primeiro resultado; treino não conta como desafio', async () => {
     const hoje = new Date()
     await guardarPartida({ ...desafio, modo: 'treino', certas: 1 }, hoje)
     await guardarPartida(desafio, hoje)
-    await guardarPartida({ ...desafio, certas: 5 }, hoje)
+    await guardarPartida({ ...desafio, certas: 5 }, new Date(hoje.getTime() + 60_000))
     expect((await partidaDoDia(diaCorrido(hoje)))?.certas).toBe(4)
     expect(await banco.partidas.count()).toBe(3)
   })
@@ -76,6 +108,49 @@ describe('dias', () => {
     await marcarLido('JHN', 3, false)
     expect(await banco.dias.count()).toBe(1)
   })
+  it('quem marcou sem querer e desfez não leu hoje', async () => {
+    await marcarLido('PSA', 119)
+    expect(await banco.dias.count()).toBe(1)
+    await marcarLido('PSA', 119, false)
+    expect(await banco.leituras.count()).toBe(0)
+    expect(await banco.dias.count()).toBe(0)
+  })
+  it('desfazer deixa o dia quando houve outra coisa hoje, antes ou depois da marca', async () => {
+    const ontem = new Date(2026, 11, 21, 21)
+    vi.useFakeTimers({ now: ontem, toFake: ['Date'] })
+    await marcarLido('JHN', 2)
+    vi.setSystemTime(new Date(2026, 11, 22, 9))
+    const depoisDaMarca: (() => Promise<unknown>)[] = [
+      () => marcarLido('JHN', 4),
+      () => guardarPartida(desafio, new Date()),
+      () => banco.lidosNoPlano.put({ plano: 'ano', t: 'GEN.1', em: Date.now() }),
+      // Uma partida começada em outro dia e terminada hoje.
+      async () => {
+        await marcarVistos('quem', ['davi'])
+        await guardarPartida({ jogo: 'quem', pontos: 9, certas: 1, total: 3 }, new Date(2026, 11, 20, 9))
+      },
+    ]
+    for (const algo of depoisDaMarca) {
+      await marcarLido('JHN', 3)
+      vi.advanceTimersByTime(60_000)
+      await algo()
+      await marcarLido('JHN', 3, false)
+      expect(await dias(), String(algo)).toEqual([diaCorrido(ontem), diaCorrido(new Date())])
+      await Promise.all([banco.leituras.delete('JHN.4'), banco.partidas.clear(), banco.lidosNoPlano.clear(), banco.vistos.clear(), banco.dias.delete(diaCorrido(new Date()))])
+    }
+    await contarDia()
+    vi.advanceTimersByTime(60_000)
+    await marcarLido('JHN', 3)
+    await marcarLido('JHN', 3, false)
+    expect(await dias()).toHaveLength(2)
+  })
+  it('desmarcar um capítulo lido ontem não mexe em dia nenhum', async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 21, 21), toFake: ['Date'] })
+    await marcarLido('JHN', 3)
+    vi.setSystemTime(new Date(2026, 11, 22, 9))
+    await marcarLido('JHN', 3, false)
+    expect(await dias()).toEqual([diaCorrido(new Date(2026, 11, 21))])
+  })
 })
 
 describe('quem já usava o app', () => {
@@ -99,5 +174,56 @@ describe('quem já usava o app', () => {
       { dia: diaCorrido(new Date(a)), em: a },
       { dia: diaCorrido(new Date(b)), em: b },
     ])
+  })
+})
+
+describe('depois de o iPhone derrubar o banco', () => {
+  /** A ligação cai sem o Dexie saber. O erro é o do Safari, que o Dexie não conserta sozinho. */
+  const caidas = new WeakSet<IDBDatabase>()
+  const cai = () => void caidas.add(banco.backendDB())
+  const abrir = IDBDatabase.prototype.transaction
+  beforeEach(async () => {
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(function (this: IDBDatabase, ...a: Parameters<typeof abrir>) {
+      if (caidas.has(this)) throw new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')
+      return abrir.apply(this, a)
+    })
+    reabrir()
+    await banco.open()
+  })
+  afterEach(() => void vi.restoreAllMocks())
+  it('a leitura tenta de novo, em vez de achar que não há nada', async () => {
+    const hoje = diaCorrido(new Date())
+    await guardarResposta(p, true)
+    await guardarPartida(desafio, new Date())
+    await marcarVistos('quem', ['davi'])
+    await marcar([{ l: 'JHN', c: 3, v: 16 }], 'verde')
+    await banco.posicoes.put({ livro: 'JHN', c: 3, v: 16, em: 1 })
+    await marcarLido('JHN', 3)
+    const ler = [
+      async () => expect((await perguntasVistas()).size).toBe(1),
+      async () => expect(await partidaDoDia(hoje)).toMatchObject({ certas: 4 }),
+      async () => expect((await itensVistos('quem')).size).toBe(1),
+      async () => expect((await doCapitulo('JHN', 3)).marcas.get(16)).toBe('verde'),
+      async () => expect(await ultimaPosicao()).toMatchObject({ c: 3 }),
+      async () => expect((await capitulosLidos('JHN')).has(3)).toBe(true),
+      async () => expect((await lerFeitos(hoje)).capitulos).toBe(1),
+      async () => expect((await lerGuardado()).leituras).toHaveLength(1),
+    ]
+    for (const f of ler) {
+      cai()
+      await f()
+    }
+    // Ao voltar, a tela pede tudo de uma vez.
+    cai()
+    await Promise.all(ler.map((f) => f()))
+  })
+  it('quem estava de olho no banco continua vendo as mudanças', async () => {
+    cai()
+    const vistos: number[] = []
+    const olho = liveQuery(() => perguntasVistas()).subscribe((m) => vistos.push(m.size))
+    await vi.waitFor(() => expect(vistos).toEqual([0]))
+    await guardarResposta(p, true)
+    await vi.waitFor(() => expect(vistos).toEqual([0, 1]))
+    olho.unsubscribe()
   })
 })

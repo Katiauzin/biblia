@@ -25,7 +25,7 @@
 /* A mesa tem sempre a mesma altura: trocar o formato não tira os botões do lugar. */
 .mesa {
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   place-items: center;
   height: clamp(300px, calc(100dvh - 422px - var(--dica) - var(--topo-seguro) - var(--base-segura)), 560px);
   padding: 4px var(--margem);
@@ -35,7 +35,14 @@
   max-height: 100%;
   object-fit: cover;
   outline: 0;
-  animation: surge 0.2s both;
+}
+/* A imagem encolhe um pouco, e os botões ficam onde estavam. */
+.mesa > p {
+  padding-top: 10px;
+  color: var(--texto2);
+  font: 500 16px/1.3 var(--ui);
+  text-align: center;
+  text-wrap: balance;
 }
 /* o fundo Rede tem quase a cor da folha escura */
 [data-tema='escuro'] :is(.tela, .miniatura canvas) {

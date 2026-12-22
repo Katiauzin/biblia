@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Personagem } from '../../src/nucleo/jogos'
 import { infoLivro } from '../../src/nucleo/livros'
-import { palavrasInteiras, teclaNaChegada } from './palavras'
+import { palavrasInteiras, semSobraDeLado, teclaNaChegada } from './palavras'
 
 const TODOS = JSON.parse(readFileSync('conteudo/jogos/personagens.json', 'utf8')) as Personagem[]
 const VALE = [10, 8, 6, 4, 2]
@@ -14,7 +14,8 @@ const nomeDaRef = (ref: string) => {
 }
 
 const mais = (page: Page) => page.getByRole('button', { name: /^Mais uma dica/ })
-const nome = (page: Page, n: string) => page.getByRole('group', { name: 'Quem é?' }).getByRole('button', { name: n })
+/** O nome inteiro, com o selo ou sem ele: "Arão" também está em "Eleazar, filho de Arão". */
+const nome = (page: Page, n: string) => page.getByRole('group', { name: 'Quem é?' }).getByRole('button', { name: new RegExp(`^${n}( Não foi esse)?$`) })
 const resposta = (page: Page) => page.getByRole('group', { name: 'Resposta' })
 /** As dicas já abertas. */
 const abertas = (page: Page) => page.getByRole('list', { name: 'Dicas' }).getByRole('listitem').filter({ hasNotText: 'fechada' })
@@ -126,7 +127,7 @@ test('uma partida inteira: descobre de primeira, com erro e sem descobrir', asyn
     await nome(page, n).click()
   }
   await expect(page.getByRole('heading', { level: 1, name: c.q.nome })).toBeVisible()
-  await expect(resposta(page)).toContainText(`Não foi esse. Era ${c.q.nome}.`)
+  await expect(resposta(page)).toContainText(`Você escolheu ${c.errados.at(-1)}. Era ${c.q.nome}.`)
   // Quem vai ler e não volta não perde os pontos: a partida já está guardada.
   await expect.poll(() => noBanco(page, 'partidas')).toHaveLength(1)
 
@@ -351,7 +352,7 @@ for (const tema of ['claro', 'escuro'])
         [390, 844],
       ]) {
         await page.setViewportSize({ width, height })
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+        await semSobraDeLado(page)
         const baixos = await page.locator('main :is(a, button)').evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent))
         expect(baixos).toEqual([])
       }

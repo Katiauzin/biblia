@@ -91,6 +91,24 @@
   background: var(--tela);
 }
 
+@media (max-width: 259px) {
+  .topo {
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+  .lista li {
+    grid-template-columns: 48px 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 179px) {
+  .lista li {
+    grid-template-columns: 1fr;
+  }
+  .lista svg:first-child {
+    max-width: 64px;
+  }
+}
 /* celular deitado: as três próximas lado a lado */
 @media (min-width: 700px) and (max-width: 899px) {
   .medalhas > .lista {

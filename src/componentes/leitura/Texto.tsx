@@ -9,6 +9,10 @@ import css from './Texto.module.css'
 
 type AbrirNota = (v: number, parte: number) => void
 
+/** O pedaço da palavra que não se solta do número antes dela ou do sinal depois. Só as letras da ponta: a palavra inteira pode não caber na linha. */
+const COMECO = /^[^\p{L}\s]*\p{L}{0,2}/u
+const FIM = /\p{L}{0,2}[^\p{L}\s]*$/u
+
 /** O bloco 18-19 mostra o que foi guardado em qualquer um dos dois números. */
 export function noBloco<T>(x: Versiculo, ler: (v: number) => T | undefined): T | undefined {
   for (let v = x.v; v <= (x.ate ?? x.v); v++) {
@@ -59,8 +63,8 @@ export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p:
       const sinal = <button key={i} type="button" className={css.sinal} aria-label={v ? `Nota do versículo ${v}` : 'Nota do título'} onClick={() => aoAbrirNota(v, desde + i)} />
       const antes = saida.at(-1)
       if (typeof antes !== 'string') return void saida.push(sinal)
-      // A última palavra e o sinal andam juntos: o sinal nunca começa uma linha.
-      const corte = antes.lastIndexOf(' ') + 1
+      // O sinal nunca começa uma linha.
+      const corte = antes.search(FIM)
       saida[saida.length - 1] = antes.slice(0, corte)
       saida.push(
         <span key={i} className={css.junto}>
@@ -73,13 +77,13 @@ export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p:
   if (!numero) return saida
   const [primeira, ...resto] = saida
   if (typeof primeira !== 'string') return [<Fragment key="n">{numero}</Fragment>, ...saida]
-  const corte = primeira.indexOf(' ')
+  const [comeco] = COMECO.exec(primeira)!
   return [
     <span key="n" className={css.junto}>
       {numero}
-      {corte < 0 ? primeira : primeira.slice(0, corte)}
+      {comeco}
     </span>,
-    corte < 0 ? '' : primeira.slice(corte),
+    primeira.slice(comeco.length),
     ...resto,
   ]
 }
@@ -137,7 +141,7 @@ const Verso = memo(function Verso({
         <button key={ref} type="button" className={css.anotado} aria-label={`Sua anotação em ${nomeTrecho(trecho)}`} onClick={() => aoAbrirAnotacao(trecho)}>
           <Icone nome="nota" tamanho={17} />
           {/* Com mais de um versículo, o sinal diz quais são. */}
-          {trechos([...trecho.vs]) !== n && <span>{trechos([...trecho.vs])}</span>}
+          {trechos(trecho.vs) !== n && <span>{trechos(trecho.vs)}</span>}
         </button>
       ))}
     </Caixa>
@@ -162,6 +166,7 @@ export function Texto({
   cap,
   dados,
   corrido,
+  grande,
   notas,
   escolhidos,
   realce,
@@ -175,6 +180,8 @@ export function Texto({
   cap: Capitulo
   dados: DoCapitulo
   corrido: boolean
+  /** Letra que precisa da linha toda em celular. */
+  grande: boolean
   notas: boolean
   escolhidos: readonly number[]
   realce: readonly number[]
@@ -198,7 +205,7 @@ export function Texto({
     aoTocar(Number(verso.dataset.v))
   }
   return (
-    <div ref={ref} className={`${css.texto} ${corrido ? css.corrido : css.linhas}`} onClick={tocou}>
+    <div ref={ref} className={`${css.texto} ${corrido ? css.corrido : css.linhas} ${grande ? css.grande : ''}`} onClick={tocou}>
       {cap.versos.map((x) => (
         <Fragment key={x.v}>
           <Verso

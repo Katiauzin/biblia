@@ -89,6 +89,23 @@
 .fios {
   display: block;
 }
+/* letra do navegador a 150% ou mais: um livro por linha, para nenhum nome se partir */
+@media (max-width: 299px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+  .cabeca {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .salto button {
+    padding-inline: 2px;
+    font-size: 15px;
+  }
+  .salto button[aria-current]::after {
+    inset-inline: 2px;
+  }
+}
 @media (hover: hover) {
   .livro:hover {
     background: var(--tela);

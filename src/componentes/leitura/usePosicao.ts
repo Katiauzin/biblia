@@ -40,11 +40,8 @@ export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | 
   /** Depois que as linhas mudam de largura, devolve a pessoa ao que ela estava vendo. */
   const voltarAoLugar = useCallback(() => {
     const { v, dy, fim } = topo.current
-    // Duas vezes: com a tela deitada, o cabeçalho só sai do caminho depois da primeira rolagem.
-    for (let i = 0; i < 2; i++) {
-      if (fim <= 0) irAoVerso(v, false, 1, fim)
-      else irAoVerso(v, false, 0, Math.max(dy, 40 - (elementoDoVerso(v)?.offsetHeight ?? 0)))
-    }
+    if (fim <= 0) irAoVerso(v, false, 1, fim)
+    else irAoVerso(v, false, 0, Math.max(dy, 40 - (elementoDoVerso(v)?.offsetHeight ?? 0)))
   }, [])
 
   useEffect(() => {

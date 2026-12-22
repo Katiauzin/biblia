@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { naGrade, type TemaDaGrade } from '../../src/nucleo/jogos'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
+import { bancoLento } from './lento'
 
 const TEMAS = JSON.parse(readFileSync('conteudo/jogos/temas.json', 'utf8')) as TemaDaGrade[]
 const T = TEMAS.find((t) => t.id === 'lugares-de-jesus')!
@@ -362,6 +363,35 @@ test('sair com a grade completa na tela: na volta, outra partida', async ({ page
   expect(await tabela(page, 'partidas')).toHaveLength(1)
 })
 
+for (const etapa of ['fim', 'resultado'] as const)
+  test(`com o voltar do aparelho ${etapa === 'fim' ? 'com a grade completa' : 'no resultado'}, o jogo abre nos temas`, async ({ page }) => {
+    await semear(page, { etapa })
+    await page.goto('/jogar')
+    const jogo = page.getByRole('link', { name: 'Caça-palavras' })
+    await jogo.click({ timeout: 25_000 })
+    await expect(etapa === 'fim' ? page.getByRole('button', { name: 'Ver resultado' }) : page.getByRole('link', { name: 'Escolher outro jogo' })).toBeVisible({ timeout: 25_000 })
+    await page.goBack()
+    await expect(page).toHaveURL(/\/jogar$/)
+    await jogo.click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Escolha um tema' })).toBeVisible()
+  })
+
+test('em aparelho lento, sair antes de a partida ser guardada também volta aos temas', async ({ page }) => {
+  await bancoLento(page)
+  await semear(page)
+  await page.goto('/jogar')
+  const jogo = page.getByRole('link', { name: 'Caça-palavras' })
+  await jogo.click({ timeout: 25_000 })
+  await grade(page)
+  await tocar(page, (await palavras(page))[0])
+  await page.getByRole('button', { name: 'Mostrar o que falta' }).click()
+  await page.goBack()
+  await expect(page).toHaveURL(/\/jogar$/)
+  await page.waitForTimeout(1500)
+  await jogo.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Escolha um tema' })).toBeVisible()
+})
+
 test('pedir para ver as palavras sem ter jogado não vira partida', async ({ page }) => {
   await semear(page)
   await abrir(page)
@@ -434,7 +464,8 @@ for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800]
           }),
         )
         expect(ruins, `${t.id} ${semente}`).toEqual([])
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+        // No celular de mentira, innerWidth cresce junto com o que sobra. Vale a largura pedida.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(largura)
       }
     }
     // A grade inteira cabe na tela de uma vez.

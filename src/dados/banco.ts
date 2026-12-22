@@ -2,6 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { PlanoAtivo } from '@/nucleo/planos'
+import { diasDasLeituras } from '@/nucleo/progresso'
 import { codigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
@@ -40,21 +41,33 @@ class Banco extends Dexie {
         lidosNoPlano: '[plano+t], plano',
       })
       // Quem já lia no app começa com os dias em que terminou capítulos.
-      .upgrade(async (t) => {
-        const dias = new Map<number, DiaAtivo>()
-        for (const { em } of await t.table<Leitura>('leituras').orderBy('em').toArray()) {
-          const dia = diaCorrido(new Date(em))
-          if (!dias.has(dia)) dias.set(dia, { dia, em })
-        }
-        await t.table('dias').bulkPut([...dias.values()])
-      })
+      .upgrade(async (t) => t.table('dias').bulkPut(diasDasLeituras(await t.table<Leitura>('leituras').toArray())))
   }
 }
 
 export const banco = new Banco()
 
+let aberturas = 0
 /** Depois de uma falha ao abrir, o Dexie só tenta de novo se for fechado antes. */
-export const reabrir = () => banco.close({ disableAutoOpen: false })
+export function reabrir() {
+  aberturas++
+  banco.close({ disableAutoOpen: false })
+}
+
+/**
+ * Lê ou grava, com uma segunda tentativa. O iPhone derruba a ligação com o banco quando o app fica em segundo plano,
+ * e a primeira coisa que a tela pede ao voltar falha.
+ */
+export async function insistir<T>(f: () => PromiseLike<T>): Promise<T> {
+  const antes = aberturas
+  try {
+    return await f()
+  } catch {
+    // Quando várias leituras falham juntas, só a primeira reabre: fechar de novo derrubaria a segunda tentativa dela.
+    if (aberturas === antes) reabrir()
+    return f()
+  }
+}
 
 let falhou = false
 const ouvintes = new Set<() => void>()
@@ -71,16 +84,10 @@ export const useNaoGuarda = () =>
   )
 
 let pediu = false
-/**
- * Toda gravação passa por aqui, em uma transação só. Devolve false se o aparelho não deixou guardar.
- * O iPhone derruba a ligação com o banco quando o app fica em segundo plano, e o que estava sendo gravado falha: vale uma segunda tentativa.
- */
+/** Toda gravação passa por aqui, em uma transação só. Devolve false se o aparelho não deixou guardar. */
 export async function gravar(f: () => Promise<unknown>): Promise<boolean> {
   try {
-    await f().catch(() => {
-      reabrir()
-      return f()
-    })
+    await insistir(f)
     if (falhou) {
       falhou = false
       ouvintes.forEach((o) => o())
@@ -149,21 +156,35 @@ export async function contarDia(quando = new Date()) {
 
 export const marcarLido = (l: string, c: number, sim = true) =>
   gravar(() =>
-    banco.transaction('rw', banco.leituras, banco.dias, async () => {
+    banco.transaction('rw', [banco.leituras, banco.dias, banco.partidas, banco.respostas, banco.vistos, banco.lidosNoPlano], async () => {
       const cap = `${l}.${c}`
-      if (!sim) return banco.leituras.delete(cap)
-      if (!(await banco.leituras.get(cap))) await banco.leituras.add({ cap, em: Date.now() })
-      await contarDia()
+      const agora = new Date()
+      const lida = await banco.leituras.get(cap)
+      if (sim) {
+        if (!lida) await banco.leituras.add({ cap, em: agora.getTime() })
+        return contarDia(agora)
+      }
+      await banco.leituras.delete(cap)
+      // Quem marcou sem querer e desfez não leu hoje: sai também o dia que só esta marca tinha aberto.
+      const hoje = await banco.dias.get(diaCorrido(agora))
+      if (lida && hoje?.em === lida.em && !(await fezAlgo(agora))) await banco.dias.delete(hoje.dia)
     }),
   )
+
+/** Há alguma leitura ou jogo guardado com a data de hoje. */
+async function fezAlgo(agora: Date): Promise<boolean> {
+  const manha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime()
+  const deHoje = (t: Table) => t.filter((x: { em: number }) => x.em >= manha).count()
+  return (await Promise.all([banco.leituras, banco.lidosNoPlano, banco.partidas, banco.respostas, banco.vistos].map((t) => deHoje(t as Table)))).some(Boolean)
+}
 
 type Tabela = 'marcacoes' | 'favoritos' | 'notas'
 /** Apaga e devolve como desfazer. */
 export async function apagar(tabela: Tabela, ref: string): Promise<(() => Promise<boolean>) | null> {
-  const antes = await banco[tabela].get(ref).catch(() => undefined)
+  const antes = await insistir(() => banco.table(tabela).get(ref)).catch(() => undefined)
   if (!antes || !(await gravar(() => banco[tabela].delete(ref)))) return null
   return async () => {
-    const la = await banco[tabela].get(ref).catch(() => undefined)
+    const la = await insistir(() => banco.table(tabela).get(ref)).catch(() => undefined)
     if (!la) return gravar(() => banco.table(tabela).put(antes))
     // Entre apagar e desfazer, a pessoa guardou outra coisa aqui. A anotação nova fica junto com a que volta.
     const trecho = tabela === 'notas' && lerTrecho(ref)
@@ -186,12 +207,14 @@ export const VAZIO: DoCapitulo = { marcas: new Map(), favoritos: new Set(), nota
 export async function doCapitulo(l: string, c: number): Promise<DoCapitulo> {
   const p = `${l}.${c}.`
   const v = (ref: string) => Number(ref.slice(p.length))
-  const [m, f, n, doTodo] = await Promise.all([
-    banco.marcacoes.where('ref').startsWith(p).toArray(),
-    banco.favoritos.where('ref').startsWith(p).toArray(),
-    banco.notas.where('ref').startsWith(p).toArray(),
-    banco.notas.get(`${l}.${c}`),
-  ])
+  const [m, f, n, doTodo] = await insistir(() =>
+    Promise.all([
+      banco.marcacoes.where('ref').startsWith(p).toArray(),
+      banco.favoritos.where('ref').startsWith(p).toArray(),
+      banco.notas.where('ref').startsWith(p).toArray(),
+      banco.notas.get(`${l}.${c}`),
+    ]),
+  )
   return {
     marcas: new Map(m.map((x) => [v(x.ref), x.cor])),
     favoritos: new Set(f.map((x) => v(x.ref))),
@@ -204,12 +227,19 @@ export async function doCapitulo(l: string, c: number): Promise<DoCapitulo> {
   }
 }
 
+/** Onde a pessoa parou em cada livro, do mais recente ao mais antigo. Uma hora que ainda vai chegar é de quando o relógio do aparelho estava errado: vai para o fim. */
+export async function posicoesRecentes(): Promise<Posicao[]> {
+  const todas = await insistir(() => banco.posicoes.orderBy('em').reverse().toArray())
+  const agora = Date.now()
+  return [...todas.filter((p) => p.em <= agora), ...todas.filter((p) => p.em > agora)]
+}
+
 /** Última posição de leitura, de qualquer livro. */
-export const ultimaPosicao = () => banco.posicoes.orderBy('em').last()
+export const ultimaPosicao = async (): Promise<Posicao | undefined> => (await posicoesRecentes())[0]
 
 export async function capitulosLidos(l: string): Promise<Set<number>> {
   const p = `${l}.`
-  return new Set((await banco.leituras.where('cap').startsWith(p).toArray()).map((x) => Number(x.cap.slice(p.length))))
+  return new Set((await insistir(() => banco.leituras.where('cap').startsWith(p).toArray())).map((x) => Number(x.cap.slice(p.length))))
 }
 
 /** Compara dois códigos, de versículo ou de trecho, na ordem da Bíblia. */

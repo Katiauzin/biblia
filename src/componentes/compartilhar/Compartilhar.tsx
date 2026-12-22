@@ -51,10 +51,11 @@ export function Compartilhar() {
     const de = q.get('de')
     const antes = telaDeAntes()
     if (antes) history.go(-antes.passos)
-    else router.push(de === 'inicio' ? '/' : enderecoLeitura({ l: pedido.l, c: pedido.c, v: pedido.vs[0], de: lerOrigem(de) }))
+    else router.push(de === 'inicio' ? '/' : enderecoLeitura({ ...pedido, de: lerOrigem(de) }))
   }
   // Um bloco unido, como Marcos 5:18-19, vai inteiro, com os dois números.
   const trecho = trechoDe(pedido.l, pedido.c, versos)
+  const cortado = versos.find((v) => v.aviso === 'cortado')
   return (
     <div className={css.tudo}>
       <header className={css.topo}>
@@ -62,7 +63,13 @@ export function Compartilhar() {
         <h1>Compartilhar</h1>
       </header>
       {cap ? (
-        <Imagem texto={textoDoTrecho(cap, trecho)} referencia={nomeTrecho(trecho)} citacao={citar(pedido.l, pedido.c, versos)} aoVoltar={voltar} />
+        <Imagem
+          texto={textoDoTrecho(cap, trecho)}
+          referencia={nomeTrecho(trecho)}
+          citacao={citar(pedido.l, pedido.c, versos)}
+          aviso={cortado && `Nesta edição, falta o fim de ${nomeTrecho({ ...pedido, vs: [cortado.v] })}.`}
+          aoVoltar={voltar}
+        />
       ) : (
         <p className={css.espera} role="status">
           Abrindo {nomeTrecho(pedido)}

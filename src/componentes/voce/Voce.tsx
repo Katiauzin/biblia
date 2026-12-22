@@ -90,8 +90,8 @@ function Lidos({ leituras }: { leituras?: Leitura[] }) {
     const tinta = i < 39 ? 'var(--antigo)' : 'var(--novo)'
     const parte = lidos / totalCapitulos(id)
     if (parte >= 1) return tinta
-    // Um capítulo só em um livro grande seria um fio invisível. Por isso o mínimo.
-    return `linear-gradient(${i % 2 ? 'to top' : 'to bottom'}, ${tinta} ${Math.max(12, parte * 100)}%, var(--falta) 0)`
+    // Um capítulo só em um livro grande seria um fio invisível: por isso o mínimo. De cima para baixo, porque embaixo está a franja.
+    return `linear-gradient(${tinta} ${Math.max(16, parte * 100)}%, var(--falta) 0)`
   }
   return (
     <section className={css.lidos}>

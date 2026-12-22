@@ -100,8 +100,8 @@ export function useBusca(texto: string, onde: Onde, ate: number): Resposta | nul
     const id = ++pedidos
     esperando = {
       id,
-      responder: ({ total, exatos, porLivro, itens, livros }) => {
-        ultima = { texto, onde, ate, total, exatos, porLivro, itens, livros }
+      responder: ({ total, exatos, porLivro, itens, saidas, livros }) => {
+        ultima = { texto, onde, ate, total, exatos, porLivro, itens, saidas, livros }
         setResposta(ultima)
       },
     }

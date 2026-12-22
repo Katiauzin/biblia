@@ -15,7 +15,7 @@ export const Pecas = ({ children, duas, rotulo }: { children: ReactNode; duas?: 
 /** Uma alternativa. `selo` diz com palavras o que a cor mostra. `tecla` é o número que a escolhe no teclado. */
 export function Peca({ estado = 'livre', selo, tecla, children, className = '', ...resto }: { estado?: Estado; selo?: string; tecla?: number; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>) {
   return (
-    <button type="button" className={`${css.peca} ${css[estado]} ${className}`} aria-keyshortcuts={tecla ? String(tecla) : undefined} {...resto}>
+    <button type="button" className={`${css.peca} ${css[estado]} ${className}`} data-estado={estado} aria-keyshortcuts={tecla ? String(tecla) : undefined} {...resto}>
       <span>{children}</span>
       {selo && (
         <em>

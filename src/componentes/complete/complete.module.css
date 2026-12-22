@@ -33,9 +33,15 @@
   position: relative;
   display: inline-block;
   line-height: 1.12;
-  /* os fios soltos à espera da palavra */
-  background: repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 0.4) 0 8px);
   box-shadow: 0 5px #fff;
+}
+/* os fios soltos à espera da palavra */
+.vao[data-cheio='false']::before {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.62);
+  mask: var(--fios) 0 0 / 30px;
+  content: '';
 }
 .palavra {
   display: inline-block;
@@ -44,8 +50,6 @@
   background: var(--claro);
   color: var(--jenipapo);
   transform-origin: 0 0;
-  /* o que rola até aqui não pode parar embaixo do retorno */
-  scroll-margin: 90px 0 130px;
 }
 .vao[data-cheio='true'] .palavra {
   position: relative;
@@ -56,13 +60,22 @@
   background: var(--acafrao);
 }
 
-/* o versículo em tecido */
+/* o versículo em tecido: as dobras e a trama passam por cima de tudo, menos da falha, onde só há fios soltos */
 .pano {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-height: 0;
   margin-bottom: 20px;
   overflow: hidden;
+}
+.pano::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px;
+  content: '';
 }
 .pano i {
   position: relative;
@@ -79,10 +92,20 @@
   transform-origin: top;
 }
 .pano i[data-falta='true'] {
-  background: repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 0.4) 0 8px);
-  box-shadow: inset 0 -5px #fff;
+  z-index: 1;
+  background: var(--b);
+}
+.pano[data-cheio='true'] i[data-falta='true'] {
+  z-index: auto;
 }
 .pano i[data-falta='true']::before {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.62);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
+}
+.pano i[data-falta='true']::after {
   position: absolute;
   inset: 0;
   background: var(--urucum);
@@ -90,7 +113,7 @@
   transform-origin: top;
   content: '';
 }
-.pano[data-cheio='true'] i[data-falta='true']::before {
+.pano[data-cheio='true'] i[data-falta='true']::after {
   transform: none;
   animation: tece 0.4s 0.3s var(--mola) backwards;
 }
@@ -123,15 +146,14 @@
 }
 @media (max-height: 700px) {
   .titulo {
-    padding-top: 0;
     font-size: 20px;
   }
   .nivel {
-    padding-top: 1px;
+    padding-top: 0;
     font-size: 16px;
   }
   .verso {
-    padding-block: 12px 16px;
+    padding-block: 10px 13px;
   }
 }
 
@@ -145,11 +167,6 @@
   }
   .pano {
     display: none;
-  }
-}
-@media (max-height: 480px) {
-  .palavra {
-    scroll-margin-bottom: 0;
   }
 }
 @media (min-width: 900px) and (min-height: 600px) {

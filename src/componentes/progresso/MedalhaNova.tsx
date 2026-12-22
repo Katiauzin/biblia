@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { banco } from '@/dados/banco'
 import { lerFeitos, medalhasNovas } from '@/dados/progresso'
 import { MEDALHAS } from '@/nucleo/progresso'
-import { JOGOS } from '../jogar/lista'
+import { emJogo } from '../jogar/lista'
 import css from './MedalhaNova.module.css'
 import { Pano } from './Pano'
 
@@ -27,7 +27,7 @@ export function MedalhaNova() {
   const [novas, setNovas] = useState<string[]>([])
   const caixa = useRef<HTMLDivElement>(null)
   const rota = usePathname()
-  const emJogo = JOGOS.some((j) => j.href === rota)
+  const jogando = emJogo(rota)
 
   useEffect(() => {
     let espera: ReturnType<typeof setTimeout>
@@ -46,19 +46,19 @@ export function MedalhaNova() {
     const vigia = liveQuery(() => Promise.all([banco.leituras, banco.partidas, banco.dias, banco.notas, banco.lidosNoPlano].map((t) => t.count()))).subscribe({
       next: () => {
         // Quem abre o app direto em um jogo espera a partida acabar.
-        if (!primeira || !emJogo) marcar()
+        if (!primeira || !jogando) marcar()
         primeira = false
       },
       error: () => {},
     })
-    const voltou = () => !emJogo && marcar()
+    const voltou = () => !jogando && marcar()
     document.addEventListener('visibilitychange', voltou)
     return () => {
       clearTimeout(espera)
       vigia.unsubscribe()
       document.removeEventListener('visibilitychange', voltou)
     }
-  }, [emJogo])
+  }, [jogando])
 
   useEffect(() => {
     if (!novas.length) return

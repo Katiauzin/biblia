@@ -117,6 +117,38 @@ describe('buscar na Bíblia inteira', () => {
     for (const ate of [1, exatos.length - 1, exatos.length, exatos.length + 1]) expect(buscar(indice, 'amor', '', ate).itens).toEqual(r.itens.slice(0, ate))
   })
 
+  it('com acento, a palavra exata tem o mesmo acento, e "fê-lo" não é "fé"', () => {
+    const palavras = (t: string): string[] => t.toLowerCase().match(/[\p{L}-]+/gu) ?? []
+    const com = (w: string) => indice.filter((e) => palavras(e.texto).includes(w)).length
+    const fe = buscar(indice, 'fé', '', 9999)
+    expect(com('fé')).toBeGreaterThan(200)
+    expect(fe.exatos).toBe(com('fé'))
+    expect(fe.itens.slice(0, fe.exatos).every((x) => palavras(x.texto).includes('fé'))).toBe(true)
+    const [felo] = indice.filter((e) => palavras(e.texto).includes('fê-lo'))
+    expect(fe.itens.findIndex((x) => x.texto === felo.texto)).toBeGreaterThanOrEqual(fe.exatos)
+    // o total não muda, e sem acento vale qualquer um
+    expect(buscar(indice, 'fe', '', 9999)).toEqual(fe)
+    expect(buscar(indice, 'fê-lo').itens[0].texto).toMatch(/fê-lo/i)
+    // "é" não é "e"
+    expect(buscar(indice, 'Deus é amor').exatos).toBeLessThan(buscar(indice, 'Deus e amor').exatos)
+    // acento pela metade ou de antes da reforma não esconde a palavra
+    expect(buscar(indice, 'coraçao')).toEqual(buscar(indice, 'coração'))
+    expect(buscar(indice, 'assembléia').exatos).toBe(buscar(indice, 'assembleia').exatos)
+    expect(buscar(indice, 'assembleia').exatos).toBeGreaterThan(0)
+  })
+
+  it('sem resultado, só oferece busca que acha', () => {
+    expect(buscar(indice, 'filho pródigo').saidas).toEqual(['filho'])
+    expect(buscar(indice, 'amor xilofone paz').saidas).toEqual(['amor', 'paz'])
+    expect(buscar(indice, '"deus amor"').saidas).toEqual(['deus amor'])
+    expect(buscar(indice, '"amor xilofone"').saidas).toEqual(['amor'])
+    expect(buscar(indice, 'xilofone').saidas).toEqual([])
+    expect(buscar(indice, 'xilofone prodigo').saidas).toEqual([])
+    // quem filtrou por um livro já tem a saída de buscar na Bíblia toda
+    expect(buscar(indice, 'jesus', 'GEN')).toMatchObject({ total: 0, porLivro: { MAT: expect.any(Number) } })
+    expect(buscar(indice, 'jesus', 'GEN').saidas).toBeUndefined()
+  })
+
   it.each(['', ' ', 'a', '"a"', 'e a', '<', '***', '""', '"', '.', '(', '\\', '😀'])('"%s" não busca nem quebra', (t) => {
     expect(podeBuscar(t)).toBe(false)
     expect(buscar(indice, t)).toEqual({ total: 0, exatos: 0, porLivro: {}, itens: [] })
@@ -142,6 +174,10 @@ describe('destacar', () => {
   })
   it('marca a frase inteira, com a pontuação de dentro', () => {
     expect(marcados('O pão, a água; a casa e o pão', '"pão a água"')).toEqual(['pão, a água'])
+  })
+  it('marca "fê-lo" inteiro, que é uma palavra só', () => {
+    expect(marcados('Ele fê-lo com fé', 'fé')).toEqual(['fê-lo', 'fé'])
+    expect(marcados('Deu-lhe pão', 'deu')).toEqual(['Deu'])
   })
   it('uma letra solta só marca a palavra igual', () => {
     expect(marcados('A árvore e a casa', 'a casa')).toEqual(['A', 'a', 'casa'])

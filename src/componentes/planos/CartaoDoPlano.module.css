@@ -66,6 +66,16 @@
 .convite > svg {
   color: var(--texto2);
 }
+/* com a letra maior, o tecido vai para cima do texto */
+@media (max-width: 299px) {
+  .convite {
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .convite > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 @media (hover: hover) {
   .convite:hover b {
     text-decoration: underline;

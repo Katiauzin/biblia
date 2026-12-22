@@ -22,6 +22,13 @@ describe('pontos e feitos', () => {
     expect(pontosDe({ leituras: [{ cap: 'JHN.3', em: 1 }, { cap: 'JHN.4', em: 1 }], partidas: [partida({ pontos: 45 }), partida({ pontos: 9 })] })).toBe(74)
   })
 
+  it('o desafio do dia vale uma vez por dia, mesmo quando dois aparelhos se juntam: vale o primeiro', () => {
+    const [cedo, tarde, ontem] = [partida({ modo: 'dia', em: 5, pontos: 70 }), partida({ modo: 'dia', em: 9, pontos: 45 }), partida({ modo: 'dia', em: 2, dia: hoje - 1, pontos: 20 })]
+    const outras = [partida({ modo: 'treino', pontos: 100 }), partida({ modo: 'treino', pontos: 100 }), partida({ jogo: 'livros', modo: 'dia', pontos: 1 }), partida({ jogo: 'livros', modo: 'dia', pontos: 1 })]
+    expect(pontosDe({ leituras: [], partidas: [cedo, tarde, ontem, ...outras] })).toBe(292)
+    expect(pontosDe({ leituras: [], partidas: [tarde, ...outras, cedo, ontem] })).toBe(292)
+  })
+
   it('sem nada guardado, tudo é zero', () => expect(feitosDe(vazio, hoje)).toEqual(nada))
 
   it('contam o que cada medalha olha', () => {
@@ -112,7 +119,7 @@ describe('medalha nova', () => {
     const desfazer = await importar(levar(['desafios']), 'juntar')
     expect(medalhasGuardadas()).toEqual(['tear', 'desafios'])
     expect(medalhasNovas({ ...nada, dias: 1 })).toEqual([])
-    await desfazer()
+    await desfazer!()
     expect(medalhasGuardadas()).toEqual(['tear'])
     await importar(levar(['desafios']), 'substituir')
     expect(medalhasGuardadas()).toEqual(['desafios'])
@@ -121,7 +128,7 @@ describe('medalha nova', () => {
     guardarMedalhas(['anotacoes'])
     const desfazer = await apagarTudo()
     expect(medalhasGuardadas()).toEqual([])
-    await desfazer()
+    await desfazer!()
     expect(medalhasGuardadas()).toEqual(['anotacoes'])
   })
   it('todas têm id sem vírgula, que é o que separa a lista guardada', () => expect(MEDALHAS.filter((m) => m.id.includes(','))).toEqual([]))

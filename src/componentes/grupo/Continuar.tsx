@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { vezAtual, type Partida } from '@/nucleo/grupo'
 import { Botao } from '../Botao'
 import { Campo } from '../jogo/Campo'
@@ -11,11 +12,18 @@ import { Topo } from './Topo'
 export function Continuar({ partida, aoContinuar, aoTrocar }: { partida: Partida; aoContinuar: () => void; aoTrocar: () => void }) {
   const nome = partida.equipes[vezAtual(partida).equipe]
   const falta = partida.etapa === 'passar' || partida.etapa === 'pergunta'
+  const alto = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    scrollTo({ top: 0, behavior: 'instant' })
+    alto.current?.focus({ preventScroll: true })
+  }, [])
   return (
     <Campo cor="jenipapo" largura={1200}>
       <Topo />
       <div className={css.texto}>
-        <h1>Há uma partida em andamento</h1>
+        <h1 ref={alto} tabIndex={-1}>
+          Há uma partida em andamento
+        </h1>
         <p>
           {nomeDaRodada(partida)}. {falta ? `${vezDe(nome)} ${nome}` : `${maiuscula(daEquipe(nome))} acabou de responder`}.
         </p>

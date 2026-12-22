@@ -4,6 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pedacos, TRECHOS_DE_LIVROS, type Embaralhado, type Linha } from '../../src/nucleo/jogos'
 import { infoLivro, LIVROS } from '../../src/nucleo/livros'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
+import { bancoLento } from './lento'
 import { versiculo } from './texto'
 
 const HISTORIAS = JSON.parse(readFileSync('conteudo/jogos/linhas.json', 'utf8')) as Linha[]
@@ -43,7 +44,26 @@ async function semFalhaDeAcesso(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([])
 }
-const semRolarParaOLado = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+/** No celular de mentira, innerWidth cresce junto com o que sobra. Vale a largura pedida. */
+const semRolarParaOLado = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+/** Palavras que quebram no meio ou saem do botão, contra a largura pedida. */
+const quebradas = (page: Page) =>
+  page.evaluate((largura) => {
+    const ruins: string[] = []
+    for (const e of document.querySelectorAll<HTMLElement>('main :is(h1, h2, p, button, a)')) {
+      const caixa = e.matches('a, button') ? e.getBoundingClientRect() : { left: 0, right: largura }
+      const passo = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+      for (let n = passo.nextNode(); n; n = passo.nextNode())
+        for (const m of n.textContent!.matchAll(/[\p{L}\p{N}]+/gu)) {
+          const r = document.createRange()
+          r.setStart(n, m.index)
+          r.setEnd(n, m.index + m[0].length)
+          const l = [...r.getClientRects()]
+          if (new Set(l.map((x) => Math.round(x.top))).size > 1 || l.some((x) => x.left < caixa.left - 1 || x.right > Math.min(caixa.right, largura) + 1)) ruins.push(m[0])
+        }
+    }
+    return ruins
+  }, page.viewportSize()!.width)
 /** Está na tela, inteiro e sem nada por cima no meio. */
 const naVista = (l: Locator) =>
   l.evaluate((e) => {
@@ -237,9 +257,31 @@ test.describe('ordem dos livros', () => {
     expect(await partidas(page)).toHaveLength(1)
   })
 
-  test('contra o relógio: para com o app escondido, acaba aos 90 segundos e mostra a ordem que faltou', async ({ page }) => {
+  // Os nomes que ocupam duas linhas são os que faziam o botão crescer.
+  for (const [largura, altura] of [[360, 640], [320, 568], [390, 844], [195, 422]] as const)
+    test(`errar não tira nada do lugar em ${largura}x${altura}, nem com os nomes mais compridos`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura })
+      for (const livros of [['PHP', 'COL', '1TH', '2TH', '1TI', '2TI'], ['PSA', 'PRO', 'ECC', 'SNG', 'ISA', 'JER']]) {
+        const g = { parte: 'paulo', livros, opcoes: [...livros].reverse(), postos: 0, engano: false }
+        await page.goto('/sobre')
+        await page.evaluate((p) => sessionStorage.setItem('graoagrao.livros', p), JSON.stringify({ modo: 'livre', fila: TRECHOS_DE_LIVROS.map((t) => t.id), grupos: [g], resta: 90_000, em: 1 }))
+        await page.goto('/ordem-dos-livros')
+        await expect(opcoes(page)).toHaveCount(6, { timeout: 25_000 })
+        const lugares = () => page.locator('main :is([aria-label="Estante"], button)').evaluateAll((l) => (l as HTMLElement[]).map((e) => [e.offsetTop, e.offsetHeight].join()))
+        const antes = await lugares()
+        for (const l of livros.slice(1)) {
+          await page.locator(`button[data-livro="${l}"]`).click()
+          await expect(page.locator(`button[data-livro="${l}"]`)).toContainText('Ainda não')
+          expect(await lugares(), l).toEqual(antes)
+        }
+        expect(await quebradas(page)).toEqual([])
+        await semRolarParaOLado(page)
+      }
+    })
+
+  test('contra o tempo: para com o app escondido, acaba aos 90 segundos e mostra a ordem que faltou', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-22T09:00:00-03:00') })
-    await abrir(page, /Contra o relógio/)
+    await abrir(page, /Contra o tempo/)
     const certos = await naOrdem(page)
     for (const n of certos) await opcao(page, n).click()
     // Enquanto a estante cheia aparece, o relógio espera.
@@ -276,7 +318,7 @@ test.describe('ordem dos livros', () => {
 
   test('deixar o relógio correr sem jogar não vira partida', async ({ page }) => {
     await page.clock.install()
-    await abrir(page, /Contra o relógio/)
+    await abrir(page, /Contra o tempo/)
     await page.clock.runFor(92_000)
     await expect(page.getByRole('heading', { level: 1, name: 'O tempo acabou' })).toBeVisible()
     expect(await partidas(page)).toEqual([])
@@ -400,6 +442,35 @@ test.describe('versículo embaralhado', () => {
     await expect(page.getByRole('blockquote')).toHaveText(textoDo(item('pro-4-23')))
   })
 
+  test('os pedaços ficam logo abaixo da linha, e não andam enquanto a pessoa monta', async ({ page }) => {
+    await comPartida(page, 'embaralhado', partida())
+    await abrir(page)
+    const p = partes('gen-1-1')
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      await page.setViewportSize({ width, height })
+      const titulo = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+      const primeiro = (await banco(page).first().boundingBox())!
+      expect(primeiro.y - titulo.y - titulo.height, `${width}`).toBeLessThan(230)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const ultimo = page.getByRole('button', { name: p[3], exact: true })
+    const antes = await ultimo.boundingBox()
+    await montar(page, p.slice(0, 3))
+    await page.waitForTimeout(400)
+    expect(await ultimo.boundingBox()).toEqual(antes)
+  })
+
+  test('o versículo mais comprido começa inteiro na tela, com os botões', async ({ page }) => {
+    const id = [...ITENS].sort((a, b) => textoDo(b).length - textoDo(a).length)[0].id
+    await comPartida(page, 'embaralhado', partida(0, [], [id, ...IDS.filter((x) => x !== id)].slice(0, 5)))
+    await abrir(page)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+    // Montado, a linha cresce o que for preciso, e nada passa por cima de nada.
+    await montar(page, partes(id))
+    const fim = (await linha(page).last().boundingBox())!
+    expect(fim.y + fim.height).toBeLessThan((await page.getByRole('group', { name: 'Pedaços do versículo' }).boundingBox())!.y + 24)
+  })
+
   test('sem o livro no aparelho e sem internet: explica e tenta de novo', async ({ page }) => {
     await comPartida(page, 'embaralhado', partida())
     await page.route('**/biblia/blivre/**', (r) => r.abort())
@@ -449,7 +520,7 @@ for (const tema of ['claro', 'escuro'])
     await page.goto('/ordem-dos-livros')
     await expect(page.getByRole('button', { name: /Sem relógio/ })).toBeVisible({ timeout: 25_000 })
     await semFalhaDeAcesso(page)
-    await page.getByRole('button', { name: /Contra o relógio/ }).click()
+    await page.getByRole('button', { name: /Contra o tempo/ }).click()
     for (let i = 0; i < 9; i++) await page.keyboard.press(String((i % 6) + 1))
     await semFalhaDeAcesso(page)
 
@@ -486,11 +557,11 @@ test('nenhuma das telas rola para o lado em 320 px', async ({ page }) => {
 // O resultado foi a primeira coisa a aparecer: a pessoa recarregou, ou voltou da leitura.
 const comeco = TRECHOS_DE_LIVROS.map((t) => t.id)
 const grupo = { parte: 'evangelhos', livros: ['MAT', 'MRK', 'LUK', 'JHN', 'ACT'], opcoes: ['ACT', 'JHN', 'LUK', 'MRK', 'MAT'], postos: 5, engano: false }
-for (const [rota, chave, p] of [
-  ['linha-do-tempo', 'linha', { id: 'jose', ordem: [0, 1, 2, 3, 4, 5, 6], primeira: [6, 5, 4, 3, 2, 1, 0], conferida: [6, 5, 4, 3, 2, 1, 0], fim: 'viu', resultado: true, em: 1 }],
-  ['ordem-dos-livros', 'livros', { modo: 'livre', fila: comeco, grupos: [grupo], resta: 90_000, fim: true, em: 1 }],
-  ['embaralhado', 'embaralhado', { ids: ITENS.slice(0, 5).map((e) => e.id), ordem: ITENS[4].cortes.concat(0).map((_, i) => i), postos: [], firmes: 0, conferiu: false, tentou: false, respostas: Array(5).fill('viu'), vez: 4, fim: true, em: 1 }],
-] as const)
+for (const [rota, jogo, chave, p] of [
+  ['linha-do-tempo', 'Linha do tempo', 'linha', { id: 'jose', ordem: [0, 1, 2, 3, 4, 5, 6], primeira: [6, 5, 4, 3, 2, 1, 0], conferida: [6, 5, 4, 3, 2, 1, 0], fim: 'viu', resultado: true, em: 1 }],
+  ['ordem-dos-livros', 'Ordem dos livros', 'livros', { modo: 'livre', fila: comeco, grupos: [grupo], resta: 90_000, fim: true, em: 1 }],
+  ['embaralhado', 'Versículo embaralhado', 'embaralhado', { ids: ITENS.slice(0, 5).map((e) => e.id), ordem: ITENS[4].cortes.concat(0).map((_, i) => i), postos: [], firmes: 0, conferiu: false, tentou: false, respostas: Array(5).fill('viu'), vez: 4, fim: true, em: 1 }],
+] as const) {
   test(`${rota}: jogar outra a partir do resultado reaberto leva o foco ao título novo`, async ({ page }) => {
     await comPartida(page, chave, p)
     await page.goto(`/${rota}`)
@@ -500,6 +571,71 @@ for (const [rota, chave, p] of [
     await page.getByRole('button', { name: /^Jogar/ }).click()
     await expect(h1).not.toHaveText(antes!)
     await expect(h1).toBeFocused()
+  })
+
+  test(`${rota}: com o voltar do aparelho no resultado, o jogo abre outra partida`, async ({ page }) => {
+    await comPartida(page, chave, p)
+    await page.goto('/jogar')
+    const abrir = page.getByRole('link', { name: jogo })
+    await abrir.click({ timeout: 25_000 })
+    await expect(page.getByRole('link', { name: 'Escolher outro jogo' })).toBeVisible({ timeout: 25_000 })
+    const antes = await page.getByRole('heading', { level: 1 }).textContent()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/jogar$/)
+    await abrir.click()
+    await expect(page).toHaveURL(new RegExp(`/${rota}$`))
+    await expect(page.getByRole('link', { name: 'Sair do jogo' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(antes!)
+    await expect(page.getByRole('link', { name: 'Escolher outro jogo' })).toHaveCount(0)
+  })
+
+  if ('resultado' in p || 'respostas' in p)
+    test(`${rota}: acabou, e a pessoa volta antes de ver o resultado: na próxima, outra partida`, async ({ page }) => {
+      await comPartida(page, chave, { ...p, resultado: false, ...(chave === 'embaralhado' && { fim: false }) })
+      await page.goto('/jogar')
+      const abrir = page.getByRole('link', { name: jogo })
+      await abrir.click({ timeout: 25_000 })
+      await expect(page.getByRole('button', { name: 'Ver resultado' })).toBeVisible({ timeout: 25_000 })
+      await page.goBack()
+      await expect(page).toHaveURL(/\/jogar$/)
+      await abrir.click()
+      await expect(page.getByRole('button', { name: /^(Começar|Conferir)$/ })).toBeVisible()
+    })
+
+  test(`${rota}: pelo teclado, o jogo abre com o foco no título`, async ({ page }) => {
+    await page.goto('/jogar')
+    await page.getByRole('link', { name: jogo }).press('Enter', { timeout: 25_000 })
+    await expect(page).toHaveURL(new RegExp(`/${rota}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  })
+
+  test(`${rota}: no fim, o tecido ocupa o lugar que sobra`, async ({ page }) => {
+    await comPartida(page, chave, chave === 'linha' ? { ...p, primeira: p.ordem } : chave === 'embaralhado' ? { ...p, respostas: Array(5).fill('primeira') } : p)
+    await page.goto(`/${rota}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused({ timeout: 25_000 })
+    expect((await page.getByRole('heading', { level: 1 }).boundingBox())!.y).toBeGreaterThan(300)
+  })
+}
+
+for (const [jogo, chave, p, acabar, acabou, outra] of [
+  ['Linha do tempo', 'linha', { id: 'jose', ordem: [0, 1, 2, 3, 4, 5, 6], em: 1 }, 'Conferir ordem', 'Ver resultado', 'Começar'],
+  ['Ordem dos livros', 'livros', { modo: 'livre', fila: comeco, grupos: [...Array(4).fill(grupo), { ...grupo, postos: 4 }], resta: 90_000, em: 1 }, 'Atos', 'Jogar de novo', /Sem relógio/],
+  ['Versículo embaralhado', 'embaralhado', { ids: ITENS.slice(0, 5).map((e) => e.id), ordem: ITENS[4].cortes.concat(0).map((_, i) => i), postos: [], firmes: 0, conferiu: true, tentou: true, respostas: Array(4).fill('viu'), vez: 4, em: 1 }, 'Ver o versículo', 'Ver resultado', 'Conferir'],
+] as const)
+  test(`${jogo}: em aparelho lento, sair antes de a partida ser guardada também abre outra`, async ({ page }) => {
+    await bancoLento(page)
+    await comPartida(page, chave, p)
+    await page.goto('/jogar')
+    const abrir = page.getByRole('link', { name: jogo })
+    await abrir.click({ timeout: 25_000 })
+    await page.getByRole('button', { name: acabar }).click({ timeout: 25_000 })
+    await expect(page.getByRole('button', { name: acabou })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/jogar$/)
+    await page.waitForTimeout(1500)
+    await abrir.click()
+    await expect(page.getByRole('button', { name: outra })).toBeVisible()
+    await expect(page.getByRole('button', { name: acabou })).toHaveCount(0)
   })
 
 // 195 é a tela de 390 com a letra a 200%.
@@ -517,6 +653,7 @@ test('com a letra a 200%, os três jogos continuam jogáveis', async ({ page }) 
   await page.getByRole('button', { name: 'Conferir ordem' }).click()
   await alcanca(page.getByRole('button', { name: 'Ver a ordem' }))
   await semRolarParaOLado(page)
+  expect(await quebradas(page)).toEqual([])
 
   await page.goto('/ordem-dos-livros')
   await page.getByRole('button', { name: /Sem relógio/ }).click({ timeout: 25_000 })
@@ -532,4 +669,5 @@ test('com a letra a 200%, os três jogos continuam jogáveis', async ({ page }) 
   for (const b of await page.getByRole('group', { name: 'Pedaços do versículo' }).getByRole('button').all()) await alcanca(b)
   await alcanca(page.getByRole('button', { name: 'Conferir' }))
   await semRolarParaOLado(page)
+  expect(await quebradas(page)).toEqual([])
 })

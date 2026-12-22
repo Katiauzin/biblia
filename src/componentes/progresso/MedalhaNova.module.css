@@ -1,6 +1,6 @@
 .alto {
   position: fixed;
-  inset: calc(var(--topo-seguro) + 10px) 0 auto var(--trilho);
+  inset: calc(var(--topo-seguro) + 10px) var(--direita) auto calc(var(--trilho) + var(--esquerda));
   z-index: 60;
   display: grid;
   justify-items: center;
@@ -58,6 +58,40 @@ html:has(.nova) {
   margin-left: -26px;
   box-shadow: -4px 0 0 var(--bloco);
   animation-delay: 0.26s;
+}
+/* com a letra maior, "Ver" desce e o texto fica com a linha */
+@media (max-width: 319px) {
+  .alto {
+    padding: 0 10px;
+  }
+  .nova {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 10px 10px 4px;
+  }
+  .nova p {
+    flex: 1 1 70px;
+  }
+  .nova a {
+    flex: 1 0 100%;
+    min-height: 44px;
+  }
+}
+@media (max-width: 259px) {
+  .nova b {
+    font-size: 17px;
+  }
+  .panos svg {
+    width: 40px;
+  }
+  .panos svg + svg {
+    display: none;
+  }
+}
+@media (max-width: 179px) {
+  .panos {
+    display: none;
+  }
 }
 @keyframes desce {
   from {

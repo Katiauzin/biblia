@@ -65,6 +65,12 @@
   min-height: 22px;
   margin-top: 4px;
 }
+/* com a letra a 200%, os dois nomes não cabem na mesma linha */
+@media (max-width: 179px) {
+  .lidos .pontas {
+    font-size: 13px;
+  }
+}
 @media (hover: hover) {
   .linha:hover b {
     text-decoration: underline;

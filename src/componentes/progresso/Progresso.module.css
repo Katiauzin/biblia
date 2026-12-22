@@ -18,7 +18,7 @@
   flex: 1;
 }
 .trinta [data-foi='true'] {
-  background: var(--k);
+  background: var(--trama) 0 0 / 40px var(--k);
   animation: tece 0.36s calc(var(--i) * 12ms) var(--mola) both;
 }
 .pontas {
@@ -93,6 +93,17 @@
   }
   to {
     clip-path: inset(0);
+  }
+}
+/* com a letra a 200%, os números descem e o tema fica com a linha */
+@media (max-width: 299px) {
+  .temas b {
+    flex: 1 0 100%;
+  }
+}
+@media (max-width: 179px) {
+  .pontas {
+    font-size: 13px;
   }
 }
 

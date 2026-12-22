@@ -76,6 +76,20 @@
 .acoes button:first-child {
   color: var(--link);
 }
+@media (max-width: 299px) {
+  .texto,
+  .trecho blockquote {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
+  }
+}
+/* o trecho vai de um lado ao outro da tela, e o texto dele fica na linha do resto */
+@media (max-width: 179px) {
+  .trecho {
+    margin-inline: calc(var(--margem) * -1);
+    padding-inline: calc(var(--margem) - 6px) var(--margem);
+  }
+}
 @media (hover: hover) {
   .trecho:hover a,
   .acoes button:hover,

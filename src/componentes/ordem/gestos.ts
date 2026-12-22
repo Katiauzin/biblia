@@ -32,15 +32,15 @@ export function balancar(e: Element | null | undefined) {
 }
 
 /**
- * Dois toques rápidos no mesmo ponto contam um só. Nestes jogos a peça sai debaixo do dedo, e o segundo toque cairia em outra coisa.
+ * Dois toques rápidos no mesmo ponto contam um só. Onde a peça ou o item sai debaixo do dedo, o segundo toque cairia em outra coisa.
  * O teclado não passa por aqui.
  */
-export function useUmToqueSo() {
+export function useUmToqueSo(janela = 350) {
   useEffect(() => {
     let antes = { t: -Infinity, x: 0, y: 0 }
     const olhar = (e: MouseEvent) => {
       if (!e.detail) return
-      const repetido = e.timeStamp - antes.t < 350 && Math.hypot(e.clientX - antes.x, e.clientY - antes.y) < 24
+      const repetido = e.timeStamp - antes.t < janela && Math.hypot(e.clientX - antes.x, e.clientY - antes.y) < 24
       if (repetido) {
         e.preventDefault()
         e.stopPropagation()
@@ -49,7 +49,7 @@ export function useUmToqueSo() {
     }
     addEventListener('click', olhar, true)
     return () => removeEventListener('click', olhar, true)
-  }, [])
+  }, [janela])
 }
 
 /**

@@ -1,12 +1,17 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import css from './Avisos.module.css'
+import { Icone } from './Icone'
+import { emJogo } from './jogar/lista'
 
 interface Aviso {
   id: number
   texto: string
   /** `focar`: quem apagou pelo teclado vai direto ao botão, porque o aviso fica longe, no fim da página. */
   acao?: { rotulo: string; fazer: () => void; focar?: boolean }
+  /** Fica até a pessoa agir ou fechar. */
+  fixo?: boolean
 }
 
 let passageiro: Aviso | null = null
@@ -28,11 +33,11 @@ const emUso = (id: number) => {
 
 /**
  * Mensagem curta na base da tela. Com ação (como "Desfazer"), fica mais tempo e espera quem está nela.
- * Um aviso novo troca o anterior. O aviso fixo espera a pessoa: some enquanto outro aparece e volta depois.
+ * Um aviso novo troca o anterior. O aviso fixo espera a pessoa: some enquanto outro aparece ou durante um jogo, e volta depois.
  */
 export function avisar(texto: string, acao?: Aviso['acao'], fixo = false): number {
   const id = proximo++
-  if (fixo) fixado = { id, texto, acao }
+  if (fixo) fixado = { id, texto, acao, fixo }
   else passageiro = { id, texto, acao }
   mudou()
   const fechar = () => void (emUso(id) ? setTimeout(fechar, 2000) : fecharAviso(id))
@@ -41,12 +46,14 @@ export function avisar(texto: string, acao?: Aviso['acao'], fixo = false): numbe
 }
 
 export function Avisos() {
+  const jogando = emJogo(usePathname())
   const a = useSyncExternalStore(
     (f) => {
       ouvintes.add(f)
       return () => ouvintes.delete(f)
     },
-    () => passageiro ?? fixado,
+    // Embaixo estão as alternativas e os botões do jogo, e o relógio não para.
+    () => passageiro ?? (jogando ? null : fixado),
     () => null,
   )
   return (
@@ -56,7 +63,7 @@ export function Avisos() {
   )
 }
 
-function Aberto({ id, texto, acao }: Aviso) {
+function Aberto({ id, texto, acao, fixo }: Aviso) {
   const ref = useRef<HTMLDivElement>(null)
   /** Onde a pessoa estava antes de entrar no aviso. */
   const antes = useRef<HTMLElement | null>(null)
@@ -103,6 +110,11 @@ function Aberto({ id, texto, acao }: Aviso) {
           }}
         >
           {acao.rotulo}
+        </button>
+      )}
+      {fixo && (
+        <button type="button" className={css.fecha} aria-label="Fechar aviso" onClick={() => fecharAviso(id)}>
+          <Icone nome="fecha" tamanho={20} />
         </button>
       )}
     </div>

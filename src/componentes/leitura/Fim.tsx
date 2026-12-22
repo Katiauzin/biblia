@@ -12,10 +12,15 @@ import { useDeOnde } from './VoltarAoJogo'
 
 /** Letras por segundo de quem lê depressa. */
 const RITMO = 40
+/** Quanto o botão demora para oferecer o contrário do que acabou de acontecer. O segundo toque de um toque duplo, ou o dedo que já vinha quando o app marcou sozinho, desfaria a marca. */
+const TROCA = 400
 
 /** Fim do capítulo: sinal de lido, capítulo seguinte e anterior. `letras` é o tamanho do capítulo. */
 export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: number; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
   const [lido, setLido] = useState(jaLido)
+  /** O botão oferece desfazer. Segue `lido` um instante depois. */
+  const [desfaz, setDesfaz] = useState(jaLido)
+  const mudando = useRef(false)
   const fim = useRef<HTMLDivElement>(null)
   /** Quem usou o botão decide: o app não marca mais sozinho nesta visita. Reler um capítulo já lido também conta o dia. */
   const decidiu = useRef(false)
@@ -41,7 +46,10 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
     const marcar = async () => {
       if (decidiu.current || document.visibilityState === 'hidden') return
       decidiu.current = true
-      if (!(await marcarLido(l, c))) return
+      mudando.current = true
+      const deu = await marcarLido(l, c)
+      mudando.current = false
+      if (!deu) return
       setLido(true)
       void marcarNoPlano()
     }
@@ -75,11 +83,22 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
     if (outroLivro) void carregarLivro(outroLivro).catch(() => {})
   }, [outroLivro])
 
-  const mudar = async (sim: boolean) => {
+  useEffect(() => {
+    const t = setTimeout(() => setDesfaz(lido), TROCA)
+    return () => clearTimeout(t)
+  }, [lido])
+
+  const mudar = async () => {
+    if (mudando.current || desfaz !== lido) return
+    mudando.current = true
     decidiu.current = true
-    if (!(await marcarLido(l, c, sim))) return void avisar('Não deu para guardar neste aparelho.')
-    setLido(sim)
-    void (sim ? marcarNoPlano() : desfazerNoPlano())
+    // O plano primeiro: um trecho dele guardado hoje ainda conta o dia, que sai junto com a marca quando nada mais aconteceu.
+    if (lido) await desfazerNoPlano()
+    const deu = await marcarLido(l, c, !lido)
+    mudando.current = false
+    if (!deu) return void avisar('Não deu para guardar neste aparelho.')
+    setLido(!lido)
+    if (!lido) void marcarNoPlano()
   }
   const ligacao = (p: Passagem, rotulo: string, classe: string) => (
     <a
@@ -107,8 +126,8 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
             </>
           )}
         </span>
-        <Botao variante="texto" className={css.lidoBotao} onClick={() => mudar(!lido)}>
-          {lido ? 'Desfazer' : 'Marcar como lido'}
+        <Botao variante="texto" className={css.lidoBotao} onClick={mudar}>
+          {desfaz ? 'Desfazer' : 'Marcar como lido'}
         </Botao>
       </div>
       {quadro(aoIr)}

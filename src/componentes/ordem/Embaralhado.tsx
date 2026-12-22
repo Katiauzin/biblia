@@ -15,9 +15,11 @@ import { Resultado } from '../jogo/Resultado'
 import { Retorno } from '../jogo/Retorno'
 import { Urdume } from '../jogo/Urdume'
 import { useTextos } from '../jogo/useTextos'
+import { useAoDeixar } from '../quem/toques'
 import css from './Embaralhado.module.css'
-import { useDesliza, useTitulo, useUmToqueSo } from './gestos'
+import { useDesliza, useUmToqueSo } from './gestos'
 import { Painel } from './Painel'
+import { useTitulo } from './useTitulo'
 
 const ITENS = itens as Embaralhado[]
 const item = (id: string) => ITENS.find((e) => e.id === id)
@@ -65,6 +67,19 @@ function confere(x: unknown): x is Partida | null {
 }
 
 const oVersiculo = (id: string) => ({ ordem: embaralharPedacos(item(id)!), postos: [], firmes: 0, conferiu: false, tentou: false })
+/** Diz para a linha quanto os pedaços ocupam. Em tela baixa, os que já subiram saem de baixo: vale a altura do começo. */
+function medirBanco(banco: HTMLElement | null) {
+  if (!banco) return
+  let largura = 0
+  let alto = 0
+  const olho = new ResizeObserver(() => {
+    alto = Math.max(banco.offsetWidth === largura ? alto : 0, banco.offsetHeight)
+    largura = banco.offsetWidth
+    banco.parentElement!.style.setProperty('--banco', `${alto}px`)
+  })
+  olho.observe(banco)
+  return () => olho.disconnect()
+}
 const saldo = ({ ids, respostas }: Partida) => ({
   pontos: respostas.reduce((s, r, i) => s + pontosDoEmbaralhado(item(ids[i])!.nivel, r), 0),
   certas: respostas.filter((r) => r !== 'viu').length,
@@ -75,6 +90,7 @@ export function VersiculoEmbaralhado() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.embaralhado', () => null, confere)
   const h1 = useTitulo(p?.fim)
   useUmToqueSo()
+  useAoDeixar(() => p?.respostas.length === VERSICULOS && esquecer())
 
   useEffect(() => {
     if (p !== null) return
@@ -88,7 +104,7 @@ export function VersiculoEmbaralhado() {
   }, [p, mudar])
 
   const { textos, erro, tentar } = useTextos(p?.ids.map((id) => item(id)!.ref))
-  if (p?.fim) return <Fim p={p} textos={textos} outra={() => mudar(null)} sair={esquecer} />
+  if (p?.fim) return <Fim p={p} textos={textos} outra={() => mudar(null)} />
   if (p && textos) return <Jogo key={p.vez} p={p} texto={textos.get(item(p.ids[p.vez])!.ref)!} mudar={mudar} h1={h1} />
   return (
     <Campo cor="urucum">
@@ -151,7 +167,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (
     troca({ respostas: novas })
     scrollTo({ top: 0, behavior: 'instant' })
     // Guarda na última resposta, e não no botão seguinte: quem sai daqui para ler não perde a partida.
-    if (novas.length === VERSICULOS) void guardarPartida({ jogo: 'embaralhado', ...saldo({ ...p, respostas: novas }) }, new Date(p.em)).then((guardou) => troca({ guardou }))
+    if (novas.length === VERSICULOS) void guardarPartida({ jogo: 'embaralhado', ...saldo({ ...p, respostas: novas }) }, new Date(p.em)).then((ok) => ok || troca({ guardou: false }))
   }
   function conferir(e: MouseEvent) {
     const tentativa = postos.map((n) => certos[n])
@@ -214,12 +230,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (
         {disse}
       </p>
       {como ? (
-        <>
-          <blockquote className={css.versiculo}>{texto}</blockquote>
-          <div className={css.tecido}>
-            <Urdume pesos={pesosDasPalavras(texto)} pronto cores={CORES} />
-          </div>
-        </>
+        <blockquote className={css.versiculo}>{texto}</blockquote>
       ) : (
         <div ref={mesa} className={css.mesa}>
           <ol className={css.linha} aria-label="Linha do versículo">
@@ -232,7 +243,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (
               </li>
             ))}
           </ol>
-          <div role="group" aria-label="Pedaços do versículo" className={css.banco}>
+          <div ref={medirBanco} role="group" aria-label="Pedaços do versículo" className={css.banco}>
             {ordem.map((n) =>
               postos.includes(n) ? (
                 <span key={n} className={`${css.pedaco} ${css.saiu}`} aria-hidden="true">
@@ -247,27 +258,29 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: (f: (
           </div>
         </div>
       )}
+      {/* O que sobra da tela é o tear: os fios esperam, e viram pano com o versículo pronto. */}
+      <div className={css.tecido}>
+        <Urdume pesos={pesosDasPalavras(texto)} pronto={Boolean(como)} cores={CORES} />
+      </div>
     </Campo>
   )
 }
 
-function Fim({ p, textos, outra, sair }: { p: Partida; textos?: ReadonlyMap<string, string>; outra: () => void; sair: () => void }) {
+function Fim({ p, textos, outra }: { p: Partida; textos?: ReadonlyMap<string, string>; outra: () => void }) {
   const { pontos, certas } = saldo(p)
   const refs = p.ids.map((id) => item(id)!.ref)
   const nome = (ref: string) => nomeTrecho(lerTrecho(ref)!)
   return (
     <Campo cor="jenipapo">
-      <div onClickCapture={(e) => (e.target as Element).closest('a[href="/jogar"]') && sair()}>
-        <Resultado
-          titulo={certas ? `Você montou ${certas} de ${VERSICULOS}` : 'Você leu 5 versículos'}
-          pesos={refs.flatMap((r) => pesosDasPalavras(textos?.get(r) ?? nome(r)))}
-          reler={refs.flatMap((ref, i) => (p.respostas[i] === 'primeira' ? [] : [{ texto: textos?.get(ref) ?? nome(ref), ref }]))}
-          novo={{ nome: 'Jogar de novo', aoTocar: outra }}
-          guardou={p.guardou}
-        >
-          <p>{pontos ? `Você ganhou ${pontos} pontos.` : 'Boa hora para reler os versículos.'}</p>
-        </Resultado>
-      </div>
+      <Resultado
+        titulo={certas ? `Você montou ${certas} de ${VERSICULOS}` : 'Você leu 5 versículos'}
+        pesos={refs.flatMap((r) => pesosDasPalavras(textos?.get(r) ?? nome(r)))}
+        reler={refs.flatMap((ref, i) => (p.respostas[i] === 'primeira' ? [] : [{ texto: textos?.get(ref) ?? nome(ref), ref }]))}
+        novo={{ nome: 'Jogar de novo', aoTocar: outra }}
+        guardou={p.guardou}
+      >
+        <p>{pontos ? `Você ganhou ${pontos} pontos.` : 'Boa hora para reler os versículos.'}</p>
+      </Resultado>
     </Campo>
   )
 }

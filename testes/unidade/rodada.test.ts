@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest'
-import { desafioNaAba, esquecerTerminada, largarDesafio, CHAVE, type Rodada } from '@/componentes/quiz/aba'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { desafioNaAba, deOutroDia, esquecerTerminada, ficouParaTras, largarDesafio, CHAVE, type Rodada } from '@/componentes/quiz/aba'
 import { comecar, confere, contas, esgotou, montada, passarTempo, PERGUNTAS, quantas, responder, seguir } from '@/componentes/quiz/rodada'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
@@ -106,7 +106,11 @@ describe('partida do quiz', () => {
 })
 
 describe('o que o cartão do desafio lê na aba', () => {
-  afterEach(() => sessionStorage.clear())
+  beforeEach(() => void vi.useFakeTimers({ now: AGORA, toFake: ['Date'] }))
+  afterEach(() => {
+    sessionStorage.clear()
+    vi.useRealTimers()
+  })
   const por = (x: unknown) => sessionStorage.setItem(CHAVE, JSON.stringify(x))
   const HOJE = diaCorrido(AGORA)
 
@@ -138,7 +142,28 @@ describe('o que o cartão do desafio lê na aba', () => {
     expect(desafioNaAba(HOJE)).toBe(true)
     expect(desafioNaAba(HOJE + 1)).toBe(false)
     por(nova('dia'))
+    vi.setSystemTime(new Date(2026, 11, 23, 0, 10))
     expect(desafioNaAba(HOJE + 1)).toBe(true)
+  })
+
+  it('o que ficou pela metade em outro dia, sem o X, fica para trás; o resultado e o treino não', () => {
+    const [r, treino] = [toque(nova('dia'), true), nova('treino')]
+    por(r)
+    vi.setSystemTime(new Date(2026, 11, 23, 9))
+    expect([r, treino, { ...r, fim: true }].map(ficouParaTras)).toEqual([true, false, false])
+    expect(desafioNaAba(HOJE + 1)).toBe(false)
+    vi.setSystemTime(new Date(2026, 11, 23, 2, 40))
+    expect(ficouParaTras(r)).toBe(false)
+    // Com o relógio adiantado no começo e acertado depois, o desafio é de um dia que ainda não chegou.
+    vi.setSystemTime(new Date(2026, 10, 1, 9))
+    expect(ficouParaTras(r)).toBe(true)
+  })
+
+  it('com as 5 respondidas ontem, quem pede o desafio quer o de hoje', () => {
+    let r = nova('dia')
+    for (let i = 0; i < 4; i++) r = seguir(toque(r, true))
+    r = toque(r, true)
+    expect([deOutroDia(r, HOJE), deOutroDia(r, HOJE + 1), ficouParaTras(r)]).toEqual([false, true, false])
   })
 
   it('quem saiu do resultado não o encontra de novo, e a partida pela metade fica', () => {

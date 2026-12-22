@@ -1,6 +1,6 @@
 'use client'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { avisar } from '@/componentes/Avisos'
 import { lerEndereco } from '@/componentes/leitura/endereco'
 import { Abrindo, Problema } from '@/componentes/leitura/Estados'
@@ -13,6 +13,7 @@ import { anotarAntes } from '@/dados/caminho'
 import { infoLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
+import { versosDoTrecho } from '@/nucleo/trecho'
 
 /** A leitura nunca espera pelo que está guardado: sem resposta logo, segue sem. */
 const semEsperar = <T,>(p: Promise<T>, reserva: T) => Promise.race([p.catch(() => reserva), new Promise<T>((ok) => setTimeout(ok, 1500, reserva))])
@@ -21,7 +22,8 @@ let jaAvisou = false
 
 export function Leitor() {
   const q = useSearchParams()
-  const e = lerEndereco(q.get('l'), q.get('c'), q.get('v'))
+  const [l, c, v] = [q.get('l'), q.get('c'), q.get('v')]
+  const e = useMemo(() => lerEndereco(l, c, v), [l, c, v])
   const naoGuarda = useNaoGuarda()
 
   useEffect(() => {
@@ -31,17 +33,17 @@ export function Leitor() {
   }, [naoGuarda])
 
   if (e.tipo === 'erro') return <Problema {...e} />
-  return <Livro l={e.l} c={e.c} v={e.v} aviso={e.aviso} />
+  return <Livro l={e.l} c={e.c} vs={e.vs} aviso={e.aviso} />
 }
 
-function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: string }) {
+function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly number[]; aviso?: string }) {
   const [aberto, setAberto] = useState<(Aberto & { chave: string; focar: boolean }) | null>(null)
   const [demorou, setDemorou] = useState<string>()
   const [falhou, setFalhou] = useState<string>()
   const [tentativa, setTentativa] = useState(0)
   const primeiro = useRef(true)
   const de = useDeOnde()
-  const chave = `${l}.${c}.${v}.${tentativa}`
+  const chave = `${l}.${c}.${vs}.${tentativa}`
   useEffect(anotarAntes, [chave])
 
   useEffect(() => {
@@ -64,8 +66,8 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
         if (!vivo) return
         clearTimeout(espera)
         const parou = versoDoHistorico()
-        const alvo = parou ?? v
-        setAberto({ chave, l, c, cap, dados, lido: lidos.has(c), alvo: alvo && acharVerso(cap, alvo)?.v, destacar: parou === undefined && v !== undefined, focar: !primeiro.current })
+        const pedidos = parou === undefined && vs ? versosDoTrecho(cap, { l, c, vs }).map((x) => x.v) : []
+        setAberto({ chave, l, c, cap, dados, lido: lidos.has(c), alvo: parou ? acharVerso(cap, parou)?.v : pedidos[0], pedidos, focar: !primeiro.current })
         primeiro.current = false
         if (aviso) avisar(aviso)
       },
@@ -77,7 +79,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
       // Quem sai e volta encontra o livro, não o erro de antes.
       setFalhou(undefined)
     }
-  }, [chave, l, c, v, aviso, de])
+  }, [chave, l, c, vs, aviso, de])
 
   const deuErro = falhou === chave
   useEffect(() => {

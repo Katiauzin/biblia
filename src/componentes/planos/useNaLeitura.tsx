@@ -19,7 +19,7 @@ import css from './NaLeitura.module.css'
  */
 export function useNaLeitura(l: string, c: number) {
   const veio = useDeOnde() === 'planos'
-  const v = Number(useSearchParams().get('v'))
+  const v = parseInt(useSearchParams().get('v') ?? '')
   /** A parte do capítulo que a pessoa abriu pelo plano, como Salmo 119:89-176. */
   const [parte] = useState(() => (veio ? parteDoPlano(l, c, v) : undefined))
   /** Quem começou no versículo 1 e chegou ao fim leu o capítulo inteiro. */
@@ -70,7 +70,7 @@ export function useNaLeitura(l: string, c: number) {
   const faltam = (h && dia && (h.feito ? h.adiante : h.faltam).filter((t) => !daqui(t))) || []
   const t = faltam.find((x) => dia!.indexOf(x) > dia!.findIndex(daqui)) ?? faltam[0]
   const trecho = t ? lerTrecho(t)! : undefined
-  const proxima: Passagem | undefined = trecho && { l: trecho.l, c: trecho.c, v: trecho.vs[0] }
+  const proxima: Passagem | undefined = trecho && { l: trecho.l, c: trecho.c, v: trecho.vs[0], ate: trecho.vs.at(-1) }
 
   const quadro = (aoIr: (p: Passagem) => void) =>
     a &&

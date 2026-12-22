@@ -40,9 +40,38 @@ const noTopo = (page: Page) =>
     return Number([...document.querySelectorAll<HTMLElement>('[data-v]')].find((e) => e.getBoundingClientRect().bottom > topo + 24)?.dataset.v)
   })
 const comAjustes = (page: Page, ajustes: Record<string, unknown>) => page.addInitScript((a) => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', JSON.stringify(a)), ajustes)
+/** Os botões da folha em que o nome encosta na borda. */
+const apertados = (page: Page) =>
+  page.getByRole('dialog').evaluate((d) =>
+    [...d.querySelectorAll<HTMLElement>('[role="group"] button, [role="group"] + div button')]
+      .map((e) => {
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        const [a, b] = [e.getBoundingClientRect(), r.getBoundingClientRect()]
+        return { nome: e.textContent, folga: Math.min(b.left - a.left, a.right - b.right) }
+      })
+      .filter((x) => x.folga < 4)
+      .map((x) => `${x.nome} ${x.folga}`),
+  )
 /** Os botões em que o texto não cabe. */
 const cortados = (page: Page) =>
   page.getByRole('dialog').evaluate((d) => [...d.querySelectorAll('button, label span, [role="group"] > span')].filter((e) => e.scrollWidth > e.clientWidth && e.clientWidth > 0).map((e) => e.textContent))
+
+/** Quanto a página passa da tela. innerWidth não serve: ele cresce junto com o que sobra. */
+const sobraNaLargura = async (page: Page) => (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width
+/** Partes do cabeçalho que se encostam ou saem da tela. */
+const batidas = (page: Page) =>
+  page.locator('[data-cabecalho]').evaluate((c, largura) => {
+    const partes = [...c.querySelectorAll<HTMLElement>('button')].map((e) => {
+      const r = document.createRange()
+      r.selectNodeContents(e)
+      const [a, b] = [e.getBoundingClientRect(), r.getBoundingClientRect()]
+      return { nome: e.ariaLabel ?? e.textContent, x: Math.min(a.left, b.left), fim: Math.max(a.right, b.right), y: a.top, base: a.bottom }
+    })
+    const ruins = partes.filter((p) => p.x < 0 || p.fim > largura).map((p) => `${p.nome} sai da tela`)
+    partes.forEach((p, i) => partes.slice(i + 1).forEach((q) => p.x < q.fim && q.x < p.fim && p.y < q.base && q.y < p.base && ruins.push(`${p.nome} em ${q.nome}`)))
+    return ruins
+  }, page.viewportSize()!.width)
 
 async function conferir(page: Page, onde: string) {
   const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
@@ -70,6 +99,76 @@ test.describe('abrir no lugar certo', () => {
     await expect(verso(page, 18)).toContainText('18-19')
     await page.getByRole('button', { name: 'Versículos 18 e 19' }).click()
     await expect(page.getByRole('heading', { name: 'Marcos 5:18-19' })).toBeVisible()
+  })
+
+  /** Os versículos em destaque agora. */
+  const destacados = (page: Page) => page.locator('[data-v]').evaluateAll((l) => l.filter((e) => /realce/.test(e.className)).map((e) => Number((e as HTMLElement).dataset.v)))
+
+  test('o trecho pedido no endereço vem todo em destaque, e o leitor de tela diz qual é', async ({ page }) => {
+    for (const [v, vs, dito] of [
+      ['16', [16], 'João 3:16'],
+      ['2-4', [2, 3, 4], 'João 3:2-4'],
+      ['5,7-8', [5, 7, 8], 'João 3:5, 7-8'],
+      ['34-99', [34, 35, 36], 'João 3:34-36'],
+      ['35-4:3', [35, 36], 'João 3:35-36'],
+    ] as const) {
+      await abrir(page, `/ler?l=JHN&c=3&v=${v}`, 'João 3')
+      await expect(verso(page, vs[0])).toBeInViewport({ ratio: 1 })
+      expect(await destacados(page)).toEqual(vs)
+      await expect(page.getByText(`Em destaque: ${dito}`, { exact: true })).toHaveRole('status')
+    }
+    // o bloco unido entra inteiro, e o capítulo todo não precisa de destaque
+    await abrir(page, '/ler?l=MRK&c=5&v=19-20', 'Marcos 5')
+    expect(await destacados(page)).toEqual([18, 20])
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    expect(await destacados(page)).toEqual([])
+    await expect(page.getByText('Em destaque')).toHaveCount(0)
+  })
+
+  test('o destaque dura o tempo de ler o trecho, e sai quando a pessoa escolhe um versículo', async ({ page }) => {
+    await abrir(page, '/ler?l=1CO&c=13&v=4-7', '1 Coríntios 13')
+    await page.waitForTimeout(5000)
+    expect(await destacados(page)).toEqual([4, 5, 6, 7])
+    await numero(page, 5).click()
+    expect(await destacados(page)).toEqual([])
+    await abrir(page, '/ler?l=JHN&c=11&v=35', 'João 11')
+    expect(await destacados(page)).toEqual([35])
+    await expect.poll(() => destacados(page), { timeout: 6000 }).toEqual([])
+  })
+
+  test('voltar para a leitura no meio do capítulo não destaca de novo', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3&v=2-4', 'João 3')
+    await verso(page, 30).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await encostar(page)
+    await expect.poll(() => page.evaluate(() => history.state?.verso)).toBeGreaterThan(20)
+    await page.reload()
+    await expect(verso(page, 30)).toBeInViewport({ timeout: 25_000 })
+    expect(await destacados(page)).toEqual([])
+  })
+
+  test('com o celular deitado, quem chega no meio do capítulo vê onde está e como sair', async ({ page }) => {
+    for (const [width, height] of [
+      [844, 390],
+      [667, 375],
+      [427, 267],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await abrir(page, '/ler?l=DAN&c=2&v=20', 'Daniel 2')
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500)
+      for (const nome of ['Voltar', 'Daniel 2', 'Ouvir', 'Letra e tema']) await expect(page.getByRole('button', { name: nome, exact: true })).toBeInViewport({ ratio: 1 })
+      expect(await batidas(page)).toEqual([])
+      // sobra texto: o cabeçalho é uma linha só, e o versículo começa logo abaixo dele
+      const cabecalho = (await page.locator('[data-cabecalho]').boundingBox())!
+      expect(cabecalho.height).toBeLessThanOrEqual(60)
+      expect((await verso(page, 20).boundingBox())!.y).toBeGreaterThanOrEqual(cabecalho.height)
+      await page.mouse.move(200, 200)
+      await page.mouse.wheel(0, 400)
+      await expect(titulo(page, 'Daniel 2')).toBeInViewport()
+    }
+    // o foco do teclado não para atrás dele
+    await numero(page, 40).focus()
+    await numero(page, 20).focus()
+    expect((await numero(page, 20).boundingBox())!.y).toBeGreaterThanOrEqual((await page.locator('[data-cabecalho]').boundingBox())!.height - 1)
   })
 
   test('capítulo, livro e versículo que não existem', async ({ page }) => {
@@ -292,7 +391,7 @@ test.describe('anotar', () => {
   const sinal = (page: Page, trecho: string) => page.getByRole('button', { name: `Sua anotação em ${trecho}`, exact: true })
   const campo = (page: Page) => page.getByRole('textbox')
   const guardar = (page: Page) => page.getByRole('button', { name: 'Guardar', exact: true })
-  const secao = (page: Page, nome: string) => page.getByRole('region', { name: `Suas anotações em ${nome}` })
+  const secao = (page: Page) => page.getByRole('region', { name: 'Suas anotações neste capítulo' })
   const anotarEm = async (page: Page, vs: number[]) => {
     for (const v of vs) await numero(page, v).click()
     await page.getByRole('button', { name: 'Anotar', exact: true }).click()
@@ -387,15 +486,16 @@ test.describe('anotar', () => {
 
   test('o capítulo inteiro, pelo convite do fim', async ({ page }) => {
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
-    await expect(page.getByRole('heading', { name: 'Suas anotações em João 3' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Suas anotações neste capítulo' })).toHaveCount(0)
+    await expect(page.getByText('Quer anotar algo deste capítulo?')).toBeAttached()
     await expect(page.getByRole('link', { name: 'Ver todas as anotações' })).toHaveCount(0)
     const convite = page.getByRole('button', { name: 'Anotar este capítulo' })
     await convite.click()
     await expect(page.getByRole('dialog', { name: 'Anotação em João 3', exact: true })).toBeVisible()
     await campo(page).fill('Sobre o capítulo todo')
     await guardar(page).click()
-    const s = secao(page, 'João 3')
-    await expect(s.getByRole('heading', { name: 'Suas anotações em João 3' })).toBeVisible()
+    const s = secao(page)
+    await expect(s.getByRole('heading', { name: 'Suas anotações neste capítulo' })).toBeVisible()
     await expect(s).toContainText('Capítulo inteiro')
     await expect(s).toContainText('Sobre o capítulo todo')
     await expect(convite).toHaveCount(0)
@@ -413,7 +513,7 @@ test.describe('anotar', () => {
   test('a lista do fim: ordem, ir ao trecho, editar e voltar com o foco', async ({ page }) => {
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
     await anotarAntes(page, { 'JHN.3.18': 'quarta', 'JHN.3.16-18': 'terceira', 'JHN.3.3,5': 'segunda', 'JHN.3': 'primeira', 'JHN.4': 'de outro capítulo' })
-    const s = secao(page, 'João 3')
+    const s = secao(page)
     await expect(s.getByRole('heading', { level: 3 })).toHaveText(['Capítulo inteiro', 'João 3:3, 5', 'João 3:16-18', 'João 3:18'])
     await expect(s.getByRole('listitem').locator('p')).toHaveText(['primeira', 'segunda', 'terceira', 'quarta'])
     // As duas que terminam no 18 têm um sinal cada, sem um cobrir o outro.
@@ -441,7 +541,7 @@ test.describe('anotar', () => {
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
     const longa = 'Uma linha de cada vez, para lembrar depois. '.repeat(40).trim()
     await anotarAntes(page, Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`JHN.3.${i + 1}`, i === 1 ? 'curta' : longa])))
-    const s = secao(page, 'João 3')
+    const s = secao(page)
     await expect(s.getByRole('listitem')).toHaveCount(5)
     expect((await s.boundingBox())!.height).toBeLessThan(1400)
     await expect(s.getByRole('button', { name: 'Ver mais da anotação em João 3:2' })).toHaveCount(0)
@@ -488,7 +588,7 @@ test.describe('anotar', () => {
   test('girar o celular na lista do fim continua nela', async ({ page }) => {
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
     await anotarAntes(page, { 'JHN.3.16-18': 'uma', 'JHN.3.18': 'outra' })
-    const s = secao(page, 'João 3')
+    const s = secao(page)
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
     await expect(s.getByRole('heading', { level: 2 })).toBeInViewport()
     for (const [width, height] of [
@@ -674,16 +774,76 @@ test('com zoom alto e em tela estreita, os botões das folhas aparecem inteiros'
     [320, 256],
     [320, 640],
     [568, 320],
+    [195, 422],
+    [240, 426],
+    [260, 563],
+    [344, 882],
   ]) {
     await page.setViewportSize({ width, height })
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
     await numero(page, 2).click()
     expect.soft(await cortados(page), `ações em ${width}x${height}`).toEqual([])
+    expect.soft(await apertados(page), `folga em ${width}x${height}`).toEqual([])
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Letra e tema' }).click()
     const tamanho = page.getByText('Tamanho da letra')
     expect.soft((await tamanho.boundingBox())!.height, `letra em ${width}x${height}`).toBeLessThan(50)
+    expect.soft(await sobraNaLargura(page), `largura em ${width}x${height}`).toBeLessThanOrEqual(0)
   }
+})
+
+test('com a letra do navegador a 200%, o título não fica embaixo dos botões e abre a escolha do capítulo', async ({ page }) => {
+  for (const width of [195, 260, 299, 320]) {
+    await page.setViewportSize({ width, height: 422 })
+    for (const [l, c, nome] of [
+      ['JHN', 15, 'João 15'],
+      ['1TH', 1, '1 Tessalonicenses 1'],
+      ['SNG', 1, 'Cântico dos Cânticos 1'],
+      ['DEU', 34, 'Deuteronômio 34'],
+      ['LAM', 3, 'Lamentações 3'],
+    ] as const) {
+      await abrir(page, `/ler?l=${l}&c=${c}`, nome)
+      expect.soft(await batidas(page), `${nome} em ${width}`).toEqual([])
+      expect.soft(await sobraNaLargura(page), `${nome} em ${width}`).toBeLessThanOrEqual(0)
+    }
+    await titulo(page, 'Lamentações 3').click()
+    await expect(page.getByRole('dialog', { name: 'Escolher capítulo' })).toBeVisible()
+  }
+})
+
+test('com a letra no máximo em celular pequeno, nada passa da largura nem o sinal da nota se solta da palavra', async ({ page }) => {
+  await comAjustes(page, { letra: 34 })
+  await page.setViewportSize({ width: 320, height: 568 })
+  for (const [l, c, nome] of [
+    ['PSA', 119, 'Salmo 119'],
+    ['ISA', 53, 'Isaías 53'],
+    ['1TH', 1, '1 Tessalonicenses 1'],
+    ['ROM', 8, 'Romanos 8'],
+  ] as const) {
+    await abrir(page, `/ler?l=${l}&c=${c}`, nome)
+    expect(await sobraNaLargura(page), nome).toBeLessThanOrEqual(0)
+    const soltos = await page.locator('[data-v] button[aria-label^="Nota"]').evaluateAll((sinais) =>
+      sinais
+        .filter((s) => {
+          const r = document.createRange()
+          const letra = s.previousSibling!
+          r.setStart(letra, letra.textContent!.length - 1)
+          r.setEnd(letra, letra.textContent!.length)
+          return Math.abs(r.getBoundingClientRect().bottom - s.getBoundingClientRect().bottom) > 30
+        })
+        .map((s) => s.parentElement!.textContent),
+    )
+    expect(soltos, nome).toEqual([])
+  }
+  // o número do versículo não encosta no texto, nem com três algarismos
+  await abrir(page, '/ler?l=PSA&c=119&v=150', 'Salmo 119')
+  const folga = await verso(page, 150).evaluate((e) => {
+    const [n, t] = [document.createRange(), document.createRange()]
+    n.selectNodeContents(e.querySelector('[data-numero]')!)
+    t.selectNodeContents(e.lastChild!)
+    return t.getBoundingClientRect().left - n.getBoundingClientRect().right
+  })
+  expect(folga).toBeGreaterThan(2)
 })
 
 test('alto contraste do aparelho: só o marcado fica sublinhado, e as folhas têm borda', async ({ page }) => {
@@ -711,7 +871,7 @@ test('letra, tema e texto corrido continuam depois de recarregar', async ({ page
   await expect(verso(page, 16)).toHaveCSS('font-size', '34px')
   await expect(verso(page, 16)).toHaveCSS('display', 'inline')
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(await sobraNaLargura(page)).toBeLessThanOrEqual(0)
 })
 
 test.describe('escolher', () => {
@@ -912,6 +1072,30 @@ test.describe('ouvir', () => {
     await expect(page.getByRole('dialog', { name: 'Falta uma voz em português' })).toContainText('Android')
   })
 
+  test('enquanto procura a voz, o botão mostra; a explicação não toma o lugar do que a pessoa abriu', async ({ page }) => {
+    await vozFalsa(page, [])
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    const ouvir = page.getByRole('button', { name: 'Ouvir' })
+    const falta = page.getByRole('dialog', { name: 'Falta uma voz em português' })
+    const escolher = page.getByRole('dialog', { name: 'Escolher capítulo' })
+    await expect(ouvir).toHaveAttribute('aria-busy', 'false')
+    await ouvir.click()
+    await expect(ouvir).toHaveAttribute('aria-busy', 'true')
+    await expect(page.getByRole('status').filter({ hasText: 'Preparando a voz' })).toBeVisible()
+    await titulo(page, 'João 3').getByRole('button').click()
+    await expect(escolher).toBeVisible()
+    await page.waitForTimeout(3200)
+    await expect(escolher).toBeVisible()
+    await expect(falta).toHaveCount(0)
+    // quando a folha fecha, vem a explicação de quem tocou em Ouvir
+    await page.getByRole('button', { name: 'Fechar' }).click()
+    await expect(falta).toBeVisible()
+    await expect(escolher).toHaveCount(0)
+    await page.getByRole('button', { name: 'Fechar' }).click()
+    await expect(falta).toHaveCount(0)
+    await expect(ouvir).toHaveAttribute('aria-busy', 'false')
+  })
+
   test('a voz que falha no meio avisa e continua do mesmo versículo', async ({ page }) => {
     await vozFalsa(page, [BR])
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
@@ -994,7 +1178,7 @@ for (const tema of ['claro', 'escuro']) {
     await page.getByRole('textbox').fill('teste')
     await conferir(page, 'anotação')
     await page.getByRole('button', { name: 'Guardar' }).click()
-    await expect(page.getByRole('heading', { name: 'Suas anotações em Salmo 22' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Suas anotações neste capítulo' })).toBeVisible()
     await anotarAntes(page, { 'PSA.22': 'o salmo', 'PSA.22.1-3,5': 'longa '.repeat(90), 'PSA.22.3': 'curta', 'PSA.22.8': 'mais', 'PSA.22.9': 'mais', 'PSA.22.10': 'mais', 'PSA.22.11': 'mais' })
     await expect(page.getByRole('button', { name: 'Ver mais da anotação em Salmo 22:1-3, 5' })).toBeAttached()
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))

@@ -249,6 +249,73 @@ test('apagar tudo pede confirmação', async ({ page }) => {
   expect(Object.values(await noAparelho(page)).flat()).toEqual([])
 })
 
+for (const acao of ['Apagar tudo', 'Substituir tudo'])
+  test(`dois toques em "${acao}" contam um só, e Desfazer traz tudo de volta`, async ({ page }) => {
+    await abrir(page, MEUS)
+    const antes = await noAparelho(page)
+    const confirmar = page.getByRole('dialog', { name: `${acao}?` }).getByRole('button', { name: acao })
+    // Do toque duplo mais rápido ao de quem acha que o primeiro não pegou.
+    for (const vao of [0, 15, 90, 250]) {
+      if (acao === 'Apagar tudo') await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+      else {
+        await escolher(page, arquivo({ favoritos: [{ ref: 'GEN.1.1', em }] }))
+        await folha(page, 'Trazer este backup?').getByRole('button', { name: acao }).click()
+      }
+      await expect(confirmar).toBeEnabled()
+      await confirmar.evaluate(async (b: HTMLElement, vao) => {
+        b.click()
+        if (vao) await new Promise((ok) => setTimeout(ok, vao))
+        if (b.isConnected) b.click()
+      }, vao)
+      await expect(confirmar).toBeHidden()
+      await expect.poll(async () => (await noAparelho(page)).notas).toEqual([])
+      await page.waitForTimeout(300)
+      await page.getByRole('button', { name: 'Desfazer' }).click()
+      await expect(page.getByText('Voltou a ser como antes')).toBeVisible()
+      expect(await noAparelho(page), `${vao} ms`).toEqual(antes)
+    }
+  })
+
+test('dois toques em "Apagar tudo deste aparelho" só abrem a pergunta', async ({ page }) => {
+  await abrir(page, MEUS)
+  const botao = page.getByRole('button', { name: 'Apagar tudo deste aparelho' })
+  for (const [altura, vao] of [[844, 90], [844, 200], [844, 420], [640, 120], [640, 250], [568, 120], [568, 250]]) {
+    await page.setViewportSize({ width: 390, height: altura })
+    await botao.scrollIntoViewIfNeeded()
+    const { x, y, width, height } = (await botao.boundingBox())!
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    await page.waitForTimeout(vao)
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    await page.waitForTimeout(400)
+    expect((await noAparelho(page)).notas, `tela de ${altura}, ${vao} ms`).toEqual(MEUS.notas)
+    if (await page.getByRole('dialog').isVisible()) await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+  }
+})
+
+test('backup que parece vir do futuro entra inteiro: o relógio errado pode ser o deste aparelho', async ({ page }) => {
+  await abrir(page)
+  const depois = Date.now() + 6 * 86_400_000
+  const dia = Math.floor(depois / 86_400_000)
+  await escolher(
+    page,
+    arquivo({
+      partidas: [1, 2].map((n) => ({ jogo: 'quiz', em: depois - n, dia, modo: 'treino', pontos: 50, certas: 4, total: 10 })),
+      dias: [{ dia, em: depois }],
+      respostas: [],
+      vistos: [],
+      planos: [],
+      lidosNoPlano: [],
+    }).replace('2026-12-21T17:30:00.000Z', new Date(depois).toISOString()),
+  )
+  const f = folha(page, 'Trazer este backup?')
+  await expect(f.getByText('A data deste backup não bate com a deste aparelho')).toBeVisible()
+  await expect(linhaDaTabela(f, 'Partidas')).toHaveText(['2', '2', '0'])
+  await expect(f.getByText(/com defeito|data errada/)).toHaveCount(0)
+  await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
+  await expect(page.getByText('100 pontos', { exact: false })).toBeVisible()
+})
+
 test('só com anotações, a linha Guardados leva a elas', async ({ page }) => {
   await abrir(page, { leituras: MEUS.leituras, notas: [{ ref: 'JHN.3', texto: 'a do capítulo', em }, { ref: 'JHN.3.16-18', texto: 'a do trecho', em }] })
   await expect(page.getByRole('link', { name: 'Guardados 2 anotações' })).toHaveAttribute('href', '/guardados?ver=anotacoes')

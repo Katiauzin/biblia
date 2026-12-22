@@ -1,6 +1,6 @@
 import type { Trecho } from '@/nucleo/trecho'
 import { codigoTrecho, lerTrecho } from '@/nucleo/trecho'
-import { anotar, banco, juntarTextos, type NotaAtual } from './banco'
+import { anotar, banco, insistir, juntarTextos, type NotaAtual } from './banco'
 
 /**
  * O que está sendo escrito agora, letra por letra. O banco do aparelho grava com um pequeno atraso, e o navegador
@@ -76,7 +76,7 @@ async function recuperar(chave: string): Promise<Recuperado | null> {
     return null
   }
   const { trecho, texto, base } = r
-  const antes = await banco.notas.get(codigoTrecho(trecho)).catch(() => undefined)
+  const antes = await insistir(() => banco.notas.get(codigoTrecho(trecho))).catch(() => undefined)
   const fim = await anotar(trecho, texto, base)
   if (!fim) return antes && juntarTextos(antes.texto, texto.trim()) === null ? { trecho, sobra: texto, esquecer } : null
   esquecer()
@@ -91,11 +91,4 @@ function abrir(lido: string): { trecho: Trecho; texto: string; base: NotaAtual }
   } catch {
     return null
   }
-}
-
-/** Tira do aparelho todos os rascunhos. Devolve como trazê-los de volta. */
-export function tirarRascunhos(): () => void {
-  const tinha = chaves().map((k) => [k, localStorage.getItem(k)!])
-  tinha.forEach(([k]) => localStorage.removeItem(k))
-  return () => tinha.forEach(([k, v]) => localStorage.setItem(k, v))
 }

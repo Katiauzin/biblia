@@ -1,5 +1,5 @@
 import { TRADUCAO } from '@/dados/biblia'
-import { banco, type Leitura, type Posicao } from '@/dados/banco'
+import { banco, insistir, posicoesRecentes, type Leitura, type Posicao } from '@/dados/banco'
 import { totalCapitulos, totalVersiculos, vizinhos } from '@/nucleo/referencia'
 
 export interface Retomada {
@@ -47,7 +47,7 @@ export function retomadas(posicoes: Posicao[], lidos: Leitura[]): Retomada[] {
 
 export async function emAndamento(): Promise<Retomada[]> {
   try {
-    const [posicoes, lidos] = await Promise.all([banco.posicoes.orderBy('em').reverse().toArray(), banco.leituras.toArray()])
+    const [posicoes, lidos] = await Promise.all([posicoesRecentes(), insistir(() => banco.leituras.toArray())])
     return retomadas(posicoes, lidos).slice(0, 3)
   } catch {
     // Sem acesso ao banco, como em algumas abas privadas: a tela mostra por onde começar.

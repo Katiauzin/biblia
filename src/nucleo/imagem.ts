@@ -17,7 +17,7 @@ export const FORMATOS: readonly Formato[] = [
   { id: 'status', nome: 'Status', w: 1080, h: 1920, topo: 250, base: 340 },
 ]
 
-/** `cor` e `letra` são tintas de base.css. O texto fica sempre sobre a cor cheia. */
+/** `cor` e `letra` são tintas de base.css. O texto fica sobre a cor cheia, com a trama bem de leve. */
 export const FUNDOS = [
   { id: 'rede', nome: 'Rede', cor: 'jenipapo', letra: 'claro' },
   { id: 'trama', nome: 'Trama', cor: 'mate', letra: 'claro' },

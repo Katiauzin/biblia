@@ -253,6 +253,24 @@ main:focus {
     --trilho: 104px;
   }
 }
+/* A letra do navegador a 150% ou a 200%, que para a página é uma tela bem estreita: a margem e os títulos
+   encolhem para nenhuma palavra se partir no meio. */
+@media (max-width: 259px) {
+  :root {
+    --margem: 16px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 179px) {
+  :root {
+    --margem: 10px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+}
 /* na leitura, o menu só aparece em tela larga */
 @media (max-width: 899px) {
   [data-menu='largo'] {

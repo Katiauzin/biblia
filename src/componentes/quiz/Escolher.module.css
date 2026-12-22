@@ -121,10 +121,18 @@
   display: flex;
   flex: 1;
   min-height: 34px;
+  position: relative;
   margin: 22px var(--sangria) 0;
   overflow: hidden;
-  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, var(--c) 55%, transparent) 0 13px);
   forced-color-adjust: none;
+}
+/* o tear vazio */
+.fios::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 72%, transparent);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
 }
 .fios i {
   position: relative;
@@ -134,7 +142,10 @@
 .fios i::before {
   position: absolute;
   inset: 0 -0.5px;
-  background: var(--k, transparent);
+  background:
+    var(--dobras) calc(var(--n, 0) * -997px) 0 / 390px 100%,
+    var(--trama) 0 0 / 54px,
+    var(--k, transparent);
   transform: scaleY(0);
   transition: transform 0.16s;
   content: '';

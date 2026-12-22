@@ -35,7 +35,7 @@ const comMarca = (p: readonly Pedaco[]) => p.map((x, i) => (x.marca ? <mark key=
 /** Uma anotação do caderno: o que a pessoa escreveu e, embaixo, o trecho da Bíblia em poucas linhas. */
 export const Anotada = memo(function Anotada({ nota, nome, texto, dia, cap, falhou, Titulo, aoEditar }: Props) {
   const { trecho } = nota
-  const { l, c, vs } = trecho
+  const { l, vs } = trecho
   const ref = nomeTrecho(trecho)
   const [toda, setToda] = useState(false)
   // Quem procurou precisa ver a palavra achada, onde quer que ela esteja.
@@ -51,7 +51,7 @@ export const Anotada = memo(function Anotada({ nota, nome, texto, dia, cap, falh
       {/* Na tela, o trecho fica embaixo do texto. Aqui ele vem antes porque é o título: assim o leitor de tela diz primeiro de onde é a anotação. */}
       <div className={css.trecho} style={estiloDoGrupo(infoLivro(l)!)}>
         <Titulo>
-          <Link href={enderecoLeitura({ l, c, v: vs[0] })} prefetch={false}>
+          <Link href={enderecoLeitura(trecho)} prefetch={false}>
             {comMarca(nome)}
           </Link>
         </Titulo>

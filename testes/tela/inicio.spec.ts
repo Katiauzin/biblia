@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { infoLivro } from '../../src/nucleo/livros'
+import { desligar, desligarTodos, ligar } from './servidor'
 import { versiculo } from './texto'
 
 const DIAS = JSON.parse(readFileSync('conteudo/versiculos-do-dia.json', 'utf8')) as string[]
@@ -168,6 +169,14 @@ test.describe('continuar lendo', () => {
     await expect(page.getByText('Por onde começar')).toHaveCount(0)
   })
 
+  test('o salmo pede "no", e os outros livros, "em"', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'PSA', c: 1, v: 5, em: 2 }], leituras: [{ cap: 'PSA.1', em: 3 }] })
+    await expect(page.getByRole('heading', { name: 'Continuar no Salmo 2', exact: true })).toBeVisible()
+    await semear(page, { posicoes: [{ livro: 'ACT', c: 2, v: 5, em: 9 }] })
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Continuar em Atos 2', exact: true })).toBeVisible()
+  })
+
   // A leitura guarda o versículo do topo da tela: no fim de João 15, é um dos últimos, e não o 27.
   test('capítulo terminado leva ao próximo', async ({ page }) => {
     await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 21, em: 5 }], leituras: [{ cap: 'JHN.15', em: 1 }] })
@@ -304,6 +313,114 @@ test.describe('uso sem internet', () => {
     await linha(page).getByRole('button', { name: 'Guardar agora' }).click()
     await expect(linha(page)).toHaveCount(0, { timeout: 15_000 })
   })
+})
+
+test.describe('versão nova do app', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test.afterEach(desligarTodos)
+  const aviso = (page: Page) => page.getByText('Nova versão disponível')
+
+  /** Abre o app já guardado no aparelho e publica outra versão. A pessoa ainda não voltou a ele. */
+  async function comVersaoNova(page: Page, porta: number, rota: string) {
+    const servidor = await ligar(porta)
+    await page.goto(`http://localhost:${porta}/`)
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 20_000 }).toBe(true)
+    await page.goto(`http://localhost:${porta}${rota}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await desligar(servidor)
+    await ligar(porta, 'versao-2')
+  }
+  const chegou = (page: Page) => expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 20_000 }).toBe(true)
+  /** Sai do app, passa um tempo fora e volta. */
+  async function sairEVoltar(page: Page, volta: string) {
+    const estado = (e: string) =>
+      page.evaluate((e) => {
+        Object.defineProperty(document, 'visibilityState', { value: e, configurable: true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, e)
+    await estado('hidden')
+    await page.clock.setFixedTime(new Date(volta))
+    await estado('visible')
+  }
+
+  test('no jogo e no modo grupo o aviso não aparece, e chega quando a pessoa sai', async ({ page }) => {
+    test.setTimeout(60_000)
+    await comVersaoNova(page, 4341, '/jogar')
+    await page.getByRole('link', { name: 'Quem sou eu?' }).click()
+    await expect(page).toHaveURL(/quem-sou-eu/)
+    await sairEVoltar(page, '2026-12-22T09:05:00-03:00')
+    await chegou(page)
+    await page.waitForTimeout(800)
+    await expect(aviso(page)).toHaveCount(0)
+    await page.goBack()
+    await expect(aviso(page)).toBeVisible()
+    await page.getByRole('link', { name: 'Modo grupo' }).click()
+    await expect(page).toHaveURL(/grupo/)
+    await expect(aviso(page)).toHaveCount(0)
+    // Abrir o app direto em um jogo também não o traz, e nem por isso ele se perde.
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForTimeout(800)
+    await expect(aviso(page)).toHaveCount(0)
+    await page.goBack()
+    await expect(aviso(page)).toBeVisible()
+  })
+
+  test('fechado, não incomoda mais, volta na próxima abertura e ainda atualiza', async ({ page }) => {
+    test.setTimeout(60_000)
+    await comVersaoNova(page, 4342, '/voce')
+    await sairEVoltar(page, '2026-12-22T09:05:00-03:00')
+    const fechar = page.getByRole('button', { name: 'Fechar aviso' })
+    await expect(aviso(page)).toBeVisible({ timeout: 20_000 })
+    await fechar.click()
+    await expect(aviso(page)).toHaveCount(0)
+    // Nem ao trocar de tela, nem ao voltar logo depois.
+    await page.getByRole('link', { name: 'Jogar', exact: true }).last().click()
+    await expect(page).toHaveURL(/jogar/)
+    await sairEVoltar(page, '2026-12-22T09:20:00-03:00')
+    await page.waitForTimeout(800)
+    await expect(aviso(page)).toHaveCount(0)
+    // O app instalado pode ficar dias aberto por trás: depois de um tempo fora, voltar é abrir de novo.
+    await sairEVoltar(page, '2026-12-22T12:00:00-03:00')
+    await expect(aviso(page)).toBeVisible()
+    await fechar.click()
+    await page.reload()
+    await expect(aviso(page)).toBeVisible({ timeout: 15_000 })
+    const recarregou = page.waitForEvent('load')
+    await page.getByRole('button', { name: 'Atualizar' }).click()
+    await recarregou
+    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null)).toBeNull()
+    await expect(aviso(page)).toHaveCount(0)
+  })
+
+  test('sair de uma tela, receber outra versão e nunca atualizar: o aviso está lá em toda abertura', async ({ page }) => {
+    test.setTimeout(60_000)
+    await comVersaoNova(page, 4343, '/')
+    for (const rota of ['/', '/voce', '/planos', '/']) {
+      await page.goto(`http://localhost:4343${rota}`)
+      await expect(aviso(page)).toBeVisible({ timeout: 20_000 })
+      await page.getByRole('button', { name: 'Fechar aviso' }).click()
+      await expect(aviso(page)).toHaveCount(0)
+    }
+  })
+})
+
+test('endereço que não existe: explica em português e leva de volta', async ({ page }) => {
+  for (const rota of ['/quizz', '/ler/joao/3']) {
+    const r = await page.goto(rota)
+    expect(r!.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1, name: 'Esta página não existe' })).toBeVisible()
+    await expect(page).toHaveTitle('Página não encontrada | Grão a Grão')
+    await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
+    await expect(page.locator('main').getByRole('link', { name: 'Ler na Bíblia' })).toHaveAttribute('href', '/biblia')
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    }
+    await page.locator('main').getByRole('link', { name: 'Ir para o Início' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Início' })).toBeAttached()
+  }
 })
 
 test('sem acesso ao banco do aparelho, o Início continua funcionando', async ({ page }) => {

@@ -2,13 +2,14 @@ import { useSyncExternalStore } from 'react'
 import { BackupInvalido, chaveNoBanco, diferencas, inverter, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TABELAS, TAMANHO_MAX, type BackupLido, type Mudanca } from '@/nucleo/backup'
 import type { Guardado } from '@/nucleo/guardados'
 import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
-import { banco } from './banco'
+import { banco, insistir } from './banco'
+import { soNaMemoria } from './naAba'
 import { guardarMedalhas, medalhasGuardadas } from './progresso'
-import { tirarRascunhos } from './rascunho'
 
-/** Tudo o que a pessoa guardou, em um retrato só. */
-export const lerGuardado = () =>
+const retrato = () =>
   banco.transaction('r', banco.tables, async () => Object.fromEntries(await Promise.all(TABELAS.map(async (t) => [t, await banco.table(t).toArray()]))) as Guardado)
+/** Tudo o que a pessoa guardou, em um retrato só. */
+export const lerGuardado = () => insistir(retrato)
 
 const CHAVE_ULTIMO = 'graoagrao.ultimoBackup'
 const ouvintes = new Set<() => void>()
@@ -84,21 +85,27 @@ async function gravar(mudancas: Mudanca[]) {
 export type Desfazer = () => Promise<void>
 export const mesmosAjustes = (a: Ajustes, b: Ajustes) => JSON.stringify(a) === JSON.stringify(b)
 
-/** Troca o que está no aparelho em uma gravação só: ou entra tudo, ou nada muda. */
-async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes | null, medalhas: string[]): Promise<Desfazer> {
-  const mudancas = await banco.transaction('rw', banco.tables, async () => {
-    const antes = await lerGuardado()
-    const m = diferencas(antes, calcular(antes))
-    await gravar(m)
-    return m
-  })
+/**
+ * Troca o que está no aparelho em uma gravação só: ou entra tudo, ou nada muda.
+ * Devolve nulo quando já estava tudo assim: não há o que desfazer, e um Desfazer vazio tomaria o lugar do que ainda vale.
+ */
+async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes | null, medalhas: string[]): Promise<Desfazer | null> {
+  const mudancas = await insistir(() =>
+    banco.transaction('rw', banco.tables, async () => {
+      const antes = await retrato()
+      const m = diferencas(antes, calcular(antes))
+      await gravar(m)
+      return m
+    }),
+  )
   const ajustesDeAntes = lerAjustes()
   if (ajustes) mudarAjustes(ajustes)
   // Uma medalha das anotações continua com a pessoa mesmo que ela apague as anotações. Por isso a lista também vai e volta.
   const medalhasDeAntes = medalhasGuardadas()
   guardarMedalhas(medalhas)
+  if (!mudancas.length && mesmosAjustes(lerAjustes(), ajustesDeAntes) && medalhasGuardadas().join() === medalhasDeAntes.join()) return null
   return async () => {
-    await banco.transaction('rw', banco.tables, async () => gravar(inverter(mudancas, await lerGuardado())))
+    await insistir(() => banco.transaction('rw', banco.tables, async () => gravar(inverter(mudancas, await retrato()))))
     if (ajustes && mesmosAjustes(lerAjustes(), ajustes)) mudarAjustes(ajustesDeAntes)
     guardarMedalhas(medalhasDeAntes)
   }
@@ -110,15 +117,47 @@ export const importar = (b: BackupLido, modo: 'juntar' | 'substituir') =>
     ? trocar(() => b.guardado, b.ajustes, b.medalhas ?? [])
     : trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null, [...medalhasGuardadas(), ...(b.medalhas ?? [])])
 
-/** Tira do aparelho tudo o que é da pessoa. O texto da Bíblia continua guardado. */
-export async function apagarTudo(): Promise<Desfazer> {
+/**
+ * O que não é da pessoa e fica: os avisos já vistos e o adiamento da instalação.
+ * Os ajustes, as medalhas e a data do último backup têm o próprio jeito de voltar ao começo.
+ */
+const FICAM = ['pronto', 'convite', 'ajustes', 'medalhas', 'ultimoBackup'].map((x) => `graoagrao.${x}`)
+
+/** Tira do aparelho e desta aba o que as telas guardam fora do banco: rascunhos, modo grupo e jogos pela metade. Devolve como trazer de volta, ou nulo se não havia nada. */
+export function tirarDasTelas(): (() => void) | null {
+  const tinha: [Pick<Storage, 'getItem' | 'setItem'>, string, string][] = []
+  for (const onde of [() => localStorage, () => sessionStorage]) {
+    try {
+      const s = onde()
+      const chaves = Array.from({ length: s.length }, (_, i) => s.key(i)!).filter((k) => k.startsWith('graoagrao.') && !FICAM.includes(k))
+      for (const k of chaves) {
+        tinha.push([s, k, s.getItem(k)!])
+        s.removeItem(k)
+      }
+    } catch {
+      // Bloqueado: não havia o que tirar.
+    }
+  }
+  const memoria = [...soNaMemoria]
+  soNaMemoria.clear()
+  if (!tinha.length && !memoria.length) return null
+  return () => {
+    // O que a pessoa começou depois fica.
+    for (const [s, k, v] of tinha) if (s.getItem(k) === null) s.setItem(k, v)
+    for (const [k, v] of memoria) if (!soNaMemoria.has(k)) soNaMemoria.set(k, v)
+  }
+}
+
+/** Tira do aparelho tudo o que é da pessoa. O texto da Bíblia continua guardado. Devolve nulo quando já não havia nada. */
+export async function apagarTudo(): Promise<Desfazer | null> {
   const ultimo = lerUltimo()
   const desfazer = await trocar(() => NADA, PADRAO, [])
   anotarUltimo(null)
-  const devolver = tirarRascunhos()
+  const devolver = tirarDasTelas()
+  if (!desfazer && !devolver) return null
   return async () => {
-    await desfazer()
-    devolver()
+    await desfazer?.()
+    devolver?.()
     anotarUltimo(ultimo)
   }
 }

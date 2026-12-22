@@ -141,6 +141,33 @@
   box-shadow: 0 0 0 6px var(--m);
 }
 
+/* com a letra maior, uma lista embaixo da outra */
+@media (max-width: 319px) {
+  .topo {
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+  .abas {
+    flex-direction: column;
+  }
+  .abas a {
+    grid-template-columns: 1.6em 1fr;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: var(--raio);
+  }
+  .abas b {
+    font-size: 22px;
+  }
+  .ordem {
+    flex-wrap: wrap;
+  }
+  .ordem span {
+    flex: none;
+  }
+}
+
 /* em tela baixa, o desenho encurta para o botão aparecer inteiro */
 @media (max-height: 700px) {
   .vazio {

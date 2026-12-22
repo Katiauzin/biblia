@@ -9,6 +9,7 @@ import { enderecoLeitura } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
 import { codigoTrecho, type Trecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
+import { useUmToqueSo } from '../ordem/gestos'
 import { Tecido } from '../Tecido'
 import { Caderno } from './Caderno'
 import { endereco, VER, type Recorte } from './endereco'
@@ -30,6 +31,8 @@ export function Guardados() {
   const ordem = q.get('ordem') === 'biblia' ? 'biblia' : undefined
   const [alvo, setAlvo] = useState<Alvo>()
   const [nova, setNova] = useState<string>()
+  // Depois de apagar, a lista sobe: o segundo toque cairia no Apagar do item seguinte.
+  useUmToqueSo(500)
 
   const editar = useCallback((trecho: Trecho) => setAlvo({ trecho }), [])
   const comecar = async () => {

@@ -1,5 +1,5 @@
 import { infoLivro, ordemLivro } from './livros'
-import { formatar, totalVersiculos, trechos } from './referencia'
+import { formatar, totalVersiculos, trechos, trechosJuntos } from './referencia'
 import { textoDe } from './texto'
 import type { Capitulo, Versiculo } from './tipos'
 
@@ -13,7 +13,7 @@ export interface Trecho {
 const emOrdem = (vs: readonly number[]) => [...new Set(vs)].sort((a, b) => a - b)
 
 /** JHN.3 (capítulo), JHN.3.16 ou JHN.3.16-18,20. O mesmo trecho dá sempre o mesmo código. */
-export const codigoTrecho = ({ l, c, vs }: Trecho) => `${l}.${c}${vs.length ? `.${trechos([...vs]).replaceAll(', ', ',')}` : ''}`
+export const codigoTrecho = ({ l, c, vs }: Trecho) => `${l}.${c}${vs.length ? `.${trechosJuntos(vs)}` : ''}`
 
 /** Nulo quando o código está estragado ou aponta para o que não existe. */
 export function lerTrecho(codigo: string): Trecho | null {
@@ -32,7 +32,7 @@ export function lerTrecho(codigo: string): Trecho | null {
 }
 
 /** "João 3", "João 3:16" ou "João 3:16-18, 20". */
-export const nomeTrecho = ({ l, c, vs }: Trecho) => `${formatar({ l, c })}${vs.length ? `:${trechos([...vs])}` : ''}`
+export const nomeTrecho = ({ l, c, vs }: Trecho) => `${formatar({ l, c })}${vs.length ? `:${trechos(vs)}` : ''}`
 
 /** Dos versículos tocados na tela para o trecho. Um bloco unido, como 18-19, entra inteiro. */
 export const trechoDe = (l: string, c: number, versos: readonly Versiculo[]): Trecho => ({

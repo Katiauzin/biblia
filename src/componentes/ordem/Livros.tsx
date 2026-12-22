@@ -17,9 +17,11 @@ import { Peca, Pecas } from '../jogo/Pecas'
 import { Resultado } from '../jogo/Resultado'
 import { useEnderecoDoTrecho } from '../jogo/Retorno'
 import { emMinutos, useRelogio } from '../jogo/useRelogio'
+import { useAoDeixar } from '../quem/toques'
 import { Tecido } from '../Tecido'
-import { balancar, useTitulo, useUmToqueSo } from './gestos'
+import { balancar, useUmToqueSo } from './gestos'
 import css from './Livros.module.css'
+import { useTitulo } from './useTitulo'
 
 const TOTAL = TEMPO * 1000
 const GRUPOS = 5
@@ -30,6 +32,8 @@ const LETRAS = new Map(TRADUCAO.livros.map((l) => [l.id, Math.sqrt(l.letras)]))
 const COR_DO_LIVRO = (id: string) => ['acafrao', 'pau', 'mate', 'urucum', 'anil', 'jenipapo'][LIVROS.findIndex((l) => l.id === id) % 6]
 const CLARAS = ['acafrao', 'urucum']
 const nome = (id: string) => infoLivro(id)!.nome
+/** O número não se separa do nome quando a linha quebra. */
+const nomeInteiro = (id: string) => nome(id).replace(/^(\d) /, '$1\u00a0')
 const nomeDaParte = (id: string) => TRECHOS_DE_LIVROS.find((t) => t.id === id)!.nome
 const plural = (n: number, um: string, muitos: string) => `${n} ${n === 1 ? um : muitos}`
 
@@ -64,6 +68,7 @@ export function OrdemDosLivros() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.livros', () => null, confere)
   const h1 = useTitulo(p?.fim)
   useUmToqueSo()
+  useAoDeixar(() => p?.fim && esquecer())
   const comecando = useRef(false)
 
   async function comecar(modo: Partida['modo']) {
@@ -73,7 +78,7 @@ export function OrdemDosLivros() {
     comecando.current = false
     mudar({ modo, fila, grupos: [novoGrupo(fila[0])], resta: TOTAL, em: Date.now() })
   }
-  if (p?.fim) return <Fim p={p} outra={() => mudar(null)} sair={esquecer} />
+  if (p?.fim) return <Fim p={p} outra={() => mudar(null)} />
   return p ? <Jogo p={p} mudar={mudar} h1={h1} /> : <Escolha pronta={p === null} comecar={comecar} h1={h1} />
 }
 
@@ -92,7 +97,7 @@ function Escolha({ pronta, comecar, h1 }: { pronta: boolean; comecar: (modo: Par
           <div className={css.modos}>
             <button type="button" className={`${css.modo} ${css.forte}`} onClick={() => comecar('tempo')}>
               <span>
-                Contra o relógio
+                Contra o tempo
                 <small>90 segundos. Complete quantos grupos der.</small>
               </span>
               <Icone nome="avanca" />
@@ -133,7 +138,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
     mudar((a) => a && { ...a, fim: true })
     const saldo = saldoDosLivros(grupos)
     // Quem deixou o relógio correr sem tocar em nada não jogou.
-    if (saldo.total) void guardarPartida({ jogo: 'livros', modo, ...saldo }, new Date(p.em)).then((guardou) => mudar((a) => a && { ...a, guardou }))
+    if (saldo.total) void guardarPartida({ jogo: 'livros', modo, ...saldo }, new Date(p.em)).then((ok) => ok || mudar((a) => a && { ...a, guardou: false }))
   })
   useEffect(() => {
     if (!parado) return
@@ -180,7 +185,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
     <Campo cor="algodao">
       {modo === 'tempo' ? (
         <>
-          <Barra titulo={certas ? plural(certas, 'grupo', 'grupos') : 'Contra o relógio'}>
+          <Barra titulo={certas ? plural(certas, 'grupo', 'grupos') : 'Contra o tempo'}>
             <span role="timer" aria-label={`Restam ${segundos} segundos`}>
               {emMinutos(p.resta)}
             </span>
@@ -229,7 +234,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
                 <span key={l} className={css.saiu} />
               ) : (
                 <Peca key={l} data-livro={l} tecla={i + 1} disabled={semTempo} estado={engano === l ? 'errada' : 'livre'} className={css.opcao} onClick={() => tocar(l)}>
-                  {nome(l)}
+                  {nomeInteiro(l)}
                   <small aria-hidden="true">{engano === l ? 'Ainda não' : ''}</small>
                   <kbd aria-hidden="true">{i + 1}</kbd>
                 </Peca>
@@ -242,35 +247,33 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => 
   )
 }
 
-function Fim({ p, outra, sair }: { p: Partida; outra: () => void; sair: () => void }) {
+function Fim({ p, outra }: { p: Partida; outra: () => void }) {
   const endereco = useEnderecoDoTrecho()
   const { pontos, certas } = saldoDosLivros(p.grupos)
   const resto = p.grupos.at(-1)!
   const postos = p.grupos.flatMap((g) => g.livros.slice(0, g.postos))
   return (
     <Campo cor="jenipapo">
-      <div onClickCapture={(e) => (e.target as Element).closest('a[href="/jogar"]') && sair()}>
-        <Resultado
-          titulo={certas ? `Você completou ${plural(certas, 'grupo', 'grupos')}` : 'O tempo acabou'}
-          pesos={(postos.length ? postos : LIVROS.map((l) => l.id)).map((l) => LETRAS.get(l)!)}
-          novo={{ nome: 'Jogar de novo', aoTocar: outra }}
-          guardou={p.guardou}
-        >
-          <p>{pontos ? `Você ganhou ${pontos} pontos.` : 'A ordem dos livros vem aos poucos. Você também pode jogar sem relógio.'}</p>
-          {!completo(resto) && (
-            <section className={css.resto}>
-              <h2>A ordem que faltou: {nomeDaParte(resto.parte)}</h2>
-              <ol>
-                {resto.livros.map((l) => (
-                  <li key={l}>
-                    <Link href={endereco(`${l}.1.1`)}>{nome(l)}</Link>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-        </Resultado>
-      </div>
+      <Resultado
+        titulo={certas ? `Você completou ${plural(certas, 'grupo', 'grupos')}` : 'O tempo acabou'}
+        pesos={(postos.length ? postos : LIVROS.map((l) => l.id)).map((l) => LETRAS.get(l)!)}
+        novo={{ nome: 'Jogar de novo', aoTocar: outra }}
+        guardou={p.guardou}
+      >
+        <p>{pontos ? `Você ganhou ${pontos} pontos.` : 'A ordem dos livros vem aos poucos. Você também pode jogar sem relógio.'}</p>
+        {!completo(resto) && (
+          <section className={css.resto}>
+            <h2>A ordem que faltou: {nomeDaParte(resto.parte)}</h2>
+            <ol>
+              {resto.livros.map((l) => (
+                <li key={l}>
+                  <Link href={endereco(`${l}.1.1`)}>{nome(l)}</Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </Resultado>
     </Campo>
   )
 }

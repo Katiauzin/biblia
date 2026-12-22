@@ -1,13 +1,15 @@
 'use client'
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { useBusca } from '@/dados/busca'
 import { podeBuscar, type Onde } from '@/nucleo/busca'
+import { acharPassagens } from '@/nucleo/passagens'
 import { interpretar, sugerirLivros, totalCapitulos } from '@/nucleo/referencia'
 import { Botao } from '../Botao'
 import type { Passagem } from '../EscolherPassagem'
 import { Achados } from './Achados'
 import { Atalhos, destinos } from './Atalhos'
 import { lerMarca, marcar } from './endereco'
+import { Passagens } from './Passagens'
 import css from './Resultados.module.css'
 
 const POR_VEZ = 30
@@ -16,7 +18,7 @@ export interface AcoesDaBusca {
   enviar: () => void
 }
 
-/** O que aparece embaixo do campo: atalho para a referência ou o livro e os versículos achados. */
+/** O que aparece embaixo do campo: atalho para a referência, o livro ou a passagem conhecida e os versículos achados. */
 export function Resultados({
   acoes,
   texto,
@@ -73,6 +75,7 @@ export function Resultados({
   const livros = referencia ? [] : sugerirLivros(texto).slice(0, 4)
   const abrirLivro = (l: string) => (totalCapitulos(l) === 1 ? aoLer({ l, c: 1 }) : aoAbrirLivro(l))
   const [direto] = destinos(pedido)
+  const passagens = useMemo(() => (busca ? acharPassagens(busca).slice(0, 3) : []), [busca])
 
   useImperativeHandle(acoes, () => ({
     enviar() {
@@ -87,7 +90,13 @@ export function Resultados({
   return (
     <div onClickCapture={(e) => (e.target as HTMLElement).closest('a') && aoSair()}>
       {/* Na busca por palavra não há recado: quem fala é o total. */}
-      <Atalhos pedido={pedido} recado={busca || referencia ? undefined : 'Digite pelo menos duas letras.'} aoLer={aoLer} aoAbrirLivro={abrirLivro} />
+      <Atalhos
+        pedido={pedido}
+        recado={busca || referencia ? undefined : 'Digite pelo menos duas letras.'}
+        fala={passagens.map((p) => p.nome).join(' ou ')}
+        aoLer={aoLer}
+        aoAbrirLivro={abrirLivro}
+      />
       {livros.length > 0 && (
         <div className={css.livros}>
           {livros.map((l, i) => (
@@ -97,6 +106,7 @@ export function Resultados({
           ))}
         </div>
       )}
+      <Passagens passagens={passagens} />
       {busca && (
         <Achados
           onde={onde}

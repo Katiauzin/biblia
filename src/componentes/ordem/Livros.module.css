@@ -148,13 +148,19 @@
 .saiu {
   min-height: 62px;
 }
+/* o nome mais comprido, 2 Tessalonicenses, cabe em uma linha */
+.opcoes .opcao {
+  padding-inline: 10px;
+  font-size: clamp(14px, 4.4vw, 18px);
+}
+/* o lugar do "Ainda não" fica guardado desde o começo: errar não faz o botão crescer nem a estante andar */
 .opcao small {
   display: block;
-  min-height: 0;
-  font: 600 15px/1.2 var(--ui);
+  min-height: 18px;
+  font: 600 15px/18px var(--ui);
 }
-.opcao small:empty {
-  display: none;
+.opcao > span:has(small:empty) {
+  translate: 0 9px;
 }
 .opcao kbd {
   display: none;
@@ -195,6 +201,12 @@
     align-items: center;
     column-gap: 10px;
   }
+  .opcao > span:has(small:empty) {
+    translate: none;
+  }
+  .opcao small:empty {
+    display: none;
+  }
   .opcao kbd {
     display: block;
     margin-left: auto;
@@ -203,25 +215,29 @@
   }
 }
 @media (max-width: 359px) {
-  .opcoes .opcao {
-    padding-inline: 10px;
-    font-size: 15px;
-  }
   .livro span {
     font-size: 16px;
   }
 }
 /* letra muito ampliada */
+@media (max-width: 319px) {
+  .alto p {
+    min-height: 3.9em;
+  }
+  .opcoes [role='group'] {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 259px) {
+  .alto p {
+    min-height: 5.2em;
+  }
   .modo {
     gap: 4px;
     padding-inline: 12px;
   }
   .estante > li {
     min-width: 20px;
-  }
-  .opcoes [role='group'] {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-height: 700px) {

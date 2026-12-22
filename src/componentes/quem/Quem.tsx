@@ -95,7 +95,7 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
       retorno={
         r.fim && (
           <Retorno referencia={q.dicas.at(-1)!.ref} acertou={r.achou} seguir={{ nome: ultimo ? 'Ver resultado' : 'Próximo personagem', aoTocar: seguir }}>
-            {r.achou ? `Isso! Com ${dicas(r.abertas)}, você ganhou ${pontosDe(r)} pontos.` : `Não foi esse. Era ${q.nome}.`} A dica que decide está em
+            {r.achou ? `Isso! Com ${dicas(r.abertas)}, você ganhou ${pontosDe(r)} pontos.` : `Você escolheu ${r.fora.at(-1)}. Era ${q.nome}.`} A dica que decide está em
           </Retorno>
         )
       }

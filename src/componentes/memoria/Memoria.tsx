@@ -9,7 +9,9 @@ import PARES from '../../../conteudo/jogos/pares.json'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
-import { useTitulo, useUmToqueSo } from '../ordem/gestos'
+import { useUmToqueSo } from '../ordem/gestos'
+import { useTitulo } from '../ordem/useTitulo'
+import { useAoDeixar } from '../quem/toques'
 import { ListaDeTrechos } from './ListaDeTrechos'
 import css from './Memoria.module.css'
 import { Mesa } from './Mesa'
@@ -33,6 +35,8 @@ export function Memoria() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.memoria', () => null, confere)
   const h1 = useTitulo(p?.fim)
   useUmToqueSo()
+  // Quem termina e sai para outra tela do app começa outra partida quando volta. Quem vai ler encontra o resultado aqui.
+  useAoDeixar(() => p?.achados.length === QUANTOS && esquecer())
 
   useEffect(() => {
     if (p !== null) return
@@ -44,25 +48,22 @@ export function Memoria() {
   const jogar = (novo: Partida) => {
     mudar(novo)
     if (novo.achados.length < QUANTOS || p?.achados.length === QUANTOS) return
-    void guardarPartida({ jogo: 'memoria', pontos: pontosDaMemoria(novo.jogadas), certas: QUANTOS, total: QUANTOS }, new Date(novo.inicio)).then((guardou) => mudar((x) => x && { ...x, guardou }))
+    void guardarPartida({ jogo: 'memoria', pontos: pontosDaMemoria(novo.jogadas), certas: QUANTOS, total: QUANTOS }, new Date(novo.inicio)).then((ok) => ok || mudar((x) => x && { ...x, guardou: false }))
   }
 
   if (p?.fim)
     return (
-      // Quem termina e sai para outra tela do app começa outra partida quando volta. Quem vai ler encontra o resultado aqui.
-      <div className={css.fim} onClickCapture={(e) => (e.target as Element).closest('a:not([href^="/ler"])') && esquecer()}>
-        <Campo cor="jenipapo">
-          <Resultado titulo={`Você achou os ${QUANTOS} pares`} pesos={p.cartas.flatMap((c) => c.texto.split(' ').map((w) => w.length))} novo={{ nome: 'Jogar de novo', aoTocar: () => mudar(null) }} guardou={p.guardou}>
-            <p>
-              Foram {p.jogadas} jogadas. Você ganhou {pontosDaMemoria(p.jogadas)} pontos.
-            </p>
-            <ListaDeTrechos titulo="Os pares desta partida" itens={p.achados.map(parDe).map((x) => ({ texto: x.personagem, apoio: x.acontecimento, ref: x.ref }))} />
-          </Resultado>
-        </Campo>
-      </div>
+      <Campo cor="jenipapo">
+        <Resultado titulo={`Você achou os ${QUANTOS} pares`} pesos={p.cartas.flatMap((c) => c.texto.split(' ').map((w) => w.length))} novo={{ nome: 'Jogar de novo', aoTocar: () => mudar(null) }} guardou={p.guardou}>
+          <p>
+            Foram {p.jogadas} jogadas. Você ganhou {pontosDaMemoria(p.jogadas)} pontos.
+          </p>
+          <ListaDeTrechos titulo="Os pares desta partida" itens={p.achados.map(parDe).map((x) => ({ texto: x.personagem, apoio: x.acontecimento, ref: x.ref }))} />
+        </Resultado>
+      </Campo>
     )
   return p ? (
-    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={() => mudar({ ...p, fim: true })} sair={esquecer} h1={h1} />
+    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={() => mudar({ ...p, fim: true })} h1={h1} />
   ) : (
     <Campo cor="jenipapo">
       <Barra titulo="Memória" />

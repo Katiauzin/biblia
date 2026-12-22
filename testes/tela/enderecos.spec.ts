@@ -48,7 +48,8 @@ const TELAS = [
   '/voce',
   '/sobre',
   '/ler?l=JHN&c=15&v=5',
-  '/ler?l=JHN&c=15&v=5&de=planos',
+  '/ler?l=JHN&c=15&v=5-7',
+  '/ler?l=JHN&c=15&v=5-7,9&de=planos',
   '/ler',
   '/compartilhar',
 ]
@@ -96,7 +97,8 @@ async function conferirTela(page: Page, endereco: string, voltando = false) {
   await expect(page.getByRole('heading', { level: 1 }).first(), endereco).toBeVisible()
   if (u.pathname === '/ler' && q.get('l')) {
     await expect(page.getByRole('heading', { level: 1 }), endereco).toContainText(formatar({ l: q.get('l')!, c: Number(q.get('c')) }))
-    const verso = page.locator(`main [data-v="${q.get('v') ?? 1}"]`)
+    // De um trecho, como v=5-7, vale o primeiro.
+    const verso = page.locator(`main [data-v="${parseInt(q.get('v') ?? '1')}"]`)
     await (voltando ? expect(verso, endereco).toBeAttached() : expect(verso, endereco).toBeInViewport())
   }
   if (u.pathname === '/guardados') await expect(page.getByRole('navigation', { name: 'Listas' }).locator('[aria-current]'), endereco).toHaveAttribute('href', new RegExp(`ver=${q.get('ver') ?? 'marcacoes'}`))
@@ -153,8 +155,11 @@ for (const { quando, outra, semInternet, porta } of [
         if (seguidos > 40 && ['/', '/biblia', '/jogar', '/planos', '/voce'].includes(href) && tela !== '/jogar') continue
         const antes = page.url()
         cargas = 0
-        await page.locator(`a[href="${href}"]:visible`).first().click()
-        await expect(page, `${tela} para ${href}`).toHaveURL(href === '/quiz?modo=dia' ? /\/quiz(\?modo=dia)?$/ : site + href)
+        const link = page.locator(`a[href="${href}"]:visible`).first()
+        // Da lista de anotações para o texto do mesmo capítulo, a página só rola: o endereço fica o de antes.
+        const daqui = await link.evaluate((a: HTMLAnchorElement) => a.closest('[data-anotacoes]') !== null && a.pathname === location.pathname)
+        await link.click()
+        await expect(page, `${tela} para ${href}`).toHaveURL(daqui ? antes : href === '/quiz?modo=dia' ? /\/quiz(\?modo=dia)?$/ : site + href)
         await conferirTela(page, href)
         // Na mesma publicação, trocar de tela não recarrega o app.
         if (!outra) expect(cargas, `${tela} para ${href}`).toBe(0)

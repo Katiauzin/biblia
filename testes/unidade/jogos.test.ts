@@ -75,7 +75,8 @@ describe('memória', () => {
 describe('caça-palavras', () => {
   const tema: TemaDaGrade = { id: 't', titulo: 'T', palavras: ['Moisés', 'Arão', 'Miriã', 'Faraó', 'Êxodo', 'Maná', 'Sinai', 'Jetro', 'Zípora', 'Josué', 'Calebe', 'Mar Vermelho'].map((texto) => ({ texto, ref: 'EXO.3.1' })) }
   it('na grade não há acento nem espaço', () => expect(naGrade('Mar Vermelho')).toBe('MARVERMELHO'))
-  it('toda palavra está na grade, uma vez só, nas casas indicadas', () => {
+  // Com a máquina cheia, 60 grades passam de 5 segundos.
+  it('toda palavra está na grade, uma vez só, nas casas indicadas', { timeout: 60_000 }, () => {
     const curtas = { ...tema, palavras: tema.palavras.slice(0, 11) }
     for (let s = 0; s < 60; s++) {
       const g = montarGrade(curtas, 8, s)

@@ -2,13 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { lerAjustes, mudarAjustes, PADRAO } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, lerGuardado } from '@/dados/backup'
 import { banco, NOTA_MAX } from '@/dados/banco'
-import { BackupInvalido, diferencas, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TAMANHO_MAX, type Backup } from '@/nucleo/backup'
+import { soNaMemoria } from '@/dados/naAba'
+import { BackupInvalido, COMECO, diferencas, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TAMANHO_MAX, type Backup } from '@/nucleo/backup'
+import { diaCorrido } from '@/nucleo/calendario'
 import type { Guardado } from '@/nucleo/guardados'
 
 const AGORA = Date.parse('2026-12-22T15:00:00Z')
 const DIA = 86_400_000
 const ontem = AGORA - DIA
-const HOJE = Math.floor(AGORA / DIA)
+const HOJE = diaCorrido(new Date(AGORA))
 
 const cheio: Guardado = {
   marcacoes: [
@@ -165,16 +167,37 @@ describe('jogos e planos', () => {
   it('um backup de antes dos jogos continua entrando', () => {
     const r = ler(arquivo((b) => ['respostas', 'partidas', 'vistos', 'dias', 'planos', 'lidosNoPlano'].forEach((t) => Reflect.deleteProperty(b.dados, t))))
     expect(r.ignorados).toBe(0)
-    expect(r.guardado).toEqual({ ...cheio, respostas: [], partidas: [], vistos: [], dias: [], planos: [], lidosNoPlano: [] })
+    // Os dias saem das leituras, como na atualização do banco do aparelho.
+    expect(r.guardado).toEqual({ ...cheio, respostas: [], partidas: [], vistos: [], planos: [], lidosNoPlano: [] })
+  })
+  it('no backup sem dias, cada dia de leitura entra uma vez, com a primeira hora; se a lista veio, vale ela', () => {
+    const leituras = [2, 0, 1].flatMap((n) => [0, 1].map((h) => ({ cap: `JHN.${n * 2 + h + 1}`, em: ontem - n * DIA + h * 60_000 })))
+    const velho = (dias?: unknown[]) =>
+      ler(
+        arquivo((b) => {
+          b.dados.leituras = leituras
+          Object.assign(b.dados, { dias })
+        }),
+      ).guardado.dias
+    expect(velho()).toEqual([2, 1, 0].map((n) => ({ dia: HOJE - 1 - n, em: ontem - n * DIA })))
+    expect(velho([])).toEqual([])
+  })
+  it('um arquivo feito pela versão publicada em dezembro de 2026 entra inteiro', () => {
+    const texto = '{"formato":1,"app":"grao-a-grao","criadoEm":"2026-12-22T15:00:00.000Z","dados":{"marcacoes":[{"ref":"JHN.3.16","cor":"verde","em":1797865200000}],"favoritos":[{"ref":"JHN.3.16","em":1797865200000}],"notas":[{"ref":"ROM.8.28-30","texto":"uma \\"ideia\\"\\n\\ne outra","em":1797865200000}],"posicoes":[{"livro":"JHN","c":15,"v":9,"em":1797865200000}],"leituras":[{"cap":"JHN.3","em":1797865200000}],"respostas":[{"id":"reis-001","em":1797865200000,"tema":"reis","nivel":"facil","certa":true}],"partidas":[{"jogo":"quiz","em":1797865200000,"dia":20808,"modo":"dia","pontos":60,"certas":4,"total":5},{"jogo":"quem","em":1797865200000,"dia":20808,"pontos":18,"certas":2,"total":3,"poucasDicas":1}],"vistos":[{"item":"quem/davi","em":1797865200000}],"dias":[{"dia":20808,"em":1797865200000}],"planos":[{"id":"salmos30","inicio":20805,"fim":20834,"depois":["PSA.3"],"em":1797865200000}],"lidosNoPlano":[{"plano":"salmos30","t":"PSA.1","em":1767225600000},{"plano":"salmos30","t":"PSA.2","em":1797865200000}],"ajustes":{"tema":"escuro","letra":20,"corrido":false,"notas":true,"animacoes":"auto","voz":1},"medalhas":["primeiro-fio"]}}'
+    const r = ler(texto)
+    expect(r).toMatchObject({ criadoEm: AGORA, medalhas: ['primeiro-fio'], ignorados: 0, datasAcertadas: 0 })
+    const { ajustes, medalhas, ...dados } = JSON.parse(texto).dados
+    expect(r.guardado).toEqual(dados)
+    expect([r.ajustes, r.medalhas]).toEqual([ajustes, medalhas])
   })
   it('lista dos jogos estragada recusa o arquivo', () => {
     expect(motivo(arquivo((b) => Object.assign(b.dados, { partidas: {} })))).toContain('incompleto')
   })
   it.each<[string, unknown[]]>([
     ['respostas', [{ id: 'reis-1', em: ontem, tema: 'reis', nivel: 'facil', certa: true }, { id: 'reis-001', em: ontem, tema: 'x', nivel: 'facil', certa: true }, { id: 'reis-001', em: ontem, tema: 'reis', nivel: 'facil', certa: 'sim' }]],
-    ['partidas', [{ jogo: 'x', em: ontem, dia: HOJE, pontos: 1, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: -5, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: 5, certas: 2, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE + 900, pontos: 5, certas: 1, total: 1 }]],
+    ['partidas', [{ jogo: 'x', em: ontem, dia: HOJE, pontos: 1, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: -5, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: 5, certas: 2, total: 1 }, { jogo: 'quiz', em: ontem, dia: 'ontem', pontos: 5, certas: 1, total: 1 }]],
     ['vistos', [{ item: 'davi', em: ontem }, { item: 'quem/<b>', em: ontem }]],
-    ['dias', [{ dia: 1, em: ontem }, { dia: HOJE + 0.5, em: ontem }, { dia: HOJE + 30, em: ontem }]],
+    ['dias', [{ dia: '1', em: ontem }, { dia: HOJE + 0.5, em: ontem }, { em: ontem }]],
     ['planos', [{ id: 'x', inicio: HOJE, depois: [], em: ontem }, { id: 'ano', inicio: '1', depois: [], em: ontem }, { id: 'ano', inicio: HOJE, em: ontem }]],
     ['lidosNoPlano', [{ plano: 'ano', t: 'GEN.99', em: ontem }, { plano: 'x', t: 'GEN.1', em: ontem }]],
   ])('defeito em %s fica de fora e é contado', (t, itens) => {
@@ -227,6 +250,86 @@ describe('datas impossíveis', () => {
   it('o mesmo arquivo, lido meses depois, dá o mesmo resultado', () => {
     const t = arquivo((b) => (b.dados.favoritos[0].em = AGORA + 40 * DIA))
     expect(lerBackup(t, AGORA + 90 * DIA).guardado).toEqual(ler(t).guardado)
+  })
+})
+
+describe('relógio errado', () => {
+  const partida = { jogo: 'quiz', em: ontem, dia: HOJE - 1, modo: 'treino', pontos: 50, certas: 4, total: 10 } as const
+  it('no aparelho que recebe, atrasado: o backup bom entra inteiro', () => {
+    const g = so({ partidas: [partida, { ...partida, em: AGORA - 5000, dia: HOJE }], dias: [{ dia: HOJE - 1, em: ontem }, { dia: HOJE, em: AGORA - 5000 }], favoritos: [{ ref: 'JHN.3.16', em: AGORA - 5000 }] })
+    for (const atraso of [6, 60, 3000]) {
+      const r = lerBackup(JSON.stringify(backup(g)), AGORA - atraso * DIA)
+      expect(r.guardado).toEqual(g)
+      expect(r).toMatchObject({ criadoEm: null, ignorados: 0, datasAcertadas: 0 })
+    }
+  })
+  it('no aparelho que fez o backup, adiantado enquanto a pessoa jogava: nada se perde, e as datas são acertadas', () => {
+    const [longe, dia] = [AGORA + 400 * DIA, HOJE + 400]
+    const r = ler(
+      JSON.stringify(
+        backup(
+          so({
+            partidas: [{ ...partida, em: longe, dia }, { ...partida, em: longe + 1, dia, pontos: 60 }, { ...partida, dia }, { ...partida, jogo: 'quem', em: longe, dia }],
+            respostas: [1, 2].map((n) => ({ id: 'reis-001', em: longe + n, tema: 'reis', nivel: 'facil', certa: true })),
+            dias: [{ dia, em: longe }],
+            planos: [{ id: 'nt90', inicio: dia + 900, depois: ['MAT.2'], em: longe }],
+          }),
+        ),
+      ),
+    )
+    expect(r).toMatchObject({ ignorados: 0, datasAcertadas: 8 })
+    expect(r.guardado.partidas.map((p) => p.pontos).sort()).toEqual([50, 50, 50, 60])
+    expect(r.guardado.partidas.map((p) => p.dia).sort()).toEqual([HOJE - 1, HOJE, HOJE, HOJE])
+    expect(r.guardado.respostas).toHaveLength(2)
+    expect(r.guardado.dias).toEqual([{ dia: HOJE, em: AGORA }])
+    expect(r.guardado.planos).toEqual([{ id: 'nt90', inicio: HOJE, depois: ['MAT.2'], em: AGORA }])
+    // Trazer o mesmo arquivo outra vez não conta de novo.
+    expect(diferencas(r.guardado, juntar(r.guardado, r.guardado).guardado)).toEqual([])
+  })
+  it('o desafio de um dia que não existiu guarda os pontos e não toma o lugar do desafio de hoje', () => {
+    const r = ler(arquivo((b) => (b.dados.partidas = [{ ...partida, modo: 'dia', dia: HOJE + 400, em: AGORA + 400 * DIA }])))
+    expect(r.guardado.partidas).toMatchObject([{ jogo: 'quiz', pontos: 50, dia: HOJE }])
+    expect(r.guardado.partidas[0]).not.toHaveProperty('modo')
+  })
+  it('o lugar onde parou em um livro, com a hora adiantada, não passa na frente dos outros', () => {
+    const { posicoes } = ler(arquivo((b) => b.dados.posicoes.push({ livro: 'GEN', c: 5, v: 3, em: AGORA + 400 * DIA }))).guardado
+    expect(posicoes).toHaveLength(2)
+    expect(posicoes.sort((a, b) => b.em - a.em).map((p) => p.livro)).toEqual(['JHN', 'GEN'])
+  })
+  it('hora sem data possível nem no backup nem no item não vira a marca da volta anterior de um plano', () => {
+    const r = ler(
+      arquivo((b) => {
+        b.criadoEm = '2031-01-01T00:00:00Z'
+        b.dados.lidosNoPlano = [{ plano: 'nt90', t: 'MAT.1', em: 5 }]
+      }),
+    )
+    expect(r.guardado.lidosNoPlano[0].em).toBeGreaterThan(COMECO)
+  })
+})
+
+describe('juntar um plano começado de novo', () => {
+  const [d1, d5, d9] = [9, 5, 1].map((n) => AGORA - n * DIA)
+  const t = ['MAT.1', 'MAT.2', 'MAT.3']
+  const g = (em: number, ...horas: (number | null)[]) =>
+    so({ planos: [{ id: 'nt90', inicio: Math.floor(em / DIA), depois: [], em }], lidosNoPlano: horas.flatMap((h, i) => (h === null ? [] : [{ plano: 'nt90' as const, t: t[i], em: h }])) })
+  const horas = (a: Guardado, b: Guardado) => {
+    const r = juntar(a, b).guardado
+    expect(diferencas(r, juntar(r, b).guardado), 'repetir não muda nada').toEqual([])
+    expect(diferencas(r, juntar(r, a).guardado), 'repetir não muda nada').toEqual([])
+    return t.map((x) => r.lidosNoPlano.find((l) => l.t === x)?.em)
+  }
+  it('o backup do dia em que recomeçou não apaga o que foi lido depois, nem no sentido contrário', () => {
+    const [recomecou, depois] = [g(d5, COMECO, COMECO, COMECO), g(d5, d5 + 1000, d9, COMECO)]
+    expect(horas(depois, recomecou)).toEqual([d5 + 1000, d9, COMECO])
+    expect(horas(recomecou, depois)).toEqual([d5 + 1000, d9, COMECO])
+  })
+  it('o backup da primeira volta não dá como lido o que a segunda ainda não leu', () => {
+    const [primeira, segunda] = [g(d1, d1 + 1, d1 + 2, d1 + 3), g(d5, d9, COMECO, COMECO)]
+    expect(horas(segunda, primeira)).toEqual([d9, COMECO, COMECO])
+    expect(horas(primeira, segunda)).toEqual([d9, COMECO, COMECO])
+  })
+  it('sem recomeço, vale a primeira hora em que leu cada trecho', () => {
+    expect(horas(g(d1, d5, null, d5), g(d1, d9, d9, null))).toEqual([d5, d9, d5])
   })
 })
 
@@ -315,14 +418,14 @@ describe('no aparelho', () => {
     const desfazer = await importar(lido(), 'juntar')
     expect((await lerGuardado()).marcacoes).toHaveLength(3)
     expect((await lerGuardado()).notas).toEqual(cheio.notas)
-    await desfazer()
+    await desfazer!()
     expect(await lerGuardado()).toEqual(so({ marcacoes: [{ ...temAqui }] }))
   })
   it('desfazer não leva o que a pessoa fez depois', async () => {
     const desfazer = await importar(lido(), 'juntar')
     await banco.marcacoes.put({ ref: 'JHN.3.16', cor: 'rosa', em: AGORA })
     await banco.favoritos.add({ ref: 'GEN.1.1', em: AGORA })
-    await desfazer()
+    await desfazer!()
     expect(await lerGuardado()).toEqual(so({ marcacoes: [{ ref: 'JHN.3.16', cor: 'rosa', em: AGORA }], favoritos: [{ ref: 'GEN.1.1', em: AGORA }] }))
   })
   it('substitui tudo, e desfaz', async () => {
@@ -330,7 +433,7 @@ describe('no aparelho', () => {
     const desfazer = await importar(lido(), 'substituir')
     expect(diferencas(await lerGuardado(), cheio)).toEqual([])
     expect(lerAjustes().tema).toBe('escuro')
-    await desfazer()
+    await desfazer!()
     expect(await lerGuardado()).toEqual(so({ marcacoes: [{ ...temAqui }] }))
     expect(lerAjustes()).toEqual(PADRAO)
   })
@@ -362,10 +465,36 @@ describe('no aparelho', () => {
     expect(await lerGuardado()).toEqual(NADA)
     expect(lerAjustes()).toEqual(PADRAO)
     expect(localStorage.getItem(rascunho)).toBeNull()
-    await desfazer()
+    await desfazer!()
     expect(localStorage.getItem(rascunho)).toBe('x')
     expect(diferencas(await lerGuardado(), cheio)).toEqual([])
     expect(lerAjustes().tema).toBe('escuro')
+  })
+
+  it('apagar ou trazer de novo o que já foi não tem Desfazer: ele tomaria o lugar do primeiro', async () => {
+    await importar(lido(), 'substituir')
+    expect(await importar(lido(), 'juntar')).toBeNull()
+    expect(await importar(lido(), 'substituir')).toBeNull()
+    expect(await apagarTudo()).not.toBeNull()
+    expect(await apagarTudo()).toBeNull()
+  })
+  it('apagar tudo leva os nomes do grupo e os jogos pela metade, e desfazer traz de volta o que a pessoa não refez', async () => {
+    vi.stubGlobal('sessionStorage', memoria())
+    const da = { pronto: '1', convite: '5' }
+    for (const [k, v] of Object.entries(da)) localStorage.setItem(`graoagrao.${k}`, v)
+    localStorage.setItem('de-outro-app', 'x')
+    localStorage.setItem('graoagrao.grupo', '{"nomes":["Joana"]}')
+    sessionStorage.setItem('graoagrao.quiz', '1')
+    sessionStorage.setItem('graoagrao.plano', '2')
+    soNaMemoria.set('graoagrao.grupo', 'sem espaço')
+    const desfazer = await apagarTudo()
+    expect(['grupo', 'pronto', 'convite'].map((k) => localStorage.getItem(`graoagrao.${k}`))).toEqual([null, '1', '5'])
+    expect(localStorage.getItem('de-outro-app')).toBe('x')
+    expect([sessionStorage.length, soNaMemoria.size]).toEqual([0, 0])
+    sessionStorage.setItem('graoagrao.quiz', 'nova')
+    await desfazer!()
+    expect([localStorage.getItem('graoagrao.grupo'), sessionStorage.getItem('graoagrao.quiz'), sessionStorage.getItem('graoagrao.plano'), soNaMemoria.get('graoagrao.grupo')]).toEqual(['{"nomes":["Joana"]}', 'nova', '2', 'sem espaço'])
+    soNaMemoria.clear()
   })
 
   describe('entrega o arquivo', () => {

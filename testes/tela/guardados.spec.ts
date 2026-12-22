@@ -104,6 +104,29 @@ test('uma cor sem marcações mostra como ver todas', async ({ page }) => {
   await expect(referencias(page)).toHaveCount(4)
 })
 
+test('dois toques em Apagar apagam um item só, e Desfazer traz ele de volta', async ({ page }) => {
+  const refs = ['JHN.3.16', 'JHN.3.17', 'JHN.3.18', 'JHN.3.19', 'JHN.3.20']
+  const quatro = (mais: object) => refs.map((ref, i) => ({ ref, em: 90 - i, ...mais }))
+  await abrir(page, '', { marcacoes: quatro({ cor: 'verde' }), favoritos: quatro({}), notas: quatro({ texto: 'minha' }) })
+  for (const lista of ['Marcações', 'Favoritos', 'Anotações']) {
+    await aba(page, lista).click()
+    const apagar = page.getByRole('button', { name: /^(Apagar .* de|Tirar) João 3:16( dos favoritos)?$/ })
+    for (const vao of [120, 220, 320]) {
+      await expect(apagar).toBeVisible()
+      // Com o item no meio da tela, o seguinte sobe para o lugar dele.
+      await apagar.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const { x, y, width, height } = (await apagar.boundingBox())!
+      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      await page.waitForTimeout(vao)
+      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      await page.waitForTimeout(400)
+      await expect(referencias(page), `${lista}, ${vao} ms`).toHaveText(['João 3:17', 'João 3:18', 'João 3:19', 'João 3:20'])
+      await page.getByRole('button', { name: 'Desfazer' }).click()
+      await expect(referencias(page)).toHaveText(['João 3:16', 'João 3:17', 'João 3:18', 'João 3:19', 'João 3:20'])
+    }
+  }
+})
+
 test('apagar e desfazer, nas três listas', async ({ page }) => {
   await abrir(page)
   await page.getByRole('button', { name: 'Apagar marcação de Salmo 23:2' }).click()
@@ -229,7 +252,7 @@ test('no caderno, o texto da pessoa vem primeiro, com a data, e o trecho da Bíb
   await expect(page.getByRole('link', { name: 'Salmo 23' })).toHaveAttribute('href', '/ler?l=PSA&c=23')
 
   await page.getByRole('link', { name: 'João 15:5-7' }).click()
-  await expect(page).toHaveURL('/ler?l=JHN&c=15&v=5', { timeout: 25_000 })
+  await expect(page).toHaveURL('/ler?l=JHN&c=15&v=5-7', { timeout: 25_000 })
 })
 
 test('a busca acha no texto e no nome do trecho, sem ligar para acento, e destaca', async ({ page }) => {
@@ -275,7 +298,7 @@ test('a busca e a ordem ficam no endereço, e a volta da leitura cai no mesmo lu
   const y = await page.evaluate(() => scrollY)
   expect(y).toBeGreaterThan(5000)
   await link.click()
-  await expect(page).toHaveURL('/ler?l=PSA&c=41&v=1', { timeout: 25_000 })
+  await expect(page).toHaveURL('/ler?l=PSA&c=41&v=1-2', { timeout: 25_000 })
   await expect(page.locator('[data-v="1"]').first()).toBeVisible({ timeout: 25_000 })
   await page.goBack()
   await expect(page).toHaveURL('/guardados?ver=anotacoes&ordem=biblia&q=oracao')

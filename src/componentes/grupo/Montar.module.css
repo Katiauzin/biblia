@@ -124,6 +124,11 @@
   .panos {
     height: 40px;
   }
+  /* faixa baixa: a franja comeria metade do desenho */
+  .panos.panos > * {
+    --por-cima: var(--trama) 0 0 / 40px;
+    mask: none;
+  }
   .campos {
     padding-top: 16px;
   }

@@ -11,10 +11,10 @@
   font-size: 19px;
   line-height: 1.35;
 }
+/* a linha e os pedaços dividem a tela com o tear, que fica com a sobra */
 .mesa {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  --folga: 16px;
+  display: contents;
 }
 
 /* a linha do versículo: papel pautado, com um pedaço por casa */
@@ -26,13 +26,18 @@
   gap: 8px 6px;
   padding-inline: var(--margem);
 }
+/* o versículo ocupa aqui o que os pedaços ocupam embaixo: a linha para uma pauta depois disso */
 .linha {
-  flex: 1;
-  min-height: 156px;
+  flex: 1000 1 auto;
+  min-height: fit-content;
+  max-height: calc(var(--banco) + var(--folga));
   background: repeating-linear-gradient(transparent 0 49px, color-mix(in srgb, var(--c) 38%, transparent) 0 51px, transparent 0 52px) content-box;
 }
 .banco {
   padding-block: 24px 20px;
+}
+.linha:empty {
+  min-height: 52px;
 }
 .linha li {
   max-width: 100%;
@@ -77,6 +82,10 @@
 .tecido > * {
   margin-bottom: 0;
 }
+/* enquanto a pessoa monta, o tear só fica com a sobra */
+.mesa + .tecido > * {
+  min-height: 0;
+}
 @media (max-width: 359px) {
   .linha,
   .banco {
@@ -93,8 +102,8 @@
     padding: 0 var(--margem) 10px;
     font-size: 24px;
   }
-  .linha {
-    min-height: 52px;
+  .mesa {
+    --folga: 30px;
   }
   .banco {
     padding-block: 16px 14px;
@@ -115,13 +124,15 @@
 /* deitado: a linha de um lado, os pedaços do outro */
 @media (max-height: 480px) and (min-width: 600px) {
   .mesa {
-    flex-direction: row;
+    display: flex;
+    flex: 1;
   }
   .linha,
   .banco {
     flex: 1;
   }
   .linha {
+    max-height: none;
     padding-right: 0;
     padding-bottom: 14px;
   }

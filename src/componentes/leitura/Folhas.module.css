@@ -159,10 +159,54 @@
   font: 400 17px/1.45 var(--ler);
 }
 
-@media (max-width: 340px) {
+/* celular pequeno ou letra do navegador maior: os nomes continuam com folga dentro dos botões */
+@media (max-width: 359px) {
+  .cores {
+    gap: 4px;
+    margin-inline: -8px;
+  }
+  .cores button {
+    font-size: 12px;
+  }
   .botoes button {
     gap: 6px;
     padding: 0 8px;
+    font-size: 15px;
+  }
+}
+/* letra a 150% ou mais: cores em duas linhas, ações em uma coluna e o rótulo em cima dos botões */
+@media (max-width: 299px) {
+  .cores {
+    flex-wrap: wrap;
+    margin-inline: 0;
+  }
+  .cores button {
+    flex: 1 0 30%;
+    min-height: 48px;
+  }
+  .botoes {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .botoes button {
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .tamanho {
+    flex-wrap: wrap;
+  }
+  .tamanho > span {
+    flex-basis: 100%;
+  }
+  .tamanho output {
+    flex: 1;
+  }
+}
+@media (max-width: 219px) {
+  .cores {
+    gap: 2px;
   }
 }
 /* tela deitada e baixa: tudo em uma linha, para sobrar texto */

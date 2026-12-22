@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import type { Lacuna } from '../../src/nucleo/jogos'
 import { infoLivro } from '../../src/nucleo/livros'
-import { palavrasInteiras, teclaNaChegada } from './palavras'
+import { palavrasInteiras, respostaAVista, semSobraDeLado, teclaNaChegada } from './palavras'
 import { versiculo } from './texto'
 
 const TODAS = JSON.parse(readFileSync('conteudo/jogos/lacunas.json', 'utf8')) as Lacuna[]
@@ -232,6 +232,26 @@ test('o versículo mais comprido cabe em 320 px, e a palavra que entrou fica à 
   }
 })
 
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [375, 553],
+  [390, 664],
+])
+  test(`${width}x${height}: a palavra escolhida e a certa ficam à vista depois da resposta`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await partidaCom(page, SEIS.map((l) => l.id), 3)
+    await abrir(page)
+    for (const [i, l] of SEIS.entries()) {
+      await responder(page, l, false)
+      await respostaAVista(page, l.id)
+      const p = (await page.locator('[data-certo]').boundingBox())!
+      expect(p.y, l.id).toBeGreaterThanOrEqual(0)
+      expect(p.y + p.height, l.id).toBeLessThanOrEqual((await resposta(page).boundingBox())!.y)
+      await seguir(page, i < 5 ? 'Próximo' : 'Ver resultado')
+    }
+  })
+
 test('o vão tem a largura da palavra, e nenhuma linha muda quando ela entra', async ({ page }) => {
   await abrir(page)
   const [l] = await daPartida(page)
@@ -295,8 +315,8 @@ for (const tema of ['claro', 'escuro'])
         [390, 844],
       ]) {
         await page.setViewportSize({ width, height })
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-        const fora = await page.locator('main :is(a, button, [data-cheio])').evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().right > innerWidth || (e.matches('a, button') && e.getBoundingClientRect().height < 44)).map((e) => e.textContent))
+        await semSobraDeLado(page)
+        const fora = await page.locator('main :is(a, button, [data-cheio])').evaluateAll((l, largura) => l.filter((e) => e.getBoundingClientRect().right > largura || (e.matches('a, button') && e.getBoundingClientRect().height < 44)).map((e) => e.textContent), width)
         expect(fora).toEqual([])
       }
     }

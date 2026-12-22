@@ -1,0 +1,20 @@
+.passagens {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+  padding: 4px 0 24px;
+}
+.passagens h2 {
+  font: 700 22px/1.2 var(--ui);
+}
+.lugares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lugares > * {
+  min-height: 48px;
+  padding: 8px 16px;
+  font-size: 17px;
+}

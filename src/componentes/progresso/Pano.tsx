@@ -248,7 +248,15 @@ export function Pano({ id, parte = 1, className = '' }: { id: string; parte?: nu
       {!pronto && <g className={css.convite}>{pedaco(70)}</g>}
       {alto > 0 && pedaco(alto)}
       {pronto ? (
-        vezes(14, (i) => <rect key={i} x={i * 5 + 1} y={70} width={3} height={i % 2 ? 8 : 10} fill={franja[i % franja.length]} />)
+        <>
+          <rect x={0} y={67} width={70} height={3} opacity={0.3} fill="#0a101e" />
+          {/* A beirada bordada, ponto por ponto, e os fios que sobram embaixo. */}
+          <rect x={2.5} y={2.5} width={65} height={65} fill="none" stroke={franja[0]} strokeWidth={5} />
+          <rect x={2.5} y={2.5} width={65} height={65} className={css.pontos} />
+          {vezes(23, (i) => (
+            <path key={i} d={`M${i * 3 + 2} 69.5q${i % 3 ? 0.6 : -0.6} 4 0 ${[9, 7.5, 10, 8][i % 4]}`} stroke={franja[Math.floor(i / 2) % franja.length]} className={css.franja} />
+          ))}
+        </>
       ) : (
         <rect x={1.25} y={1.25} width={67.5} height={67.5} fill="none" className={css.contorno} />
       )}

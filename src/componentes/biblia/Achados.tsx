@@ -4,7 +4,7 @@ import { Fragment, memo, useEffect, useMemo, useRef } from 'react'
 import { TOTAL_LIVROS, TRADUCAO } from '@/dados/biblia'
 import { devePerguntar, guardarEPreparar, prepararBusca, usePreparo, type Resposta } from '@/dados/busca'
 import { useSemInternet } from '@/dados/semInternet'
-import { cabeEm, destacar, termosDe, type Achado, type Onde } from '@/nucleo/busca'
+import { cabeEm, destacar, semAspas, termosDe, type Achado, type Onde } from '@/nucleo/busca'
 import { infoLivro, LIVROS, NOME_TESTAMENTO, type Testamento } from '@/nucleo/livros'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
 import { Botao } from '../Botao'
@@ -15,7 +15,6 @@ import css from './Achados.module.css'
 
 const numero = (x: number) => x.toLocaleString('pt-BR')
 const versiculos = (x: number) => `${numero(x)} ${x === 1 ? 'versículo' : 'versículos'}`
-const semAspas = (s: string) => s.replace(/["“”„«»]/g, '').trim()
 const MEGAS = Math.ceil(TRADUCAO.livros.reduce((s, l) => s + l.bytes, 0) / 1e6)
 const nomeDe = (onde: Onde) => NOME_TESTAMENTO[onde as Testamento] ?? infoLivro(onde)?.nome ?? 'Toda a Bíblia'
 
@@ -92,7 +91,7 @@ export function Achados({
       {r?.total ? (
         <Lista resposta={r} aoMostrarMais={aoMostrarMais} />
       ) : r ? (
-        <Vazio busca={r.texto} emTudo={emTudo} aoMudarOnde={aoMudarOnde} aoMudarTexto={aoMudarTexto} />
+        <Vazio resposta={r} emTudo={emTudo} aoMudarOnde={aoMudarOnde} aoMudarTexto={aoMudarTexto} />
       ) : preparo.falhou ? (
         <Falha titulo="A busca não abriu" texto="Tente de novo. Se continuar assim, feche o app e abra outra vez." />
       ) : resposta && guardando ? (
@@ -228,7 +227,7 @@ function Falha({ titulo, texto, botao = 'Tentar de novo', aoTocar = prepararBusc
   )
 }
 
-function Vazio({ busca, emTudo, aoMudarOnde, aoMudarTexto }: { busca: string; emTudo: number; aoMudarOnde: (o: Onde) => void; aoMudarTexto: (t: string) => void }) {
+function Vazio({ resposta: { texto, saidas = [] }, emTudo, aoMudarOnde, aoMudarTexto }: { resposta: Resposta; emTudo: number; aoMudarOnde: (o: Onde) => void; aoMudarTexto: (t: string) => void }) {
   if (emTudo)
     return (
       <div className={css.recado}>
@@ -236,23 +235,14 @@ function Vazio({ busca, emTudo, aoMudarOnde, aoMudarTexto }: { busca: string; em
         <Botao onClick={() => aoMudarOnde('')}>Buscar em toda a Bíblia</Botao>
       </div>
     )
-  const palavras = [...new Set(busca.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2))]
-  const separar = palavras.length > 1 && busca !== semAspas(busca)
   return (
     <div className={css.recado}>
-      <p>Tente uma palavra só ou apenas o começo dela.</p>
-      {separar ? (
-        <Botao variante="suave" onClick={() => aoMudarTexto(semAspas(busca))}>
-          Buscar sem as aspas
+      <p>{saidas.length ? 'Tente assim:' : 'Tente outra palavra ou só o começo dela.'}</p>
+      {saidas.map((s) => (
+        <Botao key={s} variante="suave" onClick={() => aoMudarTexto(s)}>
+          {s === semAspas(texto) ? 'Buscar sem as aspas' : `Buscar só “${s}”`}
         </Botao>
-      ) : (
-        palavras.length > 1 &&
-        palavras.slice(0, 3).map((w) => (
-          <Botao key={w} variante="suave" onClick={() => aoMudarTexto(w)}>
-            Buscar só “{w}”
-          </Botao>
-        ))
-      )}
+      ))}
     </div>
   )
 }

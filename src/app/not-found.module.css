@@ -1,0 +1,40 @@
+.pano {
+  display: flex;
+  height: 132px;
+}
+.pano > * {
+  flex: 5;
+}
+.pano > :last-child {
+  flex: 3;
+}
+/* só os fios do tear */
+.pano > i {
+  flex: 0 0 78px;
+  height: 115px;
+  background: var(--borda);
+  mask: var(--fios) 0 0 / 39px;
+}
+.texto {
+  padding: 28px var(--margem) 32px;
+}
+.texto p {
+  max-width: 34em;
+  margin: 12px 0 22px;
+}
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.botoes > * {
+  flex: 1 1 auto;
+}
+@media (min-width: 900px) {
+  .texto {
+    padding: 40px 48px;
+  }
+  .botoes > * {
+    flex: 0 1 220px;
+  }
+}

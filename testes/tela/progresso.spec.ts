@@ -79,6 +79,16 @@ test.describe('na tela Você', () => {
     await expect(page.getByText('Você já leu 5 dos 1.189 capítulos, em 2 livros.')).toBeVisible()
   })
 
+  test('um capítulo só já dá cor ao livro, longe da franja, em qualquer livro', async ({ page }) => {
+    await abrir(page, '/voce', { leituras: ['GEN.1', 'EXO.1', 'MAT.1', 'LUK.1'].map((cap) => ({ cap, em })) })
+    const listras = page.locator('section', { hasText: 'Sua leitura, livro por livro' }).locator('[aria-hidden] > i')
+    for (const l of ['GEN', 'EXO', 'MAT', 'LUK']) {
+      const fundo = await listras.nth(LIVROS.findIndex((x) => x.id === l)).evaluate((e) => getComputedStyle(e).backgroundImage)
+      // Sem direção escrita, a cor desce de cima.
+      expect(fundo, l).toMatch(/^linear-gradient\(rgb\([^)]+\) \d+%/)
+    }
+  })
+
   test('jogou e não fez pontos: diz só quanto falta', async ({ page }) => {
     await abrir(page, '/voce', { partidas: [partida('linha', 0)], dias: dias(0) })
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 1')
@@ -255,6 +265,15 @@ test.describe('semana no Início', () => {
     ])
     await semana(page).getByRole('listitem').first().click({ position: { x: 20, y: 20 }, force: true })
     await expect(page).toHaveURL(/\/voce$/)
+  })
+
+  test('quem começou no meio da semana não vê pausa nos dias de antes', async ({ page }) => {
+    const nomes = (atras: number[]) => abrir(page, '/', { dias: dias(...atras) }).then(() => semana(page).getByRole('listitem').locator('.so').allTextContents())
+    // Sem nada feito ainda, a semana inteira até hoje é de antes.
+    expect((await nomes([])).slice(0, 5)).toEqual([...['segunda', 'terça', 'quarta', 'quinta'].map((d) => `${d}-feira, antes de você começar`), 'Hoje, sexta-feira, ainda dá tempo'])
+    expect((await nomes([2])).slice(0, 4)).toEqual(['segunda-feira, antes de você começar', 'terça-feira, antes de você começar', 'quarta-feira, com leitura ou jogo', 'quinta-feira, dia de pausa'])
+    // Já lia na semana passada: aí a segunda foi mesmo uma pausa.
+    expect((await nomes([10]))[0]).toBe('segunda-feira, dia de pausa')
   })
 
   test('acompanha a virada do dia', async ({ page }) => {

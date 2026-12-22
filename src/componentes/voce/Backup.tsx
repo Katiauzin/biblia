@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PADRAO, useAjustes } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, mesmosAjustes, useUltimoBackup, type Desfazer } from '@/dados/backup'
 import { diferencas, juntar, NADA, quantos, type BackupLido, type Tabela } from '@/nucleo/backup'
@@ -37,6 +37,28 @@ const comDesfazer = (texto: string, desfazer: Desfazer) =>
       () => avisar('Não deu para desfazer.'),
     ),
   })
+
+/** Grava uma vez só, por mais toques que o botão receba: o segundo apagaria o que já saiu, e o Desfazer dele não traria nada. A trava só abre de novo se a gravação falhar. */
+function useGravar(aoFechar: () => void) {
+  const [estado, setEstado] = useState<'gravando' | 'falhou'>()
+  const trava = useRef(false)
+  async function gravar(f: () => Promise<Desfazer | null>, feito: string) {
+    if (trava.current) return
+    trava.current = true
+    setEstado('gravando')
+    try {
+      const desfazer = await f()
+      aoFechar()
+      if (desfazer) comDesfazer(feito, desfazer)
+      // Nada mudou. Se o Desfazer de antes ainda está na tela, ele fica.
+      else if (!document.querySelector('[data-aviso]')) avisar(feito)
+    } catch {
+      setEstado('falhou')
+      trava.current = false
+    }
+  }
+  return { gravar, gravando: estado === 'gravando', falhou: estado === 'falhou' }
+}
 
 export function Backup({ dados }: { dados: Dados }) {
   const arquivo = useRef<HTMLInputElement>(null)
@@ -132,7 +154,7 @@ const LINHAS_DOS_JOGOS: [Tabela, string][] = [
 /** Mostra o que há no backup. Só grava quando a pessoa confirma. */
 function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; aoFechar: () => void }) {
   const [trocar, setTrocar] = useState(false)
-  const [falhou, setFalhou] = useState(false)
+  const { gravar, gravando, falhou } = useGravar(aoFechar)
   const padrao = mesmosAjustes(useAjustes(), PADRAO)
   const { guardado, naoCouberam } = juntar(dados, lido.guardado)
   const mudancas = diferencas(dados, guardado)
@@ -140,19 +162,11 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
   const mudam = (t: Tabela) => mudancas.filter((m) => m.tabela === t && m.antes).length
   const temNovidade = mudancas.length > 0 || (padrao && !mesmosAjustes(lido.ajustes, PADRAO))
 
-  async function trazer(modo: 'juntar' | 'substituir') {
-    try {
-      const desfazer = await importar(lido, modo)
-      aoFechar()
-      comDesfazer(modo === 'juntar' ? 'Backup juntado ao que estava aqui' : 'Tudo substituído pelo backup', desfazer)
-    } catch {
-      setFalhou(true)
-    }
-  }
+  const trazer = (modo: 'juntar' | 'substituir') => gravar(() => importar(lido, modo), modo === 'juntar' ? 'Backup juntado ao que estava aqui' : 'Tudo substituído pelo backup')
 
   if (trocar)
     return (
-      <Confirmar key="trocar" titulo="Substituir tudo?" acao="Substituir tudo" dados={dados} falhou={falhou} aoConfirmar={() => trazer('substituir')} aoFechar={() => setTrocar(false)}>
+      <Confirmar key="trocar" titulo="Substituir tudo?" acao="Substituir tudo" dados={dados} gravando={gravando} falhou={falhou} aoConfirmar={() => trazer('substituir')} aoFechar={() => setTrocar(false)}>
         {resumir(dados) && (
           <p>
             Sai deste aparelho: <b>{resumir(dados)}</b>.
@@ -172,7 +186,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
 
   return (
     <Folha titulo="Trazer este backup?" aoFechar={aoFechar}>
-      <p>{lido.criadoEm ? `Feito em ${dataEHora(lido.criadoEm)}.` : 'A data deste backup não está certa, mas o conteúdo está.'}</p>
+      <p>{lido.criadoEm ? `Feito em ${dataEHora(lido.criadoEm)}.` : 'A data deste backup não bate com a deste aparelho, mas o conteúdo está certo.'}</p>
       <table className={css.tabela}>
         <thead>
           <tr>
@@ -217,7 +231,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
       {falhou && <Falhou />}
       <div className={css.botoes}>
         {temNovidade && (
-          <Botao cheio onClick={() => trazer('juntar')}>
+          <Botao cheio aria-disabled={gravando} onClick={() => trazer('juntar')}>
             {quantos(dados) ? 'Juntar com o que está aqui' : 'Trazer para este aparelho'}
           </Botao>
         )}
@@ -242,6 +256,7 @@ function Confirmar({
   titulo,
   acao,
   dados,
+  gravando,
   falhou,
   children,
   aoConfirmar,
@@ -250,18 +265,26 @@ function Confirmar({
   titulo: string
   acao: string
   dados: Dados
+  gravando: boolean
   falhou: boolean
   children: ReactNode
   aoConfirmar: () => void
   aoFechar: () => void
 }) {
+  // O segundo toque de quem abriu a pergunta com um toque duplo cairia aqui, e apagaria tudo sem ela ser lida.
+  const [cedo, setCedo] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setCedo(false), 500)
+    return () => clearTimeout(t)
+  }, [])
+  const parado = cedo || gravando
   return (
     <Folha titulo={titulo} aoFechar={aoFechar}>
       <div className={css.notas}>{children}</div>
       {falhou && <Falhou />}
       <div className={css.botoes}>
         {dados && quantos(dados) > 0 && <FazerBackup dados={dados} />}
-        <Botao cheio className={css.perigo} onClick={aoConfirmar}>
+        <Botao cheio className={css.perigo} aria-disabled={parado} onClick={() => parado || aoConfirmar()}>
           {acao}
         </Botao>
         <Botao variante="texto" cheio onClick={aoFechar}>
@@ -274,33 +297,27 @@ function Confirmar({
 
 export function ApagarTudo({ dados }: { dados: Dados }) {
   const [aberto, setAberto] = useState(false)
-  const [falhou, setFalhou] = useState(false)
-  const tem = dados ? resumir(dados) : ''
-
-  async function apagar() {
-    try {
-      const desfazer = await apagarTudo()
-      setAberto(false)
-      comDesfazer('Tudo apagado deste aparelho', desfazer)
-    } catch {
-      setFalhou(true)
-    }
-  }
   return (
     <div className={css.apagar}>
       <Botao variante="texto" onClick={() => setAberto(true)}>
         Apagar tudo deste aparelho
       </Botao>
-      {aberto && (
-        <Confirmar titulo="Apagar tudo?" acao="Apagar tudo" dados={dados} falhou={falhou} aoConfirmar={apagar} aoFechar={() => setAberto(false)}>
-          {tem && (
-            <p>
-              Some deste aparelho: <b>{tem}</b>.
-            </p>
-          )}
-          <p>Os ajustes voltam a ser os do começo. A Bíblia continua aqui para ler sem internet.</p>
-        </Confirmar>
-      )}
+      {aberto && <Apagar dados={dados} aoFechar={() => setAberto(false)} />}
     </div>
+  )
+}
+
+function Apagar({ dados, aoFechar }: { dados: Dados; aoFechar: () => void }) {
+  const { gravar, gravando, falhou } = useGravar(aoFechar)
+  const tem = dados ? resumir(dados) : ''
+  return (
+    <Confirmar titulo="Apagar tudo?" acao="Apagar tudo" dados={dados} gravando={gravando} falhou={falhou} aoConfirmar={() => gravar(apagarTudo, 'Tudo apagado deste aparelho')} aoFechar={aoFechar}>
+      {tem && (
+        <p>
+          Some deste aparelho: <b>{tem}</b>.
+        </p>
+      )}
+      <p>O modo grupo e os jogos pela metade {tem && 'também '}saem, e os ajustes voltam a ser os do começo. A Bíblia continua aqui para ler sem internet.</p>
+    </Confirmar>
   )
 }

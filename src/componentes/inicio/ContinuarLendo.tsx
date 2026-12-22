@@ -45,7 +45,7 @@ function Atual({ r }: { r: Retomada }) {
   return (
     <section className={css.atual}>
       <div className={css.linha}>
-        <h2>{fim ? `Você terminou ${formatar({ l: r.l })}` : `Continuar em ${formatar({ l: r.l, c: r.c })}`}</h2>
+        <h2>{fim ? `Você terminou ${formatar({ l: r.l })}` : `Continuar ${r.l === 'PSA' ? 'no' : 'em'} ${formatar({ l: r.l, c: r.c })}`}</h2>
         {!fim && <Onde r={r} />}
       </div>
       <Mapa r={fim ? { ...r, v: Infinity } : r} altura={28} />

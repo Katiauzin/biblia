@@ -4,6 +4,17 @@
   /* no alto contraste, o desenho continua sendo o desenho */
   forced-color-adjust: none;
 }
+.pontos {
+  fill: none;
+  stroke: rgb(10 16 30 / 0.38);
+  stroke-width: 5;
+  stroke-dasharray: 0.7 1.7;
+}
+.franja {
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
 .contorno {
   stroke: var(--contorno, var(--borda));
   stroke-width: 2.5;

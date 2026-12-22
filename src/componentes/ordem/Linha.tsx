@@ -16,10 +16,12 @@ import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
 import { Retorno, useEnderecoDoTrecho } from '../jogo/Retorno'
-import { semCalma, useDesliza, useTitulo, useUmToqueSo } from './gestos'
+import { useAoDeixar } from '../quem/toques'
+import { semCalma, useDesliza, useUmToqueSo } from './gestos'
 import css from './Linha.module.css'
 import { Painel } from './Painel'
 import { useArrasto } from './useArrasto'
+import { useTitulo } from './useTitulo'
 
 const HISTORIAS: readonly Linha[] = historias
 const historia = (id: string) => HISTORIAS.find((h) => h.id === id)
@@ -51,13 +53,14 @@ export function LinhaDoTempo() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.linha', () => null, confere)
   const h1 = useTitulo(p?.resultado)
   useUmToqueSo()
+  useAoDeixar(() => p?.fim && esquecer())
 
   function comecar(id: string) {
     void marcarVistos('linha', [id])
     mudar({ id, ordem: embaralharLinha(historia(id)!.eventos.length), em: Date.now() })
   }
-  if (p?.resultado) return <Fim p={p} outra={() => mudar(null)} sair={esquecer} />
-  return p ? <Jogo p={p} mudar={mudar} sair={esquecer} h1={h1} /> : <Escolha pronta={p === null} comecar={comecar} h1={h1} />
+  if (p?.resultado) return <Fim p={p} outra={() => mudar(null)} />
+  return p ? <Jogo p={p} mudar={mudar} h1={h1} /> : <Escolha pronta={p === null} comecar={comecar} h1={h1} />
 }
 
 function Escolha({ pronta, comecar, h1 }: { pronta: boolean; comecar: (id: string) => void; h1: Ref<HTMLHeadingElement> }) {
@@ -104,7 +107,7 @@ function Escolha({ pronta, comecar, h1 }: { pronta: boolean; comecar: (id: strin
   )
 }
 
-function Jogo({ p, mudar, sair, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => Partida | null) => void; sair: () => void; h1: Ref<HTMLHeadingElement> }) {
+function Jogo({ p, mudar, h1 }: { p: Partida; mudar: (f: (p: Partida | null) => Partida | null) => void; h1: Ref<HTMLHeadingElement> }) {
   const { titulo, fonte, eventos } = historia(p.id)!
   const { ordem, conferida, fim } = p
   const lista = useRef<HTMLOListElement>(null)
@@ -141,7 +144,7 @@ function Jogo({ p, mudar, sair, h1 }: { p: Partida; mudar: (f: (p: Partida | nul
     marcar()
     troca({ fim: como, primeira, ordem: eventos.map((_, i) => i) })
     scrollTo({ top: 0, behavior: semCalma() ? 'smooth' : 'instant' })
-    void guardarPartida({ jogo: 'linha', pontos: pontosDaLinha(primeira), certas: noLugar(primeira), total: eventos.length }, new Date(p.em)).then((guardou) => troca({ guardou }))
+    void guardarPartida({ jogo: 'linha', pontos: pontosDaLinha(primeira), certas: noLugar(primeira), total: eventos.length }, new Date(p.em)).then((ok) => ok || troca({ guardou: false }))
   }
   function conferir() {
     if (arrasto) return
@@ -187,7 +190,7 @@ function Jogo({ p, mudar, sair, h1 }: { p: Partida; mudar: (f: (p: Partida | nul
         )
       }
     >
-      <Barra titulo="Linha do tempo" aoSair={fim && sair} />
+      <Barra titulo="Linha do tempo" />
       <h1 ref={h1} tabIndex={-1} className={css.titulo}>
         {titulo}
       </h1>
@@ -241,26 +244,24 @@ function Jogo({ p, mudar, sair, h1 }: { p: Partida; mudar: (f: (p: Partida | nul
   )
 }
 
-function Fim({ p, outra, sair }: { p: Partida; outra: () => void; sair: () => void }) {
+function Fim({ p, outra }: { p: Partida; outra: () => void }) {
   const { titulo, eventos } = historia(p.id)!
   const primeira = p.primeira!
   const certos = noLugar(primeira)
   const pontos = pontosDaLinha(primeira)
   return (
     <Campo cor="jenipapo">
-      <div onClickCapture={(e) => (e.target as Element).closest('a[href="/jogar"]') && sair()}>
-        <Resultado
-          titulo={certos === eventos.length ? 'Tudo no lugar de primeira' : p.fim === 'montou' ? 'Você pôs a história em ordem' : 'Agora você conhece a ordem'}
-          pesos={eventos.flatMap((e) => pesosDasPalavras(e.texto))}
-          reler={primeira.flatMap((e, i) => (e === i ? [] : [e])).sort((a, b) => a - b).slice(0, 3).map((e) => ({ texto: eventos[e].texto, ref: eventos[e].ref }))}
-          novo={{ nome: 'Jogar outra história', aoTocar: outra }}
-          guardou={p.guardou}
-        >
-          <p>
-            {titulo}. {certos && certos < eventos.length ? `Na primeira conferida, ${certos} de ${eventos.length} ${certos > 1 ? 'estavam' : 'estava'} no lugar, e a ordem` : 'Sua primeira ordem'} valeu {pontos} {pontos === 1 ? 'ponto' : 'pontos'}.
-          </p>
-        </Resultado>
-      </div>
+      <Resultado
+        titulo={certos === eventos.length ? 'Tudo no lugar de primeira' : p.fim === 'montou' ? 'Você pôs a história em ordem' : 'Agora você conhece a ordem'}
+        pesos={eventos.flatMap((e) => pesosDasPalavras(e.texto))}
+        reler={primeira.flatMap((e, i) => (e === i ? [] : [e])).sort((a, b) => a - b).slice(0, 3).map((e) => ({ texto: eventos[e].texto, ref: eventos[e].ref }))}
+        novo={{ nome: 'Jogar outra história', aoTocar: outra }}
+        guardou={p.guardou}
+      >
+        <p>
+          {titulo}. {certos && certos < eventos.length ? `Na primeira conferida, ${certos} de ${eventos.length} ${certos > 1 ? 'estavam' : 'estava'} no lugar, e a ordem` : 'Sua primeira ordem'} valeu {pontos} {pontos === 1 ? 'ponto' : 'pontos'}.
+        </p>
+      </Resultado>
     </Campo>
   )
 }

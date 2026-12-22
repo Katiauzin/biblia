@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { perguntasVistas } from '@/dados/jogo'
+import { soNaMemoria } from '@/dados/naAba'
 import { lerMontagem, lerPartida, novaPartida, paraGuardar, responder, type Montagem, type Partida } from '@/nucleo/grupo'
 import type { Pergunta } from '@/nucleo/perguntas'
 import perguntas from '../../../conteudo/perguntas.json'
@@ -18,13 +19,10 @@ interface Guardado {
   vistas: Record<string, number>
 }
 
-/** Onde o aparelho não guarda, a partida ainda sobrevive a ir ler e voltar. */
-let memoria: string | null = null
-
 function ler(): Guardado {
   let x: { montagem?: unknown; partida?: unknown; vistas?: unknown } | null = null
   try {
-    x = JSON.parse(memoria ?? localStorage.getItem(CHAVE) ?? 'null')
+    x = JSON.parse(soNaMemoria.get(CHAVE) ?? localStorage.getItem(CHAVE) ?? 'null')
   } catch {
     // Bloqueado ou estragado: começa do zero.
   }
@@ -36,10 +34,11 @@ function salvar({ partida, ...resto }: Guardado) {
   const texto = JSON.stringify({ ...resto, partida: partida && paraGuardar(partida) })
   try {
     localStorage.setItem(CHAVE, texto)
-    memoria = null
+    soNaMemoria.delete(CHAVE)
     return true
   } catch {
-    memoria = texto
+    // A partida ainda sobrevive a ir ler e voltar.
+    soNaMemoria.set(CHAVE, texto)
     return false
   }
 }
@@ -49,7 +48,7 @@ const naAba = {
     try {
       return sessionStorage.getItem(ABERTA) !== null
     } catch {
-      return memoria !== null
+      return soNaMemoria.has(CHAVE)
     }
   },
   mudar: (aberta: boolean) => {

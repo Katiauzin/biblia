@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Questao } from '@/nucleo/quiz'
 import { pesosDasPalavras } from '@/nucleo/texto'
+import { assentar } from '../jogo/assentar'
 import { Peca, Pecas, type Estado } from '../jogo/Pecas'
 import { Urdume } from '../jogo/Urdume'
 import css from './Pergunta.module.css'
@@ -24,14 +25,15 @@ export function Pergunta({ questao, toque, revelada, aoTocar }: { questao: Quest
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a pergunta: depois, quem recebe o foco é a explicação
   }, [])
 
-  // A explicação sobe e empurra as alternativas. A tela rola até a certa aparecer inteira, e as peças deslizam em vez de pular.
+  // A explicação sobe e empurra as alternativas. A tela rola até elas aparecerem, e as peças deslizam em vez de pular.
   useLayoutEffect(() => {
-    const topo = baixo.current!.querySelectorAll('button')[certa].getBoundingClientRect().top + scrollY - 12
-    scrollTo({ top: revelada ? Math.min(topo, document.documentElement.scrollHeight - innerHeight) : 0, behavior: 'instant' })
-    if (!revelada || !antes.current.length || document.documentElement.dataset.calmo === 'true') return
+    if (!revelada) return void scrollTo({ top: 0, behavior: 'instant' })
+    const desfazer = assentar(baixo.current!)
+    if (!antes.current.length || document.documentElement.dataset.calmo === 'true') return desfazer
     const depois = medir()
     ;[alto, baixo].forEach((r, i) => r.current!.animate([{ transform: `translateY(${antes.current[i] - depois[i]}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }))
-  }, [revelada, certa])
+    return desfazer
+  }, [revelada])
 
   const tocar = (lugar: number) => {
     antes.current = medir()

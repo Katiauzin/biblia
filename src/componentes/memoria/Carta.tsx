@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { Memoria } from '@/nucleo/memoria'
 import { Icone } from '../Icone'
 import css from './Carta.module.css'
@@ -40,7 +40,9 @@ export function Carta({ numero, carta, par, aberta, errada, aoTocar }: { numero:
                 {par > 0 && <Icone nome="certo" tamanho={15} traco={4} />}
                 {alto}
               </small>{' '}
-              <span className={css.texto}>{carta.texto}</span>
+              <span className={css.texto} style={{ '--l': Math.max(...carta.texto.split(' ').map((w) => w.length)) } as CSSProperties}>
+                {carta.texto}
+              </span>
               {par > 0 && <span className={css.fio} />}
             </>
           )}

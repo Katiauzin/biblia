@@ -4,6 +4,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { comSemente } from '../../src/nucleo/acaso'
 import { novaPartida, paraGuardar, responder as marcar, seguir as andar, vezAtual, type Montagem, type Partida } from '../../src/nucleo/grupo'
 import type { Pergunta } from '../../src/nucleo/perguntas'
+import { respostaAVista } from './palavras'
 
 const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as Pergunta[]
 const PONTOS = { facil: 10, medio: 15, dificil: 20 }
@@ -379,6 +380,17 @@ test.describe('partida', () => {
     await expect(botao(page, 'Começar a rodada 2')).toBeFocused()
   })
 
+  test('ao abrir pela tela Jogar, o foco vai para o título', async ({ page }) => {
+    await deixar(page, andada(2, (p) => p.respostas.length === 1), false)
+    await page.goto('/jogar')
+    await page.getByRole('link', { name: /^Modo grupo/ }).press('Enter')
+    await expect(titulo(page)).toHaveText('Há uma partida em andamento')
+    await expect(titulo(page)).toBeFocused()
+    await tocar(page, 'Começar outra')
+    await expect(titulo(page)).toHaveText('Modo grupo')
+    await expect(titulo(page)).toBeFocused()
+  })
+
   test('ir ler na Bíblia e voltar: a mesma pergunta, já respondida', async ({ page }) => {
     await deixar(page, andada(2, (p) => p.etapa === 'passar'))
     await abrir(page)
@@ -465,6 +477,7 @@ test.describe('relógio', () => {
     await expect(page.getByText('Faltam 10 segundos')).toHaveCount(1)
     await page.clock.runFor(10_400)
     await expect(retorno(page)).toContainText('O tempo acabou.')
+    await expect(relogio(page)).toContainText('0:00')
     await expect(pecas(page).filter({ hasText: 'Resposta' })).toHaveCount(1)
     await expect(pecas(page).filter({ hasText: 'Não foi essa' })).toHaveCount(0)
     await page.clock.runFor(500)
@@ -497,11 +510,13 @@ test.describe('sair, recarregar e continuar', () => {
     test(`recarregar em "${etapa}" não muda nada`, async ({ page }) => {
       await deixar(page, andada(3, (p) => p.etapa === etapa && (etapa === 'fim' || p.respostas.length > 2), (v) => v.equipe !== v.rodada))
       await abrir(page)
-      const texto = () => page.locator('main').innerText()
-      await expect(page.getByText(/Rodada|pontos/).first()).toBeAttached()
+      // Enquanto as perguntas não chegam, a tela só diz "Modo grupo".
+      const texto = async () => {
+        await expect(page.getByText(/Rodada|pontos/).first()).toBeAttached()
+        return page.locator('main').innerText()
+      }
       const antes = await texto()
       await page.reload()
-      await expect(titulo(page)).toBeVisible()
       expect(await texto()).toBe(antes)
     })
 
@@ -612,6 +627,27 @@ test.describe('cabe na tela', () => {
           await page.evaluate(() => scrollTo(0, 0))
           await expect(botao(page, /^(Começar|Continuar|Estamos)/).first(), onde).toBeInViewport({ ratio: 1 })
         }
+      }
+    })
+
+  /** Com a pergunta ou a explicação mais compridas, a certa e a escolhida não cabiam juntas em 320 px. */
+  const APERTADAS = ['milagres-005', 'parabolas-009', 'parabolas-023', 'reis-002', 'reis-027', 'profetas-018']
+  for (const [width, height] of [...TELAS, [390, 664]] as const)
+    test(`${width}x${height}: a resposta aparece inteira, e o nome da equipe e os pontos não ficam pela metade`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+      await page.goto('/grupo')
+      const p = andada(2, (p) => p.etapa === 'resposta', () => false, { relogio: 60 })
+      for (const pergunta of [...PERGUNTAS.filter((p) => APERTADAS.includes(p.id)), ...PERGUNTAS.filter((_, i) => i % 15 === 0)]) {
+        const [certa, escolha] = [3, 0]
+        p.questoes[0] = { pergunta, alternativas: [...pergunta.alternativas.filter((a) => a !== pergunta.resposta), pergunta.resposta], certa }
+        await page.evaluate((texto) => {
+          localStorage.setItem('graoagrao.grupo', texto)
+          sessionStorage.setItem('graoagrao.grupo.aberta', '1')
+        }, JSON.stringify({ partida: paraGuardar({ ...p, respostas: [escolha] }) }))
+        await page.reload()
+        await expect(retorno(page)).toBeVisible({ timeout: 25_000 })
+        await respostaAVista(page, pergunta.id)
       }
     })
 

@@ -65,6 +65,17 @@
 .comecar li svg {
   color: var(--texto2);
 }
+/* com a letra maior, o tecido vai para cima do texto */
+@media (max-width: 299px) {
+  .comecar li a {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    padding: 12px 0;
+  }
+  .comecar li a > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 @media (hover: hover) {
   .outros a:hover b,
   .comecar li a:hover b {

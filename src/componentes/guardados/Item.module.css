@@ -87,6 +87,24 @@
   font: 600 16px/1 var(--ui);
   text-align: left;
 }
+/* com a letra a 200%, o nome do livro fica com a linha, e a cor e o botão descem */
+@media (max-width: 299px) {
+  .topo {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .topo h2 {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+  .topo h2:has(+ .cor) {
+    flex-basis: 100%;
+  }
+  .texto {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
+  }
+}
 @media (hover: hover) {
   .topo a:hover {
     text-decoration: underline;

@@ -25,11 +25,12 @@
 .cabecalho .coluna {
   padding-inline: var(--margem);
 }
-/* base.css reserva este espaço para o foco não parar atrás do cabeçalho. Os botões dele já estão à vista e não puxam a página. */
-@media (min-height: 481px) {
-  .cabecalho :is(a, button) {
-    scroll-margin-top: calc(-1 * var(--cabecalho) - var(--topo-seguro));
-  }
+/* a página reserva este espaço para o foco não parar atrás do cabeçalho. Os botões dele já estão à vista e não a puxam. */
+:root:has(.cabecalho) {
+  scroll-padding-top: calc(var(--cabecalho) + var(--topo-seguro));
+}
+.cabecalho :is(a, button) {
+  scroll-margin-top: calc(-1 * var(--cabecalho) - var(--topo-seguro));
 }
 .barra {
   display: flex;
@@ -69,8 +70,13 @@
   vertical-align: -0.05em;
 }
 .faixa {
+  overflow: hidden;
   height: 24px;
   margin-top: 8px;
+}
+/* enquanto procura a voz, o botão que a pessoa tocou fica aceso */
+.procura {
+  background: var(--tela);
 }
 
 .salmo {
@@ -232,22 +238,58 @@
   margin-top: 10px;
 }
 
-/* tela deitada e baixa: o cabeçalho rola junto e sobra espaço para ler */
-@media (max-height: 480px) {
-  .cabecalho {
-    position: static;
-  }
-  .vozLinha {
-    min-height: 56px;
-  }
-}
-@media (min-height: 481px) and (max-height: 700px) {
+@media (max-height: 700px) {
   .cabecalho {
     padding-block: calc(4px + var(--topo-seguro)) 8px;
   }
   .faixa {
     height: 18px;
     margin-top: 4px;
+  }
+}
+/* letra do navegador a 150% ou mais, que para a página é uma tela bem estreita: o nome do livro ganha uma linha só dele */
+@media (max-width: 299px) {
+  :root:has(.cabecalho) {
+    --cabecalho: 150px;
+  }
+  .barra {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .volta {
+    margin-right: auto;
+  }
+  .barra h1 {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 22px;
+  }
+  .barra h1[data-tamanho='longo'] {
+    font-size: 18px;
+  }
+}
+/* tela deitada e baixa: uma linha só, para sobrar texto sem esconder onde a pessoa está nem como sair */
+@media (max-height: 480px) {
+  :root:has(.cabecalho) {
+    --cabecalho: 60px;
+  }
+  .cabecalho {
+    padding-block: calc(2px + var(--topo-seguro)) 4px;
+  }
+  .barra h1 {
+    font-size: 22px;
+  }
+  .faixa {
+    height: 6px;
+    margin-top: 2px;
+  }
+  .vozLinha {
+    min-height: 56px;
+  }
+}
+@media (max-width: 299px) and (max-height: 480px) {
+  :root:has(.cabecalho) {
+    --cabecalho: 104px;
   }
 }
 @media (forced-colors: active) {

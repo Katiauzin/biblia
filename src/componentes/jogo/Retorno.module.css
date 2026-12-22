@@ -39,7 +39,8 @@
 }
 @media (max-height: 480px) {
   .retorno {
-    position: static;
+    /* solto, mas ainda a base da faixa da resposta certa, que fica no alto dele */
+    position: relative;
     padding-block: 12px;
   }
   .acoes {
