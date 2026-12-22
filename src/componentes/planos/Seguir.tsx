@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { comecar, hojeNoPlano, seguir, type Andamento, type Desfazer, type Ritmo } from '@/dados/planos'
 import { minutosMantendo, noMeuRitmo, type PlanoAtivo } from '@/nucleo/planos'
 import { avisar } from '../Avisos'
+import { voltarAtras } from '../voltarAtras'
 import { minutos, ate } from './fichas'
 import css from './Seguir.module.css'
 
@@ -52,7 +53,7 @@ export function Seguir({ a, hoje }: { a: Andamento; hoje: number }) {
       setEscolha((e) => (e?.gesto === gesto ? antes : e))
       return void avisar('Não deu para guardar neste aparelho.')
     }
-    avisar(FEITO[como], { rotulo: 'Desfazer', fazer: () => void desfazer().then((deu) => (deu ? setEscolha(null) : avisar('Não deu para desfazer.'))) })
+    avisar(FEITO[como], { rotulo: 'Desfazer', fazer: () => void voltarAtras(desfazer, () => setEscolha(null)) })
   }
 
   return (

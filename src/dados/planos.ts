@@ -109,8 +109,9 @@ async function mudar(ids: readonly IdPlano[], f: (e: Estado, p: Plano, hoje: num
 
 /** Começa no dia 1, também para quem já está no plano. */
 export const comecar = (id: IdPlano) =>
-  mudar([id], ({ lidos }, p, hoje) => ({
-    ativo: { id, inicio: hoje, depois: [], em: Date.now() },
+  mudar([id], ({ ativo, lidos }, p, hoje) => ({
+    // Quem começa de novo guarda a hora: juntar um backup de antes não traz de volta o que foi lido na volta que passou.
+    ativo: { id, inicio: hoje, depois: [], em: Date.now(), ...((ativo || lidos.size > 0) && { voltas: [...(ativo?.voltas ?? []), Date.now()] }) },
     lidos: new Map(completo(p, lidos) ? trechosDo(p).map((t) => [t, DE_ANTES]) : []),
   }))
 

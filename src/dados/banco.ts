@@ -127,8 +127,9 @@ export const SEM_NOTA: NotaAtual = { texto: '', em: 0 }
  * Guarda a anotação de um trecho e devolve como ela ficou. Texto vazio apaga. Nulo se não deu para guardar.
  * `base` é a anotação que a pessoa estava vendo: se ela mudou em outra aba nesse meio-tempo, as duas são juntadas.
  * Quando não cabem juntas, nada muda e a resposta é nula: cortar seria perder.
+ * `em` é a data de uma anotação que volta como era. Sem ele, ou se as duas foram juntadas, a data é a de agora.
  */
-export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): Promise<NotaAtual | null> {
+export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual, em?: number): Promise<NotaAtual | null> {
   const ref = codigoTrecho(trecho)
   const meu = texto.trim()
   let ficou: NotaAtual | null = SEM_NOTA
@@ -139,7 +140,7 @@ export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): P
       if (novo === null || novo.length > NOTA_MAX) return void (ficou = null)
       if (!novo) return banco.notas.delete(ref)
       if (novo === la?.texto) return void (ficou = { texto: novo, em: la.em })
-      ficou = { texto: novo, em: Date.now() }
+      ficou = { texto: novo, em: (novo === meu && em) || Date.now() }
       return banco.notas.put({ ref, ...ficou })
     }),
   )

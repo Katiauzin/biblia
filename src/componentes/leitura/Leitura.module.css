@@ -267,6 +267,15 @@
   .barra h1[data-tamanho='longo'] {
     font-size: 18px;
   }
+  /* o botão desce, na linha do texto */
+  .lido {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 6px;
+  }
+  .lidoBotao {
+    margin-left: 14px;
+  }
 }
 /* tela deitada e baixa: uma linha só, para sobrar texto sem esconder onde a pessoa está nem como sair */
 @media (max-height: 480px) {

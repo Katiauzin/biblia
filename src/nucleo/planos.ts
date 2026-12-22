@@ -24,6 +24,11 @@ export interface PlanoAtivo {
   depois: string[]
   /** Quando começou ou, se já escolheu como seguir depois de uma pausa, quando escolheu. */
   em: number
+  /**
+   * A hora de cada vez em que a pessoa começou o plano de novo. A última diz em que volta ela está, e as outras já passaram.
+   * Falta em quem está na primeira volta e em quem recomeçou antes de o app guardar isto.
+   */
+  voltas?: number[]
 }
 
 /** Trecho lido e quando, em milissegundos. */

@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import { apagar } from '@/dados/banco'
 import { avisar } from '../Avisos'
+import { voltarAtras } from '../voltarAtras'
 import type { Lista } from './useGuardados'
 
 const FEITO: Record<Lista, string> = { marcacoes: 'Marcação apagada', favoritos: 'Tirado dos favoritos', notas: 'Anotação apagada' }
@@ -24,7 +25,7 @@ export async function tirar(e: MouseEvent<HTMLButtonElement>, lista: Lista, ref:
   vizinho?.focus({ preventScroll: true })
   avisar(FEITO[lista], {
     rotulo: 'Desfazer',
-    fazer: () => void desfazer().then((deu) => deu || avisar('Não deu para desfazer.')),
+    fazer: () => void voltarAtras(desfazer),
     focar,
   })
 }

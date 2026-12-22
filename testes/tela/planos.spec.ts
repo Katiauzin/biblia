@@ -271,6 +271,8 @@ test.describe('depois de uma pausa', () => {
     await expect(cartao(page)).toContainText('Termina em 31 de janeiro')
     await expect(page.locator('main')).not.toContainText(/atras|perd|devia|parad/i)
     await opcoes.getByRole('radio', { name: /Manter a data final.*31 de janeiro/ }).check()
+    // A tela responde antes de o aparelho guardar. Este aviso só vem depois.
+    await expect(page.getByText('A data final continua a mesma')).toBeVisible()
     await abrir(page)
     await expect(cartao(page)).toContainText('Termina em 31 de janeiro')
     await expect(opcoes).toBeHidden()
@@ -366,6 +368,25 @@ test.describe('na leitura', () => {
     await desfazer(page).click()
     await expect(page.getByRole('button', { name: 'Marcar como lido' })).toBeVisible()
     await expect.poll(() => tabela(page, 'lidosNoPlano')).toEqual([])
+  })
+
+  test('capítulo relido para o plano: desfazer tira só a marca do plano, e a leitura de antes fica', async ({ page }) => {
+    const antiga = { cap: 'PSA.117', em: Date.now() - 7 * 86_400_000 }
+    await comPlanos(page, { planos: [ativo('salmos30', 0)], leituras: [antiga] })
+    await ler(page, '/ler?l=PSA&c=117', 'Salmo 117')
+    await expect(page.getByText('Capítulo lido e marcado no plano')).toBeVisible({ timeout: 25_000 })
+    await desfazer(page).evaluate((b: HTMLElement) => {
+      b.click()
+      setTimeout(() => b.click(), 200)
+    })
+    await expect.poll(() => tabela(page, 'lidosNoPlano')).toEqual([])
+    await page.waitForTimeout(500)
+    await expect(page.getByText('Capítulo lido', { exact: true })).toBeVisible()
+    expect(await tabela(page, 'leituras')).toEqual([antiga])
+    // Tirar a leitura antiga é outro toque, com outro nome.
+    await page.getByRole('button', { name: 'Marcar como não lido' }).click()
+    await expect(page.getByRole('button', { name: 'Marcar como lido' })).toBeVisible()
+    expect(await tabela(page, 'leituras')).toEqual([])
   })
 
   test('desfazer não tira o que já estava marcado antes', async ({ page }) => {

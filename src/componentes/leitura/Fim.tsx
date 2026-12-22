@@ -18,6 +18,8 @@ const TROCA = 400
 /** Fim do capítulo: sinal de lido, capítulo seguinte e anterior. `letras` é o tamanho do capítulo. */
 export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: number; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
   const [lido, setLido] = useState(jaLido)
+  /** A marca é de uma visita anterior. */
+  const [deAntes, setDeAntes] = useState(jaLido)
   /** O botão oferece desfazer. Segue `lido` um instante depois. */
   const [desfaz, setDesfaz] = useState(jaLido)
   const mudando = useRef(false)
@@ -92,11 +94,19 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
     if (mudando.current || desfaz !== lido) return
     mudando.current = true
     decidiu.current = true
+    if (deAntes && marcou) {
+      // Nesta visita, só o plano foi marcado: a leitura de antes fica.
+      const deu = await desfazerNoPlano()
+      if (!deu) avisar('Não deu para guardar neste aparelho.')
+      setTimeout(() => (mudando.current = false), TROCA)
+      return
+    }
     // O plano primeiro: um trecho dele guardado hoje ainda conta o dia, que sai junto com a marca quando nada mais aconteceu.
     if (lido) await desfazerNoPlano()
     const deu = await marcarLido(l, c, !lido)
     mudando.current = false
     if (!deu) return void avisar('Não deu para guardar neste aparelho.')
+    setDeAntes(false)
     setLido(!lido)
     if (!lido) void marcarNoPlano()
   }
@@ -127,7 +137,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
           )}
         </span>
         <Botao variante="texto" className={css.lidoBotao} onClick={mudar}>
-          {desfaz ? 'Desfazer' : 'Marcar como lido'}
+          {!desfaz ? 'Marcar como lido' : deAntes && !marcou ? 'Marcar como não lido' : 'Desfazer'}
         </Botao>
       </div>
       {quadro(aoIr)}

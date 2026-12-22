@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { avisar } from '@/componentes/Avisos'
 import { Botao } from '@/componentes/Botao'
 import { Folha } from '@/componentes/Folha'
+import { voltarAtras } from '@/componentes/voltarAtras'
 import { anotar, NOTA_MAX, SEM_NOTA, type NotaAtual } from '@/dados/banco'
 import { copiar } from '@/dados/compartilhar'
 import { guardarRascunho, largarRascunho } from '@/dados/rascunho'
@@ -82,7 +83,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
     aoFechar()
     const { guardado } = agora.current
     if (guardado.texto === inicial.texto) return
-    const mostrar = () => avisar(guardado.texto ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void anotar(alvo, inicial.texto, guardado).then((deu) => deu ?? avisar('Não deu para desfazer.')), focar: peloTeclado })
+    const mostrar = () => avisar(guardado.texto ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void voltarAtras(() => anotar(alvo, inicial.texto, guardado, inicial.em)), focar: peloTeclado })
     // O aviso devolve o foco para onde a pessoa estava. Espera a tela tirar o sinal da anotação apagada e escolher esse lugar.
     if (peloTeclado) setTimeout(mostrar, 200)
     else mostrar()

@@ -181,6 +181,15 @@ describe('o que a pessoa guarda', () => {
     expect((await b.anotar(em316, '', fim!))!.texto).toBe('')
     expect(await b.banco.notas.count()).toBe(0)
   })
+  it('a anotação que volta como era fica com a data dela. Se outra aba escreveu nesse meio-tempo, a data é a de agora', async () => {
+    const antes = { texto: 'de antes', em: 5000 }
+    expect(await b.anotar(em316, antes.texto, b.SEM_NOTA, antes.em)).toEqual(antes)
+    expect(await b.banco.notas.get('JHN.3.16')).toEqual({ ref: 'JHN.3.16', ...antes })
+    await b.anotar(em316, 'da outra aba')
+    const juntas = await b.anotar(em316, antes.texto, b.SEM_NOTA, antes.em)
+    expect(juntas!.texto).toBe('da outra aba\n\nde antes')
+    expect(juntas!.em).toBeGreaterThan(antes.em)
+  })
   it('anotação mudada no mesmo instante em outra aba também é juntada', async () => {
     vi.useFakeTimers({ now: 1000, toFake: ['Date'] })
     const antes = (await b.anotar(em316, 'começo'))!

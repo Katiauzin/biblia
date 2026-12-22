@@ -112,6 +112,27 @@ for (const [width, height] of TELAS)
       for (let i = 1; i < nomes.length; i++) expect(nomes[i][0] - nomes[i - 1][1]).toBeGreaterThanOrEqual(3)
     })
 
+    test('no fim do capítulo, o botão fica inteiro na tela e não encosta no texto', async ({ page }) => {
+      const planos = [{ id: 'salmos30', inicio: HOJE, depois: [], em }]
+      await abrir(page, '/ler?l=PSA&c=117', 'Marcar como não lido', { planos, leituras: [{ cap: 'PSA.117', em: em - 7 * 86_400_000 }] })
+      for (const [texto, nome] of [['Capítulo lido', 'Marcar como não lido'], ['Capítulo lido e marcado no plano', 'Desfazer']]) {
+        const dito = page.getByText(texto, { exact: true })
+        await expect(async () => {
+          await page.getByRole('button', { name: nome }).scrollIntoViewIfNeeded()
+          await expect(dito).toBeVisible({ timeout: 500 })
+        }).toPass({ timeout: 25_000 })
+        const [a, b] = [await dito.evaluate((e) => {
+          const r = document.createRange()
+          r.selectNodeContents(e)
+          return r.getBoundingClientRect().toJSON() as DOMRect
+        }), (await page.getByRole('button', { name: nome }).boundingBox())!]
+        expect(b.x + b.width, nome).toBeLessThanOrEqual(width)
+        expect(b.x >= a.right || b.y >= a.bottom, nome).toBe(true)
+        // Chegar ao fim relê o capítulo para o plano.
+        if (nome !== 'Desfazer') await page.clock.setSystemTime(+AGORA + 60_000)
+      }
+    })
+
     test('no Início, os botões do versículo do dia têm tamanho de botão', async ({ page }) => {
       await abrir(page, '/', 'Por onde começar')
       const dia = page.getByRole('region', { name: 'Versículo do dia' })

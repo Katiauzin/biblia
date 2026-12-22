@@ -11,6 +11,7 @@ import { useAgora } from '../inicio/useAgora'
 import { Fio } from '../jogo/Fio'
 import { Tecido } from '../Tecido'
 import { conta } from '../voce/contas'
+import { voltarAtras } from '../voltarAtras'
 import { Faixa } from './Faixa'
 import { ate, chegou, enderecoDoTrecho, FICHAS, listras, minutos, minutosPorDia, nomeDoTrecho, porExtenso, quais } from './fichas'
 import css from './Planos.module.css'
@@ -20,7 +21,7 @@ import { Trechos } from './Trechos'
 const tinta = (id: IdPlano) => ({ '--b': `var(--${FICHAS[id].cor})` }) as CSSProperties
 
 function comDesfazer(texto: string, desfazer: Desfazer) {
-  avisar(texto, { rotulo: 'Desfazer', fazer: () => void desfazer().then((deu) => deu || avisar('Não deu para desfazer.')) })
+  avisar(texto, { rotulo: 'Desfazer', fazer: () => void voltarAtras(desfazer) })
 }
 
 export function Planos() {

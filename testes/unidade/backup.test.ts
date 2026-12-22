@@ -392,8 +392,10 @@ describe('juntar o que foi feito com o relógio errado', () => {
 describe('juntar um plano começado de novo', () => {
   const [d1, d5, d9] = [9, 5, 1].map((n) => AGORA - n * DIA)
   const t = ['MAT.1', 'MAT.2', 'MAT.3']
-  const g = (em: number, ...horas: (number | null)[]) =>
-    so({ planos: [{ id: 'nt90', inicio: Math.floor(em / DIA), depois: [], em }], lidosNoPlano: horas.flatMap((h, i) => (h === null ? [] : [{ plano: 'nt90' as const, t: t[i], em: h }])) })
+  const g = (em: number, ...horas: (number | null)[]) => gv([], em, ...horas)
+  /** `voltas` são as horas em que o plano começou de novo. Os planos de antes desta versão não as têm. */
+  const gv = (voltas: number[], em: number, ...horas: (number | null)[]) =>
+    so({ planos: [{ id: 'nt90', inicio: Math.floor(em / DIA), depois: [], em, ...(voltas.length && { voltas }) }], lidosNoPlano: horas.flatMap((h, i) => (h === null ? [] : [{ plano: 'nt90' as const, t: t[i], em: h }])) })
   const horas = (a: Guardado, b: Guardado) => {
     const r = juntar(a, b).guardado
     expect(diferencas(r, juntar(r, b).guardado), 'repetir não muda nada').toEqual([])
@@ -411,7 +413,7 @@ describe('juntar um plano começado de novo', () => {
     expect(horas(primeira, segunda)).toEqual([d9, COMECO, COMECO])
   })
   it('na terceira volta, o backup do meio da segunda não dá como lido o que a terceira ainda não leu', () => {
-    const [segunda, terceira] = [g(d1, d1 + 1, d1 + 2, COMECO), g(d5, d9, COMECO, COMECO)]
+    const [segunda, terceira] = [gv([d1], d1, d1 + 1, d1 + 2, COMECO), gv([d1, d5], d5, d9, COMECO, COMECO)]
     expect(horas(terceira, segunda)).toEqual([d9, COMECO, COMECO])
     expect(horas(segunda, terceira)).toEqual([d9, COMECO, COMECO])
   })
@@ -421,6 +423,50 @@ describe('juntar um plano começado de novo', () => {
     expect(horas(aqui, la)).toEqual([d1 + 1, d5, d5 + 1])
     expect(horas(la, aqui)).toEqual([d1 + 1, d5, d5 + 1])
   })
+  it('na mesma volta, quem só escolheu o ritmo em um aparelho não apaga o que leu no outro', () => {
+    for (const volta of [[d1], []]) {
+      const [leu, escolheu] = [gv(volta, d1, d1 + 1, d5, COMECO), gv(volta, d9, COMECO, COMECO, COMECO)]
+      expect(horas(leu, escolheu)).toEqual([d1 + 1, d5, COMECO])
+      expect(horas(escolheu, leu)).toEqual([d1 + 1, d5, COMECO])
+    }
+  })
+  it('começar de novo sem ter terminado: o backup de antes não pula dias, e o plano que fica é o recomeçado', () => {
+    // No backup, a pessoa ainda escolheu um ritmo depois de já ter recomeçado no outro aparelho.
+    const [antes, denovo] = [g(d5 + 9, d1, d1 + 1, d5 + 5), gv([d5], d5, d9, null, null)]
+    for (const [a, b] of [[antes, denovo], [denovo, antes]]) {
+      // O que foi lido depois de recomeçar conta, em qualquer aparelho.
+      expect(horas(a, b)).toEqual([d9, COMECO, d5 + 5])
+      expect(juntar(a, b).guardado.planos).toEqual(denovo.planos)
+    }
+  })
+  it('recomeçar com o relógio adiantado não tira o que foi lido depois de acertar a hora', () => {
+    const futuro = AGORA + 300 * DIA
+    const [aqui, velho] = [gv([futuro], futuro, d5, d9, COMECO), g(d1, d1, d1 + 1, d1 + 2)]
+    expect(horas(aqui, velho)).toEqual([d5, d9, COMECO])
+    expect(horas(velho, aqui)).toEqual([d5, d9, COMECO])
+    expect(horas(aqui, gv([futuro], futuro, null, null, d9 + 1))).toEqual([d5, d9, d9 + 1])
+  })
+  it('leitura feita com o relógio do aparelho anos atrás continua lida', () => {
+    const em1971 = 5 * DIA
+    for (const outro of [g(d1, null, null, null), g(d1, d5, d9, null)]) {
+      expect(horas(g(d1, em1971, null, null), outro)[0]).toBe(em1971)
+      expect(horas(outro, g(d1, em1971, null, null))[0]).toBe(em1971)
+    }
+  })
+  it('a hora em que o plano recomeçou entra no backup e volta igual, mesmo adiantada', () => {
+    const voltas = [d1, AGORA + 300 * DIA]
+    const texto = JSON.stringify(montarBackup(gv(voltas, d5, d9), PADRAO, new Date(AGORA)))
+    expect(lerBackup(texto, AGORA).guardado.planos[0].voltas).toEqual(voltas)
+    for (const ruim of ['"x"', '["x",-1,null]', '[]', '{}']) expect(lerBackup(texto.replace(JSON.stringify(voltas), ruim), AGORA).guardado.planos[0]).not.toHaveProperty('voltas')
+  })
+  it('recomeçar nos dois aparelhos, cada um por si, soma o que foi lido nos dois', () => {
+    const [celular, computador] = [gv([d1], d1, d1 + 1, d5, COMECO), gv([d9], d9, COMECO, COMECO, d9 + 1)]
+    expect(horas(celular, computador)).toEqual([d1 + 1, d5, d9 + 1])
+    expect(horas(computador, celular)).toEqual([d1 + 1, d5, d9 + 1])
+    // Depois de juntar em um, o outro leu mais um pouco antes de receber o backup.
+    const noComputador = juntar(computador, gv([d1], d1, d1 + 1, COMECO, COMECO)).guardado
+    expect(horas(celular, noComputador)).toEqual([d1 + 1, d5, d9 + 1])
+  })
   it('em muitas histórias de um aparelho só, juntar qualquer backup antigo dele não muda o que está lido nesta volta', () => {
     for (let s = 1; s <= 300; s++) {
       const acaso = comSemente(s)
@@ -428,9 +474,11 @@ describe('juntar um plano começado de novo', () => {
       const anda = () => (hora += 1 + Math.floor(acaso() * 3 * DIA))
       const backups: Guardado[] = []
       let agora = g(hora, null, null, null)
-      const guarda = (em: number, h: (number | null)[]) => backups.push((agora = g(em, ...h)))
+      const voltas: number[] = []
+      const guarda = (em: number, h: (number | null)[]) => backups.push((agora = gv([...voltas], em, ...h)))
       for (let volta = 1; volta <= 4; volta++) {
         let em = hora
+        if (volta > 1) voltas.push(hora)
         const h: (number | null)[] = t.map(() => (volta > 1 ? COMECO : null))
         guarda(em, h)
         for (const i of [...t.keys()].sort(() => acaso() - 0.5)) {
@@ -472,6 +520,19 @@ describe('juntar', () => {
     expect(juntar(marca, marca).guardado).toEqual(marca)
     for (const [a, b] of [[marca, jogou], [jogou, marca]]) expect(juntar(a, b).guardado.dias).toStrictEqual([{ dia: HOJE, em: 5 }])
     expect(ler(JSON.stringify(backup(marca))).guardado).toEqual(marca)
+  })
+  it('leitura de hoje que ganha a data antiga do backup deixa o dia de vez: desfazer outra marca não o tira', () => {
+    const [manha, antiga] = [AGORA - 3_600_000, AGORA - 6 * DIA]
+    const dias = [{ dia: HOJE, em: manha, soMarcas: true as const }]
+    for (const [hoje, antes] of [
+      [so({ dias, leituras: [{ cap: 'PSA.117', em: manha }] }), so({ leituras: [{ cap: 'PSA.117', em: antiga }] })],
+      [so({ dias, lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: manha }] }), so({ lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: antiga }] })],
+    ])
+      for (const r of [juntar(hoje, antes).guardado, juntar(antes, hoje).guardado]) {
+        expect(r.dias).toStrictEqual([{ dia: HOJE, em: manha }])
+        expect(diferencas(r, juntar(r, hoje).guardado)).toEqual([])
+      }
+    expect(juntar(so({ dias, leituras: [{ cap: 'PSA.117', em: manha }] }), so({ leituras: [{ cap: 'PSA.1', em: antiga }] })).guardado.dias).toStrictEqual(dias)
   })
   it('capítulo lido guarda a data mais antiga', () => {
     const [a, b] = [5, 9].map((em) => so({ leituras: [{ cap: 'JHN.3', em }] }))

@@ -426,7 +426,8 @@ test.describe('anotar', () => {
     await expect(numero(page, 4)).toBeFocused()
     await page.getByRole('button', { name: 'Desfazer' }).last().click()
     await expect(sinal(page, 'Rute 1:3-4')).toBeVisible()
-    expect(await noBanco(page, 'notas', 'RUT.1.3-4')).toMatchObject({ texto: 'fica' })
+    // Volta com a data dela, e não a de hoje: no caderno, continua no mesmo lugar.
+    expect(await noBanco(page, 'notas', 'RUT.1.3-4')).toEqual({ ref: 'RUT.1.3-4', texto: 'fica', em: 1000 })
   })
 
   test('apagar pelo teclado leva ao botão Desfazer', async ({ page }) => {

@@ -8,6 +8,7 @@ import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
+import { voltarAtras } from '../voltarAtras'
 import css from './Backup.module.css'
 import { conta, dataEHora, listar } from './contas'
 import geral from './voce.module.css'
@@ -29,13 +30,7 @@ const resumir = (d: Guardado) =>
     conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
   ])
 
-/** O que saiu só existe nesta tela. Se não deu para desfazer, o aviso espera a pessoa tentar de novo, sem prazo. */
-const voltar = (desfazer: Desfazer) =>
-  void desfazer().then(
-    () => avisar('Voltou a ser como antes'),
-    () => avisar('Não deu para voltar atrás.', { rotulo: 'Tentar de novo', fazer: () => voltar(desfazer) }, 'antes'),
-  )
-const comDesfazer = (texto: string, desfazer: Desfazer) => avisar(texto, { rotulo: 'Desfazer', fazer: () => voltar(desfazer) })
+const comDesfazer = (texto: string, desfazer: Desfazer) => avisar(texto, { rotulo: 'Desfazer', fazer: () => void voltarAtras(desfazer, () => avisar('Voltou a ser como antes')) })
 
 /** Grava uma vez só, por mais toques que o botão receba: o segundo apagaria o que já saiu, e o Desfazer dele não traria nada. A trava só abre de novo se a gravação falhar. */
 function useGravar(aoFechar: () => void) {

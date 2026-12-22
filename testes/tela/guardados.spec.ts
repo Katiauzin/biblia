@@ -506,6 +506,34 @@ test('livro que não abre ainda mostra a referência, e dá para tentar de novo'
   await expect(salmo).toContainText(versiculo('PSA', 23, 2))
 })
 
+test('se desfazer uma anotação apagada não dá certo, dá para tentar de novo, e ela volta igual', async ({ page }) => {
+  await abrirCaderno(page)
+  await itens(page).last().getByRole('button', { name: 'Apagar' }).click()
+  await expect(itens(page)).toHaveCount(3)
+  // O aparelho para de aceitar gravação.
+  await page.evaluate(() => {
+    const loja = IDBObjectStore.prototype
+    const { add, put } = loja
+    Object.assign(window, { voltarAGravar: () => Object.assign(loja, { add, put }) })
+    loja.add = loja.put = () => {
+      throw new DOMException('cheio', 'QuotaExceededError')
+    }
+  })
+  await page.getByRole('button', { name: 'Desfazer' }).click()
+  const deNovo = page.getByRole('button', { name: 'Tentar de novo', description: 'Não deu para voltar atrás.' })
+  // Dois toques seguidos no mesmo ponto contam um só nesta tela.
+  await page.waitForTimeout(600)
+  await deNovo.click()
+  await expect(page.getByText('Não deu para voltar atrás.')).toBeVisible()
+  await page.waitForTimeout(600)
+  await page.evaluate(() => (window as unknown as { voltarAGravar: () => void }).voltarAGravar())
+  await deNovo.click()
+  await expect(itens(page)).toHaveCount(4)
+  await expect(itens(page).last()).toContainText('Gracioso começo.')
+  await expect(itens(page).last()).toContainText('17 de novembro de 2025')
+  await expect(deNovo).toHaveCount(0)
+})
+
 test('500 itens abrem, filtram e apagam sem travar', async ({ page }) => {
   const cores = ['amarelo', 'laranja', 'rosa', 'azul', 'verde']
   const { livros } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as { livros: { id: string; versiculos: number[] }[] }

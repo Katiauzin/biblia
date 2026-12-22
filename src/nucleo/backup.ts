@@ -1,8 +1,8 @@
 import { limparAjustes, type Ajustes } from './ajustes'
 import { diaCorrido } from './calendario'
-import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type LidoNoPlano, type Nota } from './guardados'
+import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type Leitura, type LidoNoPlano, type Nota } from './guardados'
 import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
-import { PLANOS, type IdPlano } from './planos'
+import { PLANOS, type IdPlano, type PlanoAtivo } from './planos'
 import { diasDasLeituras, MEDALHAS } from './progresso'
 import { codigo, lerCodigo } from './referencia'
 import { codigoTrecho, lerTrecho } from './trecho'
@@ -213,7 +213,9 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
       // O começo pode ser anterior ao app: quem adianta a leitura leva a data para trás.
       const data = (n: unknown): n is number => inteiro(n, COMECO / DIA - 400, teto / DIA + 800)
       if (!PLANOS.includes(r.id as IdPlano) || !Number.isInteger(r.inicio) || !Array.isArray(r.depois)) return null
-      return { id: r.id as IdPlano, inicio: data(r.inicio) ? r.inicio : doDia(em), ...(data(r.fim) && { fim: r.fim }), depois: [...new Set(r.depois.flatMap((t) => trechoValido(t) ?? []))] }
+      // A hora em que recomeçou diz qual é a volta e fica como está, mesmo adiantada.
+      const voltas = Array.isArray(r.voltas) ? [...new Set(r.voltas.filter((n): n is number => Number.isSafeInteger(n) && n >= 0))] : []
+      return { id: r.id as IdPlano, inicio: data(r.inicio) ? r.inicio : doDia(em), ...(data(r.fim) && { fim: r.fim }), ...(voltas.length && { voltas }), depois: [...new Set(r.depois.flatMap((t) => trechoValido(t) ?? []))] }
     }),
     lidosNoPlano: ler('lidosNoPlano', (r) => {
       const t = trechoValido(r.t)
@@ -238,23 +240,41 @@ function unir<T>(chave: (x: T) => string, a: T[], b: T[], regra: (a: T, b: T) =>
 const maisNovo = <T extends { em: number }>(a: T, b: T) => (b.em > a.em ? b : a)
 const primeiro = <T extends { em: number }>(a: T, b: T) => (b.em < a.em ? b : a)
 
-/**
- * Quando começou a volta de agora em um plano. Quem já o terminou uma vez e começou de novo tem os trechos com a hora COMECO,
- * e o que os dois lados leram antes desta volta é da anterior. A hora exata não fica guardada: vale a mais antiga das que vieram depois dela.
- */
-function comecoDaVolta(id: IdPlano, a: Guardado, b: Guardado): number {
-  const lados = [a, b].flatMap((g) => {
-    const plano = g.planos.find((p) => p.id === id)
-    if (!plano) return []
-    const lidos = g.lidosNoPlano.filter((x) => x.plano === id).map((x) => x.em)
-    const horas = [plano.em, ...lidos.filter((em) => em !== COMECO)]
-    return [{ em: plano.em, deNovo: lidos.includes(COMECO), desde: Math.min(...horas), ate: Math.max(...horas) }]
-  })
-  const nova = lados.length && lados.reduce(maisNovo)
-  if (!nova || !nova.deNovo) return COMECO + 1
-  // O lado que parou antes de tudo o que há nesta volta estava em uma anterior: o começo dele não serve.
-  return Math.min(...lados.filter((l) => l.deNovo && l.ate >= nova.desde).map((l) => l.desde))
+const voltaDeAgora = (p?: PlanoAtivo) => p?.voltas?.at(-1)
+/** `p` ficou em uma volta que a pessoa já encerrou em `outro`. Quem recomeçou nos dois aparelhos, cada um por si, está na mesma. */
+const jaPassou = (p: PlanoAtivo | undefined, outro?: PlanoAtivo) =>
+  outro?.voltas !== undefined && (p?.voltas === undefined || outro.voltas.slice(0, -1).includes(voltaDeAgora(p)!))
+
+/** O plano de quem está na volta mais nova. Na mesma volta, a escolha mais recente de como seguir. */
+function planoQueFica(a: PlanoAtivo, b: PlanoAtivo): PlanoAtivo {
+  const fica = jaPassou(a, b) ? b : jaPassou(b, a) ? a : maisNovo(a, b)
+  if (!fica.voltas) return fica
+  const encerradas = [a, b].flatMap((p) => p.voltas?.slice(0, -1) ?? [])
+  return { ...fica, voltas: [...new Set(encerradas)].sort((x, y) => x - y).concat(voltaDeAgora(fica)!) }
 }
+
+/** O que `meu` leu em um plano antes desta hora é de uma volta que já passou. */
+function comecoDaVolta(id: IdPlano, meu: Guardado, outro: Guardado): number {
+  const [m, o] = [meu, outro].map((g) => g.planos.find((p) => p.id === id))
+  if (m?.voltas || o?.voltas) return jaPassou(m, o) ? voltaDeAgora(o)! : -Infinity
+  // Nenhum dos dois guardou quando recomeçou. Os trechos com a hora COMECO contam que houve uma volta antes desta,
+  // e ela começou, no mais tardar, na hora mais antiga que veio depois deles. Na dúvida, conta como lido.
+  const lados = [meu, outro].flatMap((g) => {
+    const plano = g.planos.find((p) => p.id === id)
+    const lidos = g.lidosNoPlano.filter((x) => x.plano === id).map((x) => x.em)
+    return plano ? [{ em: plano.em, lidos, deNovo: lidos.includes(COMECO) }] : []
+  })
+  if (!lados.length || !lados.reduce(maisNovo).deNovo) return -Infinity
+  return Math.min(...lados.filter((l) => l.deNovo).flatMap((l) => [l.em, ...l.lidos.filter((em) => em !== COMECO)]))
+}
+/** Os trechos lidos em `meu`. Os de uma volta que já passou só provam que foram lidos um dia. */
+const lidosNaVolta = (meu: Guardado, outro: Guardado): LidoNoPlano[] => {
+  const desde = new Map(PLANOS.map((id) => [id, comecoDaVolta(id, meu, outro)]))
+  return meu.lidosNoPlano.map((x) => (x.em < desde.get(x.plano)! ? { ...x, em: COMECO } : x))
+}
+
+/** Cada leitura, da Bíblia e dos planos, e quando foi. */
+const horas = (leituras: Leitura[], nosPlanos: LidoNoPlano[]): [string, number][] => [...leituras.map((x): [string, number] => [x.cap, x.em]), ...nosPlanos.map((x): [string, number] => [`${x.plano}/${x.t}`, x.em])]
 
 /**
  * Soma o backup ao que já está no aparelho. Repetir com o mesmo backup não muda mais nada.
@@ -263,21 +283,24 @@ function comecoDaVolta(id: IdPlano, a: Guardado, b: Guardado): number {
  */
 export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCouberam: Nota[] } {
   const naoCouberam: Nota[] = []
-  const voltas = new Map(PLANOS.map((id) => [id, comecoDaVolta(id, a, b)]))
-  const daVoltaAnterior = (x: LidoNoPlano) => x.em < voltas.get(x.plano)!
+  const leituras = unir((x) => x.cap, a.leituras, b.leituras, primeiro)
+  const lidosNoPlano = unir((x) => `${x.plano}/${x.t}`, lidosNaVolta(a, b), lidosNaVolta(b, a), (x, y) => (x.em === COMECO ? y : y.em === COMECO ? x : primeiro(x, y)))
+  // Uma leitura que passou a ter data mais antiga não prova mais que a pessoa leu naquele dia. O dia fica de vez.
+  const quando = new Map(horas(leituras, lidosNoPlano))
+  const semProva = new Set([a, b].flatMap((g) => horas(g.leituras, g.lidosNoPlano)).flatMap(([k, em]) => (quando.get(k) === em ? [] : [diaCorrido(new Date(em))])))
   const guardado: Guardado = {
     marcacoes: unir((x) => x.ref, a.marcacoes, b.marcacoes, maisNovo),
     favoritos: unir((x) => x.ref, a.favoritos, b.favoritos, maisNovo),
     posicoes: unir((x) => x.livro, a.posicoes, b.posicoes, maisNovo),
-    leituras: unir((x) => x.cap, a.leituras, b.leituras, primeiro),
+    leituras,
     // Respostas e partidas são história: a mesma nunca conta duas vezes, e nenhuma muda.
     respostas: unir((x) => `${x.id}@${x.em}`, a.respostas, b.respostas, (x) => x),
     partidas: unir((x) => `${x.jogo}@${x.em}`, a.partidas, b.partidas, (x) => x),
     vistos: unir((x) => x.item, a.vistos, b.vistos, maisNovo),
     // Se em um dos lados outra coisa também contou o dia, desfazer uma marca não o tira mais.
-    dias: unir((x) => String(x.dia), a.dias, b.dias, (x, y) => (x.soMarcas && y.soMarcas ? primeiro(x, y) : { dia: x.dia, em: Math.min(x.em, y.em) })),
-    planos: unir((x) => x.id, a.planos, b.planos, maisNovo),
-    lidosNoPlano: unir((x) => `${x.plano}/${x.t}`, a.lidosNoPlano, b.lidosNoPlano, (x, y) => (daVoltaAnterior(x) === daVoltaAnterior(y) ? primeiro(x, y) : daVoltaAnterior(x) ? y : x)),
+    dias: unir((x) => String(x.dia), a.dias, b.dias, (x, y) => ({ dia: x.dia, em: Math.min(x.em, y.em), ...(x.soMarcas && y.soMarcas && { soMarcas: true as const }) })).map((x) => (x.soMarcas && semProva.has(x.dia) ? { dia: x.dia, em: x.em } : x)),
+    planos: unir((x) => x.id, a.planos, b.planos, planoQueFica),
+    lidosNoPlano,
     notas: unir((x) => x.ref, a.notas, b.notas, (x, y) => {
       if (x.texto.includes(y.texto)) return x
       // A mais antiga vem primeiro. Assim dois aparelhos que trocam backups chegam ao mesmo texto.

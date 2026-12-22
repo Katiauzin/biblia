@@ -34,6 +34,22 @@ describe('começar, marcar e parar', () => {
     await desfazer!()
     expect((await lerPlanos()).ativos).toEqual([])
   })
+  it('começar de novo guarda a hora de cada recomeço, e escolher o ritmo não a muda', async () => {
+    const voltas = async () => (await lerPlanos()).ativos[0].ativo.voltas
+    await comecar('nt90')
+    expect(await voltas()).toBeUndefined()
+    em(1)
+    await comecar('nt90')
+    const primeira = Date.now()
+    expect(await voltas()).toEqual([primeira])
+    em(2)
+    await comecar('nt90')
+    expect(await voltas()).toEqual([primeira, Date.now()])
+    const { ativo } = (await lerPlanos()).ativos[0]
+    em(9)
+    await seguir('nt90', 'ritmo', ativo)
+    expect(await voltas()).toEqual(ativo.voltas)
+  })
   it('marca e desmarca à mão. Marcar conta o dia, e a leitura da Bíblia não muda', async () => {
     await comecar('nt90')
     const [a] = dia('nt90', 1)

@@ -10,6 +10,7 @@ import { Icone } from '../Icone'
 import { useAgora } from '../inicio/useAgora'
 import { Fio } from '../jogo/Fio'
 import { useDeOnde } from '../leitura/VoltarAoJogo'
+import { voltarAtras } from '../voltarAtras'
 import { chegou, FICHAS, nomeDoTrecho } from './fichas'
 import css from './NaLeitura.module.css'
 
@@ -32,10 +33,11 @@ export function useNaLeitura(l: string, c: number) {
     setMarcou(Boolean(await gesto.current))
   }, [l, c, doMeio])
   const desfazer = async () => {
-    const antes = gesto.current
+    const antes = await gesto.current
+    if (antes && !(await antes())) return false
     gesto.current = undefined
     setMarcou(false)
-    await (await antes)?.()
+    return true
   }
 
   // A primeira parte termina no meio do capítulo, longe do sinal de lido: quem chega ao versículo seguinte já leu a parte.
@@ -50,7 +52,7 @@ export function useNaLeitura(l: string, c: number) {
         if (document.visibilityState === 'hidden') return
         vigia.disconnect()
         const voltar = await lerNosPlanos(l, c, parte)
-        if (voltar) avisar(`${nomeDoTrecho(parte)} marcado no plano`, { rotulo: 'Desfazer', fazer: () => void voltar() })
+        if (voltar) avisar(`${nomeDoTrecho(parte)} marcado no plano`, { rotulo: 'Desfazer', fazer: () => void voltarAtras(voltar) })
       }, 2000)
     })
     vigia.observe(seguinte)
