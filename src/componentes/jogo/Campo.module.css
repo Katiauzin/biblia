@@ -1,0 +1,26 @@
+.campo {
+  --c: var(--jenipapo);
+  --foco: var(--c);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-top: var(--topo-seguro);
+  background: var(--b);
+  color: var(--c);
+}
+.campo[data-escuro='true'] {
+  --c: #fff;
+}
+.miolo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--largura);
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .campo {
+    padding-left: var(--trilho);
+  }
+}

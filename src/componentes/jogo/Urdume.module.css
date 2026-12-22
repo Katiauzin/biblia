@@ -1,0 +1,40 @@
+.urdume {
+  display: flex;
+  flex: 1;
+  min-height: 26px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, var(--c) 55%, transparent) 0 13px);
+}
+.urdume i {
+  position: relative;
+  flex: var(--w);
+  margin-inline: -0.5px;
+}
+.urdume i::before {
+  position: absolute;
+  inset: 0;
+  background: var(--k);
+  transform: scaleY(0);
+  content: '';
+}
+.urdume i:nth-child(odd)::before {
+  transform-origin: top;
+}
+.urdume i:nth-child(even)::before {
+  transform-origin: bottom;
+}
+.pronto i::before {
+  transform: none;
+  animation: enche 0.36s calc(140ms + var(--n) * 24ms) var(--mola) both;
+}
+@keyframes enche {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (max-height: 560px) {
+  .urdume {
+    display: none;
+  }
+}

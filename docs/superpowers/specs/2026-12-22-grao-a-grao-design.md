@@ -55,10 +55,12 @@ Uma aba só aparece no menu quando a etapa dela fica pronta.
 | At 2:38; Mc 12:36; Lc 7:28, 14:4, 14:5, 21:1; Cl 2:2 | cortados no meio | texto da revisão anterior, com nota |
 | At 28:29 | vazio, com nota de que parte dos manuscritos não o traz | texto da revisão anterior, com nota neutra |
 | Dt 5:14; 1Rs 12:32; 2Cr 28:9 | cortados nas duas revisões | ficam como estão, com aviso |
-| Mt 5:44; Rm 5:1; 1Co 13:10 | uma nota do tradutor entrou no meio do versículo | a nota vai para o lugar das notas |
+| Mt 5:44; 27:35; Lc 9:56; Rm 5:1; 1Co 13:10; 1Tm 5:17 | uma nota do tradutor, ou um pedaço dela, entrou no meio do versículo | a nota vai para o lugar das notas |
+| Jr 17:5; 17:23; Lm 1:19; Ez 22:10; Mc 14:70; Rm 16:20 | um sinal da nota ficou solto no versículo | o sinal sai do texto |
+| Fim de 14 cartas | uma observação antiga sobre a carta vem junto do último versículo | aparece à parte, e não vai em copiar, compartilhar, voz e busca |
 | Mc 5:19 | o texto está dentro do versículo 18 | aparece como "18-19", e a busca por 5:19 abre ali |
 
-A revisão anterior vem do projeto público open-bibles (Bíblia Livre, Textus Receptus, fevereiro de 2018, CC BY 3.0 BR). Erros de digitação do original aparecem como estão. Só ajustamos espaços em volta de pontuação e de pronomes com hífen.
+A revisão anterior vem do projeto público open-bibles (Bíblia Livre, Textus Receptus, fevereiro de 2018, CC BY 3.0 BR). Erros de digitação do original aparecem como estão. Só ajustamos espaços perto de pontuação e de hífen.
 
 - **Trechos bloqueados:** versículos com falha no arquivo ou que não aparecem em todos os manuscritos antigos ficam em uma lista única, fora de quiz, jogos e versículo do dia.
 - **Outras traduções:** cada uma tem pasta e ficha próprias (licença, autores, livros). Marcações e notas usam só livro, capítulo e versículo, então valem para qualquer tradução.
@@ -69,7 +71,7 @@ Todo versículo tem um código único no padrão USFM, como `JHN.3.16`. Ele liga
 
 ```ts
 type Ref = { l: string; c: number; v: number }
-type Parte = string | { a: string } | { n: string; k?: string } | { r: string }  // texto, palavra acrescentada, nota, citação de outro trecho
+type Parte = string | { a: string } | { o: string } | { n: string; k?: string } | { r: string }  // texto, palavra acrescentada, observação sobre a carta, nota, citação de outro trecho
 type Versiculo = { v: number; ate?: number; p: Parte[]; aviso?: 'revisao' | 'cortado' }
 type Capitulo = { titulo?: Parte[]; versos: Versiculo[] }
 type Livro = { id: string; capitulos: Capitulo[] }

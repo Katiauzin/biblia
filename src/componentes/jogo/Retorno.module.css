@@ -1,0 +1,42 @@
+.retorno {
+  --foco: var(--link);
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 20px var(--margem) calc(var(--margem) + var(--base-segura));
+  background: var(--folha);
+  color: var(--texto);
+  animation: sobe 0.24s var(--mola);
+}
+.retorno:focus {
+  outline: 0;
+}
+.miolo {
+  max-width: calc(var(--largura, 640px) - 2 * var(--margem));
+  margin-inline: auto;
+}
+.texto {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.texto strong {
+  white-space: nowrap;
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.acoes > * {
+  flex: 1;
+  padding-inline: 12px;
+}
+@media (max-height: 480px) {
+  .retorno {
+    position: static;
+    padding-block: 12px;
+  }
+  .acoes {
+    margin-top: 8px;
+  }
+}
