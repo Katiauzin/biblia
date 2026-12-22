@@ -1,7 +1,7 @@
 import { diaCorrido } from '@/nucleo/calendario'
-import type { Jogo, Partida } from '@/nucleo/guardados'
+import { JOGOS, type Jogo, type Partida } from '@/nucleo/guardados'
 import type { Pergunta } from '@/nucleo/perguntas'
-import { banco, contarDia, gravar, insistir } from './banco'
+import { banco, contarDia, cumprir, gravar, insistir } from './banco'
 
 /** Tudo aqui funciona mesmo quando o aparelho não deixa guardar: a pessoa joga, e só o registro se perde. */
 
@@ -69,6 +69,8 @@ export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Dat
       let em = desafio ? agora.getTime() : inicio
       for (let x; (x = await banco.partidas.get([p.jogo, em])); em++) if (!desafio && x.modo === p.modo) return
       await banco.partidas.add({ ...p, em, dia })
+      if (p.jogo === 'licao') await cumprir('licao', agora)
+      else if (p.jogo === 'sala' || JOGOS.includes(p.jogo as Jogo)) await cumprir('jogar', agora)
       // Vale o dia em que a pessoa terminou. O do começo também, quando foi há pouco.
       const passou = agora.getTime() - inicio
       if (passou >= 0 && passou < DE_UMA_VEZ) await contarDia(quando)
@@ -84,9 +86,9 @@ export async function perguntasVistas(): Promise<Map<string, number>> {
   return m
 }
 
-/** A partida do desafio de um dia, se já foi feita. Vale a primeira. */
-export const partidaDoDia = async (dia: number): Promise<Partida | undefined> =>
-  (await insistir(() => banco.partidas.where('[jogo+dia]').equals(['quiz', dia]).toArray()).catch(() => [])).filter((p) => p.modo === 'dia').sort((a, b) => a.em - b.em)[0]
+/** A partida do desafio de um dia, ou da palavra do dia, se já foi feita. Vale a primeira. */
+export const partidaDoDia = async (dia: number, jogo: Jogo = 'quiz'): Promise<Partida | undefined> =>
+  (await insistir(() => banco.partidas.where('[jogo+dia]').equals([jogo, dia]).toArray()).catch(() => [])).filter((p) => p.modo === 'dia').sort((a, b) => a.em - b.em)[0]
 
 /** Os itens de um jogo que já apareceram, sem o nome do jogo na frente, e a última vez. */
 export async function itensVistos(jogo: Jogo): Promise<Map<string, number>> {

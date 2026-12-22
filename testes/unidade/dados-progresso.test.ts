@@ -12,7 +12,7 @@ import { MEDALHAS, type Feitos } from '@/nucleo/progresso'
 const TERCA = new Date(2026, 11, 22, 9)
 const hoje = diaCorrido(TERCA)
 const vazio: Base = { leituras: [], respostas: [], partidas: [], dias: [], notas: [], lidosNoPlano: [] }
-const nada: Feitos = { capitulos: 0, livros: [], dias: 0, maiorSequencia: 0, certas: 0, perguntas: 0, desafios: 0, jogos: 0, comPoucasDicas: 0, planos: 0, anotacoes: 0 }
+const nada: Feitos = { capitulos: 0, livros: [], dias: 0, maiorSequencia: 0, certas: 0, perguntas: 0, desafios: 0, jogos: 0, comPoucasDicas: 0, planos: 0, anotacoes: 0, licoes: 0, missoes: 0, salas: 0, palavras: 0 }
 const partida = (p: Partial<Partida>): Partida => ({ jogo: 'quiz', em: 1, dia: hoje, pontos: 0, certas: 0, total: 5, ...p })
 const resposta = (id: string, certa: boolean): Resposta => ({ id, em: 1, tema: 'reis', nivel: 'facil', certa })
 
@@ -36,7 +36,7 @@ describe('pontos e feitos', () => {
       {
         leituras: [1, 2, 3, 4].map((c) => ({ cap: `RUT.${c}`, em: 1 })),
         respostas: [resposta('p1', false), resposta('p1', true), resposta('p2', true)],
-        partidas: [partida({ modo: 'dia' }), partida({ modo: 'dia', em: 2 }), partida({ modo: 'dia', dia: hoje - 1 }), partida({ modo: 'treino' }), partida({ jogo: 'quem', poucasDicas: 2 }), partida({ jogo: 'quem', poucasDicas: 1 })],
+        partidas: [partida({ modo: 'dia' }), partida({ modo: 'dia', em: 2 }), partida({ modo: 'dia', dia: hoje - 1 }), partida({ modo: 'treino' }), partida({ jogo: 'quem', poucasDicas: 2 }), partida({ jogo: 'quem', poucasDicas: 1 }), partida({ jogo: 'licao', modo: 'comeco-1-luz' }), partida({ jogo: 'licao', modo: 'comeco-1-luz', em: 9 }), partida({ jogo: 'licao', modo: 'revisao-comeco' }), partida({ jogo: 'missao', modo: 'todas' }), partida({ jogo: 'missao', modo: 'ler' }), partida({ jogo: 'sala' }), partida({ jogo: 'palavra', modo: 'dia', certas: 1 }), partida({ jogo: 'palavra', modo: 'dia', certas: 0, dia: hoje - 1 })],
         dias: [{ dia: hoje, em: 1 }, { dia: hoje - 1, em: 1 }, { dia: hoje - 20, em: 1 }],
         notas: { length: 3 },
         lidosNoPlano: [],
@@ -44,7 +44,7 @@ describe('pontos e feitos', () => {
       hoje,
     )
     // O desafio repetido no mesmo dia conta um só.
-    expect(f).toEqual({ capitulos: 4, livros: ['RUT'], dias: 3, maiorSequencia: 2, certas: 2, perguntas: 2, desafios: 2, jogos: 2, comPoucasDicas: 3, planos: 0, anotacoes: 3 })
+    expect(f).toEqual({ capitulos: 4, livros: ['RUT'], dias: 3, maiorSequencia: 2, certas: 2, perguntas: 2, desafios: 2, jogos: 3, comPoucasDicas: 3, planos: 0, anotacoes: 3, licoes: 1, missoes: 1, salas: 1, palavras: 1 })
   })
 
   it('plano completo é plano com todos os trechos lidos, e os lidos de um não valem para o outro', () => {

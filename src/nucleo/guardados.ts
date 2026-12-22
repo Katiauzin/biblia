@@ -37,8 +37,11 @@ export interface Leitura {
 }
 
 /** Os jogos que guardam partida. O modo grupo tem placar próprio e não entra aqui. */
-export const JOGOS = ['quiz', 'quem', 'lacuna', 'linha', 'embaralhado', 'livros', 'memoria', 'caca'] as const
+export const JOGOS = ['quiz', 'quem', 'lacuna', 'linha', 'embaralhado', 'livros', 'memoria', 'caca', 'palavra', 'vf', 'disse', 'grupos', 'cruzada'] as const
 export type Jogo = (typeof JOGOS)[number]
+/** O que soma pontos: os jogos, uma lição da Trilha, uma missão do dia e uma partida com amigos pela internet. */
+export const ATIVIDADES = [...JOGOS, 'licao', 'missao', 'sala'] as const
+export type Atividade = (typeof ATIVIDADES)[number]
 
 /** Uma resposta no quiz. `id` é o da pergunta. */
 export interface Resposta {
@@ -48,9 +51,9 @@ export interface Resposta {
   nivel: Nivel
   certa: boolean
 }
-/** Uma partida terminada. `dia` é o dia corrido em que ela começou, no calendário da pessoa. */
+/** Uma partida, lição ou missão terminada. Na lição, `modo` é o id dela; na missão, qual foi. `dia` é o dia corrido em que ela começou, no calendário da pessoa. */
 export interface Partida {
-  jogo: Jogo
+  jogo: Atividade
   em: number
   dia: number
   modo?: string

@@ -12,7 +12,7 @@ const L = 'var(--algodao)'
 const C = 'var(--claro)'
 
 const n = (x: number) => Number(x.toFixed(2))
-const vezes = <T,>(q: number, f: (i: number) => T) => Array.from({ length: q }, (_, i) => f(i))
+export const vezes = <T,>(q: number, f: (i: number) => T) => Array.from({ length: q }, (_, i) => f(i))
 
 /** Listras em pé, no tamanho dos pesos, de `y` até `y + h`. */
 function listras(pesos: readonly number[], cores: readonly string[], y = 0, h = 70) {
@@ -227,12 +227,21 @@ const PANOS: Record<string, [ReactNode, string[]]> = {
   ],
 }
 
+/** O tecido de uma medalha. */
+export function Pano({ id, ...resto }: { id: string; parte?: number; className?: string }) {
+  const [desenho, franja] = PANOS[id] ?? PANOS['primeiro-fio']
+  return (
+    <Quadro franja={franja} {...resto}>
+      {desenho}
+    </Quadro>
+  )
+}
+
 /**
- * O tecido de uma medalha. `parte` é quanto já foi feito, de 0 a 1. A que falta mostra o contorno, o desenho
- * bem claro, como um convite, e a parte já tecida.
+ * Um quadrado de pano com a beirada bordada e a franja. `parte` é quanto já foi feito, de 0 a 1. O que falta mostra
+ * o contorno, o desenho bem claro, como um convite, e a parte já tecida.
  */
-export function Pano({ id, parte = 1, className = '' }: { id: string; parte?: number; className?: string }) {
-  const [desenho, franja] = PANOS[id]
+export function Quadro({ franja, parte = 1, className = '', children: desenho }: { franja: readonly string[]; parte?: number; className?: string; children: ReactNode }) {
   const pronto = parte >= 1
   // Um pedaço pequeno demais pareceria um defeito.
   const alto = pronto ? 70 : parte > 0 ? n(Math.max(0.12, Math.min(parte, 0.94)) * 70) : 0

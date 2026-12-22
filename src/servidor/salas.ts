@@ -104,6 +104,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         }
         // Uma leitura velha pode recusar o que já vale. Só a nova diz não.
         if (velha && !k) continue
+        if (mudou) nova.v++
         const ficou = mudou ? await cofre.gravar(nova, marca) : marca
         if (ficou) {
           if (mudou) guardarLida(nova, ficou)
@@ -120,7 +121,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
   const novoJogador = (nome: unknown, pano: unknown, desde = 0): Jogador => {
     const limpo = limparNome(nome)
     if (!limpo) throw new Nao('sem-nome')
-    return { id: randomUUID().slice(0, 8), chave: randomUUID(), nome: limpo, pano: typeof pano === 'string' && /^[a-z0-9-]{1,24}$/.test(pano) ? pano : 'fio', entrou: relogio(), desde, respostas: {} }
+    return { id: randomUUID().slice(0, 8), chave: randomUUID(), nome: limpo, pano: typeof pano === 'string' && /^[a-z0-9-]{1,24}$/.test(pano) ? pano : 'semente', entrou: relogio(), desde, respostas: {} }
   }
   const quem = (s: Sala, p: Record<string, unknown>) => {
     const j = s.jogadores.find((x) => x.id === p.id && x.chave === p.chave)
@@ -288,17 +289,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
 
 let salas: Promise<ReturnType<typeof criarSalas>> | undefined
 /** Na Vercel, sem o lugar de guardar ligado ao projeto, a sala não pode fingir que funciona. */
-const medir = (c: Cofre): Cofre => {
-  const eu = randomUUID().slice(0, 4)
-  const com = async <T>(nome: string, f: () => Promise<T>) => {
-    const t = Date.now()
-    const r = await f()
-    console.log(JSON.stringify({ eu, nome, ms: Date.now() - t, r: r === null || typeof r === 'string' ? r : (r as { marca?: string }).marca }))
-    return r
-  }
-  return { ler: (x) => com('ler', () => c.ler(x)), gravar: (s, m) => com('gravar', () => c.gravar(s, m)) }
-}
 const abrir = () =>
-  (salas ??= (process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN ? naVercel() : Promise.resolve(naMemoria())).then((c) => criarSalas(process.env.VERCEL_ENV === 'preview' ? medir(c) : c)))
+  (salas ??= (process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN ? naVercel() : Promise.resolve(naMemoria())).then((c) => criarSalas(c)))
 export const GET = async (r: Request) => (await abrir()).GET(r)
 export const POST = async (r: Request) => (await abrir()).POST(r)

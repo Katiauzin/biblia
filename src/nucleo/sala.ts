@@ -63,7 +63,8 @@ export interface Jogador {
 }
 
 export interface Sala {
-  v: 1
+  /** Sobe a cada mudança. O aparelho ignora uma resposta mais velha do que a que já mostrou. */
+  v: number
   codigo: string
   criada: number
   dono: string
@@ -166,6 +167,7 @@ export const lugares = (l: readonly { pontos: number }[]) => l.map((x) => l.find
 
 /** O que vai para os aparelhos. Nunca leva as chaves, nem a resposta antes da hora. */
 export interface Visao {
+  v: number
   codigo: string
   dono: string
   config: Config
@@ -190,6 +192,7 @@ export function ver(s: Sala, agora: number): Visao {
   const r = m.fase === 'pergunta' || m.fase === 'resposta' ? s.rodadas[m.i] : undefined
   const daqui = r ? s.jogadores.filter((j) => j.respostas[m.i]) : []
   return {
+    v: s.v,
     codigo: s.codigo,
     dono: s.dono,
     config: s.config,

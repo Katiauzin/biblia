@@ -41,6 +41,10 @@ describe('respostas', () => {
   })
 })
 
+/** Sem as missões do dia, que ficam na mesma tabela e têm os próprios testes. */
+const jogadas = async () => (await banco.partidas.toArray()).filter((p) => p.jogo !== 'missao')
+const contar = async () => (await jogadas()).length
+
 describe('partidas', () => {
   it('o desafio que passa da meia-noite vale para o dia em que começou', async () => {
     const comecou = new Date(2026, 11, 22, 23, 58)
@@ -64,18 +68,18 @@ describe('partidas', () => {
     const treino = { ...desafio, modo: 'treino' }
     // Duas abas terminam ao mesmo tempo.
     expect(await Promise.all([guardarPartida(treino, comecou), guardarPartida({ ...treino, certas: 3, pontos: 45 }, comecou)])).toEqual([true, true])
-    expect(await banco.partidas.toArray()).toMatchObject([{ certas: 4, pontos: 60 }])
+    expect(await jogadas()).toMatchObject([{ certas: 4, pontos: 60 }])
     await guardarPartida(treino, new Date(comecou.getTime() + 1))
-    expect(await banco.partidas.count()).toBe(2)
+    expect(await contar()).toBe(2)
   })
   it('guardada pela versão anterior, com a hora do fim, não entra de novo', async () => {
     const comecou = new Date(Date.now() - 60_000)
     const treino = { ...desafio, modo: 'treino' }
     await banco.partidas.add({ ...treino, em: Date.now() - 5000, dia: diaCorrido(comecou) })
     await guardarPartida(treino, comecou, true)
-    expect(await banco.partidas.count()).toBe(1)
+    expect(await contar()).toBe(1)
     await guardarPartida({ ...treino, certas: 3 }, comecou, true)
-    expect(await banco.partidas.count()).toBe(2)
+    expect(await contar()).toBe(2)
   })
   it('a que ficou aberta em outra aba não volta depois de apagar tudo ou de substituir. A que começou depois entra, e desfazer solta a de antes', async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 22, 9), toFake: ['Date'] })
@@ -88,14 +92,14 @@ describe('partidas', () => {
       vi.advanceTimersByTime(60_000)
       const desfazer = await tirar()
       expect(await guardarPartida(memoria, comecou, true)).toBe(true)
-      expect(await banco.partidas.count()).toBe(0)
+      expect(await contar()).toBe(0)
       vi.advanceTimersByTime(60_000)
       await guardarPartida(memoria, new Date(), true)
-      expect(await banco.partidas.count()).toBe(1)
+      expect(await contar()).toBe(1)
       await desfazer!()
       await banco.partidas.clear()
       await guardarPartida(memoria, comecou, true)
-      expect(await banco.partidas.count()).toBe(1)
+      expect(await contar()).toBe(1)
     }
   })
   it('no desafio repetido, vale o primeiro resultado; treino não conta como desafio', async () => {
@@ -104,7 +108,7 @@ describe('partidas', () => {
     await guardarPartida(desafio, hoje)
     await guardarPartida({ ...desafio, certas: 5 }, new Date(hoje.getTime() + 60_000))
     expect((await partidaDoDia(diaCorrido(hoje)))?.certas).toBe(4)
-    expect(await banco.partidas.count()).toBe(3)
+    expect(await contar()).toBe(3)
   })
   it('se o aparelho não deixa guardar, avisa com false e não quebra', async () => {
     const espia = vi.spyOn(banco.partidas, 'add').mockRejectedValue(new Error('cheio'))

@@ -57,7 +57,8 @@ const noBanco = (page: Page, tabela: string) =>
           const t = r.result.transaction(tabela).objectStore(tabela).getAll()
           t.onsuccess = () => {
             r.result.close()
-            ok(t.result)
+            // As missões do dia entram na mesma tabela e têm os próprios testes.
+            ok(t.result.filter((x: { jogo?: string }) => x.jogo !== 'missao'))
           }
         }
       }),

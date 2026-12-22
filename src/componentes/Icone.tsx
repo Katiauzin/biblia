@@ -3,6 +3,7 @@ const TRACOS = {
   biblia: 'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15',
   jogar: 'M4 4h7v7H4zM13 13h7v7h-7zM16.5 3v8M12.5 7h8M4 13l7 7M11 13l-7 7',
   planos: 'M4 5h16M4 12h10M4 19h6',
+  trilha: 'M4 4h5v5H4zM15 15h5v5h-5zM9 6.5h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h7',
   voce: 'M5 21V10M10 21V4M15 21v-7M20 21V7',
   volta: 'M15 4 7 12l8 8',
   avanca: 'M9 4l8 8-8 8',

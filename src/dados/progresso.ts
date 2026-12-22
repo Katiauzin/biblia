@@ -1,9 +1,12 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useSyncExternalStore } from 'react'
 import PLANOS from '@/conteudo/planos.json' with { type: 'json' }
 import { diaCorrido } from '@/nucleo/calendario'
-import type { DiaAtivo, Leitura, LidoNoPlano, Partida, Resposta } from '@/nucleo/guardados'
+import { JOGOS, type DiaAtivo, type Jogo, type Leitura, type LidoNoPlano, type Partida, type Resposta } from '@/nucleo/guardados'
+import { diasCompletos } from '@/nucleo/missoes'
 import { conquistadas, livrosLidos, MEDALHAS, PONTOS_CAPITULO, type Feitos, type Medalha } from '@/nucleo/progresso'
 import { sequencia } from '@/nucleo/sequencia'
+import { PONTOS_DE_REFAZER } from '@/nucleo/trilha'
 import { banco, insistir } from './banco'
 import { TRADUCAO } from './biblia'
 
@@ -21,11 +24,21 @@ const TOTAIS = new Map(TRADUCAO.livros.map((l) => [l.id, l.versiculos.length]))
 
 const doDesafio = (p: Partida) => p.jogo === 'quiz' && p.modo === 'dia'
 
-/** O desafio do dia vale uma vez por dia. Quem o fez em dois aparelhos e juntou os dois fica com o primeiro, que é o que a tela do quiz mostra. */
+/** O que só vale uma vez: o desafio e a palavra do dia, cada missão de um dia e a primeira vez de cada lição. */
+const umaVez = (p: Partida): string | null => (p.modo === 'dia' && (p.jogo === 'quiz' || p.jogo === 'palavra') ? `${p.jogo}/${p.dia}` : p.jogo === 'missao' ? `missao/${p.dia}/${p.modo}` : p.jogo === 'licao' ? `licao/${p.modo}` : null)
+
+/** Quem fez o mesmo desafio em dois aparelhos e juntou os dois fica com o primeiro, que é o que a tela mostra. Uma lição feita de novo vale como refeita. */
 export function pontosDe({ leituras, partidas }: Pick<Base, 'leituras' | 'partidas'>): number {
-  const vale = new Map<number, Partida>()
-  for (const p of partidas) if (doDesafio(p) && p.em < (vale.get(p.dia)?.em ?? Infinity)) vale.set(p.dia, p)
-  return partidas.reduce((n, p) => n + (doDesafio(p) && vale.get(p.dia) !== p ? 0 : p.pontos), leituras.length * PONTOS_CAPITULO)
+  const vale = new Map<string, Partida>()
+  for (const p of partidas) {
+    const k = umaVez(p)
+    if (k && p.em < (vale.get(k)?.em ?? Infinity)) vale.set(k, p)
+  }
+  const pontos = (p: Partida) => {
+    const k = umaVez(p)
+    return !k || vale.get(k) === p ? p.pontos : p.jogo === 'licao' ? Math.min(p.pontos, PONTOS_DE_REFAZER) : 0
+  }
+  return partidas.reduce((n, p) => n + pontos(p), leituras.length * PONTOS_CAPITULO)
 }
 
 /** Planos com todos os trechos lidos. O que ficou para ler depois não conta. */
@@ -51,12 +64,27 @@ export function feitosDe(g: Base, hoje: number): Feitos {
     certas: g.respostas.filter((r) => r.certa).length,
     perguntas: new Set(g.respostas.map((r) => r.id)).size,
     desafios: new Set(g.partidas.filter(doDesafio).map((p) => p.dia)).size,
-    jogos: new Set(g.partidas.map((p) => p.jogo)).size,
+    jogos: new Set(g.partidas.map((p) => p.jogo).filter((j) => JOGOS.includes(j as Jogo))).size,
+    licoes: new Set(g.partidas.flatMap((p) => (p.jogo === 'licao' && !p.modo?.startsWith('revisao-') ? [p.modo] : []))).size,
+    missoes: diasCompletos(g.partidas),
+    salas: g.partidas.filter((p) => p.jogo === 'sala').length,
+    palavras: new Set(g.partidas.flatMap((p) => (p.jogo === 'palavra' && p.certas ? [p.dia] : []))).size,
     comPoucasDicas: g.partidas.reduce((n, p) => n + (p.poucasDicas ?? 0), 0),
     planos: planosLidos(g.lidosNoPlano),
     anotacoes: g.notas.length,
   }
 }
+
+/** Os pontos de agora, e de novo a cada mudança. Sem valor enquanto lê, e nulo se o aparelho não deixou ler. */
+export const usePontos = (): number | null | undefined =>
+  useLiveQuery(
+    () =>
+      insistir(() => Promise.all([banco.leituras.toArray(), banco.partidas.toArray()])).then(
+        ([leituras, partidas]) => pontosDe({ leituras, partidas }),
+        () => null,
+      ),
+    [],
+  )
 
 /** Os feitos de agora, direto do aparelho. */
 export const lerFeitos = (hoje = diaCorrido(new Date())) =>

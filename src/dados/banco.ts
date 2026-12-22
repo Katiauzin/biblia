@@ -2,6 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { PlanoAtivo } from '@/nucleo/planos'
+import { aoCumprir, type Missao } from '@/nucleo/missoes'
 import { diasDasLeituras } from '@/nucleo/progresso'
 import { codigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
@@ -160,6 +161,27 @@ export async function contarDia(quando = new Date(), marca = false) {
   else if (ja.soMarcas && !marca) await banco.dias.put({ dia, em: ja.em })
 }
 
+/** Guarda uma missão do dia que a pessoa acabou de cumprir. Precisa de uma transação que alcance `partidas`. */
+export async function cumprir(qual: Missao, quando = new Date()) {
+  const dia = diaCorrido(quando)
+  const deHoje = await banco.partidas.where('[jogo+dia]').equals(['missao', dia]).toArray()
+  let em = quando.getTime()
+  for (const { modo, pontos } of aoCumprir(deHoje, qual)) {
+    while (await banco.partidas.get(['missao', em])) em++
+    await banco.partidas.add({ jogo: 'missao', modo, dia, em, pontos, certas: 1, total: 1 })
+  }
+}
+/** Quem marcou um capítulo sem querer e desfez não leu: a missão de ler volta a esperar, se não sobrou outra leitura de hoje. */
+async function descumprirLeitura(agora: Date) {
+  const leu = await Promise.all([banco.leituras, banco.lidosNoPlano].map((t) => (t as Table).filter((x: { em: number }) => x.em >= manha(agora)).count()))
+  if (leu.some(Boolean)) return
+  await banco.partidas
+    .where('[jogo+dia]')
+    .equals(['missao', diaCorrido(agora)])
+    .filter((p) => p.modo === 'ler' || p.modo === 'todas')
+    .delete()
+}
+
 const manha = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 
 export const marcarLido = (l: string, c: number, sim = true) =>
@@ -172,9 +194,11 @@ export const marcarLido = (l: string, c: number, sim = true) =>
       if (sim) {
         if (!lida) await banco.leituras.add({ cap, em: agora.getTime() })
         // Reler o que foi lido em outro dia não deixa registro: conta o dia de vez.
+        await cumprir('ler', agora)
         return contarDia(agora, deHoje)
       }
       await banco.leituras.delete(cap)
+      if (deHoje) await descumprirLeitura(agora)
       // Quem marcou sem querer e desfez não leu hoje: sai também o dia, se só marcas o contaram e não sobrou nenhuma.
       const hoje = await banco.dias.get(diaCorrido(agora))
       if (lida && deHoje && hoje?.soMarcas && !(await fezAlgo(agora))) await banco.dias.delete(hoje.dia)
@@ -183,7 +207,8 @@ export const marcarLido = (l: string, c: number, sim = true) =>
 
 /** Há alguma leitura ou jogo guardado com a data de hoje. */
 async function fezAlgo(agora: Date): Promise<boolean> {
-  const deHoje = (t: Table) => t.filter((x: { em: number }) => x.em >= manha(agora)).count()
+  // Uma missão só conta que outra coisa foi feita.
+  const deHoje = (t: Table) => t.filter((x: { em: number; jogo?: string }) => x.em >= manha(agora) && x.jogo !== 'missao').count()
   return (await Promise.all([banco.leituras, banco.lidosNoPlano, banco.partidas, banco.respostas, banco.vistos].map((t) => deHoje(t as Table)))).some(Boolean)
 }
 

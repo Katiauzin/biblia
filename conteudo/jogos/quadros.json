@@ -1,0 +1,2865 @@
+[
+  {
+    "id": "jaco-arca-ester",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Filhos de Jacó",
+        "itens": [
+          "Judá",
+          "Levi",
+          "Benjamim",
+          "Aser"
+        ],
+        "refs": [
+          "GEN.35.23-26"
+        ],
+        "explicacao": "Jacó teve doze filhos, com Lia, Raquel, Bila e Zilpa. Gênesis 35 traz a lista completa."
+      },
+      {
+        "nome": "Doze apóstolos",
+        "itens": [
+          "Pedro",
+          "Tomé",
+          "Mateus",
+          "Bartolomeu"
+        ],
+        "refs": [
+          "MAT.10.2-4"
+        ],
+        "explicacao": "Mateus 10 traz os nomes dos doze apóstolos de Jesus."
+      },
+      {
+        "nome": "Homens na arca de Noé",
+        "itens": [
+          "Noé",
+          "Sem",
+          "Cam",
+          "Jafé"
+        ],
+        "refs": [
+          "GEN.7.13"
+        ],
+        "explicacao": "Noé entrou na arca com os três filhos, Sem, Cam e Jafé. A mulher dele e as três noras também entraram."
+      },
+      {
+        "nome": "Do livro de Ester",
+        "itens": [
+          "Ester",
+          "Vasti",
+          "Hamã",
+          "Mardoqueu"
+        ],
+        "refs": [
+          "EST.2.7-8",
+          "EST.1.9",
+          "EST.5.10"
+        ],
+        "explicacao": "A história de Ester se passa na Pérsia, no palácio do rei Assuero."
+      }
+    ]
+  },
+  {
+    "id": "pragas-metais-fruto",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Pragas do Egito",
+        "itens": [
+          "rãs",
+          "moscas",
+          "gafanhotos",
+          "trevas"
+        ],
+        "refs": [
+          "EXO.8.6-17",
+          "EXO.8.24",
+          "EXO.10.13-22"
+        ],
+        "explicacao": "Antes da saída de Israel, dez pragas atingiram o Egito. Êxodo 7 a 12 conta a história."
+      },
+      {
+        "nome": "Armadura de Deus",
+        "itens": [
+          "couraça",
+          "escudo",
+          "capacete",
+          "espada"
+        ],
+        "refs": [
+          "EPH.6.14-17"
+        ],
+        "explicacao": "Em Efésios 6, Paulo compara a fé, a justiça e a salvação às peças da armadura de um soldado."
+      },
+      {
+        "nome": "Metais",
+        "itens": [
+          "ouro",
+          "prata",
+          "bronze",
+          "ferro"
+        ],
+        "refs": [
+          "NUM.31.22"
+        ],
+        "explicacao": "Números 31 cita seis metais juntos, no mesmo versículo."
+      },
+      {
+        "nome": "Fruto do Espírito",
+        "itens": [
+          "amor",
+          "alegria",
+          "paz",
+          "bondade"
+        ],
+        "refs": [
+          "GAL.5.22"
+        ],
+        "explicacao": "Gálatas 5 diz como é o fruto do Espírito. A lista começa com o amor."
+      }
+    ]
+  },
+  {
+    "id": "quarto-salmo-jo",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "No quarto preparado para Eliseu",
+        "itens": [
+          "cama",
+          "mesa",
+          "cadeira",
+          "candelabro"
+        ],
+        "refs": [
+          "2KI.4.8-10"
+        ],
+        "explicacao": "Uma mulher de Suném e o marido prepararam um quarto para o profeta Eliseu."
+      },
+      {
+        "nome": "O filho pródigo recebeu do pai",
+        "itens": [
+          "roupa",
+          "anel",
+          "sandálias",
+          "bezerro"
+        ],
+        "refs": [
+          "LUK.15.22-23"
+        ],
+        "explicacao": "Quando o filho voltou, o pai mandou trazer roupa, anel e sandálias e preparar um bezerro."
+      },
+      {
+        "nome": "Riqueza de Jó",
+        "itens": [
+          "ovelhas",
+          "camelos",
+          "bois",
+          "jumentas"
+        ],
+        "refs": [
+          "JOB.1.3"
+        ],
+        "explicacao": "No começo do livro, Jó tinha milhares de animais e muitos servos."
+      },
+      {
+        "nome": "No Salmo 23",
+        "itens": [
+          "pastor",
+          "vara",
+          "cajado",
+          "cálice"
+        ],
+        "refs": [
+          "PSA.23.1-5"
+        ],
+        "explicacao": "O Salmo 23 começa assim: “O Senhor é meu pastor, nada me faltará”."
+      }
+    ]
+  },
+  {
+    "id": "aves-arvores-sons",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Aves",
+        "itens": [
+          "águia",
+          "pomba",
+          "coruja",
+          "cegonha"
+        ],
+        "refs": [
+          "LEV.11.13",
+          "GEN.8.7-8",
+          "LEV.11.16-19"
+        ],
+        "explicacao": "A Bíblia cita muitas aves, em histórias, em salmos e nas listas da lei."
+      },
+      {
+        "nome": "Insetos",
+        "itens": [
+          "formigas",
+          "abelhas",
+          "moscas",
+          "vespas"
+        ],
+        "refs": [
+          "PRO.30.25-27",
+          "ISA.7.18",
+          "JOS.24.12"
+        ],
+        "explicacao": "A Bíblia cita insetos em histórias, em comparações e até em provérbios."
+      },
+      {
+        "nome": "Árvores",
+        "itens": [
+          "cedro",
+          "figueira",
+          "oliveira",
+          "palmeira"
+        ],
+        "refs": [
+          "PSA.92.12",
+          "JDG.9.8-11"
+        ],
+        "explicacao": "A Bíblia cita muitas árvores, em histórias, em parábolas e no uso da madeira."
+      },
+      {
+        "nome": "Instrumentos musicais",
+        "itens": [
+          "harpa",
+          "flauta",
+          "trombeta",
+          "pandeiro"
+        ],
+        "refs": [
+          "PSA.150.3-5",
+          "EXO.15.20"
+        ],
+        "explicacao": "A Bíblia cita instrumentos de corda, de sopro e de bater, usados em festas e no louvor."
+      }
+    ]
+  },
+  {
+    "id": "rios-montes-ilhas",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Rios",
+        "itens": [
+          "Jordão",
+          "Eufrates",
+          "Tigre",
+          "Nilo"
+        ],
+        "refs": [
+          "MRK.1.5",
+          "GEN.2.14",
+          "JER.46.7"
+        ],
+        "explicacao": "Todos aparecem no texto como rios. O Jordão é o mais citado deles."
+      },
+      {
+        "nome": "Montes",
+        "itens": [
+          "Sinai",
+          "Carmelo",
+          "Hermom",
+          "Sião"
+        ],
+        "refs": [
+          "EXO.24.16",
+          "1KI.18.42",
+          "DEU.3.8",
+          "PSA.48.2"
+        ],
+        "explicacao": "Muitas histórias da Bíblia acontecem em montes."
+      },
+      {
+        "nome": "Ilhas",
+        "itens": [
+          "Chipre",
+          "Creta",
+          "Malta",
+          "Patmos"
+        ],
+        "refs": [
+          "ACT.13.4-6",
+          "ACT.27.7-16",
+          "ACT.28.1",
+          "REV.1.9"
+        ],
+        "explicacao": "Paulo passou por Chipre, Creta, Clauda e Malta. João estava na ilha de Patmos."
+      },
+      {
+        "nome": "Receberam cartas de Paulo",
+        "itens": [
+          "Roma",
+          "Corinto",
+          "Éfeso",
+          "Filipos"
+        ],
+        "refs": [
+          "ROM.1.7",
+          "1CO.1.2",
+          "EPH.1.1",
+          "PHP.1.1"
+        ],
+        "explicacao": "Paulo escreveu cartas às igrejas dessas cidades. Elas estão no Novo Testamento."
+      }
+    ]
+  },
+  {
+    "id": "davi-noe-jonas-natal",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Na história de Davi e Golias",
+        "itens": [
+          "funda",
+          "pedras",
+          "cajado",
+          "urso"
+        ],
+        "refs": [
+          "1SA.17.40",
+          "1SA.17.34"
+        ],
+        "explicacao": "Davi já tinha enfrentado um leão e um urso. Contra Golias, levou o cajado, a funda e cinco pedras."
+      },
+      {
+        "nome": "Na história de Noé",
+        "itens": [
+          "arca",
+          "pomba",
+          "corvo",
+          "arco"
+        ],
+        "refs": [
+          "GEN.6.14",
+          "GEN.8.7-8",
+          "GEN.9.13"
+        ],
+        "explicacao": "Noé soltou um corvo e uma pomba da arca. Depois, Deus pôs o arco nas nuvens como sinal."
+      },
+      {
+        "nome": "No nascimento de Jesus",
+        "itens": [
+          "manjedoura",
+          "estrela",
+          "pastores",
+          "magos"
+        ],
+        "refs": [
+          "LUK.2.7-12",
+          "MAT.2.1-2"
+        ],
+        "explicacao": "Lucas fala dos panos, da manjedoura e dos pastores. Mateus fala dos magos e da estrela."
+      },
+      {
+        "nome": "Na história de Jonas",
+        "itens": [
+          "navio",
+          "peixe",
+          "tempestade",
+          "lagarta"
+        ],
+        "refs": [
+          "JON.1.3-7",
+          "JON.1.17",
+          "JON.4.7"
+        ],
+        "explicacao": "Jonas fugiu em um navio, veio a tempestade, e um grande peixe o engoliu. Mais tarde, uma lagarta secou a planta que dava sombra."
+      }
+    ]
+  },
+  {
+    "id": "reino-corpo-estacoes",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Jesus disse que ele é...",
+        "itens": [
+          "pão",
+          "luz",
+          "porta",
+          "videira"
+        ],
+        "refs": [
+          "JHN.6.35",
+          "JHN.8.12",
+          "JHN.10.9-11",
+          "JHN.15.1"
+        ],
+        "explicacao": "No Evangelho de João, Jesus usa imagens para dizer quem ele é."
+      },
+      {
+        "nome": "O Reino dos céus é como...",
+        "itens": [
+          "mostarda",
+          "fermento",
+          "tesouro",
+          "rede"
+        ],
+        "refs": [
+          "MAT.13.31-33",
+          "MAT.13.44-47"
+        ],
+        "explicacao": "Em Mateus 13, Jesus conta várias parábolas para explicar como é o Reino dos céus."
+      },
+      {
+        "nome": "Não vão acabar (Gênesis 8)",
+        "itens": [
+          "verão",
+          "inverno",
+          "frio",
+          "calor"
+        ],
+        "refs": [
+          "GEN.8.22"
+        ],
+        "explicacao": "Depois do dilúvio, Deus disse que essas coisas não vão parar enquanto a terra durar."
+      },
+      {
+        "nome": "Partes do corpo em 1 Coríntios 12",
+        "itens": [
+          "pé",
+          "mão",
+          "orelha",
+          "olho"
+        ],
+        "refs": [
+          "1CO.12.15-21"
+        ],
+        "explicacao": "Paulo compara a igreja a um corpo, em que cada parte precisa das outras."
+      }
+    ]
+  },
+  {
+    "id": "livros-juizes-apostolos",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Têm livro no Antigo Testamento",
+        "itens": [
+          "Josué",
+          "Rute",
+          "Esdras",
+          "Jó"
+        ],
+        "refs": [
+          "JOS.1.1",
+          "RUT.1.4",
+          "EZR.7.6",
+          "JOB.1.1"
+        ],
+        "explicacao": "Cada um deles tem um livro com o seu nome no Antigo Testamento."
+      },
+      {
+        "nome": "Doze apóstolos",
+        "itens": [
+          "André",
+          "Filipe",
+          "Tiago",
+          "Tadeu"
+        ],
+        "refs": [
+          "MAT.10.2-4"
+        ],
+        "explicacao": "Mateus 10 traz os nomes dos doze apóstolos de Jesus."
+      },
+      {
+        "nome": "Juízes de Israel",
+        "itens": [
+          "Sansão",
+          "Otniel",
+          "Jefté",
+          "Débora"
+        ],
+        "refs": [
+          "JDG.16.30-31",
+          "JDG.3.9-10",
+          "JDG.12.7-15",
+          "JDG.4.4-5"
+        ],
+        "explicacao": "Antes de haver rei, juízes lideravam Israel. As histórias deles estão no livro de Juízes."
+      },
+      {
+        "nome": "Mulheres de Gênesis",
+        "itens": [
+          "Eva",
+          "Sara",
+          "Rebeca",
+          "Raquel"
+        ],
+        "refs": [
+          "GEN.3.20",
+          "GEN.21.3",
+          "GEN.24.15",
+          "GEN.29.16"
+        ],
+        "explicacao": "O livro de Gênesis conta a história de muitas mulheres. A primeira é Eva."
+      }
+    ]
+  },
+  {
+    "id": "mulheres-rute-betania",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Mulheres de Gênesis",
+        "itens": [
+          "Agar",
+          "Lia",
+          "Diná",
+          "Quetura"
+        ],
+        "refs": [
+          "GEN.16.1",
+          "GEN.29.16",
+          "GEN.34.1",
+          "GEN.25.1"
+        ],
+        "explicacao": "O livro de Gênesis conta a história de muitas mulheres. A primeira é Eva."
+      },
+      {
+        "nome": "Mulheres do livro de Atos",
+        "itens": [
+          "Lídia",
+          "Rode",
+          "Priscila",
+          "Safira"
+        ],
+        "refs": [
+          "ACT.16.14",
+          "ACT.12.13",
+          "ACT.18.2",
+          "ACT.5.1"
+        ],
+        "explicacao": "O livro de Atos cita muitas mulheres pelo nome, em várias cidades."
+      },
+      {
+        "nome": "Do livro de Rute",
+        "itens": [
+          "Noemi",
+          "Orfa",
+          "Boaz",
+          "Obede"
+        ],
+        "refs": [
+          "RUT.1.2-4",
+          "RUT.4.13-17"
+        ],
+        "explicacao": "O livro de Rute conta a história da família de Elimeleque e Noemi, de Belém."
+      },
+      {
+        "nome": "Tinham casa em Betânia",
+        "itens": [
+          "Marta",
+          "Maria",
+          "Lázaro",
+          "Simão"
+        ],
+        "refs": [
+          "JHN.11.1",
+          "MAT.26.6"
+        ],
+        "explicacao": "Os irmãos Marta, Maria e Lázaro eram de Betânia. Simão, o leproso, também tinha casa lá."
+      }
+    ]
+  },
+  {
+    "id": "frutas-graos-aromas",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Frutas",
+        "itens": [
+          "uvas",
+          "figos",
+          "romãs",
+          "maçãs"
+        ],
+        "refs": [
+          "NUM.13.23",
+          "SNG.2.5"
+        ],
+        "explicacao": "A Bíblia cita essas frutas em histórias, em leis e em poemas."
+      },
+      {
+        "nome": "Comidas que o povo tinha no Egito",
+        "itens": [
+          "pepinos",
+          "melões",
+          "cebolas",
+          "alhos"
+        ],
+        "refs": [
+          "NUM.11.5"
+        ],
+        "explicacao": "No deserto, o povo reclamou com saudade da comida que tinha no Egito."
+      },
+      {
+        "nome": "No pão de Ezequiel",
+        "itens": [
+          "trigo",
+          "cevada",
+          "favas",
+          "lentilhas"
+        ],
+        "refs": [
+          "EZK.4.9"
+        ],
+        "explicacao": "Deus mandou o profeta Ezequiel fazer pão com uma mistura de grãos."
+      },
+      {
+        "nome": "Plantas do jardim de Cantares",
+        "itens": [
+          "nardo",
+          "açafrão",
+          "canela",
+          "mirra"
+        ],
+        "refs": [
+          "SNG.4.13-14"
+        ],
+        "explicacao": "Cantares 4 compara a amada a um jardim cheio de plantas de cheiro bom."
+      }
+    ]
+  },
+  {
+    "id": "pastores-pescadores",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Cuidavam de ovelhas",
+        "itens": [
+          "Abel",
+          "Raquel",
+          "Jacó",
+          "Davi"
+        ],
+        "refs": [
+          "GEN.4.2",
+          "GEN.29.9",
+          "GEN.30.29-31",
+          "1SA.17.15"
+        ],
+        "explicacao": "Abel, Raquel, Jacó e Davi cuidavam de rebanhos, segundo o texto."
+      },
+      {
+        "nome": "Jesus os chamou à beira do mar",
+        "itens": [
+          "Pedro",
+          "André",
+          "Tiago",
+          "João"
+        ],
+        "refs": [
+          "MAT.4.18-22"
+        ],
+        "explicacao": "Pedro, André, Tiago e João eram pescadores e deixaram as redes para seguir Jesus."
+      },
+      {
+        "nome": "Reis em Jerusalém",
+        "itens": [
+          "Salomão",
+          "Ezequias",
+          "Josias",
+          "Josafá"
+        ],
+        "refs": [
+          "1KI.11.42",
+          "2KI.18.1-2",
+          "2KI.22.1",
+          "1KI.22.42"
+        ],
+        "explicacao": "Davi fez de Jerusalém a sua cidade. Depois dele, vieram outros reis da família."
+      },
+      {
+        "nome": "Profetas com livro na Bíblia",
+        "itens": [
+          "Isaías",
+          "Jeremias",
+          "Amós",
+          "Jonas"
+        ],
+        "refs": [
+          "ISA.1.1",
+          "JER.1.1",
+          "AMO.1.1",
+          "JON.1.1"
+        ],
+        "explicacao": "Cada um deles tem um livro com o seu nome no Antigo Testamento."
+      }
+    ]
+  },
+  {
+    "id": "quatro-historias",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Na história de Moisés",
+        "itens": [
+          "juncos",
+          "sarça",
+          "vara",
+          "tábuas"
+        ],
+        "refs": [
+          "EXO.2.3",
+          "EXO.3.2",
+          "EXO.4.2",
+          "EXO.31.18"
+        ],
+        "explicacao": "Moisés foi achado em uma cesta de juncos, viu a sarça em chamas e recebeu as tábuas da lei."
+      },
+      {
+        "nome": "Na história de Sansão",
+        "itens": [
+          "mel",
+          "raposas",
+          "queixada",
+          "colunas"
+        ],
+        "refs": [
+          "JDG.14.8",
+          "JDG.15.4",
+          "JDG.15.15",
+          "JDG.16.29"
+        ],
+        "explicacao": "Sansão achou mel no corpo de um leão, soltou raposas e derrubou as colunas de uma casa."
+      },
+      {
+        "nome": "Na história de Elias",
+        "itens": [
+          "corvos",
+          "manto",
+          "farinha",
+          "turbilhão"
+        ],
+        "refs": [
+          "1KI.17.6",
+          "2KI.2.8",
+          "1KI.17.14",
+          "2KI.2.11"
+        ],
+        "explicacao": "Corvos levaram comida a Elias, e a farinha da viúva não acabou. Depois, ele subiu ao céu em um turbilhão."
+      },
+      {
+        "nome": "Na história de Gideão",
+        "itens": [
+          "lã",
+          "cântaros",
+          "trombetas",
+          "tochas"
+        ],
+        "refs": [
+          "JDG.6.37",
+          "JDG.7.16"
+        ],
+        "explicacao": "Gideão pediu um sinal com lã e orvalho. Depois, venceu com trombetas, cântaros e tochas."
+      }
+    ]
+  },
+  {
+    "id": "paz-tempo-dinheiro",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Juntos em paz em Isaías 11",
+        "itens": [
+          "lobo",
+          "cordeiro",
+          "leopardo",
+          "leão"
+        ],
+        "refs": [
+          "ISA.11.6-7"
+        ],
+        "explicacao": "Isaías 11 descreve um tempo de paz, em que animais bravos e mansos vivem juntos."
+      },
+      {
+        "nome": "Há tempo de... (Eclesiastes 3)",
+        "itens": [
+          "chorar",
+          "rir",
+          "plantar",
+          "dançar"
+        ],
+        "refs": [
+          "ECC.3.2-8"
+        ],
+        "explicacao": "Eclesiastes 3 diz que há tempo para tudo e dá vários exemplos."
+      },
+      {
+        "nome": "Profissões",
+        "itens": [
+          "oleiro",
+          "médico",
+          "padeiro",
+          "carpinteiro"
+        ],
+        "refs": [
+          "JER.18.2-3",
+          "COL.4.14",
+          "GEN.40.1",
+          "ISA.44.12-13"
+        ],
+        "explicacao": "A Bíblia cita pessoas de muitos ofícios."
+      },
+      {
+        "nome": "Dinheiro",
+        "itens": [
+          "talentos",
+          "denário",
+          "siclo",
+          "minas"
+        ],
+        "refs": [
+          "MAT.25.15",
+          "MAT.20.2",
+          "EXO.30.13",
+          "LUK.19.13"
+        ],
+        "explicacao": "Eram moedas ou pesos de metal usados para pagar."
+      }
+    ]
+  },
+  {
+    "id": "jose-tabernaculo-neve",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Na história de José",
+        "itens": [
+          "cisterna",
+          "copo",
+          "espigas",
+          "vacas"
+        ],
+        "refs": [
+          "GEN.37.24",
+          "GEN.44.2",
+          "GEN.41.2-5"
+        ],
+        "explicacao": "José foi jogado em uma cisterna. No Egito, explicou o sonho das vacas e das espigas e mandou esconder o copo no saco de Benjamim."
+      },
+      {
+        "nome": "Peças do tabernáculo",
+        "itens": [
+          "arca",
+          "altar",
+          "véu",
+          "candelabro"
+        ],
+        "refs": [
+          "EXO.40.3-7"
+        ],
+        "explicacao": "Êxodo 40 conta como Moisés armou o tabernáculo e pôs cada peça no lugar."
+      },
+      {
+        "nome": "Neve, chuva e outros, em Jó 38",
+        "itens": [
+          "neve",
+          "chuva",
+          "granizo",
+          "orvalho"
+        ],
+        "refs": [
+          "JOB.38.22-29"
+        ],
+        "explicacao": "No capítulo 38 de Jó, Deus pergunta quem fez a neve, o granizo, a chuva e o orvalho."
+      },
+      {
+        "nome": "Pensem no que é... (Filipenses 4)",
+        "itens": [
+          "verdadeiro",
+          "justo",
+          "puro",
+          "amável"
+        ],
+        "refs": [
+          "PHP.4.8"
+        ],
+        "explicacao": "Em Filipenses 4, Paulo diz em que tipo de coisas vale a pena pensar."
+      }
+    ]
+  },
+  {
+    "id": "festas-daniel-moises",
+    "nivel": "facil",
+    "grupos": [
+      {
+        "nome": "Cidades das sete igrejas",
+        "itens": [
+          "Esmirna",
+          "Sardes",
+          "Pérgamo",
+          "Filadélfia"
+        ],
+        "refs": [
+          "REV.1.11"
+        ],
+        "explicacao": "O livro de Apocalipse foi enviado a sete igrejas da Ásia, uma em cada cidade."
+      },
+      {
+        "nome": "Festas dos judeus",
+        "itens": [
+          "Páscoa",
+          "Pentecostes",
+          "Purim",
+          "Tabernáculos"
+        ],
+        "refs": [
+          "LUK.2.41",
+          "ACT.2.1",
+          "EST.9.26",
+          "JHN.7.2"
+        ],
+        "explicacao": "O povo judeu se reunia nessas festas. O texto cita cada uma delas."
+      },
+      {
+        "nome": "Do livro de Daniel",
+        "itens": [
+          "Daniel",
+          "Nabucodonosor",
+          "Belsazar",
+          "Dario"
+        ],
+        "refs": [
+          "DAN.1.6",
+          "DAN.2.1",
+          "DAN.5.1",
+          "DAN.6.1"
+        ],
+        "explicacao": "O livro de Daniel conta a vida dele na Babilônia, no palácio de vários reis."
+      },
+      {
+        "nome": "Família de Moisés",
+        "itens": [
+          "Arão",
+          "Miriã",
+          "Zípora",
+          "Jetro"
+        ],
+        "refs": [
+          "NUM.26.59",
+          "EXO.18.2-3"
+        ],
+        "explicacao": "Anrão e Joquebede eram pais de Moisés, Arão e Miriã. Zípora era mulher dele, e Jetro, o sogro."
+      }
+    ]
+  },
+  {
+    "id": "rios-pocos-paradas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Rios que saíam do Éden",
+        "itens": [
+          "Pisom",
+          "Giom",
+          "Tigre",
+          "Eufrates"
+        ],
+        "refs": [
+          "GEN.2.10-14"
+        ],
+        "explicacao": "Gênesis 2 conta que um rio saía do Éden e se dividia em quatro: Pisom, Giom, Tigre e Eufrates."
+      },
+      {
+        "nome": "Poços abertos por Isaque",
+        "itens": [
+          "Eseque",
+          "Sitna",
+          "Reobote",
+          "Seba"
+        ],
+        "refs": [
+          "GEN.26.19-33"
+        ],
+        "explicacao": "Em Gênesis 26, os servos de Isaque abriram poços, e ele deu nome a eles."
+      },
+      {
+        "nome": "Paradas de Israel no deserto",
+        "itens": [
+          "Mara",
+          "Elim",
+          "Refidim",
+          "Sucote"
+        ],
+        "refs": [
+          "NUM.33.5-14"
+        ],
+        "explicacao": "Na saída do Egito, o povo acampou em vários lugares. Números 33 traz a lista."
+      },
+      {
+        "nome": "Cidades da guerra de Gênesis 14",
+        "itens": [
+          "Sodoma",
+          "Gomorra",
+          "Zoar",
+          "Admá"
+        ],
+        "refs": [
+          "GEN.14.2"
+        ],
+        "explicacao": "Os reis de Sodoma, Gomorra, Admá, Zeboim e Zoar perderam a guerra, e Ló foi levado."
+      }
+    ]
+  },
+  {
+    "id": "persia-babilonia",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Nomes dados na Babilônia",
+        "itens": [
+          "Beltessazar",
+          "Sadraque",
+          "Mesaque",
+          "Abednego"
+        ],
+        "refs": [
+          "DAN.1.7"
+        ],
+        "explicacao": "Na Babilônia, Daniel e seus três amigos receberam outros nomes. Está em Daniel 1."
+      },
+      {
+        "nome": "Reis da Pérsia",
+        "itens": [
+          "Ciro",
+          "Dario",
+          "Assuero",
+          "Artaxerxes"
+        ],
+        "refs": [
+          "EZR.4.5-7"
+        ],
+        "explicacao": "O livro de Esdras cita estes quatro reis, no tempo da volta dos judeus para Jerusalém."
+      },
+      {
+        "nome": "Opuseram-se a Neemias",
+        "itens": [
+          "Sambalate",
+          "Tobias",
+          "Gesém",
+          "Noadia"
+        ],
+        "refs": [
+          "NEH.6.1-14"
+        ],
+        "explicacao": "Sambalate, Tobias, Gesém e a profetisa Noadia tentaram atrapalhar a obra do muro."
+      },
+      {
+        "nome": "Do livro de Ester",
+        "itens": [
+          "Hamã",
+          "Mardoqueu",
+          "Vasti",
+          "Zeres"
+        ],
+        "refs": [
+          "EST.5.10",
+          "EST.2.7-8",
+          "EST.1.9"
+        ],
+        "explicacao": "A história de Ester se passa na Pérsia, no palácio do rei Assuero."
+      }
+    ]
+  },
+  {
+    "id": "mulheres-da-biblia",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Mães dos filhos de Jacó",
+        "itens": [
+          "Lia",
+          "Raquel",
+          "Bila",
+          "Zilpa"
+        ],
+        "refs": [
+          "GEN.35.23-26"
+        ],
+        "explicacao": "Os doze filhos de Jacó nasceram de quatro mães: Lia, Raquel, Bila e Zilpa."
+      },
+      {
+        "nome": "Eram estéreis, mas tiveram filho",
+        "itens": [
+          "Sara",
+          "Rebeca",
+          "Ana",
+          "Isabel"
+        ],
+        "refs": [
+          "HEB.11.11",
+          "GEN.25.21",
+          "1SA.1.5-20",
+          "LUK.1.7"
+        ],
+        "explicacao": "O texto diz que não podiam ter filhos. Mais tarde, cada uma delas foi mãe."
+      },
+      {
+        "nome": "Mulheres citadas em Mateus 1",
+        "itens": [
+          "Tamar",
+          "Raabe",
+          "Rute",
+          "Maria"
+        ],
+        "refs": [
+          "MAT.1.3-6",
+          "MAT.1.16"
+        ],
+        "explicacao": "A lista dos antepassados de Jesus em Mateus cita Tamar, Raabe, Rute e Maria. A mulher de Urias aparece sem o nome."
+      },
+      {
+        "nome": "Profetisas",
+        "itens": [
+          "Miriã",
+          "Débora",
+          "Hulda",
+          "Noadia"
+        ],
+        "refs": [
+          "EXO.15.20",
+          "JDG.4.4",
+          "2KI.22.14",
+          "NEH.6.14"
+        ],
+        "explicacao": "O texto chama cada uma delas de profetisa."
+      }
+    ]
+  },
+  {
+    "id": "filhos-de-quem",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Filhos de Arão",
+        "itens": [
+          "Nadabe",
+          "Abiú",
+          "Eleazar",
+          "Itamar"
+        ],
+        "refs": [
+          "EXO.6.23"
+        ],
+        "explicacao": "Arão e Eliseba tiveram quatro filhos: Nadabe, Abiú, Eleazar e Itamar."
+      },
+      {
+        "nome": "Filhos de Eli ou de Samuel",
+        "itens": [
+          "Hofni",
+          "Fineias",
+          "Joel",
+          "Abias"
+        ],
+        "refs": [
+          "1SA.1.3",
+          "1SA.8.2"
+        ],
+        "explicacao": "Hofni e Fineias eram filhos de Eli. Joel e Abias eram filhos de Samuel."
+      },
+      {
+        "nome": "Filhos de José ou de Moisés",
+        "itens": [
+          "Manassés",
+          "Efraim",
+          "Gérson",
+          "Eliézer"
+        ],
+        "refs": [
+          "GEN.41.51-52",
+          "EXO.18.3-4"
+        ],
+        "explicacao": "José teve Manassés e Efraim no Egito. Moisés teve Gérson e Eliézer com Zípora."
+      },
+      {
+        "nome": "Filhos de Abraão",
+        "itens": [
+          "Isaque",
+          "Ismael",
+          "Midiã",
+          "Medã"
+        ],
+        "refs": [
+          "GEN.21.3",
+          "GEN.16.15",
+          "GEN.25.1-2"
+        ],
+        "explicacao": "Abraão teve Ismael com Agar, Isaque com Sara e outros seis filhos com Quetura."
+      }
+    ]
+  },
+  {
+    "id": "metais-pedras-presentes",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Metais",
+        "itens": [
+          "estanho",
+          "chumbo",
+          "ferro",
+          "bronze"
+        ],
+        "refs": [
+          "NUM.31.22"
+        ],
+        "explicacao": "Números 31 cita seis metais juntos, no mesmo versículo."
+      },
+      {
+        "nome": "Nos navios de Salomão",
+        "itens": [
+          "marfim",
+          "macacos",
+          "pavões",
+          "prata"
+        ],
+        "refs": [
+          "1KI.10.22"
+        ],
+        "explicacao": "De três em três anos, os navios do rei Salomão voltavam com essa carga."
+      },
+      {
+        "nome": "Pedras do peitoral",
+        "itens": [
+          "safira",
+          "topázio",
+          "ametista",
+          "diamante"
+        ],
+        "refs": [
+          "EXO.28.17-20"
+        ],
+        "explicacao": "O peitoral do sumo sacerdote tinha doze pedras, em quatro fileiras. Está em Êxodo 28."
+      },
+      {
+        "nome": "Presente de Jacó para o Egito",
+        "itens": [
+          "bálsamo",
+          "nozes",
+          "amêndoas",
+          "mel"
+        ],
+        "refs": [
+          "GEN.43.11"
+        ],
+        "explicacao": "Jacó mandou os filhos levarem um presente ao governador do Egito, sem saber que era José."
+      }
+    ]
+  },
+  {
+    "id": "roupas-enfeites",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Roupas do sumo sacerdote",
+        "itens": [
+          "peitoral",
+          "éfode",
+          "túnica",
+          "mitra"
+        ],
+        "refs": [
+          "EXO.28.4"
+        ],
+        "explicacao": "Êxodo 28 descreve as roupas de Arão, feitas com ouro, azul, púrpura e linho."
+      },
+      {
+        "nome": "Golias levava para a batalha",
+        "itens": [
+          "capacete",
+          "caneleiras",
+          "lança",
+          "escudo"
+        ],
+        "refs": [
+          "1SA.17.5-7"
+        ],
+        "explicacao": "1 Samuel 17 descreve a armadura e as armas do gigante Golias."
+      },
+      {
+        "nome": "Enfeites em Isaías 3",
+        "itens": [
+          "brincos",
+          "pulseiras",
+          "anéis",
+          "véus"
+        ],
+        "refs": [
+          "ISA.3.18-23"
+        ],
+        "explicacao": "Isaías 3 traz uma longa lista de enfeites usados em Jerusalém."
+      },
+      {
+        "nome": "Para escrever",
+        "itens": [
+          "tinta",
+          "pena",
+          "papel",
+          "rolo"
+        ],
+        "refs": [
+          "2JN.1.12",
+          "PSA.45.1",
+          "JER.36.2"
+        ],
+        "explicacao": "No tempo da Bíblia, escrevia-se com pena e tinta em papel, rolos e pergaminhos."
+      }
+    ]
+  },
+  {
+    "id": "meses-medidas-festas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Meses do ano",
+        "itens": [
+          "Abibe",
+          "Adar",
+          "Elul",
+          "Nisã"
+        ],
+        "refs": [
+          "EXO.13.4",
+          "EST.3.7",
+          "NEH.6.15",
+          "NEH.2.1"
+        ],
+        "explicacao": "O calendário de Israel tinha nomes próprios para os meses."
+      },
+      {
+        "nome": "Deuses de outros povos",
+        "itens": [
+          "Baal",
+          "Dagom",
+          "Moloque",
+          "Diana"
+        ],
+        "refs": [
+          "1KI.18.25-26",
+          "JDG.16.23",
+          "1KI.11.33",
+          "ACT.19.27"
+        ],
+        "explicacao": "O texto conta que outros povos adoravam esses deuses."
+      },
+      {
+        "nome": "Medidas",
+        "itens": [
+          "côvado",
+          "palmo",
+          "efa",
+          "ômer"
+        ],
+        "refs": [
+          "EXO.25.10",
+          "EXO.28.16",
+          "LEV.19.36",
+          "LEV.23.10"
+        ],
+        "explicacao": "Eram medidas de comprimento ou de quantidade no tempo da Bíblia."
+      },
+      {
+        "nome": "Festas dos judeus",
+        "itens": [
+          "Páscoa",
+          "Purim",
+          "Pentecostes",
+          "Dedicação"
+        ],
+        "refs": [
+          "LUK.2.41",
+          "EST.9.26",
+          "ACT.2.1",
+          "JHN.10.22"
+        ],
+        "explicacao": "O povo judeu se reunia nessas festas. O texto cita cada uma delas."
+      }
+    ]
+  },
+  {
+    "id": "juizes-reis-sacerdotes",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Juízes de Israel",
+        "itens": [
+          "Otniel",
+          "Eúde",
+          "Jefté",
+          "Sansão"
+        ],
+        "refs": [
+          "JDG.3.9-10",
+          "JDG.3.15",
+          "JDG.12.7-15",
+          "JDG.16.30-31"
+        ],
+        "explicacao": "Antes de haver rei, juízes lideravam Israel. As histórias deles estão no livro de Juízes."
+      },
+      {
+        "nome": "Reis de Judá",
+        "itens": [
+          "Asa",
+          "Josafá",
+          "Uzias",
+          "Jotão"
+        ],
+        "refs": [
+          "1KI.15.9-10",
+          "1KI.22.41-42",
+          "2CH.26.1-3",
+          "2KI.15.32-33"
+        ],
+        "explicacao": "Depois de Salomão, o reino se dividiu. Judá, ao sul, teve reis da família de Davi."
+      },
+      {
+        "nome": "Reis de Israel, no norte",
+        "itens": [
+          "Acabe",
+          "Jeú",
+          "Onri",
+          "Jeroboão"
+        ],
+        "refs": [
+          "1KI.16.29",
+          "2KI.10.36",
+          "1KI.16.23",
+          "1KI.12.20"
+        ],
+        "explicacao": "Depois de Salomão, o norte se separou e teve os próprios reis. O primeiro deles foi Jeroboão."
+      },
+      {
+        "nome": "Sacerdotes",
+        "itens": [
+          "Eli",
+          "Abiatar",
+          "Zadoque",
+          "Caifás"
+        ],
+        "refs": [
+          "1SA.1.9",
+          "2SA.20.25",
+          "JHN.18.13"
+        ],
+        "explicacao": "Cada um deles é chamado de sacerdote ou sumo sacerdote no texto."
+      }
+    ]
+  },
+  {
+    "id": "cidades",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Cidades dos filisteus",
+        "itens": [
+          "Gaza",
+          "Gate",
+          "Ecrom",
+          "Asdode"
+        ],
+        "refs": [
+          "1SA.6.17"
+        ],
+        "explicacao": "Os filisteus tinham cinco cidades principais: Asdode, Gaza, Asquelom, Gate e Ecrom."
+      },
+      {
+        "nome": "Cidades de refúgio",
+        "itens": [
+          "Quedes",
+          "Hebrom",
+          "Siquém",
+          "Golã"
+        ],
+        "refs": [
+          "JOS.20.7-9"
+        ],
+        "explicacao": "Eram seis cidades onde quem tinha matado alguém sem querer podia ficar protegido."
+      },
+      {
+        "nome": "Cidades da Galileia",
+        "itens": [
+          "Caná",
+          "Cafarnaum",
+          "Betsaida",
+          "Nazaré"
+        ],
+        "refs": [
+          "JHN.2.11",
+          "LUK.4.31",
+          "JHN.12.21",
+          "MRK.1.9"
+        ],
+        "explicacao": "Jesus cresceu em Nazaré e fez muitos sinais nas cidades da Galileia."
+      },
+      {
+        "nome": "Cidades onde Paulo pregou",
+        "itens": [
+          "Atenas",
+          "Bereia",
+          "Listra",
+          "Derbe"
+        ],
+        "refs": [
+          "ACT.17.16-17",
+          "ACT.17.1-11",
+          "ACT.14.1-7"
+        ],
+        "explicacao": "Atos 14 a 18 conta que Paulo anunciou a palavra nessas cidades."
+      }
+    ]
+  },
+  {
+    "id": "gente-de-atos",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Formavam casal em Atos",
+        "itens": [
+          "Ananias",
+          "Safira",
+          "Áquila",
+          "Priscila"
+        ],
+        "refs": [
+          "ACT.5.1",
+          "ACT.18.2"
+        ],
+        "explicacao": "Ananias era casado com Safira, e Áquila, com Priscila. Os dois casais aparecem no livro de Atos."
+      },
+      {
+        "nome": "Os sete escolhidos em Atos 6",
+        "itens": [
+          "Estêvão",
+          "Filipe",
+          "Prócoro",
+          "Nicolau"
+        ],
+        "refs": [
+          "ACT.6.3-5"
+        ],
+        "explicacao": "Os discípulos escolheram sete homens para servir às mesas em Jerusalém."
+      },
+      {
+        "nome": "Autoridades romanas",
+        "itens": [
+          "Félix",
+          "Festo",
+          "Pilatos",
+          "Gálio"
+        ],
+        "refs": [
+          "ACT.23.24",
+          "ACT.24.27",
+          "MAT.27.2",
+          "ACT.18.12"
+        ],
+        "explicacao": "Todos eles governaram uma região em nome de Roma."
+      },
+      {
+        "nome": "Companheiros de viagem de Paulo",
+        "itens": [
+          "Timóteo",
+          "Tito",
+          "Silas",
+          "Barnabé"
+        ],
+        "refs": [
+          "ACT.16.1-3",
+          "GAL.2.1",
+          "ACT.15.40",
+          "ACT.13.2-4"
+        ],
+        "explicacao": "Cada um deles viajou com Paulo para anunciar a palavra do Senhor."
+      }
+    ]
+  },
+  {
+    "id": "animais-e-portas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Animais que Israel podia comer",
+        "itens": [
+          "boi",
+          "cabra",
+          "cervo",
+          "búfalo"
+        ],
+        "refs": [
+          "DEU.14.4-5"
+        ],
+        "explicacao": "Deuteronômio 14 traz a lista de animais que o povo de Israel podia comer."
+      },
+      {
+        "nome": "Animais que Israel não comia",
+        "itens": [
+          "camelo",
+          "coelho",
+          "lebre",
+          "porco"
+        ],
+        "refs": [
+          "LEV.11.4-7"
+        ],
+        "explicacao": "Levítico 11 diz que o povo de Israel não podia comer a carne desses animais."
+      },
+      {
+        "nome": "Aves",
+        "itens": [
+          "gaivota",
+          "garça",
+          "pelicano",
+          "andorinha"
+        ],
+        "refs": [
+          "LEV.11.16-19",
+          "PSA.84.3"
+        ],
+        "explicacao": "A Bíblia cita muitas aves, em histórias, em salmos e nas listas da lei."
+      },
+      {
+        "nome": "Portas de Jerusalém",
+        "itens": [
+          "ovelhas",
+          "peixe",
+          "cavalos",
+          "fonte"
+        ],
+        "refs": [
+          "NEH.3.1-6",
+          "NEH.3.26-28",
+          "NEH.3.13-15"
+        ],
+        "explicacao": "Neemias 3 conta como o povo consertou os muros e as portas de Jerusalém."
+      }
+    ]
+  },
+  {
+    "id": "vento-e-neve",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Diante de Elias no monte Horebe",
+        "itens": [
+          "vento",
+          "terremoto",
+          "fogo",
+          "voz"
+        ],
+        "refs": [
+          "1KI.19.11-12"
+        ],
+        "explicacao": "Elias viu passar o vento, o terremoto e o fogo. Depois, ouviu uma voz suave."
+      },
+      {
+        "nome": "Neve, chuva e outros, em Jó 38",
+        "itens": [
+          "neve",
+          "granizo",
+          "geada",
+          "relâmpagos"
+        ],
+        "refs": [
+          "JOB.38.22-29"
+        ],
+        "explicacao": "No capítulo 38 de Jó, Deus pergunta quem fez a neve, o granizo, a chuva e o orvalho."
+      },
+      {
+        "nome": "Paulo enfrentou",
+        "itens": [
+          "naufrágios",
+          "fome",
+          "sede",
+          "assaltantes"
+        ],
+        "refs": [
+          "2CO.11.25-27"
+        ],
+        "explicacao": "Em 2 Coríntios 11, Paulo conta tudo o que sofreu nas viagens."
+      },
+      {
+        "nome": "Pragas do Egito",
+        "itens": [
+          "sangue",
+          "rãs",
+          "piolhos",
+          "gafanhotos"
+        ],
+        "refs": [
+          "EXO.7.20",
+          "EXO.8.6-17",
+          "EXO.10.13-22"
+        ],
+        "explicacao": "Antes da saída de Israel, dez pragas atingiram o Egito. Êxodo 7 a 12 conta a história."
+      }
+    ]
+  },
+  {
+    "id": "imagens-de-deus",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Deus é, no Salmo 18",
+        "itens": [
+          "rocha",
+          "fortaleza",
+          "libertador",
+          "escudo"
+        ],
+        "refs": [
+          "PSA.18.2"
+        ],
+        "explicacao": "O Salmo 18 usa muitas imagens para dizer que Deus protege quem confia nele."
+      },
+      {
+        "nome": "No Sermão do Monte",
+        "itens": [
+          "sal",
+          "lírios",
+          "pérolas",
+          "trave"
+        ],
+        "refs": [
+          "MAT.5.13-15",
+          "MAT.6.28",
+          "MAT.7.3-6"
+        ],
+        "explicacao": "No Sermão do Monte, Jesus usa coisas do dia a dia para ensinar."
+      },
+      {
+        "nome": "Armadura de Deus",
+        "itens": [
+          "cinturão",
+          "couraça",
+          "capacete",
+          "espada"
+        ],
+        "refs": [
+          "EPH.6.14-17"
+        ],
+        "explicacao": "Em Efésios 6, Paulo compara a fé, a justiça e a salvação às peças da armadura de um soldado."
+      },
+      {
+        "nome": "Jesus disse que ele é...",
+        "itens": [
+          "porta",
+          "videira",
+          "caminho",
+          "pastor"
+        ],
+        "refs": [
+          "JHN.10.9-11",
+          "JHN.15.1",
+          "JHN.14.6"
+        ],
+        "explicacao": "No Evangelho de João, Jesus usa imagens para dizer quem ele é."
+      }
+    ]
+  },
+  {
+    "id": "sonhos-altares-cantos",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Tiveram um sonho marcante",
+        "itens": [
+          "Faraó",
+          "Nabucodonosor",
+          "José",
+          "Labão"
+        ],
+        "refs": [
+          "GEN.41.1",
+          "DAN.2.1",
+          "GEN.37.5",
+          "GEN.31.24"
+        ],
+        "explicacao": "A Bíblia conta o sonho que cada um deles teve."
+      },
+      {
+        "nome": "Fizeram altar em Gênesis",
+        "itens": [
+          "Noé",
+          "Abrão",
+          "Isaque",
+          "Jacó"
+        ],
+        "refs": [
+          "GEN.8.20",
+          "GEN.12.7",
+          "GEN.26.17-25",
+          "GEN.35.6-7"
+        ],
+        "explicacao": "Em Gênesis, estes quatro edificaram altares: Noé, Abrão, Isaque e Jacó."
+      },
+      {
+        "nome": "Cantaram a Deus",
+        "itens": [
+          "Miriã",
+          "Débora",
+          "Paulo",
+          "Silas"
+        ],
+        "refs": [
+          "EXO.15.1,20-21",
+          "JDG.5.1",
+          "ACT.16.25"
+        ],
+        "explicacao": "Moisés e Miriã cantaram depois do mar, Débora e Baraque depois da batalha, e Paulo e Silas na prisão."
+      },
+      {
+        "nome": "Tiveram lepra",
+        "itens": [
+          "Naamã",
+          "Geazi",
+          "Uzias",
+          "Simão"
+        ],
+        "refs": [
+          "2KI.5.1",
+          "2KI.5.25-27",
+          "2CH.26.21",
+          "MAT.26.6"
+        ],
+        "explicacao": "Miriã, Naamã, Geazi e o rei Uzias tiveram lepra. Mateus também cita Simão, o leproso."
+      }
+    ]
+  },
+  {
+    "id": "novecentos-anos",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Viveram mais de 900 anos",
+        "itens": [
+          "Adão",
+          "Sete",
+          "Jarede",
+          "Matusalém"
+        ],
+        "refs": [
+          "GEN.5.3-27"
+        ],
+        "explicacao": "Gênesis 5 diz quantos anos viveu cada um. Matusalém foi quem viveu mais: 969 anos."
+      },
+      {
+        "nome": "Exemplos de fé em Hebreus 11",
+        "itens": [
+          "Abel",
+          "Enoque",
+          "Raabe",
+          "Gideão"
+        ],
+        "refs": [
+          "HEB.11.4-11",
+          "HEB.11.31-32"
+        ],
+        "explicacao": "Hebreus 11 lembra pessoas que confiaram em Deus, uma depois da outra."
+      },
+      {
+        "nome": "Servos e servas",
+        "itens": [
+          "Agar",
+          "Geazi",
+          "Malco",
+          "Onésimo"
+        ],
+        "refs": [
+          "GEN.16.1",
+          "2KI.4.12",
+          "JHN.18.10",
+          "PHM.1.10-16"
+        ],
+        "explicacao": "O texto conta que cada um deles servia a alguém."
+      },
+      {
+        "nome": "Trabalhavam com metal",
+        "itens": [
+          "Bezalel",
+          "Aoliabe",
+          "Tubalcaim",
+          "Demétrio"
+        ],
+        "refs": [
+          "EXO.31.2-6",
+          "GEN.4.22",
+          "ACT.19.24"
+        ],
+        "explicacao": "Todos eles faziam peças de metal, como bronze, ferro, ouro ou prata."
+      }
+    ]
+  },
+  {
+    "id": "rainhas-e-discipulas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Mulheres do livro de Juízes",
+        "itens": [
+          "Acsa",
+          "Débora",
+          "Jael",
+          "Dalila"
+        ],
+        "refs": [
+          "JDG.1.12-15",
+          "JDG.4.4",
+          "JDG.4.17",
+          "JDG.16.4"
+        ],
+        "explicacao": "Débora era profetisa. Acsa era filha de Calebe, Jael recebeu Sísera na tenda, e Dalila enganou Sansão."
+      },
+      {
+        "nome": "Esposas de Davi",
+        "itens": [
+          "Mical",
+          "Abigail",
+          "Maaca",
+          "Bate-Seba"
+        ],
+        "refs": [
+          "1SA.18.27",
+          "2SA.3.3-5",
+          "2SA.12.24"
+        ],
+        "explicacao": "Davi teve várias esposas. Mical, filha de Saul, foi a primeira."
+      },
+      {
+        "nome": "Acompanhavam Jesus",
+        "itens": [
+          "Joana",
+          "Susana",
+          "Salomé",
+          "Maria"
+        ],
+        "refs": [
+          "LUK.8.2-3",
+          "MRK.15.40-41"
+        ],
+        "explicacao": "Lucas e Marcos contam que várias mulheres seguiam Jesus e o ajudavam."
+      },
+      {
+        "nome": "Rainhas",
+        "itens": [
+          "Vasti",
+          "Ester",
+          "Atalia",
+          "Candace"
+        ],
+        "refs": [
+          "EST.1.9",
+          "EST.2.22",
+          "2KI.11.3",
+          "ACT.8.27"
+        ],
+        "explicacao": "O texto dá a cada uma delas o título de rainha."
+      }
+    ]
+  },
+  {
+    "id": "objetos-e-ferramentas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Peças do tabernáculo",
+        "itens": [
+          "arca",
+          "mesa",
+          "candelabro",
+          "pia"
+        ],
+        "refs": [
+          "EXO.40.3-7"
+        ],
+        "explicacao": "Êxodo 40 conta como Moisés armou o tabernáculo e pôs cada peça no lugar."
+      },
+      {
+        "nome": "Utensílios do altar",
+        "itens": [
+          "pás",
+          "bacias",
+          "garfos",
+          "caldeirões"
+        ],
+        "refs": [
+          "EXO.27.3"
+        ],
+        "explicacao": "Os utensílios do altar do tabernáculo eram todos feitos de bronze. Está em Êxodo 27."
+      },
+      {
+        "nome": "Ferramentas",
+        "itens": [
+          "machado",
+          "serra",
+          "martelo",
+          "enxada"
+        ],
+        "refs": [
+          "ISA.10.15",
+          "NUM.8.4",
+          "1SA.13.20"
+        ],
+        "explicacao": "Eram usadas na roça, na construção e no trabalho com madeira e metal."
+      },
+      {
+        "nome": "No navio de Paulo",
+        "itens": [
+          "vela",
+          "âncoras",
+          "lemes",
+          "popa"
+        ],
+        "refs": [
+          "ACT.27.13-18",
+          "ACT.27.28-30",
+          "ACT.27.40"
+        ],
+        "explicacao": "Atos 27 conta a viagem de Paulo para Roma, a tempestade e o naufrágio."
+      }
+    ]
+  },
+  {
+    "id": "casa-monte-profetas",
+    "nivel": "medio",
+    "grupos": [
+      {
+        "nome": "Receberam gente em casa",
+        "itens": [
+          "Zaqueu",
+          "Lídia",
+          "Jasão",
+          "Públio"
+        ],
+        "refs": [
+          "LUK.19.5-6",
+          "ACT.16.14-15",
+          "ACT.17.6-7",
+          "ACT.28.7"
+        ],
+        "explicacao": "O texto conta que cada um deles abriu a sua casa para hóspedes."
+      },
+      {
+        "nome": "Mulheres do livro de Atos",
+        "itens": [
+          "Dorcas",
+          "Rode",
+          "Dâmaris",
+          "Drusila"
+        ],
+        "refs": [
+          "ACT.9.36",
+          "ACT.12.13",
+          "ACT.17.34",
+          "ACT.24.24"
+        ],
+        "explicacao": "O livro de Atos cita muitas mulheres pelo nome, em várias cidades."
+      },
+      {
+        "nome": "Estavam no monte com Jesus",
+        "itens": [
+          "Pedro",
+          "Tiago",
+          "João",
+          "Elias"
+        ],
+        "refs": [
+          "MAT.17.1-3"
+        ],
+        "explicacao": "Jesus subiu a um monte com Pedro, Tiago e João. Lá, eles viram Moisés e Elias falando com ele."
+      },
+      {
+        "nome": "Profetas sem livro próprio",
+        "itens": [
+          "Natã",
+          "Micaías",
+          "Eliseu",
+          "Ágabo"
+        ],
+        "refs": [
+          "2SA.7.2",
+          "1KI.22.7-8",
+          "2KI.6.12",
+          "ACT.21.10"
+        ],
+        "explicacao": "O texto chama cada um deles de profeta, mas não há na Bíblia um livro com o seu nome."
+      }
+    ]
+  },
+  {
+    "id": "povos-e-terras",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Povos da terra de Canaã",
+        "itens": [
+          "heteus",
+          "amorreus",
+          "jebuseus",
+          "heveus"
+        ],
+        "refs": [
+          "DEU.7.1"
+        ],
+        "explicacao": "Deuteronômio 7 cita sete povos que viviam em Canaã quando Israel chegou."
+      },
+      {
+        "nome": "Vizinhos que lutaram com Davi",
+        "itens": [
+          "sírios",
+          "moabitas",
+          "amonitas",
+          "filisteus"
+        ],
+        "refs": [
+          "2SA.8.12"
+        ],
+        "explicacao": "2 Samuel 8 conta as guerras de Davi com os povos ao redor de Israel."
+      },
+      {
+        "nome": "Regiões citadas em Atos 2",
+        "itens": [
+          "Frígia",
+          "Panfília",
+          "Ponto",
+          "Líbia"
+        ],
+        "refs": [
+          "ACT.2.9-10"
+        ],
+        "explicacao": "No dia de Pentecostes, havia em Jerusalém gente de muitos lugares. Atos 2 cita vários deles."
+      },
+      {
+        "nome": "Filhos de Cam",
+        "itens": [
+          "Cuxe",
+          "Mizraim",
+          "Pute",
+          "Canaã"
+        ],
+        "refs": [
+          "GEN.10.6"
+        ],
+        "explicacao": "Gênesis 10 dá quatro filhos a Cam, um dos filhos de Noé."
+      }
+    ]
+  },
+  {
+    "id": "amigos-e-antepassados",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Homens que conversaram com Jó",
+        "itens": [
+          "Elifaz",
+          "Bildade",
+          "Zofar",
+          "Eliú"
+        ],
+        "refs": [
+          "JOB.2.11",
+          "JOB.32.2"
+        ],
+        "explicacao": "Três amigos foram consolar Jó: Elifaz, Bildade e Zofar. Depois, Eliú também falou."
+      },
+      {
+        "nome": "Filhos de Esaú",
+        "itens": [
+          "Reuel",
+          "Jeús",
+          "Jalão",
+          "Corá"
+        ],
+        "refs": [
+          "GEN.36.4-5"
+        ],
+        "explicacao": "Esaú teve cinco filhos: Elifaz, Reuel, Jeús, Jalão e Corá."
+      },
+      {
+        "nome": "Família de Adão até Noé",
+        "itens": [
+          "Enos",
+          "Cainã",
+          "Jarede",
+          "Lameque"
+        ],
+        "refs": [
+          "GEN.5.3-28"
+        ],
+        "explicacao": "Gênesis 5 conta a família de Adão, geração por geração, até chegar a Noé."
+      },
+      {
+        "nome": "Família de Sem até Abraão",
+        "itens": [
+          "Héber",
+          "Pelegue",
+          "Serugue",
+          "Terá"
+        ],
+        "refs": [
+          "GEN.11.12-26"
+        ],
+        "explicacao": "Gênesis 11 conta a família de Sem, geração por geração, até chegar a Abraão."
+      }
+    ]
+  },
+  {
+    "id": "casa-de-davi",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Irmãos de Davi",
+        "itens": [
+          "Eliabe",
+          "Abinadabe",
+          "Radai",
+          "Ozém"
+        ],
+        "refs": [
+          "1CH.2.13-15"
+        ],
+        "explicacao": "Jessé, pai de Davi, teve vários filhos. 1 Crônicas 2 diz os nomes deles, e Davi é o mais novo."
+      },
+      {
+        "nome": "Filhos de Davi",
+        "itens": [
+          "Sefatias",
+          "Itreão",
+          "Ibar",
+          "Nogá"
+        ],
+        "refs": [
+          "2SA.3.2-5",
+          "2SA.5.14-16",
+          "1CH.3.1-9"
+        ],
+        "explicacao": "Davi teve filhos em Hebrom e em Jerusalém. As listas estão em 2 Samuel e em 1 Crônicas."
+      },
+      {
+        "nome": "Família de Saul",
+        "itens": [
+          "Quis",
+          "Merabe",
+          "Malquisua",
+          "Is-Bosete"
+        ],
+        "refs": [
+          "1SA.9.1-2",
+          "1SA.14.49-51",
+          "2SA.2.8"
+        ],
+        "explicacao": "Quis era pai de Saul. Merabe, Malquisua e Is-Bosete eram filhos dele."
+      },
+      {
+        "nome": "Ajudaram Davi na fuga",
+        "itens": [
+          "Itai",
+          "Husai",
+          "Barzilai",
+          "Sobi"
+        ],
+        "refs": [
+          "2SA.15.21-22",
+          "2SA.15.32-37",
+          "2SA.17.27-29"
+        ],
+        "explicacao": "Quando Davi fugiu de Absalão, estes homens ficaram do lado dele ou levaram comida."
+      }
+    ]
+  },
+  {
+    "id": "saudacoes-das-cartas",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Saudados por Paulo em Romanos 16",
+        "itens": [
+          "Epêneto",
+          "Andrônico",
+          "Urbano",
+          "Herodião"
+        ],
+        "refs": [
+          "ROM.16.5-15"
+        ],
+        "explicacao": "No fim da Carta aos Romanos, Paulo manda saudações a muitas pessoas, uma por uma."
+      },
+      {
+        "nome": "Citados no fim de 2 Timóteo",
+        "itens": [
+          "Crescente",
+          "Carpo",
+          "Erasto",
+          "Trófimo"
+        ],
+        "refs": [
+          "2TI.4.10-13,19-21"
+        ],
+        "explicacao": "Paulo termina a Segunda Carta a Timóteo com notícias e saudações de vários conhecidos."
+      },
+      {
+        "nome": "Os sete escolhidos em Atos 6",
+        "itens": [
+          "Prócoro",
+          "Nicanor",
+          "Timom",
+          "Pármenas"
+        ],
+        "refs": [
+          "ACT.6.3-5"
+        ],
+        "explicacao": "Os discípulos escolheram sete homens para servir às mesas em Jerusalém."
+      },
+      {
+        "nome": "Citados no fim de Colossenses",
+        "itens": [
+          "Epafras",
+          "Árquipo",
+          "Ninfas",
+          "Aristarco"
+        ],
+        "refs": [
+          "COL.4.7-17"
+        ],
+        "explicacao": "No último capítulo de Colossenses, Paulo fala de vários companheiros e amigos."
+      }
+    ]
+  },
+  {
+    "id": "reis-e-escribas",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Reis da Assíria",
+        "itens": [
+          "Pul",
+          "Salmaneser",
+          "Sargom",
+          "Senaqueribe"
+        ],
+        "refs": [
+          "2KI.15.19",
+          "2KI.17.3",
+          "ISA.20.1",
+          "2KI.18.13"
+        ],
+        "explicacao": "A Assíria atacou Israel e Judá mais de uma vez. Estes foram alguns dos seus reis."
+      },
+      {
+        "nome": "Filhos de Josias",
+        "itens": [
+          "Joanã",
+          "Jeoaquim",
+          "Zedequias",
+          "Salum"
+        ],
+        "refs": [
+          "1CH.3.15"
+        ],
+        "explicacao": "1 Crônicas 3 dá quatro filhos ao rei Josias: Joanã, Jeoaquim, Zedequias e Salum."
+      },
+      {
+        "nome": "Reis de Israel, no norte",
+        "itens": [
+          "Zinri",
+          "Elá",
+          "Peca",
+          "Pecaías"
+        ],
+        "refs": [
+          "1KI.16.8-10",
+          "2KI.15.17-27"
+        ],
+        "explicacao": "Depois de Salomão, o norte se separou e teve os próprios reis. O primeiro deles foi Jeroboão."
+      },
+      {
+        "nome": "Escribas",
+        "itens": [
+          "Safã",
+          "Sebna",
+          "Baruque",
+          "Esdras"
+        ],
+        "refs": [
+          "2KI.22.3",
+          "2KI.18.18",
+          "JER.36.32",
+          "EZR.7.6"
+        ],
+        "explicacao": "O texto chama cada um deles de escriba. O trabalho deles era escrever e copiar textos."
+      }
+    ]
+  },
+  {
+    "id": "meses-irmas-medidas",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Meses do ano",
+        "itens": [
+          "Etanim",
+          "Bul",
+          "Sivã",
+          "Sebate"
+        ],
+        "refs": [
+          "1KI.8.2",
+          "1KI.6.38",
+          "EST.8.9",
+          "ZEC.1.7"
+        ],
+        "explicacao": "O calendário de Israel tinha nomes próprios para os meses."
+      },
+      {
+        "nome": "Deuses de outros povos",
+        "itens": [
+          "Bel",
+          "Milcom",
+          "Nisroque",
+          "Camos"
+        ],
+        "refs": [
+          "JER.50.2",
+          "1KI.11.5",
+          "2KI.19.37",
+          "1KI.11.33"
+        ],
+        "explicacao": "O texto conta que outros povos adoravam esses deuses."
+      },
+      {
+        "nome": "Medidas",
+        "itens": [
+          "bato",
+          "efa",
+          "him",
+          "gômer"
+        ],
+        "refs": [
+          "EZK.45.10",
+          "LEV.19.36",
+          "EXO.16.16"
+        ],
+        "explicacao": "Eram medidas de comprimento ou de quantidade no tempo da Bíblia."
+      },
+      {
+        "nome": "Filhas de Zelofeade",
+        "itens": [
+          "Maalá",
+          "Noa",
+          "Hogla",
+          "Tirza"
+        ],
+        "refs": [
+          "NUM.27.1"
+        ],
+        "explicacao": "As cinco irmãs pediram a Moisés uma herança, porque o pai morreu sem deixar filhos homens."
+      }
+    ]
+  },
+  {
+    "id": "montes-vales-desertos",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Montes",
+        "itens": [
+          "Ebal",
+          "Gerizim",
+          "Tabor",
+          "Nebo"
+        ],
+        "refs": [
+          "DEU.11.29",
+          "JDG.4.6",
+          "DEU.34.1"
+        ],
+        "explicacao": "Muitas histórias da Bíblia acontecem em montes."
+      },
+      {
+        "nome": "Vales",
+        "itens": [
+          "Escol",
+          "Acor",
+          "Hinom",
+          "Elá"
+        ],
+        "refs": [
+          "NUM.13.24",
+          "JOS.7.24",
+          "NEH.11.30",
+          "1SA.17.2"
+        ],
+        "explicacao": "Vários acontecimentos da Bíblia se passam em vales."
+      },
+      {
+        "nome": "Desertos",
+        "itens": [
+          "Sur",
+          "Parã",
+          "Zim",
+          "Maom"
+        ],
+        "refs": [
+          "EXO.15.22",
+          "NUM.10.12",
+          "NUM.20.1",
+          "1SA.23.24"
+        ],
+        "explicacao": "O povo de Israel andou por desertos na saída do Egito. Davi também se escondeu em alguns."
+      },
+      {
+        "nome": "Rios",
+        "itens": [
+          "Abana",
+          "Farpar",
+          "Quebar",
+          "Ulai"
+        ],
+        "refs": [
+          "2KI.5.12",
+          "EZK.1.1",
+          "DAN.8.2"
+        ],
+        "explicacao": "Todos aparecem no texto como rios. O Jordão é o mais citado deles."
+      }
+    ]
+  },
+  {
+    "id": "caminhos",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Por onde a arca passou",
+        "itens": [
+          "Siló",
+          "Ebenézer",
+          "Ecrom",
+          "Asdode"
+        ],
+        "refs": [
+          "1SA.4.4",
+          "1SA.5.1",
+          "1SA.5.8-10"
+        ],
+        "explicacao": "1 Samuel 4 a 7 conta que os filisteus tomaram a arca da aliança, e ela passou por vários lugares."
+      },
+      {
+        "nome": "Por onde Davi fugiu de Saul",
+        "itens": [
+          "Adulão",
+          "Queila",
+          "Gate",
+          "Ziclague"
+        ],
+        "refs": [
+          "1SA.22.1",
+          "1SA.23.13",
+          "1SA.27.2-3",
+          "1SA.27.6"
+        ],
+        "explicacao": "Davi passou muito tempo fugindo de Saul, de um lugar para outro."
+      },
+      {
+        "nome": "Cidades que Salomão construiu",
+        "itens": [
+          "Hazor",
+          "Megido",
+          "Gezer",
+          "Tadmor"
+        ],
+        "refs": [
+          "1KI.9.15-18"
+        ],
+        "explicacao": "1 Reis 9 diz que Salomão edificou ou restaurou essas cidades."
+      },
+      {
+        "nome": "Lugares da vida de Jacó",
+        "itens": [
+          "Betel",
+          "Peniel",
+          "Maanaim",
+          "Sucote"
+        ],
+        "refs": [
+          "GEN.28.19",
+          "GEN.32.30",
+          "GEN.32.2",
+          "GEN.33.17-18"
+        ],
+        "explicacao": "Jacó deu nome a Betel, Maanaim, Peniel e Sucote, e depois acampou perto de Siquém."
+      }
+    ]
+  },
+  {
+    "id": "sogros-e-chefes",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Sogros e sogras",
+        "itens": [
+          "Jetro",
+          "Labão",
+          "Noemi",
+          "Anás"
+        ],
+        "refs": [
+          "EXO.18.5",
+          "GEN.29.16-28",
+          "RUT.1.14-15",
+          "JHN.18.13"
+        ],
+        "explicacao": "Cada um deles é chamado de sogro ou de sogra, ou deu a filha em casamento."
+      },
+      {
+        "nome": "Sacerdotes",
+        "itens": [
+          "Eleazar",
+          "Hilquias",
+          "Abiatar",
+          "Aimeleque"
+        ],
+        "refs": [
+          "NUM.27.19-22",
+          "2KI.22.4",
+          "2SA.20.25",
+          "1SA.21.1"
+        ],
+        "explicacao": "Cada um deles é chamado de sacerdote ou sumo sacerdote no texto."
+      },
+      {
+        "nome": "Chefes de exército",
+        "itens": [
+          "Joabe",
+          "Abner",
+          "Sísera",
+          "Naamã"
+        ],
+        "refs": [
+          "2SA.8.16",
+          "1SA.14.50",
+          "JDG.4.7",
+          "2KI.5.1"
+        ],
+        "explicacao": "Cada um deles comandou o exército de um rei."
+      },
+      {
+        "nome": "Família de Saul",
+        "itens": [
+          "Quis",
+          "Mical",
+          "Merabe",
+          "Is-Bosete"
+        ],
+        "refs": [
+          "1SA.9.1-2",
+          "1SA.14.49-51",
+          "2SA.2.8"
+        ],
+        "explicacao": "Quis era pai de Saul. Merabe, Mical e Is-Bosete eram filhos dele."
+      }
+    ]
+  },
+  {
+    "id": "gemeos-e-primogenitos",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Reis antes dos 20 anos",
+        "itens": [
+          "Joás",
+          "Josias",
+          "Manassés",
+          "Uzias"
+        ],
+        "refs": [
+          "2KI.11.21",
+          "2KI.22.1",
+          "2KI.21.1",
+          "2CH.26.3"
+        ],
+        "explicacao": "Joás tinha 7 anos, Josias, 8, Manassés, 12, e Uzias, 16, quando começaram a reinar."
+      },
+      {
+        "nome": "Foram ungidos reis",
+        "itens": [
+          "Saul",
+          "Davi",
+          "Jeú",
+          "Salomão"
+        ],
+        "refs": [
+          "1SA.15.1",
+          "2SA.5.3",
+          "2KI.9.2-6",
+          "1KI.1.39"
+        ],
+        "explicacao": "Cada um deles recebeu azeite sobre a cabeça ou foi ungido para reinar."
+      },
+      {
+        "nome": "Primeiros filhos",
+        "itens": [
+          "Rúben",
+          "Eliabe",
+          "Amnom",
+          "Joel"
+        ],
+        "refs": [
+          "GEN.35.23",
+          "1CH.2.13",
+          "1CH.3.1",
+          "1SA.8.2"
+        ],
+        "explicacao": "Cada um deles foi o primeiro filho do pai."
+      },
+      {
+        "nome": "Eram gêmeos",
+        "itens": [
+          "Esaú",
+          "Jacó",
+          "Perez",
+          "Zerá"
+        ],
+        "refs": [
+          "GEN.25.24-26",
+          "GEN.38.27-30"
+        ],
+        "explicacao": "Esaú e Jacó eram filhos de Isaque e Rebeca. Perez e Zerá eram filhos de Judá e Tamar."
+      }
+    ]
+  },
+  {
+    "id": "profetas-filhos-tribos",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Profetas sem livro próprio",
+        "itens": [
+          "Natã",
+          "Gade",
+          "Aías",
+          "Micaías"
+        ],
+        "refs": [
+          "2SA.7.2",
+          "1SA.22.5",
+          "1KI.11.29",
+          "1KI.22.7-8"
+        ],
+        "explicacao": "O texto chama cada um deles de profeta, mas não há na Bíblia um livro com o seu nome."
+      },
+      {
+        "nome": "Filhos de Jacó",
+        "itens": [
+          "Dã",
+          "Aser",
+          "Issacar",
+          "Zebulom"
+        ],
+        "refs": [
+          "GEN.35.23-26"
+        ],
+        "explicacao": "Jacó teve doze filhos, com Lia, Raquel, Bila e Zilpa. Gênesis 35 traz a lista completa."
+      },
+      {
+        "nome": "Filhos de Davi",
+        "itens": [
+          "Absalão",
+          "Adonias",
+          "Itreão",
+          "Quileabe"
+        ],
+        "refs": [
+          "2SA.3.2-5"
+        ],
+        "explicacao": "Davi teve filhos em Hebrom e em Jerusalém. As listas estão em 2 Samuel e em 1 Crônicas."
+      },
+      {
+        "nome": "Enviados para ver a terra de Canaã",
+        "itens": [
+          "Calebe",
+          "Palti",
+          "Gadiel",
+          "Setur"
+        ],
+        "refs": [
+          "NUM.13.4-15"
+        ],
+        "explicacao": "Moisés enviou doze homens para conhecer Canaã, um de cada tribo. Números 13 traz a lista."
+      }
+    ]
+  },
+  {
+    "id": "exilio-e-deserto",
+    "nivel": "dificil",
+    "grupos": [
+      {
+        "nome": "Receberam outro nome",
+        "itens": [
+          "Abrão",
+          "Sarai",
+          "Eliaquim",
+          "Matanias"
+        ],
+        "refs": [
+          "GEN.17.5",
+          "GEN.17.15",
+          "2KI.23.34",
+          "2KI.24.17"
+        ],
+        "explicacao": "Abrão virou Abraão, Sarai virou Sara, Eliaquim virou Jeoaquim, e Matanias virou Zedequias."
+      },
+      {
+        "nome": "Líderes da volta do exílio",
+        "itens": [
+          "Zorobabel",
+          "Jesua",
+          "Esdras",
+          "Neemias"
+        ],
+        "refs": [
+          "EZR.3.8",
+          "EZR.7.6-7",
+          "NEH.8.9"
+        ],
+        "explicacao": "Zorobabel e Jesua voltaram primeiro. Mais tarde, vieram Esdras e Neemias."
+      },
+      {
+        "nome": "Escribas",
+        "itens": [
+          "Safã",
+          "Sebna",
+          "Baruque",
+          "Seva"
+        ],
+        "refs": [
+          "2KI.22.3",
+          "2KI.18.18",
+          "JER.36.32",
+          "2SA.20.25"
+        ],
+        "explicacao": "O texto chama cada um deles de escriba. O trabalho deles era escrever e copiar textos."
+      },
+      {
+        "nome": "Rebelaram-se contra Moisés",
+        "itens": [
+          "Coré",
+          "Datã",
+          "Abirão",
+          "Om"
+        ],
+        "refs": [
+          "NUM.16.1-3"
+        ],
+        "explicacao": "Coré, Datã, Abirão e Om juntaram gente e se levantaram contra Moisés e Arão no deserto."
+      }
+    ]
+  }
+]

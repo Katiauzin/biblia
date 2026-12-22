@@ -1,3 +1,6 @@
+import { PANO_INICIAL, PANOS } from './niveis'
+import { limparNome } from './sala'
+
 /** A parte dos ajustes que não depende do navegador. */
 
 export interface Ajustes {
@@ -11,9 +14,13 @@ export interface Ajustes {
   /** `auto` segue o ajuste do aparelho. */
   animacoes: 'auto' | 'reduzir'
   voz: 0.8 | 1 | 1.25
+  /** Como a pessoa aparece para os amigos em uma sala. Vazio até ela escolher. */
+  apelido: string
+  /** O tecido que ela escolheu, de src/nucleo/niveis.ts. */
+  pano: string
 }
 
-export const PADRAO: Ajustes = { tema: 'auto', letra: 20, corrido: false, notas: true, animacoes: 'auto', voz: 1 }
+export const PADRAO: Ajustes = { tema: 'auto', letra: 20, corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL }
 export const LETRA_MIN = 16
 export const LETRA_MAX = 34
 export const CHAVE_AJUSTES = 'graoagrao.ajustes'
@@ -30,6 +37,8 @@ export function limparAjustes(x: unknown): Ajustes {
     notas: um(o.notas, [true, false], PADRAO.notas),
     animacoes: um(o.animacoes, ['auto', 'reduzir'] as const, PADRAO.animacoes),
     voz: um(o.voz, [0.8, 1, 1.25] as const, PADRAO.voz),
+    apelido: limparNome(o.apelido),
+    pano: um(o.pano, PANOS, PADRAO.pano),
   }
 }
 

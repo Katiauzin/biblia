@@ -25,7 +25,8 @@ const tabela = (page: Page, qual: string) =>
     const r = pedido.result.transaction(qual).objectStore(qual).getAll()
     await new Promise((ok) => (r.onsuccess = ok))
     pedido.result.close()
-    return r.result as Record<string, unknown>[]
+    // As missões do dia entram na mesma tabela e têm os próprios testes.
+    return (r.result as Record<string, unknown>[]).filter((x) => x.jogo !== 'missao')
   }, qual)
 const partidas = (page: Page) => tabela(page, 'partidas')
 

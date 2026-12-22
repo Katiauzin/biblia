@@ -22,7 +22,8 @@ const guardado = (page: Page) =>
     }
     const tudo = { respostas: await ler('respostas'), partidas: await ler('partidas') }
     pedido.result.close()
-    return tudo as { respostas: Resposta[]; partidas: Partida[] }
+    // As missões do dia entram na mesma tabela e têm os próprios testes.
+    return { respostas: tudo.respostas as Resposta[], partidas: (tudo.partidas as Partida[]).filter((p) => p.jogo !== 'missao') }
   })
 
 const pecas = (page: Page) => page.getByRole('group', { name: 'Alternativas' }).getByRole('button')

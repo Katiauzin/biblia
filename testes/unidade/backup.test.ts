@@ -190,7 +190,8 @@ describe('jogos e planos', () => {
     expect(r).toMatchObject({ criadoEm: AGORA, medalhas: ['primeiro-fio'], ignorados: 0, datasAcertadas: 0 })
     const { ajustes, medalhas, ...dados } = JSON.parse(texto).dados
     expect(r.guardado).toEqual(dados)
-    expect([r.ajustes, r.medalhas]).toEqual([ajustes, medalhas])
+    // O que o app aprendeu depois entra com o valor de sempre.
+    expect([r.ajustes, r.medalhas]).toEqual([{ ...PADRAO, ...ajustes }, medalhas])
   })
   it('lista dos jogos estragada recusa o arquivo', () => {
     expect(motivo(arquivo((b) => Object.assign(b.dados, { partidas: {} })))).toContain('incompleto')

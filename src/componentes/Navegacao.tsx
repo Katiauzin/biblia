@@ -9,9 +9,9 @@ import css from './Navegacao.module.css'
 
 const ABAS: { href: string; nome: string; icone: NomeIcone; tambem?: string[] }[] = [
   { href: '/', nome: 'Início', icone: 'inicio' },
-  { href: '/biblia', nome: 'Bíblia', icone: 'biblia', tambem: ['/guardados', '/ler'] },
-  { href: '/jogar', nome: 'Jogar', icone: 'jogar', tambem: ['/grupo', ...JOGOS.map((j) => j.href)] },
-  { href: '/planos', nome: 'Planos', icone: 'planos' },
+  { href: '/trilha', nome: 'Trilha', icone: 'trilha', tambem: ['/licao'] },
+  { href: '/biblia', nome: 'Bíblia', icone: 'biblia', tambem: ['/guardados', '/ler', '/planos'] },
+  { href: '/jogar', nome: 'Jogar', icone: 'jogar', tambem: ['/grupo', '/sala', ...JOGOS.map((j) => j.href)] },
   { href: '/voce', nome: 'Você', icone: 'voce', tambem: ['/sobre'] },
 ]
 

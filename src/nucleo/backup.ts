@@ -1,6 +1,6 @@
 import { limparAjustes, type Ajustes } from './ajustes'
 import { diaCorrido } from './calendario'
-import { CORES, JOGOS, juntarTextos, NOTA_MAX, type Cor, type Guardado, type Jogo, type Leitura, type LidoNoPlano, type Nota } from './guardados'
+import { ATIVIDADES, CORES, juntarTextos, NOTA_MAX, type Atividade, type Cor, type Guardado, type Leitura, type LidoNoPlano, type Nota } from './guardados'
 import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
 import { PLANOS, type IdPlano, type PlanoAtivo } from './planos'
 import { diasDasLeituras, MEDALHAS } from './progresso'
@@ -186,10 +186,10 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
         : null,
     ),
     partidas: ler('partidas', (r, em) => {
-      if (!JOGOS.includes(r.jogo as Jogo) || !Number.isInteger(r.dia) || !inteiro(r.pontos, 0, 10_000) || !inteiro(r.total, 0, 1000) || !inteiro(r.certas, 0, r.total)) return null
+      if (!ATIVIDADES.includes(r.jogo as Atividade) || !Number.isInteger(r.dia) || !inteiro(r.pontos, 0, 10_000) || !inteiro(r.total, 0, 1000) || !inteiro(r.certas, 0, r.total)) return null
       const possivel = diaPossivel(r.dia)
       return {
-        jogo: r.jogo as Jogo,
+        jogo: r.jogo as Atividade,
         dia: possivel ? (r.dia as number) : doDia(em),
         pontos: r.pontos,
         certas: r.certas,

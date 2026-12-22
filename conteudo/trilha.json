@@ -1,0 +1,6169 @@
+[
+ {
+  "id": "comeco",
+  "titulo": "No começo",
+  "resumo": "Da primeira luz à torre de Babel: um jardim, dois irmãos, uma arca e um povo que quis chegar ao céu.",
+  "licoes": [
+   {
+    "id": "comeco-1-luz",
+    "titulo": "Haja luz",
+    "abertura": "Esta é a primeira página da Bíblia. Antes das pessoas e dos bichos, o mundo vai aparecendo aos poucos, um dia de cada vez.",
+    "ref": "GEN.1.1-19",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "No princípio, o que se movia sobre a face das águas?",
+      "alternativas": [
+       "Uma ave",
+       "Um grande peixe",
+       "O Espírito de Deus",
+       "A luz"
+      ],
+      "resposta": "O Espírito de Deus",
+      "explicacao": "Ainda não havia luz nem terra seca. O Espírito de Deus se movia sobre a face das águas.",
+      "ref": "GEN.1.2",
+      "evidencia": "o Espírito de Deus se movia sobre a face das águas"
+     },
+     {
+      "t": "vf",
+      "texto": "No princípio, a terra já estava cheia de plantas.",
+      "verdade": false,
+      "explicacao": "A terra estava desordenada e vazia, e as trevas cobriam o abismo.",
+      "ref": "GEN.1.2",
+      "evidencia": "a terra estava desordenada e vazia"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Luz",
+        "b": "Deus chamou de Dia",
+        "ref": "GEN.1.5"
+       },
+       {
+        "a": "Expansão",
+        "b": "Deus chamou de Céus",
+        "ref": "GEN.1.8"
+       },
+       {
+        "a": "Porção seca",
+        "b": "Deus chamou de Terra",
+        "ref": "GEN.1.10"
+       },
+       {
+        "a": "Reunião das águas",
+        "b": "Deus chamou de Mares",
+        "ref": "GEN.1.10"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.1.4",
+      "i": 7,
+      "palavra": "boa",
+      "outras": [
+       "forte",
+       "nova",
+       "clara"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Os luminares do céu também servem para marcar os dias e os anos.",
+      "verdade": true,
+      "explicacao": "Eles iluminam a terra e também marcam as estações, os dias e os anos. É um calendário no céu.",
+      "ref": "GEN.1.14",
+      "evidencia": "sejam por sinais, e para as estações, e para dias e anos"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Deus separa a luz das trevas",
+        "ref": "GEN.1.4"
+       },
+       {
+        "texto": "Deus separa as águas de cima e as de baixo",
+        "ref": "GEN.1.7"
+       },
+       {
+        "texto": "A terra seca aparece e nascem as árvores",
+        "ref": "GEN.1.9-12"
+       },
+       {
+        "texto": "As estrelas são postas no céu",
+        "ref": "GEN.1.16-17"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Que palavras se repetem sempre que algo novo vai aparecer?",
+      "alternativas": [
+       "“E viu Deus que era bom”",
+       "“E disse Deus”",
+       "“E chamou Deus”"
+      ],
+      "resposta": "“E disse Deus”",
+      "explicacao": "Nos quatro dias é assim: Deus fala, e algo novo aparece.",
+      "ref": "GEN.1.9",
+      "evidencia": "E disse Deus: Juntem-se as águas"
+     }
+    ],
+    "levar": "GEN.1.3"
+   },
+   {
+    "id": "comeco-2-jardim",
+    "titulo": "Onde estás?",
+    "abertura": "O homem e a mulher vivem no jardim de Éden, cheio de árvores bonitas e de frutos bons. De uma só, Deus disse para não comer.",
+    "ref": "GEN.3.1-13",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Quem puxou conversa com a mulher no jardim?",
+      "alternativas": [
+       "Um anjo",
+       "A serpente",
+       "Uma pomba",
+       "Um leão"
+      ],
+      "resposta": "A serpente",
+      "explicacao": "A serpente era a mais astuta dos animais do campo. Ela começou a conversa com uma pergunta.",
+      "ref": "GEN.3.1",
+      "evidencia": "E ela disse à mulher"
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.3.2",
+      "de": 6,
+      "ate": 13,
+      "quem": "A mulher",
+      "outros": [
+       "A serpente",
+       "O homem",
+       "Deus"
+      ],
+      "contexto": "A conversa no jardim estava só começando."
+     },
+     {
+      "t": "vf",
+      "texto": "O homem não quis comer do fruto.",
+      "verdade": false,
+      "explicacao": "A mulher comeu e deu o fruto ao marido, que estava com ela. Ele comeu também.",
+      "ref": "GEN.3.6",
+      "evidencia": "deu também ao seu marido com ela, e ele comeu"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.3.7",
+      "i": 16,
+      "palavra": "figueira",
+      "outras": [
+       "videira",
+       "palmeira",
+       "oliveira"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "A serpente diz que eles não vão morrer",
+        "ref": "GEN.3.4-5"
+       },
+       {
+        "texto": "A mulher come do fruto",
+        "ref": "GEN.3.6"
+       },
+       {
+        "texto": "Os dois fazem aventais de folhas",
+        "ref": "GEN.3.7"
+       },
+       {
+        "texto": "Os dois se escondem entre as árvores",
+        "ref": "GEN.3.8"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O homem contou a Deus que se escondeu porque teve medo.",
+      "verdade": true,
+      "explicacao": "Ele ouviu a voz de Deus no jardim e teve medo. Foi isso que respondeu quando Deus perguntou onde ele estava.",
+      "ref": "GEN.3.10",
+      "evidencia": "tive medo, porque estava nu; e me escondi"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O homem disse a Deus que a mulher lhe deu o fruto. E a mulher, o que disse?",
+      "alternativas": [
+       "Que o homem pediu o fruto",
+       "Que não sabia da ordem",
+       "Que não tinha comido",
+       "Que a serpente a enganou"
+      ],
+      "resposta": "Que a serpente a enganou",
+      "explicacao": "O homem falou da mulher, e a mulher falou da serpente. Mesmo assim, os dois contaram que comeram.",
+      "ref": "GEN.3.12-13",
+      "evidencia": "A serpente me enganou, e comi"
+     }
+    ],
+    "levar": "GEN.3.9"
+   },
+   {
+    "id": "comeco-3-irmaos",
+    "titulo": "Dois irmãos no campo",
+    "abertura": "Adão e Eva saíram do jardim de Éden e agora trabalham a terra. A família deles começa a crescer.",
+    "ref": "GEN.4.1-16",
+    "passos": [
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Abel",
+        "b": "Era pastor de ovelhas",
+        "ref": "GEN.4.2"
+       },
+       {
+        "a": "Caim",
+        "b": "Lavrava a terra",
+        "ref": "GEN.4.2"
+       },
+       {
+        "a": "Eva",
+        "b": "Era a mãe dos dois irmãos",
+        "ref": "GEN.4.1-2"
+       },
+       {
+        "a": "Node",
+        "b": "Ficava ao oriente de Éden",
+        "ref": "GEN.4.16"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Caim trouxe como oferta a Deus?",
+      "alternativas": [
+       "Fruto da terra",
+       "Uma ovelha",
+       "Pão e azeite",
+       "Ouro e prata"
+      ],
+      "resposta": "Fruto da terra",
+      "explicacao": "Caim trouxe do que a terra dava, e Abel trouxe das ovelhas. Cada um ofereceu do seu trabalho.",
+      "ref": "GEN.4.3",
+      "evidencia": "Caim trouxe do fruto da terra uma oferta ao SENHOR"
+     },
+     {
+      "t": "vf",
+      "texto": "Deus só foi falar com Caim depois do que aconteceu no campo.",
+      "verdade": false,
+      "explicacao": "Deus já tinha falado com ele antes, quando Caim ficou irritado. Perguntou a razão e disse que ele devia dominar o pecado.",
+      "ref": "GEN.4.6-7",
+      "evidencia": "Por que te irritaste, e por que o teu semblante descaiu?"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.4.7",
+      "i": 15,
+      "palavra": "porta",
+      "outras": [
+       "mesa",
+       "janela",
+       "sombra"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.4.9",
+      "de": 14,
+      "ate": 21,
+      "quem": "Caim",
+      "outros": [
+       "Abel",
+       "Adão",
+       "Deus"
+      ],
+      "contexto": "Foi a resposta a uma pergunta."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Os dois irmãos levam ofertas a Deus",
+        "ref": "GEN.4.3-4"
+       },
+       {
+        "texto": "Caim fica muito irritado",
+        "ref": "GEN.4.5"
+       },
+       {
+        "texto": "Caim tira a vida do irmão",
+        "ref": "GEN.4.8"
+       },
+       {
+        "texto": "Caim vai morar na terra de Node",
+        "ref": "GEN.4.16"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Para que Deus pôs um sinal em Caim?",
+      "alternativas": [
+       "Para todos fugirem dele",
+       "Para ele achar o caminho",
+       "Para ninguém ferir Caim",
+       "Para ele lembrar de Abel"
+      ],
+      "resposta": "Para ninguém ferir Caim",
+      "explicacao": "Caim temia ser morto por quem o encontrasse. O sinal era para que ninguém o ferisse.",
+      "ref": "GEN.4.15",
+      "evidencia": "para que não o ferisse qualquer um que o achasse"
+     }
+    ],
+    "levar": "GEN.4.9"
+   },
+   {
+    "id": "comeco-4-pomba",
+    "titulo": "A pomba na janela",
+    "abertura": "Um grande dilúvio cobriu a terra, e Noé ficou na arca com a família e os animais. Agora a chuva parou, e as águas começam a baixar.",
+    "ref": "GEN.8.6-22",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Qual ave Noé soltou primeiro?",
+      "alternativas": [
+       "A pomba",
+       "A águia",
+       "A andorinha",
+       "O corvo"
+      ],
+      "resposta": "O corvo",
+      "explicacao": "O corvo foi o primeiro a sair pela janela. Só depois Noé enviou a pomba.",
+      "ref": "GEN.8.6-8",
+      "evidencia": "E enviou ao corvo, o qual saiu"
+     },
+     {
+      "t": "vf",
+      "texto": "Noé esperou sete dias para soltar a pomba de novo.",
+      "verdade": true,
+      "explicacao": "Ele esperou uma semana e tentou de novo. Depois esperou outra semana e soltou a pomba mais uma vez.",
+      "ref": "GEN.8.10-12",
+      "evidencia": "E esperou ainda outros sete dias, e voltou a enviar a pomba"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.8.11",
+      "i": 15,
+      "palavra": "folha",
+      "outras": [
+       "flor",
+       "fruta",
+       "semente"
+      ]
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Ida do corvo",
+        "b": "Ficou indo e voltando",
+        "ref": "GEN.8.7"
+       },
+       {
+        "a": "Primeira ida da pomba",
+        "b": "Voltou sem achar onde pousar",
+        "ref": "GEN.8.9"
+       },
+       {
+        "a": "Segunda ida da pomba",
+        "b": "Voltou trazendo algo no bico",
+        "ref": "GEN.8.11"
+       },
+       {
+        "a": "Terceira ida da pomba",
+        "b": "Não voltou mais",
+        "ref": "GEN.8.12"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Noé saiu da arca antes de Deus mandar.",
+      "verdade": false,
+      "explicacao": "Noé viu a terra enxuta, mas esperou. Ele só saiu quando Deus mandou, com a família e os animais.",
+      "ref": "GEN.8.15-18",
+      "evidencia": "E falou Deus a Noé dizendo: Sai da arca tu"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Noé abre a janela da arca",
+        "ref": "GEN.8.6"
+       },
+       {
+        "texto": "Noé olha e vê a terra enxuta",
+        "ref": "GEN.8.13"
+       },
+       {
+        "texto": "A família e os animais saem da arca",
+        "ref": "GEN.8.18-19"
+       },
+       {
+        "texto": "Noé faz um altar para Deus",
+        "ref": "GEN.8.20"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Depois do altar, o que Deus disse que não faria de novo?",
+      "alternativas": [
+       "Mandar chuva",
+       "Destruir todo vivente",
+       "Falar com Noé",
+       "Fechar a arca"
+      ],
+      "resposta": "Destruir todo vivente",
+      "explicacao": "Deus disse que não voltaria a destruir todo vivente. E o frio, o calor, o dia e a noite não vão cessar enquanto a terra durar.",
+      "ref": "GEN.8.21",
+      "evidencia": "nem voltarei mais a destruir todo vivente, como fiz"
+     }
+    ],
+    "levar": "GEN.8.22"
+   },
+   {
+    "id": "comeco-5-babel",
+    "titulo": "Uma torre até o céu",
+    "abertura": "Depois do dilúvio, a família de Noé cresceu e a terra se encheu de gente outra vez. Um dia, o povo chega a um vale e tem uma grande ideia.",
+    "ref": "GEN.11.1-9",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que eles usaram em lugar de pedra?",
+      "alternativas": [
+       "Madeira",
+       "Tijolos",
+       "Couro",
+       "Barro cru"
+      ],
+      "resposta": "Tijolos",
+      "explicacao": "Eles fizeram tijolos e os cozeram com fogo. No lugar da argamassa, usaram betume.",
+      "ref": "GEN.11.3",
+      "evidencia": "E foi-lhes os tijolos em lugar de pedra"
+     },
+     {
+      "t": "vf",
+      "texto": "No início da história, todos falavam a mesma língua.",
+      "verdade": true,
+      "explicacao": "Toda a terra tinha uma só língua e as mesmas palavras. Isso muda até o fim da história.",
+      "ref": "GEN.11.1",
+      "evidencia": "toda a terra de uma língua e umas mesmas palavras"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.11.4",
+      "i": 17,
+      "palavra": "nome",
+      "outras": [
+       "altar",
+       "rei",
+       "jardim"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.11.7",
+      "de": 2,
+      "ate": 7,
+      "quem": "Deus",
+      "outros": [
+       "Noé",
+       "Os construtores",
+       "Um rei"
+      ],
+      "contexto": "A cidade e a torre já estavam sendo construídas."
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que a cidade foi chamada Babel?",
+      "alternativas": [
+       "Porque era o nome do vale",
+       "Porque a torre era muito alta",
+       "Porque ali a língua foi confundida",
+       "Porque Noé escolheu esse nome"
+      ],
+      "resposta": "Porque ali a língua foi confundida",
+      "explicacao": "O texto liga o nome Babel à confusão das línguas que aconteceu ali.",
+      "ref": "GEN.11.9",
+      "evidencia": "porque ali confundiu o SENHOR a língua de toda a terra"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O povo acha um vale e passa a morar ali",
+        "ref": "GEN.11.2"
+       },
+       {
+        "texto": "Eles resolvem fazer uma cidade e uma torre",
+        "ref": "GEN.11.4"
+       },
+       {
+        "texto": "Deus desce para ver a construção",
+        "ref": "GEN.11.5"
+       },
+       {
+        "texto": "A obra da cidade para",
+        "ref": "GEN.11.8"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Com a torre, o que eles queriam evitar, mas aconteceu no fim?",
+      "alternativas": [
+       "Ser espalhados pela terra",
+       "Ficar sem tijolos",
+       "Passar fome no vale",
+       "Perder os filhos"
+      ],
+      "resposta": "Ser espalhados pela terra",
+      "explicacao": "Eles não queriam ser espalhados pela terra. No fim, foi isso mesmo que aconteceu.",
+      "ref": "GEN.11.4-8",
+      "evidencia": "para que não sejamos espalhados sobre a face de toda a terra"
+     }
+    ],
+    "levar": "GEN.11.1"
+   }
+  ]
+ },
+ {
+  "id": "familia",
+  "titulo": "Uma grande família",
+  "resumo": "Abraão, Isaque, Jacó e José: uma promessa que passa de pai para filho, com viagens, sonhos e um reencontro.",
+  "licoes": [
+   {
+    "id": "familia-1-viagem",
+    "titulo": "Uma viagem sem mapa",
+    "abertura": "Depois de Babel, a história deixa a multidão e passa a seguir uma família só. Tudo começa quando Deus fala com um homem chamado Abrão.",
+    "ref": "GEN.12.1-9",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Deus pediu que Abrão deixasse para trás?",
+      "alternativas": [
+       "O próprio nome",
+       "Os pertences",
+       "A casa do pai",
+       "A tenda"
+      ],
+      "resposta": "A casa do pai",
+      "explicacao": "Deus pediu que ele deixasse a terra, os parentes e a casa do pai. Abrão tinha setenta e cinco anos, e foi.",
+      "ref": "GEN.12.1-4",
+      "evidencia": "Sai da tua terra, e da tua parentela, e da casa de teu pai"
+     },
+     {
+      "t": "vf",
+      "texto": "Ao chamar Abrão, Deus já disse o nome da terra para onde ele iria.",
+      "verdade": false,
+      "explicacao": "Deus só disse que mostraria a terra. Abrão foi mesmo assim.",
+      "ref": "GEN.12.1",
+      "evidencia": "para terra que eu te mostrarei"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.12.2",
+      "i": 19,
+      "palavra": "bênção",
+      "outras": [
+       "estrela",
+       "fortaleza",
+       "luz"
+      ]
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Sarai",
+        "b": "Mulher de Abrão",
+        "ref": "GEN.12.5"
+       },
+       {
+        "a": "Ló",
+        "b": "Filho do irmão de Abrão",
+        "ref": "GEN.12.5"
+       },
+       {
+        "a": "Harã",
+        "b": "Lugar de onde eles saíram",
+        "ref": "GEN.12.4"
+       },
+       {
+        "a": "Canaã",
+        "b": "Terra aonde eles chegaram",
+        "ref": "GEN.12.5"
+       }
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Abrão sai de Harã",
+        "ref": "GEN.12.4"
+       },
+       {
+        "texto": "Abrão passa por Siquém",
+        "ref": "GEN.12.6"
+       },
+       {
+        "texto": "Abrão arma a tenda perto de Betel",
+        "ref": "GEN.12.8"
+       },
+       {
+        "texto": "Abrão segue em direção ao Sul",
+        "ref": "GEN.12.9"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Abrão fez mais de um altar pelo caminho.",
+      "verdade": true,
+      "explicacao": "Ele fez um altar em Siquém e outro num monte perto de Betel.",
+      "ref": "GEN.12.7-8",
+      "evidencia": "edificou ali altar ao SENHOR e invocou o nome do SENHOR"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quem seria alcançado pela bênção prometida a Abrão?",
+      "alternativas": [
+       "Só os filhos de Abrão",
+       "Todas as famílias da terra",
+       "Só quem saiu de Harã",
+       "Os reis de Canaã"
+      ],
+      "resposta": "Todas as famílias da terra",
+      "explicacao": "A promessa começa com um homem só, mas chega a todas as famílias da terra.",
+      "ref": "GEN.12.3",
+      "evidencia": "em ti todas as famílias da terra serão benditas"
+     }
+    ],
+    "levar": "GEN.12.2"
+   },
+   {
+    "id": "familia-2-visita",
+    "titulo": "Três visitas no calor do dia",
+    "abertura": "Agora Abrão se chama Abraão, e Sarai se chama Sara. Deus prometeu um filho aos dois, mas os anos passam e a espera continua.",
+    "ref": "GEN.18.1-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Onde Abraão estava quando viu os três homens?",
+      "alternativas": [
+       "À porta da tenda",
+       "Na beira de um poço",
+       "No alto de um monte",
+       "No meio das vacas"
+      ],
+      "resposta": "À porta da tenda",
+      "explicacao": "Ele estava sentado à porta da tenda, no calor do dia. Foi dali que viu os três homens.",
+      "ref": "GEN.18.1-2",
+      "evidencia": "estando ele sentado à porta de sua tenda no calor do dia"
+     },
+     {
+      "t": "vf",
+      "texto": "Abraão ficou sentado e esperou os homens chegarem até ele.",
+      "verdade": false,
+      "explicacao": "Abraão saiu correndo da porta da tenda para receber os três e se inclinou até a terra.",
+      "ref": "GEN.18.2",
+      "evidencia": "saiu correndo da porta de sua tenda a recebê-los"
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.18.4",
+      "de": 0,
+      "ate": 11,
+      "quem": "Abraão",
+      "outros": [
+       "Sara",
+       "Um dos visitantes",
+       "O jovem ajudante"
+      ],
+      "contexto": "Os visitantes tinham acabado de chegar."
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Sara",
+        "b": "Ficou de fazer os pães",
+        "ref": "GEN.18.6"
+       },
+       {
+        "a": "Abraão",
+        "b": "Correu para escolher um bezerro",
+        "ref": "GEN.18.7"
+       },
+       {
+        "a": "O jovem",
+        "b": "Preparou o bezerro com pressa",
+        "ref": "GEN.18.7"
+       },
+       {
+        "a": "Os três homens",
+        "b": "Comeram debaixo da árvore",
+        "ref": "GEN.18.8"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Sara riu ao ouvir falar de um filho, porque já era idosa.",
+      "verdade": true,
+      "explicacao": "Sara e Abraão já eram idosos. Ela riu consigo mesma, pensando na idade dos dois.",
+      "ref": "GEN.18.11-12",
+      "evidencia": "Riu, pois, Sara consigo mesma"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.18.14",
+      "i": 5,
+      "palavra": "difícil",
+      "outras": [
+       "pequena",
+       "escondida",
+       "distante"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Sara disse que não tinha rido?",
+      "alternativas": [
+       "Porque Abraão pediu",
+       "Porque não ouviu direito",
+       "Porque estava brincando",
+       "Porque teve medo"
+      ],
+      "resposta": "Porque teve medo",
+      "explicacao": "Ela teve medo e negou. A resposta foi simples: “Não é assim, mas riste”.",
+      "ref": "GEN.18.15",
+      "evidencia": "Não ri; pois teve medo"
+     }
+    ],
+    "levar": "GEN.18.14"
+   },
+   {
+    "id": "familia-3-escada",
+    "titulo": "Uma noite no caminho",
+    "abertura": "O filho prometido nasceu: é Isaque, que mais tarde foi pai de Esaú e Jacó. Agora Jacó foge da ira do irmão, e a noite chega no meio da viagem.",
+    "ref": "GEN.28.10-22",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Jacó usou como cabeceira para dormir?",
+      "alternativas": [
+       "Um saco de palha",
+       "Uma pedra",
+       "Um tronco",
+       "Uma capa"
+      ],
+      "resposta": "Uma pedra",
+      "explicacao": "Ele pegou uma das pedras do lugar, fez dela a cabeceira e se deitou.",
+      "ref": "GEN.28.11",
+      "evidencia": "tomou uma das pedras daquele lugar e a pôs por sua cabeceira"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.28.12",
+      "i": 5,
+      "palavra": "escada",
+      "outras": [
+       "torre",
+       "árvore",
+       "nuvem"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.28.15",
+      "de": 3,
+      "ate": 13,
+      "quem": "Deus",
+      "outros": [
+       "Um dos anjos",
+       "Isaque",
+       "Jacó"
+      ],
+      "contexto": "Foi dito durante o sonho."
+     },
+     {
+      "t": "vf",
+      "texto": "Jacó dormiu ali porque sabia que Deus estava naquele lugar.",
+      "verdade": false,
+      "explicacao": "Ele parou ali porque o sol já tinha se posto. Só ao acordar percebeu que Deus estava naquele lugar.",
+      "ref": "GEN.28.16",
+      "evidencia": "Certamente o SENHOR está neste lugar, e eu não sabia."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Jacó se deita para dormir",
+        "ref": "GEN.28.11"
+       },
+       {
+        "texto": "Jacó vê anjos subindo e descendo",
+        "ref": "GEN.28.12"
+       },
+       {
+        "texto": "Jacó acorda e tem medo",
+        "ref": "GEN.28.16-17"
+       },
+       {
+        "texto": "Jacó derrama azeite sobre a pedra",
+        "ref": "GEN.28.18"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Jacó deu um nome novo àquele lugar.",
+      "verdade": true,
+      "explicacao": "A cidade se chamava Luz, e Jacó a chamou de Betel. Ele tinha dito que ali era casa de Deus.",
+      "ref": "GEN.28.19",
+      "evidencia": "chamou o nome daquele lugar Betel, porém antes o nome da cidade era Luz"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "No voto que fez a Deus, o que Jacó pediu para a viagem?",
+      "alternativas": [
+       "Ouro, prata e camelos",
+       "Anjos para ir com ele",
+       "Pão, roupa e voltar em paz",
+       "O perdão do irmão"
+      ],
+      "resposta": "Pão, roupa e voltar em paz",
+      "explicacao": "Ele pediu que Deus o guardasse e lhe desse pão para comer e roupa para vestir. Também queria voltar em paz para a casa do pai.",
+      "ref": "GEN.28.20-21",
+      "evidencia": "me der pão para comer e roupa para vestir"
+     }
+    ],
+    "levar": "GEN.28.16"
+   },
+   {
+    "id": "familia-4-vendido",
+    "titulo": "Lá vem o sonhador",
+    "abertura": "Jacó, também chamado Israel, ama José mais que os outros filhos e deu a ele uma roupa de cores. Os irmãos têm inveja, e os sonhos que José conta pioram tudo.",
+    "ref": "GEN.37.12-28",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que José foi atrás dos irmãos?",
+      "alternativas": [
+       "Ele fugiu de casa",
+       "Ele levava comida",
+       "Ele queria contar um sonho",
+       "O pai mandou ver como estavam"
+      ],
+      "resposta": "O pai mandou ver como estavam",
+      "explicacao": "Israel mandou José ver como estavam os irmãos e as ovelhas. José respondeu: “Eis-me aqui”.",
+      "ref": "GEN.37.13-14",
+      "evidencia": "olha como estão teus irmãos e como estão as ovelhas"
+     },
+     {
+      "t": "vf",
+      "texto": "José se perdeu no campo e precisou de ajuda para achar os irmãos.",
+      "verdade": true,
+      "explicacao": "Um homem achou José perdido e contou que os irmãos tinham ido para Dotã.",
+      "ref": "GEN.37.15-17",
+      "evidencia": "andando ele perdido pelo campo"
+     },
+     {
+      "t": "vf",
+      "texto": "Os irmãos deixaram José ficar com a roupa de cores.",
+      "verdade": false,
+      "explicacao": "Assim que ele chegou, os irmãos tiraram dele a roupa de cores. Era o presente do pai.",
+      "ref": "GEN.37.23",
+      "evidencia": "eles fizeram desnudar a José sua roupa, a roupa de cores"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.37.24",
+      "i": 10,
+      "palavra": "vazia",
+      "outras": [
+       "funda",
+       "escura",
+       "coberta"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.37.27",
+      "de": 0,
+      "ate": 12,
+      "quem": "Judá",
+      "outros": [
+       "Rúben",
+       "Israel",
+       "José"
+      ],
+      "contexto": "Uma caravana com camelos passava a caminho do Egito."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "José sai do vale de Hebrom",
+        "ref": "GEN.37.14"
+       },
+       {
+        "texto": "Os irmãos veem José de longe",
+        "ref": "GEN.37.18"
+       },
+       {
+        "texto": "José é lançado na cisterna",
+        "ref": "GEN.37.24"
+       },
+       {
+        "texto": "José é levado ao Egito",
+        "ref": "GEN.37.28"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Rúben sugeriu lançar José na cisterna?",
+      "alternativas": [
+       "Para depois devolver José ao pai",
+       "Para José não contar mais sonhos",
+       "Para esconder José dos mercadores",
+       "Para ficar com a roupa de José"
+      ],
+      "resposta": "Para depois devolver José ao pai",
+      "explicacao": "Rúben pediu que ninguém derramasse sangue. A ideia dele era livrar José e devolvê-lo ao pai.",
+      "ref": "GEN.37.22",
+      "evidencia": "para livrá-lo assim de suas mãos, para fazê-lo virar a seu pai"
+     }
+    ],
+    "levar": "GEN.37.16"
+   },
+   {
+    "id": "familia-5-abraco",
+    "titulo": "O segredo do governador",
+    "abertura": "Anos depois, José é governador do Egito, e a fome leva os irmãos até lá para comprar comida. Eles estão diante dele e não sabem quem ele é.",
+    "ref": "GEN.45.1-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Quem ficou com José quando ele contou quem era?",
+      "alternativas": [
+       "Faraó",
+       "Os guardas",
+       "Só os irmãos",
+       "Os servos da casa"
+      ],
+      "resposta": "Só os irmãos",
+      "explicacao": "José mandou todos saírem. Só então contou aos irmãos quem era.",
+      "ref": "GEN.45.1",
+      "evidencia": "E não ficou ninguém com ele, ao dar-se a conhecer José a seus irmãos"
+     },
+     {
+      "t": "disse",
+      "ref": "GEN.45.3",
+      "de": 9,
+      "ate": 12,
+      "quem": "José",
+      "outros": [
+       "Benjamim",
+       "Judá",
+       "Faraó"
+      ],
+      "contexto": "Foi a pergunta que veio junto com a grande notícia."
+     },
+     {
+      "t": "vf",
+      "texto": "Os irmãos responderam na hora, cheios de alegria.",
+      "verdade": false,
+      "explicacao": "Eles ficaram perturbados e não conseguiram responder. José pediu então que chegassem mais perto.",
+      "ref": "GEN.45.3",
+      "evidencia": "seus irmãos não puderam lhe responder, porque estavam perturbados"
+     },
+     {
+      "t": "vf",
+      "texto": "Ainda faltavam cinco anos de fome.",
+      "verdade": true,
+      "explicacao": "Já tinham passado dois anos, e restavam cinco. Por isso José tinha pressa em trazer a família.",
+      "ref": "GEN.45.6-11",
+      "evidencia": "já houve dois anos de fome em meio da terra, e ainda restam cinco anos"
+     },
+     {
+      "t": "lacuna",
+      "ref": "GEN.45.10",
+      "i": 5,
+      "palavra": "Gósen",
+      "outras": [
+       "Canaã",
+       "Siquém",
+       "Harã"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "José chora tão alto que os egípcios ouvem",
+        "ref": "GEN.45.2"
+       },
+       {
+        "texto": "José diz que é o irmão vendido",
+        "ref": "GEN.45.4"
+       },
+       {
+        "texto": "José manda buscar o pai",
+        "ref": "GEN.45.9"
+       },
+       {
+        "texto": "José abraça Benjamim",
+        "ref": "GEN.45.14"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "José foi vendido pelos irmãos. O que ele disse a eles sobre isso?",
+      "alternativas": [
+       "Que nunca ia esquecer aquele dia",
+       "Que Deus o enviou para dar vida",
+       "Que queria a prata de volta",
+       "Que todos seriam presos"
+      ],
+      "resposta": "Que Deus o enviou para dar vida",
+      "explicacao": "José pediu que não ficassem tristes. Para ele, Deus o tinha enviado na frente para preservar vidas.",
+      "ref": "GEN.45.5-7",
+      "evidencia": "para preservação de vida me enviou Deus diante de vós"
+     }
+    ],
+    "levar": "GEN.45.15"
+   }
+  ]
+ },
+ {
+  "id": "saida",
+  "titulo": "A saída do Egito",
+  "resumo": "Um bebê no rio, um fogo no deserto, um caminho no mar e um povo que aprende a viver em liberdade.",
+  "licoes": [
+   {
+    "id": "saida-1-cesta",
+    "titulo": "Uma cesta no rio",
+    "abertura": "Muito tempo depois de José, um novo rei do Egito oprime os hebreus, o povo de Israel. Ele manda lançar no rio todo menino que nascer.",
+    "ref": "EXO.2.1-10",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por quanto tempo a mãe escondeu o menino?",
+      "alternativas": [
+       "Três dias",
+       "Sete semanas",
+       "Um ano",
+       "Três meses"
+      ],
+      "resposta": "Três meses",
+      "explicacao": "Ela escondeu o menino por três meses. Quando não deu mais, preparou a cesta.",
+      "ref": "EXO.2.2",
+      "evidencia": "teve-lhe escondido três meses"
+     },
+     {
+      "t": "lacuna",
+      "ref": "EXO.2.3",
+      "i": 14,
+      "palavra": "piche",
+      "outras": [
+       "barro",
+       "cera",
+       "mel"
+      ]
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "A mãe",
+        "b": "Pôs a cesta entre os juncos",
+        "ref": "EXO.2.3"
+       },
+       {
+        "a": "A irmã",
+        "b": "Ficou olhando de longe",
+        "ref": "EXO.2.4"
+       },
+       {
+        "a": "A filha de Faraó",
+        "b": "Desceu ao rio para se lavar",
+        "ref": "EXO.2.5"
+       },
+       {
+        "a": "A criada",
+        "b": "Foi buscar a cesta",
+        "ref": "EXO.2.5"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "A filha de Faraó pensou que o menino era egípcio.",
+      "verdade": false,
+      "explicacao": "Ela percebeu logo que o menino era hebreu. Ele chorava, e ela teve compaixão.",
+      "ref": "EXO.2.6",
+      "evidencia": "Dos meninos dos hebreus é este"
+     },
+     {
+      "t": "disse",
+      "ref": "EXO.2.7",
+      "de": 8,
+      "ate": 20,
+      "quem": "A irmã do menino",
+      "outros": [
+       "A filha de Faraó",
+       "A mãe do menino",
+       "A criada"
+      ],
+      "contexto": "A cesta tinha acabado de ser aberta."
+     },
+     {
+      "t": "vf",
+      "texto": "O nome Moisés foi escolhido pela filha de Faraó.",
+      "verdade": true,
+      "explicacao": "Ela adotou o menino e deu a ele esse nome. A razão está na frase dela: “Porque das águas o tirei”.",
+      "ref": "EXO.2.10",
+      "evidencia": "pôs-lhe por nome Moisés, dizendo: Porque das águas o tirei"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "A filha de Faraó prometeu pagar uma mulher para criar o menino. Quem era essa mulher?",
+      "alternativas": [
+       "A própria mãe dele",
+       "Uma criada do rei",
+       "A irmã dele",
+       "Uma egípcia do palácio"
+      ],
+      "resposta": "A própria mãe dele",
+      "explicacao": "A irmã foi chamar a mãe do menino. A mulher que teve de esconder o filho agora podia criá-lo, e com pagamento.",
+      "ref": "EXO.2.8-9",
+      "evidencia": "Leva este menino, e cria-o para mim, e eu te o pagarei"
+     }
+    ],
+    "levar": "EXO.2.10"
+   },
+   {
+    "id": "saida-2-sarca",
+    "titulo": "Fogo no deserto",
+    "abertura": "Moisés foi adotado pela filha de Faraó, mas, já crescido, fugiu do Egito e foi morar em Midiã. Lá se casou, e agora cuida das ovelhas do sogro.",
+    "ref": "EXO.3.1-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que havia de diferente na sarça, o arbusto que Moisés viu?",
+      "alternativas": [
+       "Virou cinza em um instante",
+       "Ardia e não se consumia",
+       "Apagava e acendia de novo",
+       "Dava frutos no deserto"
+      ],
+      "resposta": "Ardia e não se consumia",
+      "explicacao": "O fogo ardia, mas a sarça continuava inteira. Moisés quis chegar perto para ver.",
+      "ref": "EXO.3.2",
+      "evidencia": "a sarça ardia em fogo, e a sarça não se consumia"
+     },
+     {
+      "t": "lacuna",
+      "ref": "EXO.3.5",
+      "i": 20,
+      "palavra": "santa",
+      "outras": [
+       "seca",
+       "nova",
+       "distante"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Moisés cobriu o rosto porque teve medo.",
+      "verdade": true,
+      "explicacao": "Quando ouviu quem falava com ele, Moisés cobriu o rosto. Ele teve medo de olhar.",
+      "ref": "EXO.3.6",
+      "evidencia": "Moisés cobriu seu rosto, porque teve medo de olhar a Deus"
+     },
+     {
+      "t": "vf",
+      "texto": "Foi Moisés quem contou a Deus que o povo sofria no Egito.",
+      "verdade": false,
+      "explicacao": "Foi Deus quem falou disso. Ele disse que viu a aflição do povo e ouviu o clamor.",
+      "ref": "EXO.3.7",
+      "evidencia": "Vi a aflição do meu povo que está no Egito, e ouvi seu clamor"
+     },
+     {
+      "t": "disse",
+      "ref": "EXO.3.11",
+      "de": 5,
+      "ate": 20,
+      "quem": "Moisés",
+      "outros": [
+       "Deus",
+       "Jetro",
+       "O anjo"
+      ],
+      "contexto": "Era a resposta a um pedido enorme."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Moisés leva as ovelhas até Horebe",
+        "ref": "EXO.3.1"
+       },
+       {
+        "texto": "Uma voz chama Moisés pelo nome",
+        "ref": "EXO.3.4"
+       },
+       {
+        "texto": "Moisés recebe a missão de ir a Faraó",
+        "ref": "EXO.3.10"
+       },
+       {
+        "texto": "Moisés pergunta que nome dizer ao povo",
+        "ref": "EXO.3.13"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quando Moisés perguntou “Quem sou eu?”, o que Deus garantiu a ele?",
+      "alternativas": [
+       "Que Faraó ia concordar logo",
+       "Que Jetro iria junto",
+       "Que estaria com ele",
+       "Que o caminho seria curto"
+      ],
+      "resposta": "Que estaria com ele",
+      "explicacao": "Deus não respondeu falando das qualidades de Moisés. Ele disse: “Vai, porque eu serei contigo”.",
+      "ref": "EXO.3.11-12",
+      "evidencia": "Vai, porque eu serei contigo"
+     }
+    ],
+    "levar": "EXO.3.7"
+   },
+   {
+    "id": "saida-3-mar",
+    "titulo": "Presos diante do mar",
+    "abertura": "Faraó enfim deixou o povo de Israel partir, mas mudou de ideia e foi atrás com carros e cavaleiros. O povo está acampado junto ao mar.",
+    "ref": "EXO.14.10-22",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Com medo dos egípcios, o que o povo de Israel fez?",
+      "alternativas": [
+       "Clamou a Deus",
+       "Correu para o mar",
+       "Pegou em armas",
+       "Se escondeu nas tendas"
+      ],
+      "resposta": "Clamou a Deus",
+      "explicacao": "O povo teve muito medo e clamou a Deus. De um lado estava o mar, e do outro, o exército.",
+      "ref": "EXO.14.10",
+      "evidencia": "os filhos de Israel clamaram ao SENHOR"
+     },
+     {
+      "t": "vf",
+      "texto": "O povo disse que era melhor morrer livre do que servir aos egípcios.",
+      "verdade": false,
+      "explicacao": "Foi o contrário. Com medo, eles disseram que era melhor servir aos egípcios do que morrer no deserto.",
+      "ref": "EXO.14.12",
+      "evidencia": "melhor nos teria sido servir aos egípcios, que morrermos no deserto"
+     },
+     {
+      "t": "disse",
+      "ref": "EXO.14.13",
+      "de": 5,
+      "ate": 14,
+      "quem": "Moisés",
+      "outros": [
+       "Arão",
+       "O anjo de Deus",
+       "Um dos egípcios"
+      ],
+      "contexto": "O povo tinha acabado de reclamar."
+     },
+     {
+      "t": "lacuna",
+      "ref": "EXO.14.21",
+      "i": 19,
+      "palavra": "vento",
+      "outras": [
+       "trovão",
+       "fogo",
+       "calor"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O povo reclama com Moisés",
+        "ref": "EXO.14.11"
+       },
+       {
+        "texto": "Deus manda o povo marchar",
+        "ref": "EXO.14.15"
+       },
+       {
+        "texto": "A coluna de nuvem vai para trás do povo",
+        "ref": "EXO.14.19"
+       },
+       {
+        "texto": "O povo entra no mar pelo chão seco",
+        "ref": "EXO.14.22"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Na travessia, as águas ficaram como um muro dos dois lados.",
+      "verdade": true,
+      "explicacao": "O povo passou em seco, com as águas à direita e à esquerda.",
+      "ref": "EXO.14.22",
+      "evidencia": "tendo as águas como muro à sua direita e à sua esquerda"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que a nuvem fez naquela noite?",
+      "alternativas": [
+       "Choveu sobre os dois lados",
+       "Levou os egípcios para longe",
+       "Escondeu a lua e as estrelas",
+       "Foi luz para uns e trevas para outros"
+      ],
+      "resposta": "Foi luz para uns e trevas para outros",
+      "explicacao": "A nuvem ficou entre os dois acampamentos. Para os egípcios era escuridão, e para Israel era luz.",
+      "ref": "EXO.14.19-20",
+      "evidencia": "era nuvem e trevas para aqueles, e iluminava a Israel de noite"
+     }
+    ],
+    "levar": "EXO.14.14"
+   },
+   {
+    "id": "saida-4-pao",
+    "titulo": "Que é isto?",
+    "abertura": "O povo atravessou o mar, e as águas se fecharam sobre o exército de Faraó. Agora, no deserto, a fome aperta, e todos sentem falta do pão e da carne do Egito.",
+    "ref": "EXO.16.11-21",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que cobriu o acampamento naquela tarde?",
+      "alternativas": [
+       "Gafanhotos",
+       "Codornizes",
+       "Areia",
+       "Fumaça"
+      ],
+      "resposta": "Codornizes",
+      "explicacao": "As codornizes vieram à tarde. Era a carne que Deus tinha dito que o povo comeria.",
+      "ref": "EXO.16.13",
+      "evidencia": "subiram codornizes que cobriram o acampamento"
+     },
+     {
+      "t": "lacuna",
+      "ref": "EXO.16.14",
+      "i": 20,
+      "palavra": "geada",
+      "outras": [
+       "estrela",
+       "pena",
+       "semente"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "EXO.16.15",
+      "de": 23,
+      "ate": 32,
+      "quem": "Moisés",
+      "outros": [
+       "Arão",
+       "Um dos anciãos",
+       "Deus"
+      ],
+      "contexto": "O povo olhava para o chão sem saber o que era aquilo."
+     },
+     {
+      "t": "vf",
+      "texto": "Quem recolheu pouco ficou com fome.",
+      "verdade": false,
+      "explicacao": "Eles mediam o pão por gômer, uma medida da época. Não sobrou para quem recolheu muito, nem faltou para quem recolheu pouco.",
+      "ref": "EXO.16.18",
+      "evidencia": "nem faltava ao que havia recolhido pouco"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O orvalho desce em volta do acampamento",
+        "ref": "EXO.16.13"
+       },
+       {
+        "texto": "Aparece no chão uma coisa miúda e redonda",
+        "ref": "EXO.16.14"
+       },
+       {
+        "texto": "O povo recolhe o que vai comer",
+        "ref": "EXO.16.17-18"
+       },
+       {
+        "texto": "Moisés fica irado com alguns",
+        "ref": "EXO.16.20"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O pão derretia logo que o sol aquecia.",
+      "verdade": true,
+      "explicacao": "Eles recolhiam o pão a cada manhã. Quando o sol esquentava, ele derretia.",
+      "ref": "EXO.16.21",
+      "evidencia": "logo que o sol aquecia, derretia-se"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que aconteceu com o pão que alguns guardaram para outro dia?",
+      "alternativas": [
+       "Virou pó",
+       "Ficou mais doce",
+       "Apodreceu e criou bichos",
+       "Sumiu durante a noite"
+      ],
+      "resposta": "Apodreceu e criou bichos",
+      "explicacao": "Moisés tinha pedido para não deixar nada para o dia seguinte. O pão era recolhido de novo a cada manhã.",
+      "ref": "EXO.16.19-20",
+      "evidencia": "e criou bichos, e apodreceu-se"
+     }
+    ],
+    "levar": "EXO.16.15"
+   },
+   {
+    "id": "saida-5-palavras",
+    "titulo": "Palavras no monte",
+    "abertura": "No terceiro mês depois da saída, o povo acampa diante do monte Sinai. Há trovões, fumaça e som de trombeta, e Deus começa a falar.",
+    "ref": "EXO.20.1-21",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Deus lembrou ao povo logo no início?",
+      "alternativas": [
+       "Que o tirou do Egito",
+       "Que mandou o pão",
+       "Que chamou Abraão",
+       "Que deu água no deserto"
+      ],
+      "resposta": "Que o tirou do Egito",
+      "explicacao": "Deus começou lembrando a saída do Egito, onde o povo vivia como servo.",
+      "ref": "EXO.20.1-2",
+      "evidencia": "que te tirei da terra do Egito, de casa de servos"
+     },
+     {
+      "t": "lacuna",
+      "ref": "EXO.20.12",
+      "i": 0,
+      "palavra": "Honra",
+      "outras": [
+       "Escuta",
+       "Ajuda",
+       "Visita"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Uma das ordens é não falar falso testemunho contra o próximo.",
+      "verdade": true,
+      "explicacao": "Falso testemunho é contar mentira contra alguém. A ordem vem logo depois de “Não furtarás”.",
+      "ref": "EXO.20.15-16",
+      "evidencia": "Não falarás contra teu próximo falso testemunho."
+     },
+     {
+      "t": "disse",
+      "ref": "EXO.20.19",
+      "de": 4,
+      "ate": 9,
+      "quem": "O povo",
+      "outros": [
+       "Moisés",
+       "Deus",
+       "Faraó"
+      ],
+      "contexto": "O monte fumegava e se ouvia uma trombeta."
+     },
+     {
+      "t": "vf",
+      "texto": "A ordem de não cobiçar vale só para a casa do próximo.",
+      "verdade": false,
+      "explicacao": "A lista começa pela casa e termina com “nem coisa alguma”. Vale para tudo o que é do próximo.",
+      "ref": "EXO.20.17",
+      "evidencia": "nem coisa alguma de teu próximo"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Deus diz para não usar o nome dele em vão",
+        "ref": "EXO.20.7"
+       },
+       {
+        "texto": "Deus diz para não furtar",
+        "ref": "EXO.20.15"
+       },
+       {
+        "texto": "O povo treme ao ver o monte fumegar",
+        "ref": "EXO.20.18"
+       },
+       {
+        "texto": "Moisés diz ao povo para não temer",
+        "ref": "EXO.20.20"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O povo ficou de longe. E Moisés, o que fez?",
+      "alternativas": [
+       "Desceu para o acampamento",
+       "Mandou parar a trombeta",
+       "Se escondeu das chamas",
+       "Chegou perto de onde Deus estava"
+      ],
+      "resposta": "Chegou perto de onde Deus estava",
+      "explicacao": "O povo teve medo e ficou longe. Moisés foi até a escuridão onde Deus estava.",
+      "ref": "EXO.20.21",
+      "evidencia": "Moisés se chegou à escuridão na qual estava Deus"
+     }
+    ],
+    "levar": "EXO.20.2"
+   }
+  ]
+ },
+ {
+  "id": "terra",
+  "titulo": "A terra prometida",
+  "resumo": "Israel chega à terra que Deus prometeu. Josué, Débora, Gideão e Rute vão precisar de coragem.",
+  "licoes": [
+   {
+    "id": "terra-1-coragem",
+    "titulo": "A vez de Josué",
+    "abertura": "Moisés levou o povo de Israel até perto da terra prometida, mas morreu sem entrar nela. Agora alguém precisa ir na frente.",
+    "ref": "JOS.1.1-11",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Que rio o povo precisa atravessar para chegar à terra?",
+      "alternativas": [
+       "Nilo",
+       "Jordão",
+       "Eufrates",
+       "Quisom"
+      ],
+      "resposta": "Jordão",
+      "explicacao": "Deus manda Josué passar o Jordão com todo o povo. O Eufrates aparece como um dos limites da terra.",
+      "ref": "JOS.1.2",
+      "evidencia": "passa este Jordão, tu e todo este povo"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Josué",
+        "b": "Era assistente de Moisés",
+        "ref": "JOS.1.1"
+       },
+       {
+        "a": "Num",
+        "b": "Era o pai de Josué",
+        "ref": "JOS.1.1"
+       },
+       {
+        "a": "Moisés",
+        "b": "Servo de Deus que tinha morrido",
+        "ref": "JOS.1.1-2"
+       },
+       {
+        "a": "Oficiais do povo",
+        "b": "Levam o aviso pelo acampamento",
+        "ref": "JOS.1.10-11"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "JOS.1.6",
+      "i": 3,
+      "palavra": "valente",
+      "outras": [
+       "humilde",
+       "paciente",
+       "prudente"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Josué não devia se afastar da lei nem para a direita nem para a esquerda.",
+      "verdade": true,
+      "explicacao": "Foi o que Deus pediu, para que Josué fosse próspero em tudo o que fizesse.",
+      "ref": "JOS.1.7",
+      "evidencia": "não te apartes dela nem à direita nem à esquerda"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quando Josué deveria meditar no livro da lei?",
+      "alternativas": [
+       "De dia e de noite",
+       "Só nos dias de festa",
+       "Uma vez por semana",
+       "Só antes das batalhas"
+      ],
+      "resposta": "De dia e de noite",
+      "explicacao": "O livro da lei nunca devia se afastar da boca dele. Era companhia para o dia e para a noite.",
+      "ref": "JOS.1.8",
+      "evidencia": "de dia e de noite meditarás nele"
+     },
+     {
+      "t": "vf",
+      "texto": "Josué avisou que o povo atravessaria o rio naquele mesmo dia.",
+      "verdade": false,
+      "explicacao": "Ele disse que seria dentro de três dias. Até lá, o povo devia preparar comida.",
+      "ref": "JOS.1.11",
+      "evidencia": "dentro de três dias passareis o Jordão"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Josué não precisava ter medo, segundo o que ouviu?",
+      "alternativas": [
+       "Porque ele já conhecia aquela terra",
+       "Porque o exército dele era enorme",
+       "Porque ninguém morava do outro lado",
+       "Porque Deus estaria sempre com ele"
+      ],
+      "resposta": "Porque Deus estaria sempre com ele",
+      "explicacao": "A coragem de Josué vinha de uma promessa: Deus estaria com ele onde quer que ele fosse.",
+      "ref": "JOS.1.9",
+      "evidencia": "o SENHOR teu Deus será contigo onde quer que fores"
+     }
+    ],
+    "levar": "JOS.1.9"
+   },
+   {
+    "id": "terra-2-jordao",
+    "titulo": "Um rio no caminho",
+    "abertura": "Josué levou o povo até a beira do Jordão, e a terra prometida fica do outro lado. Com eles vai a arca do pacto, onde estão guardadas as tábuas da lei.",
+    "ref": "JOS.3.5-17",
+    "passos": [
+     {
+      "t": "lacuna",
+      "ref": "JOS.3.5",
+      "i": 13,
+      "palavra": "maravilhas",
+      "outras": [
+       "batalhas",
+       "perguntas",
+       "muralhas"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quem foi na frente do povo levando a arca do pacto?",
+      "alternativas": [
+       "Os doze homens",
+       "Josué",
+       "Os sacerdotes",
+       "Os guerreiros"
+      ],
+      "resposta": "Os sacerdotes",
+      "explicacao": "Josué mandou que os sacerdotes pegassem a arca e fossem à frente de todos.",
+      "ref": "JOS.3.6",
+      "evidencia": "eles tomaram a arca do pacto, e foram diante do povo"
+     },
+     {
+      "t": "vf",
+      "texto": "O Jordão estava quase seco naquela época do ano.",
+      "verdade": false,
+      "explicacao": "Era tempo de colheita, quando o Jordão costuma transbordar sobre todas as margens.",
+      "ref": "JOS.3.15",
+      "evidencia": "o Jordão costuma transbordar sobre todas as suas margens"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Em que momento as águas do rio pararam?",
+      "alternativas": [
+       "Quando os sacerdotes molharam os pés",
+       "Quando Josué levantou a mão direita",
+       "Quando o povo todo gritou de uma vez",
+       "Quando o sol nasceu"
+      ],
+      "resposta": "Quando os sacerdotes molharam os pés",
+      "explicacao": "Os sacerdotes entraram na beira da água com o rio ainda cheio. Só então as águas pararam.",
+      "ref": "JOS.3.15-16",
+      "evidencia": "os pés dos sacerdotes que levavam a arca foram molhados à beira da água"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Josué pede que o povo se santifique",
+        "ref": "JOS.3.5"
+       },
+       {
+        "texto": "O povo sai das tendas para atravessar",
+        "ref": "JOS.3.14"
+       },
+       {
+        "texto": "As águas que vinham de cima param",
+        "ref": "JOS.3.16"
+       },
+       {
+        "texto": "Todo o povo acaba de passar o rio",
+        "ref": "JOS.3.17"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Os sacerdotes ficaram firmes no meio do rio enquanto o povo passava.",
+      "verdade": true,
+      "explicacao": "Eles ficaram ali, em lugar seco, até a última pessoa atravessar.",
+      "ref": "JOS.3.17",
+      "evidencia": "ficaram firmes em seco, no meio do Jordão"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Deus quis fazer Josué grande diante do povo?",
+      "alternativas": [
+       "Para ele ser rei de Jericó",
+       "Para verem que Deus estava com ele",
+       "Para o povo esquecer Moisés",
+       "Para os sacerdotes descansarem"
+      ],
+      "resposta": "Para verem que Deus estava com ele",
+      "explicacao": "Deus tinha estado com Moisés, e o povo precisava entender que agora estaria com Josué do mesmo jeito.",
+      "ref": "JOS.3.7",
+      "evidencia": "para que entendam que como fui com Moisés, assim serei contigo"
+     }
+    ],
+    "levar": "JOS.3.5"
+   },
+   {
+    "id": "terra-3-debora",
+    "titulo": "Débora e os carros de ferro",
+    "abertura": "Depois de Josué, vieram os juízes, que livravam o povo dos inimigos. Faz vinte anos que Jabim, rei de Canaã, aflige Israel com seu exército e seus carros de ferro.",
+    "ref": "JDG.4.4-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Onde Débora se sentava para atender o povo?",
+      "alternativas": [
+       "À porta da cidade",
+       "Numa tenda em Quedes",
+       "Debaixo de uma palmeira",
+       "No alto do monte Tabor"
+      ],
+      "resposta": "Debaixo de uma palmeira",
+      "explicacao": "A palmeira ficava entre Ramá e Betel, e o povo subia até lá para ouvir Débora.",
+      "ref": "JDG.4.5",
+      "evidencia": "se sentava debaixo da palmeira de Débora"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Débora",
+        "b": "Profetisa que governava Israel",
+        "ref": "JDG.4.4"
+       },
+       {
+        "a": "Baraque",
+        "b": "Chamado para juntar dez mil homens",
+        "ref": "JDG.4.6"
+       },
+       {
+        "a": "Sísera",
+        "b": "Capitão do exército de Jabim",
+        "ref": "JDG.4.7"
+       },
+       {
+        "a": "Lapidote",
+        "b": "Marido da profetisa",
+        "ref": "JDG.4.4"
+       }
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "JDG.4.8",
+      "de": 4,
+      "ate": 16,
+      "quem": "Baraque",
+      "outros": [
+       "Débora",
+       "Sísera",
+       "Jabim"
+      ],
+      "contexto": "É a resposta à ordem de juntar gente no monte Tabor."
+     },
+     {
+      "t": "vf",
+      "texto": "Débora preferiu esperar em casa a notícia da batalha.",
+      "verdade": false,
+      "explicacao": "Ela disse que iria junto, levantou-se e foi com Baraque até Quedes.",
+      "ref": "JDG.4.9",
+      "evidencia": "levantando-se Débora foi com Baraque a Quedes"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Débora avisou que Baraque não teria naquele caminho?",
+      "alternativas": [
+       "Homens para lutar",
+       "A honra",
+       "A companhia dela",
+       "Água para todos"
+      ],
+      "resposta": "A honra",
+      "explicacao": "Débora foi com ele, mas avisou que a honra não seria dele. Sísera cairia pela mão de uma mulher.",
+      "ref": "JDG.4.9",
+      "evidencia": "não será tua honra no caminho que vais"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Débora manda chamar Baraque",
+        "ref": "JDG.4.6"
+       },
+       {
+        "texto": "Baraque sobe com dez mil homens",
+        "ref": "JDG.4.10"
+       },
+       {
+        "texto": "Sísera reúne todos os seus carros",
+        "ref": "JDG.4.13"
+       },
+       {
+        "texto": "Baraque desce do monte Tabor",
+        "ref": "JDG.4.14"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Sísera chegou com novecentos carros de ferro. Como ele saiu dali?",
+      "alternativas": [
+       "No carro mais rápido",
+       "Escondido entre os soldados",
+       "Montado num cavalo",
+       "Fugindo a pé"
+      ],
+      "resposta": "Fugindo a pé",
+      "explicacao": "O capitão dos carros de ferro desceu do seu carro e fugiu a pé. Toda aquela força não bastou.",
+      "ref": "JDG.4.15",
+      "evidencia": "Sísera desceu do carro, e fugiu a pé"
+     }
+    ],
+    "levar": "JDG.4.14"
+   },
+   {
+    "id": "terra-4-gideao",
+    "titulo": "Gideão e os cântaros",
+    "abertura": "Gideão vai enfrentar os midianitas, mas Deus disse que ele tem gente demais. Vinte e dois mil já voltaram para casa, e os outros dez mil acabam de descer para beber água.",
+    "ref": "JDG.7.7-21",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Com quantos homens, ao todo, Gideão ficou?",
+      "alternativas": [
+       "Cem",
+       "Trezentos",
+       "Três mil",
+       "Dez mil"
+      ],
+      "resposta": "Trezentos",
+      "explicacao": "Ficaram só os trezentos que lamberam a água. Os outros voltaram para suas tendas.",
+      "ref": "JDG.7.7-8",
+      "evidencia": "manteve aqueles trezentos homens"
+     },
+     {
+      "t": "vf",
+      "texto": "Os camelos dos midianitas eram tantos que pareciam a areia da praia.",
+      "verdade": true,
+      "explicacao": "O texto diz que eles enchiam o vale como gafanhotos e que os camelos eram como a areia do mar.",
+      "ref": "JDG.7.12",
+      "evidencia": "como a areia que está na praia do mar"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "No sonho que Gideão ouviu, o que rodava até o acampamento?",
+      "alternativas": [
+       "Um pão de cevada",
+       "Uma pedra enorme",
+       "Uma roda de carro",
+       "Um cântaro de barro"
+      ],
+      "resposta": "Um pão de cevada",
+      "explicacao": "Um simples pão rodava até as tendas e virava tudo de cima para baixo.",
+      "ref": "JDG.7.13",
+      "evidencia": "um pão de cevada que rodava até o acampamento dos midianitas"
+     },
+     {
+      "t": "disse",
+      "ref": "JDG.7.14",
+      "de": 19,
+      "ate": 25,
+      "quem": "Um homem do acampamento inimigo",
+      "outros": [
+       "Gideão, filho de Joás",
+       "Pura, servo de Gideão",
+       "Um dos trezentos homens"
+      ],
+      "contexto": "É a explicação do sonho que Gideão ouviu de noite."
+     },
+     {
+      "t": "lacuna",
+      "ref": "JDG.7.15",
+      "i": 12,
+      "palavra": "adorou",
+      "outras": [
+       "chorou",
+       "fugiu",
+       "dormiu"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Gideão desce com seu servo Pura",
+        "ref": "JDG.7.11"
+       },
+       {
+        "texto": "Um homem conta o sonho que teve",
+        "ref": "JDG.7.13"
+       },
+       {
+        "texto": "Gideão reparte os homens em três grupos",
+        "ref": "JDG.7.16"
+       },
+       {
+        "texto": "Os três grupos quebram os cântaros",
+        "ref": "JDG.7.20"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que os homens de Gideão seguravam quando o acampamento fugiu?",
+      "alternativas": [
+       "Espadas e escudos",
+       "Lanças e tochas",
+       "Tochas e trombetas",
+       "Arcos e flechas"
+      ],
+      "resposta": "Tochas e trombetas",
+      "explicacao": "A tocha ia na mão esquerda e a trombeta na direita. Com as duas mãos ocupadas, viram o inimigo fugir.",
+      "ref": "JDG.7.20-21",
+      "evidencia": "tomaram nas mãos esquerdas as tochas, e nas direitas, as trombetas"
+     }
+    ],
+    "levar": "JDG.7.15"
+   },
+   {
+    "id": "terra-5-rute",
+    "titulo": "Três mulheres na estrada",
+    "abertura": "No tempo dos juízes, a fome levou Noemi e a família de Belém para Moabe. Lá ela perdeu o marido e os dois filhos, e ficou só com as noras, Orfa e Rute.",
+    "ref": "RUT.1.6-22",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que Noemi resolveu voltar para a terra de Judá?",
+      "alternativas": [
+       "Um parente mandou uma carta para ela",
+       "O rei de Moabe a expulsou de lá",
+       "Ela queria se casar outra vez",
+       "Soube que Deus deu pão ao seu povo"
+      ],
+      "resposta": "Soube que Deus deu pão ao seu povo",
+      "explicacao": "A notícia chegou até o campo de Moabe: em Judá havia pão outra vez.",
+      "ref": "RUT.1.6",
+      "evidencia": "o SENHOR havia visitado a seu povo para dar-lhes pão"
+     },
+     {
+      "t": "vf",
+      "texto": "Orfa e Rute choraram quando Noemi disse que voltassem para casa.",
+      "verdade": true,
+      "explicacao": "Noemi beijou as duas, e elas choraram alto. No começo, nenhuma queria deixar a sogra.",
+      "ref": "RUT.1.8-10",
+      "evidencia": "elas choraram a voz em grito"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Noemi",
+        "b": "Diz que já é velha para se casar",
+        "ref": "RUT.1.11-12"
+       },
+       {
+        "a": "Orfa",
+        "b": "Beija a sogra e volta para seu povo",
+        "ref": "RUT.1.14-15"
+       },
+       {
+        "a": "Moabe",
+        "b": "Terra de onde as três mulheres saem",
+        "ref": "RUT.1.6-7"
+       },
+       {
+        "a": "Belém",
+        "b": "Cidade que se comove com a chegada",
+        "ref": "RUT.1.19"
+       }
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "RUT.1.16",
+      "de": 31,
+      "ate": 40,
+      "quem": "Rute",
+      "outros": [
+       "Noemi",
+       "Orfa",
+       "Uma mulher de Belém"
+      ],
+      "contexto": "É uma promessa feita na estrada, a caminho de Judá."
+     },
+     {
+      "t": "vf",
+      "texto": "Em Belém, Noemi contou que voltava com as mãos cheias.",
+      "verdade": false,
+      "explicacao": "Ela disse que saiu cheia e voltou vazia. Em Moabe, tinha perdido o marido e os filhos.",
+      "ref": "RUT.1.21",
+      "evidencia": "Eu me fui cheia, mas vazia me fez voltar o SENHOR"
+     },
+     {
+      "t": "lacuna",
+      "ref": "RUT.1.22",
+      "i": 22,
+      "palavra": "colheita",
+      "outras": [
+       "plantação",
+       "venda",
+       "festa"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Noemi pediu para ser chamada de Mara?",
+      "alternativas": [
+       "Por causa da sua grande amargura",
+       "Porque era o nome da mãe dela",
+       "Porque queria se esconder de todos",
+       "Porque ninguém se lembrava dela"
+      ],
+      "resposta": "Por causa da sua grande amargura",
+      "explicacao": "Noemi não escondeu a dor que sentia. Mesmo assim, não voltou sozinha: Rute estava com ela.",
+      "ref": "RUT.1.20-22",
+      "evidencia": "em grande amargura me pôs o Todo-Poderoso"
+     }
+    ],
+    "levar": "RUT.1.16"
+   }
+  ]
+ },
+ {
+  "id": "reis",
+  "titulo": "Reis e profetas",
+  "resumo": "Uma voz na noite, um gigante no vale, o pedido de um rei e profetas em dias difíceis.",
+  "licoes": [
+   {
+    "id": "reis-1-samuel",
+    "titulo": "Uma voz no meio da noite",
+    "abertura": "Ana pediu muito a Deus um filho, e Samuel nasceu. Ainda pequeno, ele foi viver na casa de Deus, em Siló, junto do velho sacerdote Eli.",
+    "ref": "1SA.3.1-10",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Onde Samuel estava quando ouviu seu nome?",
+      "alternativas": [
+       "Cuidando das ovelhas",
+       "Comendo com Eli",
+       "Dormindo no templo",
+       "Buscando água"
+      ],
+      "resposta": "Dormindo no templo",
+      "explicacao": "Samuel dormia no templo, e a lâmpada ainda estava acesa.",
+      "ref": "1SA.3.3-4",
+      "evidencia": "Samuel estava dormindo no templo"
+     },
+     {
+      "t": "vf",
+      "texto": "Naqueles dias, era raro ouvir a palavra de Deus.",
+      "verdade": true,
+      "explicacao": "O texto conta isso logo no começo. Também não havia visões naqueles dias.",
+      "ref": "1SA.3.1",
+      "evidencia": "a palavra do SENHOR era rara naqueles dias"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quem Samuel pensou que estava chamando por ele?",
+      "alternativas": [
+       "Ana, sua mãe",
+       "Eli",
+       "Um anjo",
+       "Um vizinho"
+      ],
+      "resposta": "Eli",
+      "explicacao": "Samuel correu até Eli e perguntou para que ele o tinha chamado.",
+      "ref": "1SA.3.5",
+      "evidencia": "correndo logo a Eli, disse: Eis-me aqui"
+     },
+     {
+      "t": "vf",
+      "texto": "Na primeira vez, Eli já entendeu que era Deus quem chamava.",
+      "verdade": false,
+      "explicacao": "Nas duas primeiras vezes, ele mandou Samuel voltar para a cama. Só entendeu na terceira.",
+      "ref": "1SA.3.5-8",
+      "evidencia": "Então entendeu Eli que o SENHOR chamava ao jovem"
+     },
+     {
+      "t": "lacuna",
+      "ref": "1SA.3.10",
+      "i": 24,
+      "palavra": "ouvindo",
+      "outras": [
+       "dormindo",
+       "chorando",
+       "voltando"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Samuel corre até Eli",
+        "ref": "1SA.3.5"
+       },
+       {
+        "texto": "Eli entende quem está chamando",
+        "ref": "1SA.3.8"
+       },
+       {
+        "texto": "Eli ensina a Samuel o que responder",
+        "ref": "1SA.3.9"
+       },
+       {
+        "texto": "Samuel pede que Deus fale",
+        "ref": "1SA.3.10"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Segundo o texto, por que Samuel não reconheceu quem o chamava?",
+      "alternativas": [
+       "Ele ainda não conhecia a Deus",
+       "A voz falava em outra língua",
+       "A voz era fraca demais para ouvir",
+       "Ele achou que era só um sonho"
+      ],
+      "resposta": "Ele ainda não conhecia a Deus",
+      "explicacao": "A palavra de Deus ainda não tinha sido revelada a ele. Foi Eli quem o ajudou a escutar.",
+      "ref": "1SA.3.7",
+      "evidencia": "Samuel não havia conhecido ainda ao SENHOR"
+     }
+    ],
+    "levar": "1SA.3.10"
+   },
+   {
+    "id": "reis-2-golias",
+    "titulo": "Um pastor e um gigante",
+    "abertura": "Saul é o rei de Israel, e há quarenta dias o filisteu Golias desafia alguém para lutar. O jovem Davi, que só veio trazer comida aos irmãos, ouviu o desafio.",
+    "ref": "1SA.17.32-50",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "De que animais Davi já tinha defendido as ovelhas do pai?",
+      "alternativas": [
+       "De lobos e raposas",
+       "De lobos e cobras",
+       "De águias e lobos",
+       "De leões e ursos"
+      ],
+      "resposta": "De leões e ursos",
+      "explicacao": "Davi contou a Saul que ia atrás do leão ou do urso e tirava o cordeiro da boca dele.",
+      "ref": "1SA.17.34-35",
+      "evidencia": "vinha um leão, ou um urso, e tomava algum cordeiro do rebanho"
+     },
+     {
+      "t": "vf",
+      "texto": "No começo, Saul disse que Davi não podia enfrentar o filisteu.",
+      "verdade": true,
+      "explicacao": "Para Saul, Davi era jovem demais, e o filisteu era homem de guerra desde a juventude.",
+      "ref": "1SA.17.33",
+      "evidencia": "Não poderás tu ir contra aquele filisteu"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Davi não foi lutar com a armadura de Saul?",
+      "alternativas": [
+       "Porque Saul a pediu de volta",
+       "Porque nunca tinha usado nada assim",
+       "Porque o capacete estava quebrado",
+       "Porque os irmãos dele não deixaram"
+      ],
+      "resposta": "Porque nunca tinha usado nada assim",
+      "explicacao": "Davi tentou andar com aquilo e não conseguiu. Preferiu ir com o que já conhecia.",
+      "ref": "1SA.17.39",
+      "evidencia": "Eu não posso andar com isto, porque nunca o pratiquei"
+     },
+     {
+      "t": "lacuna",
+      "ref": "1SA.17.40",
+      "i": 10,
+      "palavra": "cinco",
+      "outras": [
+       "três",
+       "sete",
+       "doze"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "1SA.17.43",
+      "de": 6,
+      "ate": 15,
+      "quem": "Golias, o filisteu",
+      "outros": [
+       "Saul, o rei",
+       "Um irmão de Davi",
+       "O escudeiro"
+      ],
+      "contexto": "É o que se ouve quando Davi se aproxima com o cajado na mão."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Saul veste Davi com suas roupas de guerra",
+        "ref": "1SA.17.38"
+       },
+       {
+        "texto": "Davi escolhe pedras lisas no ribeiro",
+        "ref": "1SA.17.40"
+       },
+       {
+        "texto": "Golias olha para Davi e o despreza",
+        "ref": "1SA.17.42"
+       },
+       {
+        "texto": "Davi corre ao combate",
+        "ref": "1SA.17.48"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Golias veio com espada, lança e escudo. Como Davi disse que vinha?",
+      "alternativas": [
+       "Com um exército escondido",
+       "Com a espada de Saul",
+       "No nome de Deus",
+       "No nome do rei"
+      ],
+      "resposta": "No nome de Deus",
+      "explicacao": "Davi disse que Deus não salva com espada e lança. Era nisso que ele confiava.",
+      "ref": "1SA.17.45-47",
+      "evidencia": "eu venho a ti no nome do SENHOR dos exércitos"
+     }
+    ],
+    "levar": "1SA.17.45"
+   },
+   {
+    "id": "reis-3-pedido",
+    "titulo": "O pedido do jovem rei",
+    "abertura": "Davi foi rei por quarenta anos, e agora o trono é de Salomão, seu filho. O novo rei foi até Gibeão oferecer sacrifícios, e a noite chegou.",
+    "ref": "1KI.3.5-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Como Deus apareceu a Salomão?",
+      "alternativas": [
+       "Em sonhos, de noite",
+       "Numa nuvem, de dia",
+       "No meio do fogo",
+       "Pela boca de um profeta"
+      ],
+      "resposta": "Em sonhos, de noite",
+      "explicacao": "Foi em um sonho, e nele Deus disse que Salomão podia pedir o que quisesse.",
+      "ref": "1KI.3.5",
+      "evidencia": "o SENHOR apareceu a Salomão em sonhos"
+     },
+     {
+      "t": "vf",
+      "texto": "Salomão disse que já se sentia pronto e experiente para reinar.",
+      "verdade": false,
+      "explicacao": "Ele disse que era muito jovem e que não sabia como entrar nem sair.",
+      "ref": "1KI.3.7",
+      "evidencia": "sou um tenro jovem, que não sei como entrar nem sair"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Salomão pediu?",
+      "alternativas": [
+       "Vida longa e saúde",
+       "Muitas riquezas",
+       "Um coração com entendimento",
+       "Vitória sobre todos os inimigos"
+      ],
+      "resposta": "Um coração com entendimento",
+      "explicacao": "Ele podia pedir qualquer coisa, e escolheu entender melhor.",
+      "ref": "1KI.3.9",
+      "evidencia": "Dá, pois, a teu servo um coração com entendimento"
+     },
+     {
+      "t": "vf",
+      "texto": "Deus gostou do pedido de Salomão.",
+      "verdade": true,
+      "explicacao": "O texto diz que foi do agrado de Deus que Salomão pedisse isso.",
+      "ref": "1KI.3.10",
+      "evidencia": "foi do agrado do Senhor que Salomão pedisse isso"
+     },
+     {
+      "t": "lacuna",
+      "ref": "1KI.3.13",
+      "i": 9,
+      "palavra": "riquezas",
+      "outras": [
+       "batalhas",
+       "viagens",
+       "colheitas"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Salomão lembra a bondade de Deus com Davi",
+        "ref": "1KI.3.6"
+       },
+       {
+        "texto": "Salomão faz o seu pedido",
+        "ref": "1KI.3.9"
+       },
+       {
+        "texto": "Deus dá também o que ele não pediu",
+        "ref": "1KI.3.13"
+       },
+       {
+        "texto": "Salomão acorda e oferece um banquete",
+        "ref": "1KI.3.15"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Para que Salomão queria um coração com entendimento?",
+      "alternativas": [
+       "Para vencer os reis das terras vizinhas",
+       "Para ficar famoso entre os outros reis",
+       "Para viver mais tempo que o pai dele",
+       "Para julgar bem um povo tão grande"
+      ],
+      "resposta": "Para julgar bem um povo tão grande",
+      "explicacao": "O pedido era pensando nos outros. Ele queria discernir o bem do mal para governar o povo.",
+      "ref": "1KI.3.9",
+      "evidencia": "para julgar ao teu povo, para discernir entre o bem e o mal"
+     }
+    ],
+    "levar": "1KI.3.9"
+   },
+   {
+    "id": "reis-4-elias",
+    "titulo": "Um punhado de farinha",
+    "abertura": "Muitos anos depois de Salomão, o rei Acabe governa Israel e adora outro deus, chamado Baal. É nesse tempo que aparece o profeta Elias.",
+    "ref": "1KI.17.1-16",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Quem levava comida para Elias junto ao ribeiro?",
+      "alternativas": [
+       "Os pastores",
+       "Os corvos",
+       "A viúva",
+       "Os soldados"
+      ],
+      "resposta": "Os corvos",
+      "explicacao": "De manhã e à tarde, os corvos traziam pão e carne para Elias.",
+      "ref": "1KI.17.6",
+      "evidencia": "os corvos lhe traziam pão e carne pela manhã"
+     },
+     {
+      "t": "vf",
+      "texto": "Elias ficou junto ao ribeiro até a chuva voltar.",
+      "verdade": false,
+      "explicacao": "Sem chuva, o ribeiro secou. Então Deus mandou Elias para a cidade de Sarepta.",
+      "ref": "1KI.17.7-9",
+      "evidencia": "secou-se o ribeiro; porque não havia chovido sobre a terra"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que a viúva fazia quando Elias chegou à cidade?",
+      "alternativas": [
+       "Tirava água do poço",
+       "Assava pão",
+       "Colhia gravetos",
+       "Vendia azeite"
+      ],
+      "resposta": "Colhia gravetos",
+      "explicacao": "Ela estava à porta da cidade, juntando gravetos para preparar a comida.",
+      "ref": "1KI.17.10",
+      "evidencia": "uma mulher viúva que estava ali colhendo gravetos"
+     },
+     {
+      "t": "vf",
+      "texto": "A viúva tinha pão pronto guardado em casa.",
+      "verdade": false,
+      "explicacao": "Ela só tinha um punhado de farinha no jarro e um pouco de azeite.",
+      "ref": "1KI.17.12",
+      "evidencia": "não tenho pão cozido; que somente um punhado de farinha tenho no jarro"
+     },
+     {
+      "t": "lacuna",
+      "ref": "1KI.17.13",
+      "i": 6,
+      "palavra": "temor",
+      "outras": [
+       "pressa",
+       "inveja",
+       "preguiça"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Elias avisa ao rei que não vai chover",
+        "ref": "1KI.17.1"
+       },
+       {
+        "texto": "Os corvos levam pão e carne",
+        "ref": "1KI.17.6"
+       },
+       {
+        "texto": "Elias pede água à viúva",
+        "ref": "1KI.17.10"
+       },
+       {
+        "texto": "A viúva faz o que Elias disse",
+        "ref": "1KI.17.15"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "A viúva achava que aquela seria a última refeição. O que aconteceu?",
+      "alternativas": [
+       "A farinha e o azeite não acabaram",
+       "Um vizinho trouxe mais farinha",
+       "A chuva caiu no mesmo dia",
+       "Ela foi morar em outra cidade"
+      ],
+      "resposta": "A farinha e o azeite não acabaram",
+      "explicacao": "Ela dividiu o pouco que tinha, e houve comida para todos por muitos dias.",
+      "ref": "1KI.17.12-16",
+      "evidencia": "o jarro da farinha não esvaziou, nem minguou a botija do azeite"
+     }
+    ],
+    "levar": "1KI.17.16"
+   },
+   {
+    "id": "reis-5-naama",
+    "titulo": "Um recado para o comandante",
+    "abertura": "Eliseu é profeta em Israel, no lugar de Elias. Na Síria, o país vizinho, vive um comandante famoso que está doente.",
+    "ref": "2KI.5.1-15",
+    "passos": [
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Naamã",
+        "b": "Comandante do exército da Síria",
+        "ref": "2KI.5.1"
+       },
+       {
+        "a": "A menina de Israel",
+        "b": "Servia à mulher do comandante",
+        "ref": "2KI.5.2"
+       },
+       {
+        "a": "O rei de Israel",
+        "b": "Rasgou as roupas ao ler as cartas",
+        "ref": "2KI.5.7"
+       },
+       {
+        "a": "Eliseu",
+        "b": "O profeta, homem de Deus",
+        "ref": "2KI.5.8"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que a menina contou à sua senhora?",
+      "alternativas": [
+       "Que queria voltar logo para casa",
+       "Que o rei de Israel era um bom médico",
+       "Que um rio da Síria curava doenças",
+       "Que um profeta poderia curar Naamã"
+      ],
+      "resposta": "Que um profeta poderia curar Naamã",
+      "explicacao": "Ela tinha sido levada da sua terra, e mesmo assim contou quem podia ajudar.",
+      "ref": "2KI.5.2-3",
+      "evidencia": "Se o meu senhor estivesse diante do profeta que está em Samaria, ele o sararia"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Eliseu mandou dizer a Naamã?",
+      "alternativas": [
+       "Que se lavasse sete vezes no Jordão",
+       "Que oferecesse sete touros no altar",
+       "Que jejuasse por sete dias",
+       "Que esperasse sete semanas em Israel"
+      ],
+      "resposta": "Que se lavasse sete vezes no Jordão",
+      "explicacao": "O recado chegou por um mensageiro: lavar-se sete vezes no Jordão e ficar limpo.",
+      "ref": "2KI.5.10",
+      "evidencia": "lava-te sete vezes no Jordão"
+     },
+     {
+      "t": "vf",
+      "texto": "Naamã achava os rios de Damasco melhores que as águas de Israel.",
+      "verdade": true,
+      "explicacao": "Ele falou de Abana e Farpar, rios da sua terra, e foi embora indignado.",
+      "ref": "2KI.5.12",
+      "evidencia": "Não são Abana e Farpar, rios de Damasco, melhores que todas as águas de Israel?"
+     },
+     {
+      "t": "disse",
+      "ref": "2KI.5.13",
+      "de": 11,
+      "ate": 21,
+      "quem": "Os servos de Naamã",
+      "outros": [
+       "A menina de Israel",
+       "O rei da Síria",
+       "O mensageiro de Eliseu"
+      ],
+      "contexto": "É dito a Naamã quando ele está indo embora."
+     },
+     {
+      "t": "lacuna",
+      "ref": "2KI.5.14",
+      "i": 26,
+      "palavra": "menino",
+      "outras": [
+       "cordeiro",
+       "príncipe",
+       "leão"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que Naamã tinha ficado indignado com o recado?",
+      "alternativas": [
+       "Não queria gastar toda a sua prata",
+       "Achou a viagem até ali comprida demais",
+       "Esperava que o profeta saísse para curá-lo",
+       "Queria ser recebido pelo rei de Israel"
+      ],
+      "resposta": "Esperava que o profeta saísse para curá-lo",
+      "explicacao": "Naamã já tinha imaginado como seria a cura. Ela veio de um jeito bem mais simples.",
+      "ref": "2KI.5.11",
+      "evidencia": "Certamente ele sairá e se porá em pé"
+     }
+    ],
+    "levar": "2KI.5.14"
+   }
+  ]
+ },
+ {
+  "id": "sabedoria",
+  "titulo": "Canções e sabedoria",
+  "resumo": "Orações em forma de poesia, conselhos para o dia a dia e perguntas que ainda fazem pensar.",
+  "licoes": [
+   {
+    "id": "sabedoria-1-pastor",
+    "titulo": "Quem cuida de mim",
+    "abertura": "Os Salmos são canções e orações do povo de Israel. Quem canta este salmo conta como é viver bem cuidado.",
+    "ref": "PSA.23.1-6",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Logo no começo, o que o salmo diz que Deus é?",
+      "alternativas": [
+       "Meu rei",
+       "Meu pastor",
+       "Meu escudo",
+       "Minha rocha"
+      ],
+      "resposta": "Meu pastor",
+      "explicacao": "É a primeira frase do salmo. E ela continua: com esse pastor, nada vai faltar.",
+      "ref": "PSA.23.1",
+      "evidencia": "O SENHOR é meu pastor, nada me faltará"
+     },
+     {
+      "t": "vf",
+      "texto": "As águas do salmo são agitadas e barulhentas.",
+      "verdade": false,
+      "explicacao": "São águas tranquilas, perto de verdes pastos. É um lugar de descanso.",
+      "ref": "PSA.23.2",
+      "evidencia": "leva-me a águas tranquilas"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Verdes pastos",
+        "b": "Onde ele me faz deitar",
+        "ref": "PSA.23.2"
+       },
+       {
+        "a": "Veredas de justiça",
+        "b": "Por onde ele me guia",
+        "ref": "PSA.23.3"
+       },
+       {
+        "a": "Vara e cajado",
+        "b": "O que me conforta no vale",
+        "ref": "PSA.23.4"
+       },
+       {
+        "a": "Cálice",
+        "b": "O que transborda",
+        "ref": "PSA.23.5"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "PSA.23.5",
+      "i": 2,
+      "palavra": "mesa",
+      "outras": [
+       "tenda",
+       "cama",
+       "festa"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Quem canta diz que o bem vai segui-lo todos os dias da vida.",
+      "verdade": true,
+      "explicacao": "Ele tem certeza disso, e também de que vai habitar na casa de Deus para sempre.",
+      "ref": "PSA.23.6",
+      "evidencia": "me seguirão todos os dias de minha vida"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que quem canta não tem medo no vale da sombra da morte?",
+      "alternativas": [
+       "Porque o vale é curto",
+       "Porque leva uma espada",
+       "Porque Deus está com ele",
+       "Porque o dia está claro"
+      ],
+      "resposta": "Porque Deus está com ele",
+      "explicacao": "O salmo não diz que o vale some. Diz que quem canta não passa por ele sozinho: tu estás comigo.",
+      "ref": "PSA.23.4",
+      "evidencia": "não temerei mal algum, porque tu estás comigo"
+     }
+    ],
+    "levar": "PSA.23.1"
+   },
+   {
+    "id": "sabedoria-2-asas",
+    "titulo": "Para onde eu iria?",
+    "abertura": "Este salmo é uma conversa com Deus. Quem ora imagina os lugares mais distantes que existem e se pergunta se conseguiria se esconder lá.",
+    "ref": "PSA.139.1-14",
+    "passos": [
+     {
+      "t": "lacuna",
+      "ref": "PSA.139.1",
+      "i": 6,
+      "palavra": "conheces",
+      "outras": [
+       "esqueces",
+       "escondes",
+       "castigas"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quando Deus já sabe o que a pessoa vai dizer?",
+      "alternativas": [
+       "Só quando ela grita",
+       "Só depois da oração",
+       "Quando ela escreve",
+       "Antes de ela falar"
+      ],
+      "resposta": "Antes de ela falar",
+      "explicacao": "A palavra ainda nem chegou à língua, e Deus já conhece tudo.",
+      "ref": "PSA.139.4",
+      "evidencia": "quando não há palavra alguma em minha língua"
+     },
+     {
+      "t": "vf",
+      "texto": "Quem ora diz que Deus o cerca por trás e pela frente.",
+      "verdade": true,
+      "explicacao": "E ainda diz que Deus põe a mão sobre ele.",
+      "ref": "PSA.139.5",
+      "evidencia": "Tu me cercas por trás e pela frente"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "As asas",
+        "b": "do amanhecer",
+        "ref": "PSA.139.9"
+       },
+       {
+        "a": "A extremidade",
+        "b": "do mar",
+        "ref": "PSA.139.9"
+       },
+       {
+        "a": "De longe",
+        "b": "entendes meu pensamento",
+        "ref": "PSA.139.2"
+       },
+       {
+        "a": "Tuas obras",
+        "b": "são maravilhosas",
+        "ref": "PSA.139.14"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O salmo diz que as trevas conseguem esconder alguém de Deus.",
+      "verdade": false,
+      "explicacao": "Para Deus, a noite é tão clara quanto o dia. O escuro não esconde ninguém dele.",
+      "ref": "PSA.139.12",
+      "evidencia": "para ti as trevas são como a luz"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Se a pessoa fosse morar lá no fim do mar, o que aconteceria?",
+      "alternativas": [
+       "A mão de Deus a guiaria",
+       "Ela ficaria sozinha",
+       "Deus não a encontraria mais",
+       "Ela esqueceria o caminho"
+      ],
+      "resposta": "A mão de Deus a guiaria",
+      "explicacao": "Até no lugar mais distante, a mão de Deus guia e sustenta.",
+      "ref": "PSA.139.9-10",
+      "evidencia": "até ali tua mão me guiará"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "No fim do trecho, por que a pessoa diz que vai louvar a Deus?",
+      "alternativas": [
+       "Porque venceu uma grande batalha",
+       "Porque foi feita de modo maravilhoso",
+       "Porque conseguiu voltar para casa",
+       "Porque a noite escura já acabou"
+      ],
+      "resposta": "Porque foi feita de modo maravilhoso",
+      "explicacao": "Quem perguntava para onde fugir termina louvando a Deus, que o teceu no ventre da mãe.",
+      "ref": "PSA.139.13-14",
+      "evidencia": "eu fui feito de modo temível e maravilhoso"
+     }
+    ],
+    "levar": "PSA.139.5"
+   },
+   {
+    "id": "sabedoria-3-frases",
+    "titulo": "Frases para levar no bolso",
+    "abertura": "Provérbios é um livro de frases curtas sobre a vida de todo dia. Muitas são de Salomão, aquele rei que pediu entendimento a Deus.",
+    "ref": "PRO.15.13-23",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o coração alegre faz, segundo o primeiro provérbio do trecho?",
+      "alternativas": [
+       "Conta histórias",
+       "Espanta o sono",
+       "Anima o rosto",
+       "Fecha os ouvidos"
+      ],
+      "resposta": "Anima o rosto",
+      "explicacao": "A alegria de dentro aparece no rosto. E a dor do coração também pesa no espírito.",
+      "ref": "PRO.15.13",
+      "evidencia": "O coração alegre anima o rosto"
+     },
+     {
+      "t": "lacuna",
+      "ref": "PRO.15.17",
+      "i": 7,
+      "palavra": "amor",
+      "outras": [
+       "azeite",
+       "sal",
+       "mel"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "É melhor um grande tesouro com inquietação do que pouco com temor a Deus.",
+      "verdade": false,
+      "explicacao": "O provérbio diz o contrário: o pouco com temor a Deus vale mais que o tesouro inquieto.",
+      "ref": "PRO.15.16",
+      "evidencia": "Melhor é o pouco tendo o temor ao SENHOR"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Quem se irrita fácil",
+        "b": "Gera brigas",
+        "ref": "PRO.15.18"
+       },
+       {
+        "a": "Quem demora a se irar",
+        "b": "Apazigua o confronto",
+        "ref": "PRO.15.18"
+       },
+       {
+        "a": "O preguiçoso",
+        "b": "Tem caminho como cerca de espinhos",
+        "ref": "PRO.15.19"
+       },
+       {
+        "a": "O filho sábio",
+        "b": "Alegra o pai",
+        "ref": "PRO.15.20"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O coração alegre é comparado a um banquete que não acaba.",
+      "verdade": true,
+      "explicacao": "O texto fala de um banquete contínuo, uma festa que não tem hora para acabar.",
+      "ref": "PRO.15.15",
+      "evidencia": "o coração alegre é como um banquete contínuo"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que ajuda os planos a se confirmarem?",
+      "alternativas": [
+       "Muitos conselheiros",
+       "Muita pressa",
+       "Dinheiro guardado",
+       "Fazer tudo em segredo"
+      ],
+      "resposta": "Muitos conselheiros",
+      "explicacao": "Sem bom conselho, os planos fracassam. Ouvir outras pessoas ajuda.",
+      "ref": "PRO.15.22",
+      "evidencia": "com abundância de conselheiros eles se confirmam"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que torna boa uma palavra, segundo o último provérbio do trecho?",
+      "alternativas": [
+       "Ser dita bem alto",
+       "Ser longa e difícil",
+       "Ser escrita num livro",
+       "Ser dita no tempo certo"
+      ],
+      "resposta": "Ser dita no tempo certo",
+      "explicacao": "O provérbio elogia a palavra que chega a seu devido tempo. A hora também conta.",
+      "ref": "PRO.15.23",
+      "evidencia": "como é boa a palavra a seu devido tempo"
+     }
+    ],
+    "levar": "PRO.15.23"
+   },
+   {
+    "id": "sabedoria-4-tempo",
+    "titulo": "Tempo para tudo",
+    "abertura": "Quem fala no livro de Eclesiastes é chamado de Pregador. Ele observou a vida de perto, e aqui pensa sobre o tempo.",
+    "ref": "ECC.3.1-13",
+    "passos": [
+     {
+      "t": "lacuna",
+      "ref": "ECC.3.4",
+      "i": 6,
+      "palavra": "rir",
+      "outras": [
+       "cantar",
+       "dormir",
+       "comer"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O Pregador diz que existe também um tempo de não abraçar.",
+      "verdade": true,
+      "explicacao": "Há tempo de abraçar e tempo de afastar-se do abraço. Até o carinho tem a sua hora.",
+      "ref": "ECC.3.5",
+      "evidencia": "tempo de abraçar e tempo de afastar-se de abraçar"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Tempo de derrubar",
+        "b": "e de construir",
+        "ref": "ECC.3.3"
+       },
+       {
+        "a": "Tempo de buscar",
+        "b": "e de perder",
+        "ref": "ECC.3.6"
+       },
+       {
+        "a": "Tempo de rasgar",
+        "b": "e de costurar",
+        "ref": "ECC.3.7"
+       },
+       {
+        "a": "Tempo de guardar",
+        "b": "e de jogar fora",
+        "ref": "ECC.3.6"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Deus pôs no coração das pessoas?",
+      "alternativas": [
+       "O medo da noite",
+       "A vontade de viajar",
+       "A sensação de eternidade",
+       "O desejo de riquezas"
+      ],
+      "resposta": "A sensação de eternidade",
+      "explicacao": "Mesmo assim, ninguém consegue entender a obra de Deus do princípio ao fim.",
+      "ref": "ECC.3.11",
+      "evidencia": "pôs a sensação de eternidade no coração deles"
+     },
+     {
+      "t": "vf",
+      "texto": "O Pregador diz que Deus fez tudo belo ao seu tempo.",
+      "verdade": true,
+      "explicacao": "Depois de falar de tantos tempos diferentes, ele diz que tudo tem a sua beleza.",
+      "ref": "ECC.3.11",
+      "evidencia": "Tudo ele fez belo ao seu tempo"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Para o Pregador, qual é a melhor coisa a fazer na vida?",
+      "alternativas": [
+       "Juntar muito ouro",
+       "Alegrar-se e fazer o bem",
+       "Trabalhar sem parar",
+       "Morar longe da cidade"
+      ],
+      "resposta": "Alegrar-se e fazer o bem",
+      "explicacao": "Ele diz que não há coisa melhor do que se alegrar e fazer o bem.",
+      "ref": "ECC.3.12",
+      "evidencia": "se alegrar e fazer o bem em suas vidas"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Comer, beber e desfrutar do próprio trabalho: o que é isso para o Pregador?",
+      "alternativas": [
+       "Um presente de Deus",
+       "Uma perda de tempo",
+       "Um prêmio para os ricos",
+       "Um costume dos reis"
+      ],
+      "resposta": "Um presente de Deus",
+      "explicacao": "As coisas simples do dia também entram na conta. Ele chama isso de presente de Deus.",
+      "ref": "ECC.3.13",
+      "evidencia": "isto é um presente de Deus"
+     }
+    ],
+    "levar": "ECC.3.1"
+   },
+   {
+    "id": "sabedoria-5-estrelas",
+    "titulo": "Quando as estrelas cantavam",
+    "abertura": "Jó perdeu quase tudo e quis muito que Deus lhe respondesse. Os amigos dele já falaram bastante, e agora chega a resposta.",
+    "ref": "JOB.38.1-11",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "De onde Deus respondeu a Jó?",
+      "alternativas": [
+       "De um monte alto",
+       "De um redemoinho",
+       "De uma árvore em chamas",
+       "De dentro do templo"
+      ],
+      "resposta": "De um redemoinho",
+      "explicacao": "A voz veio do meio do redemoinho, e trouxe muitas perguntas.",
+      "ref": "JOB.38.1",
+      "evidencia": "respondeu a Jó desde um redemoinho"
+     },
+     {
+      "t": "vf",
+      "texto": "Deus disse que Jó podia fazer as perguntas.",
+      "verdade": false,
+      "explicacao": "Foi o contrário: desta vez é Deus quem pergunta, e Jó quem deve explicar.",
+      "ref": "JOB.38.3",
+      "evidencia": "eu te perguntarei, e tu me explicarás"
+     },
+     {
+      "t": "lacuna",
+      "ref": "JOB.38.4",
+      "i": 7,
+      "palavra": "terra",
+      "outras": [
+       "cidade",
+       "casa",
+       "torre"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Deus começou elogiando o que Jó tinha falado.",
+      "verdade": false,
+      "explicacao": "As primeiras palavras de Deus são uma pergunta sobre quem fala sem conhecimento.",
+      "ref": "JOB.38.2",
+      "evidencia": "palavras sem conhecimento"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "O mar",
+        "b": "Foi fechado com portas",
+        "ref": "JOB.38.8"
+       },
+       {
+        "a": "As nuvens",
+        "b": "Serviram de roupa para as águas",
+        "ref": "JOB.38.9"
+       },
+       {
+        "a": "A escuridão",
+        "b": "Serviu de faixa para as águas",
+        "ref": "JOB.38.9"
+       },
+       {
+        "a": "O cordel",
+        "b": "Foi estendido sobre a terra",
+        "ref": "JOB.38.4-5"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Deus disse ao mar?",
+      "alternativas": [
+       "Cobre toda a terra",
+       "Fica em silêncio",
+       "Volta para as nuvens",
+       "Até aqui virás"
+      ],
+      "resposta": "Até aqui virás",
+      "explicacao": "O mar ganhou um limite, e as ondas não passariam dali.",
+      "ref": "JOB.38.11",
+      "evidencia": "Até aqui virás, e não passarás adiante"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Olhando o trecho todo, sobre o que são as perguntas de Deus?",
+      "alternativas": [
+       "As riquezas que Jó perdeu",
+       "Os erros dos amigos dele",
+       "A criação da terra e do mar",
+       "As guerras entre os reis"
+      ],
+      "resposta": "A criação da terra e do mar",
+      "explicacao": "Em vez de falar das perdas de Jó, Deus mostra a ele a terra, as estrelas e o mar.",
+      "ref": "JOB.38.4-11",
+      "evidencia": "quando eu fundava a terra"
+     }
+    ],
+    "levar": "JOB.38.4"
+   }
+  ]
+ },
+ {
+  "id": "exilio",
+  "titulo": "Longe de casa",
+  "resumo": "Daniel, Ester e Neemias vivem em terra estranha, perto de reis poderosos, sem esquecer de onde vieram.",
+  "licoes": [
+   {
+    "id": "exilio-1-mesa",
+    "titulo": "A mesa do rei",
+    "abertura": "Nabucodonosor, rei da Babilônia, cercou Jerusalém e venceu. Agora ele quer jovens de lá, bem preparados, para servir no seu palácio.",
+    "ref": "DAN.1.3-20",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o rei mandou dar aos rapazes todos os dias?",
+      "alternativas": [
+       "Pão e água, só no fim do dia",
+       "Comida e vinho do próprio rei",
+       "Roupas novas e um anel de ouro",
+       "Peixe e azeite da Babilônia"
+      ],
+      "resposta": "Comida e vinho do próprio rei",
+      "explicacao": "A porção diária vinha da comida do rei e do vinho que ele bebia. Isso duraria três anos.",
+      "ref": "DAN.1.5",
+      "evidencia": "da comida do rei, e do vinho que bebia"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Daniel",
+        "b": "Beltessazar",
+        "ref": "DAN.1.7"
+       },
+       {
+        "a": "Ananias",
+        "b": "Sadraque",
+        "ref": "DAN.1.7"
+       },
+       {
+        "a": "Misael",
+        "b": "Mesaque",
+        "ref": "DAN.1.7"
+       },
+       {
+        "a": "Azarias",
+        "b": "Abednego",
+        "ref": "DAN.1.7"
+       }
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "DAN.1.10",
+      "de": 8,
+      "ate": 21,
+      "quem": "Aspenaz, chefe dos eunucos",
+      "outros": [
+       "Melsar, que cuidava de Daniel",
+       "Ananias, um dos rapazes",
+       "Nabucodonosor, rei da Babilônia"
+      ],
+      "contexto": "Daniel tinha pedido para não comer da comida do rei, e esta foi a resposta."
+     },
+     {
+      "t": "lacuna",
+      "ref": "DAN.1.12",
+      "i": 14,
+      "palavra": "legumes",
+      "outras": [
+       "peixes",
+       "pães",
+       "queijos"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Depois do teste, os quatro estavam mais bem nutridos que os outros rapazes.",
+      "verdade": true,
+      "explicacao": "Eles tinham melhor aparência que os rapazes que comiam da porção do rei. Por isso Melsar continuou a lhes dar legumes.",
+      "ref": "DAN.1.15-16",
+      "evidencia": "mais bem nutridos que os outros rapazes"
+     },
+     {
+      "t": "vf",
+      "texto": "Dos quatro rapazes, só Daniel recebeu conhecimento e inteligência.",
+      "verdade": false,
+      "explicacao": "Deus deu conhecimento e inteligência aos quatro. Daniel, além disso, entendia visões e sonhos.",
+      "ref": "DAN.1.17",
+      "evidencia": "Quanto a estes quatro rapazes, Deus lhes deu conhecimento e inteligência"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Aspenaz tinha medo do dia em que o rei visse os quatro. Como foi esse dia?",
+      "alternativas": [
+       "O rei não achou ninguém como eles",
+       "O rei os achou iguais aos outros",
+       "O rei viu que estavam fracos e tristes",
+       "O rei os mandou de volta para casa"
+      ],
+      "resposta": "O rei não achou ninguém como eles",
+      "explicacao": "O rei falou com todos e achou os quatro dez vezes melhores que os magos e astrólogos. Eles passaram a ser assistentes diante dele.",
+      "ref": "DAN.1.19-20",
+      "evidencia": "entre todos eles não foi achado alguém como Daniel"
+     }
+    ],
+    "levar": "DAN.1.17"
+   },
+   {
+    "id": "exilio-2-fornalha",
+    "titulo": "Três homens e uma fornalha",
+    "abertura": "Nabucodonosor ergueu uma estátua de ouro e mandou todos se prostrarem diante dela. Três companheiros de Daniel não obedeceram, e alguns homens foram contar ao rei.",
+    "ref": "DAN.3.13-28",
+    "passos": [
+     {
+      "t": "vf",
+      "texto": "O rei deu aos três mais uma chance de adorar a estátua.",
+      "verdade": true,
+      "explicacao": "Eles só precisavam se prostrar e adorar quando ouvissem os instrumentos. Se não, iriam para a fornalha na mesma hora.",
+      "ref": "DAN.3.15",
+      "evidencia": "prostrai-vos e adorai a estátua que eu fiz"
+     },
+     {
+      "t": "disse",
+      "ref": "DAN.3.15",
+      "de": 51,
+      "ate": 60,
+      "quem": "Nabucodonosor",
+      "outros": [
+       "Daniel",
+       "Sadraque",
+       "Um dos conselheiros"
+      ],
+      "contexto": "A pergunta é feita quando os três são levados à presença do rei."
+     },
+     {
+      "t": "lacuna",
+      "ref": "DAN.3.17",
+      "i": 6,
+      "palavra": "servimos",
+      "outras": [
+       "pedimos",
+       "cantamos",
+       "falamos"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que o rei viu no meio do fogo?",
+      "alternativas": [
+       "Três homens atados, sem se mexer",
+       "Ninguém, só as chamas",
+       "Quatro homens soltos, andando",
+       "Três homens fugindo pela porta"
+      ],
+      "resposta": "Quatro homens soltos, andando",
+      "explicacao": "Tinham lançado três, e ele via quatro. O rei se levantou depressa, espantado.",
+      "ref": "DAN.3.24-25",
+      "evidencia": "vejo quatro homens soltos andando no meio do fogo"
+     },
+     {
+      "t": "vf",
+      "texto": "As capas dos três saíram da fornalha com cheiro de fogo.",
+      "verdade": false,
+      "explicacao": "O fogo não tinha causado efeito algum neles. Nem o cabelo queimou, nem cheiro ficou.",
+      "ref": "DAN.3.27",
+      "evidencia": "nem cheiro de fogo passara por eles"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O rei manda acender o forno sete vezes mais",
+        "ref": "DAN.3.19"
+       },
+       {
+        "texto": "Os três caem atados dentro da fornalha",
+        "ref": "DAN.3.23"
+       },
+       {
+        "texto": "O rei chama os três para fora",
+        "ref": "DAN.3.26"
+       },
+       {
+        "texto": "Os governadores olham os três de perto",
+        "ref": "DAN.3.27"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "“E se não”, disseram os três ao rei. O que eles fariam se não fossem livrados?",
+      "alternativas": [
+       "Adorariam a estátua uma única vez",
+       "Pediriam mais um tempo para pensar",
+       "Fugiriam para longe da Babilônia",
+       "Continuariam sem adorar a estátua"
+      ],
+      "resposta": "Continuariam sem adorar a estátua",
+      "explicacao": "Eles criam que Deus podia livrá-los. Mas a decisão deles não dependia disso.",
+      "ref": "DAN.3.17-18",
+      "evidencia": "nem adoraremos a estátua que ergueste"
+     }
+    ],
+    "levar": "DAN.3.17"
+   },
+   {
+    "id": "exilio-3-leoes",
+    "titulo": "Uma noite com os leões",
+    "abertura": "Agora o rei é Dario, e Daniel tem um alto cargo. Os rivais dele levaram o rei a assinar uma lei: por trinta dias, quem pedisse algo a qualquer deus ou pessoa, menos ao rei, iria para a cova dos leões.",
+    "ref": "DAN.6.10-23",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Daniel fez quando soube que a lei estava assinada?",
+      "alternativas": [
+       "Foi reclamar com o rei",
+       "Orou em casa, como sempre fazia",
+       "Fechou as janelas e se escondeu",
+       "Saiu da cidade à noite"
+      ],
+      "resposta": "Orou em casa, como sempre fazia",
+      "explicacao": "Ele orava três vezes ao dia, de joelhos, com as janelas abertas para Jerusalém. A lei não mudou o costume dele.",
+      "ref": "DAN.6.10",
+      "evidencia": "assim como costumava fazer antes"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Como o rei Dario passou a noite em que Daniel ficou na cova?",
+      "alternativas": [
+       "Em uma festa com música",
+       "Ao lado da cova, de guarda",
+       "Dormindo tranquilo",
+       "Sem comer e sem dormir"
+      ],
+      "resposta": "Sem comer e sem dormir",
+      "explicacao": "Ele passou a noite em jejum, não quis música e perdeu o sono. Dario queria livrar Daniel e não tinha conseguido.",
+      "ref": "DAN.6.18",
+      "evidencia": "passou a noite em jejum"
+     },
+     {
+      "t": "disse",
+      "ref": "DAN.6.20",
+      "de": 22,
+      "ate": 34,
+      "quem": "O rei Dario",
+      "outros": [
+       "Daniel",
+       "Um dos acusadores",
+       "Um servo do palácio"
+      ],
+      "contexto": "A pergunta é feita de manhã cedo, com voz triste, perto da cova."
+     },
+     {
+      "t": "vf",
+      "texto": "Daniel contou que um anjo fechou a boca dos leões.",
+      "verdade": true,
+      "explicacao": "Foi a resposta dele ao rei, de dentro da cova. Os leões não lhe fizeram dano.",
+      "ref": "DAN.6.22",
+      "evidencia": "Meu Deus enviou seu anjo, que fechou a boca dos leões"
+     },
+     {
+      "t": "lacuna",
+      "ref": "DAN.6.23",
+      "i": 30,
+      "palavra": "confiado",
+      "outras": [
+       "pensado",
+       "falado",
+       "insistido"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Daniel ora com as janelas abertas",
+        "ref": "DAN.6.10"
+       },
+       {
+        "texto": "O rei tenta livrar Daniel até o pôr do sol",
+        "ref": "DAN.6.14"
+       },
+       {
+        "texto": "Uma pedra é posta sobre a cova e selada",
+        "ref": "DAN.6.17"
+       },
+       {
+        "texto": "O rei vai depressa até a cova",
+        "ref": "DAN.6.19"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Daniel continuou orando, apesar da lei. De dentro da cova, o que ele disse ao rei sobre si mesmo?",
+      "alternativas": [
+       "Que não tinha cometido delito algum",
+       "Que estava arrependido de ter orado",
+       "Que ninguém lhe contou sobre a lei",
+       "Que dali em diante oraria escondido"
+      ],
+      "resposta": "Que não tinha cometido delito algum",
+      "explicacao": "Ele disse que era inocente diante de Deus e que também não tinha feito mal ao rei.",
+      "ref": "DAN.6.22",
+      "evidencia": "contra ti, ó rei, não cometi delito algum"
+     }
+    ],
+    "levar": "DAN.6.22"
+   },
+   {
+    "id": "exilio-4-ester",
+    "titulo": "Coragem de rainha",
+    "abertura": "Ester é judia e se tornou rainha, casada com o rei Assuero. Hamã, homem forte do reino, conseguiu uma ordem para destruir os judeus, e Mardoqueu, que criou Ester, acaba de saber.",
+    "ref": "EST.4.1-17",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Mardoqueu fez quando soube da ordem?",
+      "alternativas": [
+       "Saiu de Susã sem avisar ninguém",
+       "Ficou em casa, sem falar com ninguém",
+       "Rasgou as vestes e clamou pela cidade",
+       "Escreveu uma carta zangada a Hamã"
+      ],
+      "resposta": "Rasgou as vestes e clamou pela cidade",
+      "explicacao": "Ele se vestiu de saco e cinza, sinal de luto. Em todas as províncias os judeus também choravam.",
+      "ref": "EST.4.1",
+      "evidencia": "Mardoqueu rasgou suas vestes"
+     },
+     {
+      "t": "vf",
+      "texto": "Mardoqueu aceitou as roupas que Ester mandou.",
+      "verdade": false,
+      "explicacao": "Ester quis tirar dele o saco do luto, mas ele não aceitou as roupas. Então ela mandou perguntar o que havia.",
+      "ref": "EST.4.4-5",
+      "evidencia": "porém ele não as aceitou"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Hatá",
+        "b": "Levava os recados de um para o outro",
+        "ref": "EST.4.9-10"
+       },
+       {
+        "a": "Hamã",
+        "b": "Prometeu prata para destruir os judeus",
+        "ref": "EST.4.7"
+       },
+       {
+        "a": "Mardoqueu",
+        "b": "Enviou uma cópia do decreto",
+        "ref": "EST.4.8"
+       },
+       {
+        "a": "Ester",
+        "b": "Não era chamada pelo rei havia trinta dias",
+        "ref": "EST.4.11"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Por que era perigoso Ester ir falar com o rei?",
+      "alternativas": [
+       "Quem entrava sem ser chamado podia morrer",
+       "O rei tinha saído de Susã em viagem",
+       "Hamã guardava a porta com soldados",
+       "Mardoqueu tinha proibido essa conversa"
+      ],
+      "resposta": "Quem entrava sem ser chamado podia morrer",
+      "explicacao": "Só vivia quem o rei recebesse estendendo o cetro de ouro. A regra valia até para a rainha.",
+      "ref": "EST.4.11",
+      "evidencia": "na presença do rei sem ser chamado, sua sentença é a morte"
+     },
+     {
+      "t": "disse",
+      "ref": "EST.4.16",
+      "de": 49,
+      "ate": 53,
+      "quem": "Ester",
+      "outros": [
+       "Mardoqueu",
+       "Hatá",
+       "Hamã"
+      ],
+      "contexto": "É o fim do último recado, quando a decisão já está tomada."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Ester manda Hatá perguntar o que houve",
+        "ref": "EST.4.5"
+       },
+       {
+        "texto": "Ester explica o perigo de entrar sem ser chamada",
+        "ref": "EST.4.11"
+       },
+       {
+        "texto": "Ester pede que os judeus jejuem três dias",
+        "ref": "EST.4.16"
+       },
+       {
+        "texto": "Mardoqueu vai e faz o que Ester mandou",
+        "ref": "EST.4.17"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Para Mardoqueu, por que Ester talvez tivesse chegado a ser rainha?",
+      "alternativas": [
+       "Para ficar segura no palácio",
+       "Para agir num tempo como aquele",
+       "Para esperar calada por ajuda",
+       "Para tomar o lugar de Hamã"
+      ],
+      "resposta": "Para agir num tempo como aquele",
+      "explicacao": "Ele avisou que nem o palácio nem o silêncio a protegeriam. Ester ouviu e decidiu ir ao rei.",
+      "ref": "EST.4.13-16",
+      "evidencia": "quem sabe se foi para um tempo como este que chegaste a ser rainha"
+     }
+    ],
+    "levar": "EST.4.14"
+   },
+   {
+    "id": "exilio-5-muro",
+    "titulo": "O segredo de Neemias",
+    "abertura": "O rei ouviu Ester, e o povo dela foi salvo. Já no reinado de Artaxerxes, Neemias, judeu que servia vinho ao rei, soube que o muro de Jerusalém estava quebrado, e chorou.",
+    "ref": "NEH.2.1-18",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o rei notou em Neemias?",
+      "alternativas": [
+       "O rosto triste",
+       "As mãos feridas",
+       "As roupas rasgadas",
+       "A voz fraca"
+      ],
+      "resposta": "O rosto triste",
+      "explicacao": "Neemias nunca tinha ficado triste diante do rei. Por isso o rei perguntou, e ele teve muito medo.",
+      "ref": "NEH.2.1-2",
+      "evidencia": "Por que o teu rosto está triste"
+     },
+     {
+      "t": "vf",
+      "texto": "Neemias orou a Deus antes de fazer seu pedido ao rei.",
+      "verdade": true,
+      "explicacao": "O rei perguntou o que ele pedia. Neemias orou e só então respondeu.",
+      "ref": "NEH.2.4-5",
+      "evidencia": "Então orei ao Deus dos céus"
+     },
+     {
+      "t": "disse",
+      "ref": "NEH.2.6",
+      "de": 13,
+      "ate": 21,
+      "quem": "O rei Artaxerxes",
+      "outros": [
+       "A rainha",
+       "Asafe, guarda do jardim",
+       "Um dos capitães"
+      ],
+      "contexto": "A pergunta vem depois que Neemias diz para onde quer ir."
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "O rei",
+        "b": "Enviou capitães e cavaleiros com Neemias",
+        "ref": "NEH.2.9"
+       },
+       {
+        "a": "Os governadores",
+        "b": "Receberam as cartas do rei",
+        "ref": "NEH.2.9"
+       },
+       {
+        "a": "Asafe",
+        "b": "Devia dar madeira para as portas e o muro",
+        "ref": "NEH.2.8"
+       },
+       {
+        "a": "Sambalate e Tobias",
+        "b": "Não gostaram da chegada de Neemias",
+        "ref": "NEH.2.10"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Neemias foi ver os muros de dia, com todos os oficiais.",
+      "verdade": false,
+      "explicacao": "Ele saiu de noite, com poucos homens, e os oficiais não souberam aonde ele tinha ido.",
+      "ref": "NEH.2.12-16",
+      "evidencia": "E os oficiais não sabiam aonde eu tinha ido"
+     },
+     {
+      "t": "lacuna",
+      "ref": "NEH.2.17",
+      "i": 33,
+      "palavra": "humilhados",
+      "outras": [
+       "esquecidos",
+       "perseguidos",
+       "separados"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Neemias contou antes de todos dizerem “Levantemo-nos, e edifiquemos”?",
+      "alternativas": [
+       "Que o rei viria ajudar na obra",
+       "Que haveria prata para quem ajudasse",
+       "Que o muro estava quase pronto",
+       "Que a mão de Deus foi boa com ele"
+      ],
+      "resposta": "Que a mão de Deus foi boa com ele",
+      "explicacao": "Ele contou como Deus o tinha ajudado e o que o rei lhe tinha dito. Então todos se animaram para a obra.",
+      "ref": "NEH.2.18",
+      "evidencia": "como a mão de meu Deus havia sido boa sobre mim"
+     }
+    ],
+    "levar": "NEH.2.18"
+   }
+  ]
+ },
+ {
+  "id": "chegada",
+  "titulo": "Jesus chega",
+  "resumo": "Do anjo em Nazaré aos primeiros amigos na beira do lago: o nascimento e o começo da vida de Jesus.",
+  "licoes": [
+   {
+    "id": "chegada-1-anjo",
+    "titulo": "Visita em Nazaré",
+    "abertura": "Meses antes, no Templo, o anjo Gabriel falou com Zacarias, marido de Isabel. Agora ele vai a Nazaré, onde mora Maria, prometida em casamento a José.",
+    "ref": "LUK.1.26-38",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o anjo disse a Maria logo que entrou?",
+      "alternativas": [
+       "Que fosse para Belém",
+       "Que procurasse Zacarias",
+       "Que esperasse por José",
+       "Que se alegrasse"
+      ],
+      "resposta": "Que se alegrasse",
+      "explicacao": "Ele disse “Alegra-te” e contou que o Senhor estava com ela.",
+      "ref": "LUK.1.28",
+      "evidencia": "Alegra-te, agraciada; o Senhor é contigo"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "José",
+        "b": "Ia se casar com Maria",
+        "ref": "LUK.1.27"
+       },
+       {
+        "a": "Isabel",
+        "b": "Era chamada de estéril",
+        "ref": "LUK.1.36"
+       },
+       {
+        "a": "Gabriel",
+        "b": "Foi enviado por Deus com uma notícia",
+        "ref": "LUK.1.26-31"
+       },
+       {
+        "a": "Jesus",
+        "b": "Nome escolhido para o filho de Maria",
+        "ref": "LUK.1.31"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.1.26",
+      "i": 15,
+      "palavra": "Galileia",
+      "outras": [
+       "Judeia",
+       "Samaria",
+       "Síria"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Maria ficou perturbada com as palavras do anjo.",
+      "verdade": true,
+      "explicacao": "Ela se perguntava que saudação era aquela. Então o anjo lhe disse para não temer.",
+      "ref": "LUK.1.29-30",
+      "evidencia": "perturbou-se muito por suas palavras"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que o anjo disse sobre o reino do filho de Maria?",
+      "alternativas": [
+       "Que ficaria em Nazaré",
+       "Que não teria fim",
+       "Que começaria em doze anos",
+       "Que seria dado a José"
+      ],
+      "resposta": "Que não teria fim",
+      "explicacao": "O filho teria o trono de Davi e reinaria para sempre.",
+      "ref": "LUK.1.32-33",
+      "evidencia": "o seu reino não terá fim"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.1.38",
+      "de": 3,
+      "ate": 15,
+      "quem": "Maria",
+      "outros": [
+       "Isabel",
+       "O anjo Gabriel",
+       "José"
+      ],
+      "contexto": "Com esta frase termina a conversa daquele dia."
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Que notícia o anjo deu para mostrar que para Deus nada é impossível?",
+      "alternativas": [
+       "José já estava a caminho de Nazaré",
+       "Uma estrela tinha aparecido no céu",
+       "Isabel ia ter um filho na velhice",
+       "O trono de Davi já estava pronto"
+      ],
+      "resposta": "Isabel ia ter um filho na velhice",
+      "explicacao": "Isabel era chamada de estéril e já estava no sexto mês. O anjo contou isso e disse que, para Deus, nenhuma palavra será impossível.",
+      "ref": "LUK.1.36-37",
+      "evidencia": "também está grávida de um filho na sua velhice"
+     }
+    ],
+    "levar": "LUK.1.38"
+   },
+   {
+    "id": "chegada-2-belem",
+    "titulo": "Uma noite em Belém",
+    "abertura": "José e Maria moram em Nazaré, e o menino está para nascer. Então chega uma ordem de César Augusto que põe todo mundo na estrada.",
+    "ref": "LUK.2.1-20",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que José e Maria foram a Belém?",
+      "alternativas": [
+       "Para visitar Isabel",
+       "Para a festa da Páscoa",
+       "Para se registrar",
+       "Para fugir de Herodes"
+      ],
+      "resposta": "Para se registrar",
+      "explicacao": "Cada um devia se registrar na sua própria cidade. José era da família de Davi, e Belém era a cidade de Davi.",
+      "ref": "LUK.2.3-5",
+      "evidencia": "a fim de se registrar com Maria"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.2.7",
+      "i": 16,
+      "palavra": "manjedoura",
+      "outras": [
+       "cama",
+       "rede",
+       "cesta"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Os pastores tiveram medo quando o anjo apareceu.",
+      "verdade": true,
+      "explicacao": "Eles vigiavam o rebanho de noite e se viram cercados de luz. O anjo logo disse: “Não temais”.",
+      "ref": "LUK.2.9-10",
+      "evidencia": "E tiveram grande temor"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.2.15",
+      "de": 18,
+      "ate": 31,
+      "quem": "Os pastores",
+      "outros": [
+       "Os parentes de José",
+       "José e Maria",
+       "Os magos"
+      ],
+      "contexto": "A conversa acontece no campo, de noite, quando os anjos já se foram."
+     },
+     {
+      "t": "vf",
+      "texto": "Os pastores guardaram segredo do que tinham visto.",
+      "verdade": false,
+      "explicacao": "Eles contaram o que tinham ouvido sobre o menino, e todos se maravilharam.",
+      "ref": "LUK.2.17-18",
+      "evidencia": "contaram o que lhes havia sido dito acerca do menino"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "José viaja da Galileia para Belém",
+        "ref": "LUK.2.4"
+       },
+       {
+        "texto": "O menino nasce e é envolto em panos",
+        "ref": "LUK.2.7"
+       },
+       {
+        "texto": "Um anjo dá a notícia aos pastores",
+        "ref": "LUK.2.10-11"
+       },
+       {
+        "texto": "Os pastores acham o menino",
+        "ref": "LUK.2.16"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Os pastores saíram louvando a Deus. E Maria, o que fez com tudo aquilo?",
+      "alternativas": [
+       "Guardou e refletiu no coração",
+       "Mandou avisar o rei",
+       "Pediu silêncio aos pastores",
+       "Escreveu para Isabel"
+      ],
+      "resposta": "Guardou e refletiu no coração",
+      "explicacao": "Os pastores falavam, e Maria pensava. Ela guardava todas essas palavras no coração.",
+      "ref": "LUK.2.19-20",
+      "evidencia": "refletindo sobre elas em seu coração"
+     }
+    ],
+    "levar": "LUK.2.14"
+   },
+   {
+    "id": "chegada-3-estrela",
+    "titulo": "Seguindo uma estrela",
+    "abertura": "Jesus nasceu em Belém, no tempo do rei Herodes. Agora viajantes do oriente chegam a Jerusalém com uma pergunta.",
+    "ref": "MAT.2.1-12",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que os magos foram até Jerusalém?",
+      "alternativas": [
+       "Queriam vender ouro e mirra",
+       "Viram a estrela do rei que nasceu",
+       "Foram chamados pelo rei Herodes",
+       "Fugiam de uma guerra"
+      ],
+      "resposta": "Viram a estrela do rei que nasceu",
+      "explicacao": "Eles viram a estrela no oriente e vieram adorar o menino. Só não sabiam onde ele estava.",
+      "ref": "MAT.2.1-2",
+      "evidencia": "vimos sua estrela no oriente"
+     },
+     {
+      "t": "vf",
+      "texto": "Herodes ficou alegre com a notícia dos magos.",
+      "verdade": false,
+      "explicacao": "Ele ficou perturbado, e toda Jerusalém com ele.",
+      "ref": "MAT.2.3",
+      "evidencia": "ficou perturbado, e com ele toda Jerusalém"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Como os sacerdotes e escribas sabiam em que cidade o Cristo nasceria?",
+      "alternativas": [
+       "Um anjo tinha contado",
+       "Os pastores deram a notícia",
+       "Um sonho mostrou o lugar",
+       "O profeta tinha escrito"
+      ],
+      "resposta": "O profeta tinha escrito",
+      "explicacao": "Eles responderam com o que estava escrito pelo profeta: seria em Belém.",
+      "ref": "MAT.2.4-6",
+      "evidencia": "assim está escrito pelo profeta"
+     },
+     {
+      "t": "disse",
+      "ref": "MAT.2.8",
+      "de": 5,
+      "ate": 25,
+      "quem": "Herodes",
+      "outros": [
+       "Um anjo",
+       "José",
+       "Um dos escribas"
+      ],
+      "contexto": "O pedido é feito aos magos na saída para Belém."
+     },
+     {
+      "t": "lacuna",
+      "ref": "MAT.2.11",
+      "i": 18,
+      "palavra": "tesouros",
+      "outras": [
+       "mantos",
+       "cestos",
+       "livros"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Herodes reúne sacerdotes e escribas",
+        "ref": "MAT.2.4"
+       },
+       {
+        "texto": "Herodes envia os magos a Belém",
+        "ref": "MAT.2.8"
+       },
+       {
+        "texto": "Os magos oferecem ouro, incenso e mirra",
+        "ref": "MAT.2.11"
+       },
+       {
+        "texto": "Os magos partem para a sua terra",
+        "ref": "MAT.2.12"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Herodes esperava notícias do menino. Por que os magos não voltaram a ele?",
+      "alternativas": [
+       "Perderam o caminho",
+       "José pediu que não fossem",
+       "Foram avisados em sonho",
+       "Ficaram morando em Belém"
+      ],
+      "resposta": "Foram avisados em sonho",
+      "explicacao": "O aviso veio em sonho, e eles foram para casa por outro caminho.",
+      "ref": "MAT.2.12",
+      "evidencia": "avisados em sonho que não voltassem a Herodes"
+     }
+    ],
+    "levar": "MAT.2.10"
+   },
+   {
+    "id": "chegada-4-templo",
+    "titulo": "Onde está Jesus?",
+    "abertura": "Jesus crescia em Nazaré, com José e Maria. Todo ano eles iam a Jerusalém para a festa da Páscoa, e desta vez a viagem de volta trouxe um susto.",
+    "ref": "LUK.2.41-52",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Quantos anos Jesus tinha nessa viagem?",
+      "alternativas": [
+       "Doze",
+       "Sete",
+       "Dez",
+       "Quinze"
+      ],
+      "resposta": "Doze",
+      "explicacao": "Ele tinha doze anos e foi com José e Maria, conforme o costume da festa.",
+      "ref": "LUK.2.42",
+      "evidencia": "quando ele tinha doze anos"
+     },
+     {
+      "t": "vf",
+      "texto": "No começo, José e Maria pensaram que Jesus vinha com os companheiros de viagem.",
+      "verdade": true,
+      "explicacao": "Eles andaram o caminho de um dia pensando assim. Depois o procuraram entre os parentes e conhecidos.",
+      "ref": "LUK.2.44",
+      "evidencia": "pensavam que ele vinha pelo caminho entre os companheiros de viagem"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.2.46",
+      "i": 14,
+      "palavra": "mestres",
+      "outras": [
+       "soldados",
+       "parentes",
+       "pastores"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que deixava admirado quem ouvia Jesus no Templo?",
+      "alternativas": [
+       "A força da sua voz",
+       "A sua inteligência e as respostas",
+       "A coragem de viajar sozinho",
+       "A história da viagem até ali"
+      ],
+      "resposta": "A sua inteligência e as respostas",
+      "explicacao": "Ele ouvia, perguntava e respondia. Todos se admiravam da sua inteligência.",
+      "ref": "LUK.2.47",
+      "evidencia": "admiravam a sua inteligência e as respostas"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.2.48",
+      "de": 11,
+      "ate": 26,
+      "quem": "Maria",
+      "outros": [
+       "José",
+       "Um dos mestres",
+       "Uma parenta"
+      ],
+      "contexto": "A frase é dita no Templo, no momento do reencontro."
+     },
+     {
+      "t": "vf",
+      "texto": "José e Maria entenderam logo a resposta de Jesus.",
+      "verdade": false,
+      "explicacao": "O texto diz que eles não entenderam. Mesmo assim, Maria guardava todas essas coisas no coração.",
+      "ref": "LUK.2.49-51",
+      "evidencia": "eles não entenderam as palavras que lhes dizia"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Jesus disse que devia estar nos negócios do seu Pai. O que ele fez logo depois?",
+      "alternativas": [
+       "Ficou mais um ano morando no Templo",
+       "Foi ensinar em outras cidades",
+       "Foi morar na casa de um mestre",
+       "Voltou a Nazaré e obedecia aos pais"
+      ],
+      "resposta": "Voltou a Nazaré e obedecia aos pais",
+      "explicacao": "Ele desceu com José e Maria para casa. Ali crescia em sabedoria, em estatura e em graça.",
+      "ref": "LUK.2.51-52",
+      "evidencia": "veio a Nazaré, e lhes obedecia"
+     }
+    ],
+    "levar": "LUK.2.52"
+   },
+   {
+    "id": "chegada-5-barco",
+    "titulo": "Uma noite sem peixe",
+    "abertura": "Jesus já é adulto e ensina as multidões. À beira do lago de Genesaré, ele encontra pescadores lavando as redes.",
+    "ref": "LUK.5.1-11",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "De onde Jesus ensinou a multidão?",
+      "alternativas": [
+       "Do alto de um monte",
+       "Da porta da sinagoga",
+       "Do barco de Simão",
+       "Da casa de Zebedeu"
+      ],
+      "resposta": "Do barco de Simão",
+      "explicacao": "A multidão o apertava na margem. Então ele entrou no barco e pediu que Simão o afastasse um pouco da terra.",
+      "ref": "LUK.5.1-3",
+      "evidencia": "assentando-se, ensinava do barco às multidões"
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus mandou lançar as redes bem perto da margem.",
+      "verdade": false,
+      "explicacao": "Ele mandou ir à água profunda e lançar as redes lá.",
+      "ref": "LUK.5.4",
+      "evidencia": "Vai à água profunda, e lançai vossas redes"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.5.5",
+      "i": 15,
+      "palavra": "palavra",
+      "outras": [
+       "vontade",
+       "força",
+       "promessa"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.5.8",
+      "de": 11,
+      "ate": 19,
+      "quem": "Simão Pedro",
+      "outros": [
+       "Tiago",
+       "João",
+       "Zebedeu"
+      ],
+      "contexto": "A frase é dita aos pés de Jesus, com os barcos cheios de peixes."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Jesus pede que Simão afaste o barco da terra",
+        "ref": "LUK.5.3"
+       },
+       {
+        "texto": "A rede fica tão cheia que começa a se romper",
+        "ref": "LUK.5.6"
+       },
+       {
+        "texto": "O outro barco vem ajudar",
+        "ref": "LUK.5.7"
+       },
+       {
+        "texto": "Simão se prostra aos pés de Jesus",
+        "ref": "LUK.5.8"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus disse que Simão passaria a pescar gente.",
+      "verdade": true,
+      "explicacao": "Simão estava espantado com tantos peixes. Jesus lhe disse para não ter medo e falou desse novo trabalho.",
+      "ref": "LUK.5.10",
+      "evidencia": "de agora em diante tu pescarás gente"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Os barcos chegaram à terra cheios de peixes. O que os pescadores fizeram?",
+      "alternativas": [
+       "Venderam tudo na cidade",
+       "Deixaram tudo e seguiram Jesus",
+       "Voltaram a lavar as redes",
+       "Repartiram os peixes com a multidão"
+      ],
+      "resposta": "Deixaram tudo e seguiram Jesus",
+      "explicacao": "Eles tinham os dois barcos cheios e deixaram tudo ali mesmo.",
+      "ref": "LUK.5.7-11",
+      "evidencia": "deixaram tudo, e o seguiram"
+     }
+    ],
+    "levar": "LUK.5.5"
+   }
+  ]
+ },
+ {
+  "id": "historias",
+  "titulo": "Histórias que Jesus contou",
+  "resumo": "Um semeador, um homem ferido na estrada, uma ovelha perdida, um filho que volta: histórias curtas que ficam na memória.",
+  "licoes": [
+   {
+    "id": "historias-1-semente",
+    "titulo": "Quatro lugares, uma semente",
+    "abertura": "Jesus anda de cidade em cidade, e uma multidão se junta para ouvir. Ele ensina por parábolas, histórias simples que fazem pensar.",
+    "ref": "LUK.8.4-15",
+    "passos": [
+     {
+      "t": "vf",
+      "texto": "Todas as sementes caíram em boa terra.",
+      "verdade": false,
+      "explicacao": "A semente caiu em quatro lugares diferentes, e só uma parte achou boa terra.",
+      "ref": "LUK.8.5-8",
+      "evidencia": "caiu uma parte à beira do caminho"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Beira do caminho",
+        "b": "Foi pisada, e as aves a comeram",
+        "ref": "LUK.8.5"
+       },
+       {
+        "a": "Pedra",
+        "b": "Secou por falta de umidade",
+        "ref": "LUK.8.6"
+       },
+       {
+        "a": "Espinhos",
+        "b": "Foi sufocada enquanto crescia",
+        "ref": "LUK.8.7"
+       },
+       {
+        "a": "Boa terra",
+        "b": "Deu fruto, cem por um",
+        "ref": "LUK.8.8"
+       }
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.8.9",
+      "de": 6,
+      "ate": 9,
+      "quem": "Os discípulos",
+      "outros": [
+       "Os fariseus",
+       "A multidão",
+       "Os escribas"
+      ],
+      "contexto": "A pergunta vem logo que a história termina."
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.8.11",
+      "i": 6,
+      "palavra": "semente",
+      "outras": [
+       "terra",
+       "colheita",
+       "árvore"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Os que estão sobre a pedra recebem a palavra com alegria, mas não têm raiz.",
+      "verdade": true,
+      "explicacao": "Eles começam alegres, mas só por algum tempo. Sem raiz, não ficam firmes.",
+      "ref": "LUK.8.13",
+      "evidencia": "recebem a palavra com alegria; mas esses não têm raiz"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Na explicação de Jesus, o que sufoca quem é como a semente entre espinhos?",
+      "alternativas": [
+       "Preocupações, riquezas e prazeres",
+       "O sol forte e a falta de água",
+       "O cansaço de semear",
+       "As aves que voam por ali"
+      ],
+      "resposta": "Preocupações, riquezas e prazeres",
+      "explicacao": "Essas pessoas ouvem a palavra, mas o resto ocupa o lugar dela. Assim o fruto não amadurece.",
+      "ref": "LUK.8.14",
+      "evidencia": "sufocam-se com as preocupações, riquezas, e prazeres da vida"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "E quem é como a boa terra, o que faz com a palavra?",
+      "alternativas": [
+       "Recebe com alegria e logo deixa",
+       "Ouve e espera um dia melhor",
+       "Guarda no coração e dá fruto",
+       "Ouve e discute com os outros"
+      ],
+      "resposta": "Guarda no coração e dá fruto",
+      "explicacao": "A diferença não estava na semente, que era a mesma. A boa terra guarda a palavra e dá fruto com perseverança.",
+      "ref": "LUK.8.15",
+      "evidencia": "conservam-na num coração honesto e bom"
+     }
+    ],
+    "levar": "LUK.8.15"
+   },
+   {
+    "id": "historias-2-caminho",
+    "titulo": "Quem é o meu próximo?",
+    "abertura": "Um estudioso da Lei se levanta para testar Jesus com uma pergunta. Parte da resposta vem em forma de história.",
+    "ref": "LUK.10.25-37",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por qual caminho ia o homem que foi atacado?",
+      "alternativas": [
+       "De Nazaré a Belém",
+       "De Jericó a Samaria",
+       "De Belém ao Egito",
+       "De Jerusalém a Jericó"
+      ],
+      "resposta": "De Jerusalém a Jericó",
+      "explicacao": "Assaltantes o atacaram no caminho e o deixaram meio morto.",
+      "ref": "LUK.10.30",
+      "evidencia": "Um homem descia de Jerusalém a Jericó"
+     },
+     {
+      "t": "vf",
+      "texto": "O sacerdote parou para ajudar o homem ferido.",
+      "verdade": false,
+      "explicacao": "Ele viu o homem e passou pelo outro lado. O levita fez o mesmo.",
+      "ref": "LUK.10.31-32",
+      "evidencia": "vendo-o, passou pelo outro lado"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.10.33",
+      "i": 14,
+      "palavra": "compaixão",
+      "outras": [
+       "medo",
+       "pressa",
+       "raiva"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O samaritano levou o homem ferido para uma hospedaria.",
+      "verdade": true,
+      "explicacao": "Ele cuidou das feridas, pôs o homem sobre o animal de montaria e cuidou dele na hospedaria.",
+      "ref": "LUK.10.34",
+      "evidencia": "levou-o para uma hospedaria, e cuidou dele"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.10.35",
+      "de": 16,
+      "ate": 29,
+      "quem": "O samaritano",
+      "outros": [
+       "O levita",
+       "O sacerdote",
+       "O hospedeiro"
+      ],
+      "contexto": "As palavras são ditas na hospedaria, no dia seguinte, junto com dois denários."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Assaltantes atacam um homem no caminho",
+        "ref": "LUK.10.30"
+       },
+       {
+        "texto": "Um levita vê o homem e passa pelo outro lado",
+        "ref": "LUK.10.32"
+       },
+       {
+        "texto": "O samaritano põe azeite e vinho nas feridas",
+        "ref": "LUK.10.34"
+       },
+       {
+        "texto": "O hospedeiro recebe dois denários",
+        "ref": "LUK.10.35"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Jesus perguntou qual dos três foi o próximo do homem ferido. Qual foi a resposta?",
+      "alternativas": [
+       "O que conhecia melhor a Lei",
+       "O que mostrou misericórdia",
+       "O que morava mais perto",
+       "O que passou por ele primeiro"
+      ],
+      "resposta": "O que mostrou misericórdia",
+      "explicacao": "O próprio estudioso chegou a essa resposta. E Jesus lhe disse: “Vai, e faze da mesma maneira”.",
+      "ref": "LUK.10.36-37",
+      "evidencia": "Aquele que mostrou misericórdia para com ele"
+     }
+    ],
+    "levar": "LUK.10.27"
+   },
+   {
+    "id": "historias-3-ovelha",
+    "titulo": "Perdida e achada",
+    "abertura": "Publicanos, os cobradores de impostos, e outras pessoas malvistas vêm ouvir Jesus. Há quem reclame disso, e ele responde com duas histórias.",
+    "ref": "LUK.15.1-10",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o homem faz quando perde uma ovelha?",
+      "alternativas": [
+       "Compra outra no lugar",
+       "Espera que ela volte sozinha",
+       "Vai atrás dela até encontrar",
+       "Manda um empregado procurar"
+      ],
+      "resposta": "Vai atrás dela até encontrar",
+      "explicacao": "Ele deixa as outras no deserto e sai em busca da que se perdeu.",
+      "ref": "LUK.15.4",
+      "evidencia": "vai em busca da perdida, até que a encontre"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.15.2",
+      "de": 7,
+      "ate": 14,
+      "quem": "Os fariseus e escribas",
+      "outros": [
+       "Os discípulos",
+       "Os publicanos",
+       "Os vizinhos"
+      ],
+      "contexto": "É uma reclamação sobre Jesus, e é ela que leva às histórias."
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Cem",
+        "b": "As ovelhas do homem",
+        "ref": "LUK.15.4"
+       },
+       {
+        "a": "Dez",
+        "b": "As moedas de prata da mulher",
+        "ref": "LUK.15.8"
+       },
+       {
+        "a": "Noventa e nove",
+        "b": "As ovelhas que ficam no deserto",
+        "ref": "LUK.15.4"
+       },
+       {
+        "a": "Uma",
+        "b": "O que se perde em cada história",
+        "ref": "LUK.15.4-8"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O homem ficou bravo com a ovelha quando a encontrou.",
+      "verdade": false,
+      "explicacao": "Ele a pôs sobre os ombros, com alegria.",
+      "ref": "LUK.15.5",
+      "evidencia": "a põe sobre seus ombros, com alegria"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.15.8",
+      "i": 15,
+      "palavra": "lâmpada",
+      "outras": [
+       "fogueira",
+       "tocha",
+       "lenha"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus disse que há alegria diante dos anjos por um pecador que se arrepende.",
+      "verdade": true,
+      "explicacao": "Basta um para haver alegria. É assim que Jesus termina a história da moeda.",
+      "ref": "LUK.15.10",
+      "evidencia": "há alegria diante dos anjos de Deus por um pecador que se arrepende"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O homem e a mulher fazem a mesma coisa quando acham o que perderam. O quê?",
+      "alternativas": [
+       "Chamam amigos e vizinhos para se alegrar",
+       "Guardam segredo do que houve",
+       "Contam tudo de novo para conferir",
+       "Saem para procurar outras coisas"
+      ],
+      "resposta": "Chamam amigos e vizinhos para se alegrar",
+      "explicacao": "Nas duas histórias a alegria é repartida. Os dois dizem: “Alegrai-vos comigo”.",
+      "ref": "LUK.15.6-9",
+      "evidencia": "Alegrai-vos comigo, porque já achei"
+     }
+    ],
+    "levar": "LUK.15.6"
+   },
+   {
+    "id": "historias-4-filho",
+    "titulo": "O longo caminho de volta",
+    "abertura": "Jesus conta mais uma história sobre algo que se perdeu. Desta vez não é ovelha nem moeda: é um filho.",
+    "ref": "LUK.15.11-32",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o filho mais jovem pediu ao pai?",
+      "alternativas": [
+       "Um cabrito para os amigos",
+       "A parte dele nos bens",
+       "Um lugar entre os empregados",
+       "Uma roupa melhor"
+      ],
+      "resposta": "A parte dele nos bens",
+      "explicacao": "O pai repartiu os bens. Pouco depois, o filho juntou tudo e partiu para longe.",
+      "ref": "LUK.15.12",
+      "evidencia": "dá-me a parte dos bens que me pertencem"
+     },
+     {
+      "t": "vf",
+      "texto": "Sem dinheiro, o filho foi trabalhar cuidando de porcos.",
+      "verdade": true,
+      "explicacao": "Ele gastou tudo, veio a fome, e ninguém lhe dava nada. Teve vontade de comer a comida dos porcos.",
+      "ref": "LUK.15.14-16",
+      "evidencia": "o mandou aos seus campos para alimentar os porcos"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.15.20",
+      "i": 12,
+      "palavra": "longe",
+      "outras": [
+       "triste",
+       "cansado",
+       "calado"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "O pai recebeu o filho de volta como um dos empregados.",
+      "verdade": false,
+      "explicacao": "Era isso que o filho ia pedir. O pai mandou trazer a melhor roupa, um anel e sandálias.",
+      "ref": "LUK.15.19-22",
+      "evidencia": "Trazei a melhor roupa, e o vesti"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O filho parte para uma terra distante",
+        "ref": "LUK.15.13"
+       },
+       {
+        "texto": "Uma grande fome chega àquela terra",
+        "ref": "LUK.15.14"
+       },
+       {
+        "texto": "O pai corre ao encontro do filho",
+        "ref": "LUK.15.20"
+       },
+       {
+        "texto": "O irmão mais velho ouve a música",
+        "ref": "LUK.15.25"
+       }
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.15.29",
+      "de": 19,
+      "ate": 28,
+      "quem": "O filho mais velho",
+      "outros": [
+       "O filho mais jovem",
+       "Um dos servos",
+       "O pai"
+      ],
+      "contexto": "É uma queixa, feita do lado de fora enquanto há festa dentro de casa."
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O filho mais velho não queria entrar. Por que o pai disse que era preciso se alegrar?",
+      "alternativas": [
+       "Porque a fome tinha acabado",
+       "Porque os bens tinham voltado",
+       "Porque o bezerro já estava pronto",
+       "Porque o irmão perdido foi achado"
+      ],
+      "resposta": "Porque o irmão perdido foi achado",
+      "explicacao": "O pai disse que o irmão estava morto e reviveu. Ele correu até um filho e saiu de casa para chamar o outro.",
+      "ref": "LUK.15.28-32",
+      "evidencia": "tinha-se perdido, e foi achado"
+     }
+    ],
+    "levar": "LUK.15.20"
+   },
+   {
+    "id": "historias-5-rocha",
+    "titulo": "Duas casas e uma enchente",
+    "abertura": "Jesus ensina uma multidão que veio de muitos lugares, agora com comparações curtas. Uma delas fala de uma trave, que é uma viga de madeira.",
+    "ref": "LUK.6.39-49",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que acontece quando um cego guia outro cego?",
+      "alternativas": [
+       "Os dois caem num buraco",
+       "Um aprende com o outro",
+       "Os dois voltam para casa",
+       "Alguém vem ajudar"
+      ],
+      "resposta": "Os dois caem num buraco",
+      "explicacao": "Jesus faz a pergunta e a resposta fica clara: cairão ambos.",
+      "ref": "LUK.6.39",
+      "evidencia": "Não cairão ambos num buraco?"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Cisco",
+        "b": "Está no olho do irmão",
+        "ref": "LUK.6.41"
+       },
+       {
+        "a": "Trave",
+        "b": "Está no próprio olho",
+        "ref": "LUK.6.41"
+       },
+       {
+        "a": "Espinheiros",
+        "b": "Não dão figos",
+        "ref": "LUK.6.44"
+       },
+       {
+        "a": "Rocha",
+        "b": "Segura a casa na enchente",
+        "ref": "LUK.6.48"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus ensina a tirar primeiro o cisco do olho do irmão.",
+      "verdade": false,
+      "explicacao": "Primeiro vem a trave do próprio olho. Só então dá para ver bem o cisco do irmão.",
+      "ref": "LUK.6.42",
+      "evidencia": "tira primeiro a trave do teu olho"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.6.44",
+      "i": 8,
+      "palavra": "fruto",
+      "outras": [
+       "tronco",
+       "tamanho",
+       "galho"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus disse que a boca fala daquilo que o coração tem em abundância.",
+      "verdade": true,
+      "explicacao": "É como a árvore e o fruto: o que está dentro aparece.",
+      "ref": "LUK.6.45",
+      "evidencia": "sua boca fala daquilo que o coração tem em abundância"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Como o homem da casa firme começou a construção?",
+      "alternativas": [
+       "Juntou areia e barro",
+       "Esperou a chuva passar",
+       "Cavou bem fundo",
+       "Chamou os vizinhos"
+      ],
+      "resposta": "Cavou bem fundo",
+      "explicacao": "Ele cavou, abriu bem fundo e pôs o fundamento sobre a rocha.",
+      "ref": "LUK.6.48",
+      "evidencia": "cavou, abriu bem fundo"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "A água bateu com força nas duas casas. Quem é como a casa que ficou de pé?",
+      "alternativas": [
+       "Quem constrói bem longe da enchente",
+       "Quem ouve e pratica as palavras de Jesus",
+       "Quem ouve as palavras e não as pratica",
+       "Quem já passou por outras enchentes"
+      ],
+      "resposta": "Quem ouve e pratica as palavras de Jesus",
+      "explicacao": "As duas pessoas ouviram a mesma coisa. A diferença foi praticar.",
+      "ref": "LUK.6.47-49",
+      "evidencia": "ouve minhas palavras, e as pratica"
+     }
+    ],
+    "levar": "LUK.6.44"
+   }
+  ]
+ },
+ {
+  "id": "sinais",
+  "titulo": "Sinais e encontros",
+  "resumo": "Uma festa, um barco na tempestade, pão para uma multidão e dois homens que queriam muito ver.",
+  "licoes": [
+   {
+    "id": "sinais-1-festa",
+    "titulo": "O segredo dos seis vasos",
+    "abertura": "Jesus chamou há poucos dias os seus primeiros discípulos. Agora, ele e o grupo estão em uma festa de casamento em Caná, na Galileia.",
+    "ref": "JHN.2.1-11",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que faltou durante a festa de casamento?",
+      "alternativas": [
+       "O pão",
+       "A música",
+       "O vinho",
+       "O azeite"
+      ],
+      "resposta": "O vinho",
+      "explicacao": "Foi a mãe de Jesus quem contou isso a ele: “Não têm vinho”.",
+      "ref": "JHN.2.3",
+      "evidencia": "quando faltou o vinho"
+     },
+     {
+      "t": "disse",
+      "ref": "JHN.2.5",
+      "de": 5,
+      "ate": 10,
+      "quem": "A mãe de Jesus",
+      "outros": [
+       "O mestre do banquete",
+       "O noivo",
+       "Um dos discípulos"
+      ],
+      "contexto": "Alguém dá uma orientação aos serventes da festa."
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus mandou encher os vasos com vinho.",
+      "verdade": false,
+      "explicacao": "Ele mandou encher os vasos com água. Os serventes encheram até a borda.",
+      "ref": "JHN.2.7",
+      "evidencia": "“Enchei esses vasos com água”"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "A mãe de Jesus fala da falta de vinho",
+        "ref": "JHN.2.3"
+       },
+       {
+        "texto": "Os serventes enchem os vasos de pedra",
+        "ref": "JHN.2.7"
+       },
+       {
+        "texto": "O mestre do banquete prova a água feita vinho",
+        "ref": "JHN.2.9"
+       },
+       {
+        "texto": "O noivo ouve um comentário sobre o vinho",
+        "ref": "JHN.2.10"
+       }
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Os serventes sabiam de onde aquele vinho tinha vindo.",
+      "verdade": true,
+      "explicacao": "Quem não sabia era o mestre do banquete. Os serventes sabiam, porque tinham tirado a água.",
+      "ref": "JHN.2.9",
+      "evidencia": "os serventes que haviam tirado a água sabiam"
+     },
+     {
+      "t": "lacuna",
+      "ref": "JHN.2.11",
+      "i": 3,
+      "palavra": "sinais",
+      "outras": [
+       "parábolas",
+       "viagens",
+       "curas"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Segundo o mestre do banquete, o que o noivo fez de diferente?",
+      "alternativas": [
+       "Guardou o vinho bom para o fim",
+       "Pôs primeiro o vinho bom",
+       "Serviu água aos convidados",
+       "Convidou gente demais"
+      ],
+      "resposta": "Guardou o vinho bom para o fim",
+      "explicacao": "Para ele, todos põem primeiro o vinho bom e deixam o inferior para o fim. E ele nem sabia de onde aquele vinho tinha vindo.",
+      "ref": "JHN.2.10",
+      "evidencia": "porém tu guardaste o vinho bom até agora"
+     }
+    ],
+    "levar": "JHN.2.11"
+   },
+   {
+    "id": "sinais-2-barco",
+    "titulo": "O barco já se enchia",
+    "abertura": "Jesus ensinava uma multidão à beira do mar, sentado em um barco. A leitura começa no fim desse ensino, com a tarde caindo.",
+    "ref": "MRK.4.33-41",
+    "passos": [
+     {
+      "t": "vf",
+      "texto": "Jesus deixava os discípulos sem explicação sobre as parábolas.",
+      "verdade": false,
+      "explicacao": "Aos discípulos ele explicava tudo em particular.",
+      "ref": "MRK.4.34",
+      "evidencia": "mas aos seus discípulos explicava tudo em particular"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Onde Jesus estava quando as ondas subiam por cima do barco?",
+      "alternativas": [
+       "Na praia, com a multidão",
+       "Na popa, dormindo",
+       "Em outro barquinho, orando",
+       "No meio do barco, remando"
+      ],
+      "resposta": "Na popa, dormindo",
+      "explicacao": "A popa é a parte de trás do barco. Ele dormia ali, sobre uma almofada.",
+      "ref": "MRK.4.37-38",
+      "evidencia": "ele estava na popa dormindo sobre uma almofada"
+     },
+     {
+      "t": "vf",
+      "texto": "Outros barquinhos também foram junto com o barco de Jesus.",
+      "verdade": true,
+      "explicacao": "Eles deixaram a multidão e partiram, e havia outros barquinhos com ele.",
+      "ref": "MRK.4.36",
+      "evidencia": "mas havia também com ele outros barquinhos"
+     },
+     {
+      "t": "disse",
+      "ref": "MRK.4.38",
+      "de": 14,
+      "ate": 19,
+      "quem": "Os discípulos",
+      "outros": [
+       "As pessoas da multidão",
+       "Os pescadores na praia",
+       "Os escribas"
+      ],
+      "contexto": "Quem fala está com medo de morrer na tempestade."
+     },
+     {
+      "t": "lacuna",
+      "ref": "MRK.4.40",
+      "i": 11,
+      "palavra": "fé",
+      "outras": [
+       "força",
+       "coragem",
+       "pressa"
+      ]
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O barco sai e a multidão fica para trás",
+        "ref": "MRK.4.36"
+       },
+       {
+        "texto": "Uma grande tempestade de vento se levanta",
+        "ref": "MRK.4.37"
+       },
+       {
+        "texto": "Jesus é acordado",
+        "ref": "MRK.4.38"
+       },
+       {
+        "texto": "Vem uma grande bonança",
+        "ref": "MRK.4.39"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Com o mar já calmo, o que eles diziam uns aos outros sobre Jesus?",
+      "alternativas": [
+       "Que ele devia ter acordado mais cedo",
+       "Que ele conhecia bem aquele mar",
+       "Que era melhor voltar para a multidão",
+       "Que até o vento e o mar lhe obedeciam"
+      ],
+      "resposta": "Que até o vento e o mar lhe obedeciam",
+      "explicacao": "O vento se aquietou, mas eles sentiram grande temor. E se perguntavam quem era aquele homem.",
+      "ref": "MRK.4.41",
+      "evidencia": "que até o vento e o mar lhe obedecem?”"
+     }
+    ],
+    "levar": "MRK.4.39"
+   },
+   {
+    "id": "sinais-3-paes",
+    "titulo": "Pão para tanta gente",
+    "abertura": "Jesus atravessou o mar da Galileia e subiu a um monte com os discípulos. A Páscoa estava perto, e muita gente vinha atrás dele.",
+    "ref": "JHN.6.1-15",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que aquela multidão seguia Jesus?",
+      "alternativas": [
+       "Porque via os sinais que ele fazia nos enfermos",
+       "Porque estava com fome e sem dinheiro",
+       "Porque procurava um barco para atravessar o mar",
+       "Porque Filipe tinha chamado todo mundo"
+      ],
+      "resposta": "Porque via os sinais que ele fazia nos enfermos",
+      "explicacao": "As pessoas viam o que ele fazia pelos doentes e iam atrás.",
+      "ref": "JHN.6.2",
+      "evidencia": "porque viam os seus sinais que ele fazia nos enfermos"
+     },
+     {
+      "t": "vf",
+      "texto": "Quando perguntou a Filipe onde comprar pão, Jesus já sabia o que ia fazer.",
+      "verdade": true,
+      "explicacao": "A pergunta era para testar Filipe.",
+      "ref": "JHN.6.5-6",
+      "evidencia": "porque ele bem sabia o que ia fazer"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Filipe",
+        "b": "disse que o dinheiro não ia bastar",
+        "ref": "JHN.6.7"
+       },
+       {
+        "a": "André",
+        "b": "avisou que um menino tinha comida",
+        "ref": "JHN.6.8-9"
+       },
+       {
+        "a": "Os homens",
+        "b": "assentaram-se na relva",
+        "ref": "JHN.6.10"
+       },
+       {
+        "a": "Os discípulos",
+        "b": "recolheram os pedaços que sobraram",
+        "ref": "JHN.6.12-13"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "JHN.6.11",
+      "i": 8,
+      "palavra": "graças",
+      "outras": [
+       "ordens",
+       "avisos",
+       "conselhos"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "JHN.6.12",
+      "de": 10,
+      "ate": 19,
+      "quem": "Jesus",
+      "outros": [
+       "Filipe",
+       "André",
+       "O menino"
+      ],
+      "contexto": "Todos já comeram e estão saciados."
+     },
+     {
+      "t": "vf",
+      "texto": "No fim, sobraram só cinco cestos de pedaços.",
+      "verdade": false,
+      "explicacao": "Foram doze cestos cheios. E tudo tinha começado com cinco pães de cevada e dois peixinhos.",
+      "ref": "JHN.6.13",
+      "evidencia": "encheram doze cestos de pedaços dos cinco pães de cevada"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Depois de tudo isso, por que Jesus se retirou sozinho ao monte?",
+      "alternativas": [
+       "Porque o pão tinha acabado",
+       "Porque os discípulos pediram",
+       "Porque queriam fazê-lo rei à força",
+       "Porque a multidão já tinha ido embora"
+      ],
+      "resposta": "Porque queriam fazê-lo rei à força",
+      "explicacao": "As pessoas tinham visto o sinal e queriam tomá-lo à força. Ele sabia disso e se afastou.",
+      "ref": "JHN.6.14-15",
+      "evidencia": "estavam para vir tomá-lo à força para fazê-lo rei"
+     }
+    ],
+    "levar": "JHN.6.12"
+   },
+   {
+    "id": "sinais-4-grito",
+    "titulo": "O grito à beira do caminho",
+    "abertura": "Jesus vai para Jerusalém e já está perto de Jericó, com muita gente em volta. Ali há um homem cego, que Marcos, ao contar um encontro parecido, chama de Bartimeu.",
+    "ref": "LUK.18.35-43",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que o cego fazia junto do caminho?",
+      "alternativas": [
+       "Vendia frutas",
+       "Mendigava",
+       "Esperava um parente",
+       "Cantava"
+      ],
+      "resposta": "Mendigava",
+      "explicacao": "Ele estava assentado ali, perto de Jericó.",
+      "ref": "LUK.18.35",
+      "evidencia": "um cego estava assentado junto do caminho, mendigando"
+     },
+     {
+      "t": "vf",
+      "texto": "O cego soube que Jesus estava passando porque outras pessoas lhe contaram.",
+      "verdade": true,
+      "explicacao": "Ele ouviu a multidão, perguntou o que era aquilo e recebeu a resposta.",
+      "ref": "LUK.18.36-37",
+      "evidencia": "disseram-lhe que Jesus Nazareno estava passando"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.18.38",
+      "i": 8,
+      "palavra": "misericórdia",
+      "outras": [
+       "vergonha",
+       "saudade",
+       "orgulho"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Mandaram o cego se calar. O que ele fez?",
+      "alternativas": [
+       "Ficou em silêncio",
+       "Voltou para casa",
+       "Pediu desculpas",
+       "Gritou ainda mais"
+      ],
+      "resposta": "Gritou ainda mais",
+      "explicacao": "Ele repetiu o mesmo pedido, com mais força. E Jesus parou.",
+      "ref": "LUK.18.39-40",
+      "evidencia": "porém ele gritava ainda mais"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.18.41",
+      "de": 1,
+      "ate": 6,
+      "quem": "Jesus",
+      "outros": [
+       "Um homem da multidão",
+       "Um dos que iam à frente",
+       "Um dos discípulos"
+      ],
+      "contexto": "O cego chega perto e ouve esta pergunta."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "O cego pergunta o que está acontecendo",
+        "ref": "LUK.18.36"
+       },
+       {
+        "texto": "O cego começa a gritar por Jesus",
+        "ref": "LUK.18.38"
+       },
+       {
+        "texto": "Jesus para e manda trazê-lo",
+        "ref": "LUK.18.40"
+       },
+       {
+        "texto": "O homem passa a ver e segue Jesus",
+        "ref": "LUK.18.43"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "No começo, alguns repreendiam o cego. E no fim, o que todo o povo fez?",
+      "alternativas": [
+       "Deu louvores a Deus",
+       "Mandou o homem de volta",
+       "Pediu que Jesus fosse embora",
+       "Discutiu com os discípulos"
+      ],
+      "resposta": "Deu louvores a Deus",
+      "explicacao": "O homem seguia Jesus glorificando a Deus, e o povo, vendo isso, também louvava.",
+      "ref": "LUK.18.43",
+      "evidencia": "E todo o povo, vendo isso, dava louvores a Deus"
+     }
+    ],
+    "levar": "LUK.18.42"
+   },
+   {
+    "id": "sinais-5-zaqueu",
+    "titulo": "Hoje, na sua casa",
+    "abertura": "Jesus entra em Jericó, no caminho para Jerusalém. Ali vive Zaqueu, um homem rico, chefe dos publicanos, que eram os cobradores de impostos.",
+    "ref": "LUK.19.1-10",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Por que Zaqueu não conseguia ver Jesus?",
+      "alternativas": [
+       "Porque chegou atrasado",
+       "Porque estava doente em casa",
+       "Porque era baixo e havia muita gente",
+       "Porque os discípulos não deixaram"
+      ],
+      "resposta": "Porque era baixo e havia muita gente",
+      "explicacao": "A multidão estava na frente, e ele era de pequena estatura.",
+      "ref": "LUK.19.3",
+      "evidencia": "mas não podia, por causa da multidão, porque era de pequena estatura"
+     },
+     {
+      "t": "vf",
+      "texto": "Zaqueu subiu numa árvore para se esconder de Jesus.",
+      "verdade": false,
+      "explicacao": "Ele subiu num sicômoro, que é uma árvore, para ver Jesus passar.",
+      "ref": "LUK.19.4",
+      "evidencia": "subiu num sicômoro para o ver"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.19.6",
+      "i": 7,
+      "palavra": "alegria",
+      "outras": [
+       "tristeza",
+       "desconfiança",
+       "vergonha"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.19.7",
+      "de": 6,
+      "ate": 14,
+      "quem": "As pessoas que viram a cena",
+      "outros": [
+       "Zaqueu",
+       "Jesus",
+       "Os parentes de Zaqueu"
+      ],
+      "contexto": "Jesus acaba de ser recebido na casa de Zaqueu."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Zaqueu corre adiante da multidão",
+        "ref": "LUK.19.4"
+       },
+       {
+        "texto": "Jesus olha para cima e chama Zaqueu",
+        "ref": "LUK.19.5"
+       },
+       {
+        "texto": "As pessoas murmuram",
+        "ref": "LUK.19.7"
+       },
+       {
+        "texto": "Zaqueu se levanta e faz uma promessa",
+        "ref": "LUK.19.8"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Que parte dos seus bens Zaqueu prometeu dar aos pobres?",
+      "alternativas": [
+       "Uma pequena parte",
+       "A metade",
+       "Tudo o que tinha",
+       "O que sobrasse"
+      ],
+      "resposta": "A metade",
+      "explicacao": "E se tivesse tomado algo de alguém desonestamente, devolveria quatro vezes mais.",
+      "ref": "LUK.19.8",
+      "evidencia": "dou aos pobres a metade de meus bens"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Muita gente reclamou daquela visita. Segundo Jesus, para que veio o Filho do homem?",
+      "alternativas": [
+       "Para castigar quem tomou algo dos outros",
+       "Para se hospedar só com gente honesta",
+       "Para receber a metade dos bens dos ricos",
+       "Para buscar e salvar o que se havia perdido"
+      ],
+      "resposta": "Para buscar e salvar o que se havia perdido",
+      "explicacao": "Foi o que ele disse na casa de Zaqueu, o homem que os outros chamavam de pecador.",
+      "ref": "LUK.19.7-10",
+      "evidencia": "veio para buscar e salvar o que se havia perdido"
+     }
+    ],
+    "levar": "LUK.19.5"
+   }
+  ]
+ },
+ {
+  "id": "cruz",
+  "titulo": "A cruz e o túmulo vazio",
+  "resumo": "Da chegada a Jerusalém, com roupas pelo caminho, até a madrugada em que a pedra já não estava no lugar.",
+  "licoes": [
+   {
+    "id": "cruz-1-chegada",
+    "titulo": "Roupas pelo caminho",
+    "abertura": "Jesus vem caminhando para Jerusalém com seus discípulos. Já perto da cidade, no monte das Oliveiras, ele manda dois deles na frente.",
+    "ref": "LUK.19.28-40",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que os dois discípulos foram buscar na aldeia?",
+      "alternativas": [
+       "Uma capa nova",
+       "Um jumentinho",
+       "Um cavalo",
+       "Comida para a viagem"
+      ],
+      "resposta": "Um jumentinho",
+      "explicacao": "Jesus disse que o achariam amarrado, logo ao entrar na aldeia.",
+      "ref": "LUK.19.30",
+      "evidencia": "achareis um jumentinho amarrado"
+     },
+     {
+      "t": "vf",
+      "texto": "Muita gente já tinha montado naquele animal.",
+      "verdade": false,
+      "explicacao": "Jesus disse que ninguém jamais tinha se assentado nele.",
+      "ref": "LUK.19.30",
+      "evidencia": "em que ninguém jamais se assentou"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.19.34",
+      "de": 3,
+      "ate": 7,
+      "quem": "Os dois discípulos",
+      "outros": [
+       "Os donos do animal",
+       "Alguns dos fariseus",
+       "Os moradores de Betânia"
+      ],
+      "contexto": "É a resposta a quem perguntou por que o jumentinho estava sendo solto."
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.19.38",
+      "i": 3,
+      "palavra": "Rei",
+      "outras": [
+       "Juiz",
+       "Pastor",
+       "Profeta"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "A multidão de discípulos louvava a Deus pelas maravilhas que tinha visto.",
+      "verdade": true,
+      "explicacao": "Foi na descida do monte das Oliveiras. Eles estavam cheios de alegria e louvavam em alta voz.",
+      "ref": "LUK.19.37",
+      "evidencia": "por todas as maravilhas que tinham visto"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Os donos fazem uma pergunta aos discípulos",
+        "ref": "LUK.19.33"
+       },
+       {
+        "texto": "Jesus é posto a montar no jumentinho",
+        "ref": "LUK.19.35"
+       },
+       {
+        "texto": "A multidão louva a Deus em alta voz",
+        "ref": "LUK.19.37"
+       },
+       {
+        "texto": "Alguns fariseus reclamam com Jesus",
+        "ref": "LUK.19.39"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Jesus disse que aconteceria se os discípulos se calassem?",
+      "alternativas": [
+       "Os moradores da cidade clamariam",
+       "Os fariseus louvariam no lugar deles",
+       "Os anjos do céu cantariam",
+       "As pedras clamariam"
+      ],
+      "resposta": "As pedras clamariam",
+      "explicacao": "Alguns fariseus queriam que ele repreendesse os discípulos. Essa foi a resposta.",
+      "ref": "LUK.19.39-40",
+      "evidencia": "se estes se calarem, as pedras clamarão"
+     }
+    ],
+    "levar": "LUK.19.40"
+   },
+   {
+    "id": "cruz-2-jardim",
+    "titulo": "Fiquem acordados comigo",
+    "abertura": "É noite, e Jesus acabou de comer com os discípulos. Eles cantaram um hino e saíram para o monte das Oliveiras.",
+    "ref": "MAT.26.36-46",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Jesus foi fazer no lugar chamado Getsêmani?",
+      "alternativas": [
+       "Orar",
+       "Descansar",
+       "Ensinar o povo",
+       "Encontrar um amigo"
+      ],
+      "resposta": "Orar",
+      "explicacao": "Ele pediu que os discípulos ficassem assentados ali enquanto isso.",
+      "ref": "MAT.26.36",
+      "evidencia": "enquanto vou ali para orar"
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus levou consigo Pedro e os dois filhos de Zebedeu.",
+      "verdade": true,
+      "explicacao": "Foi ali, com os três, que ele começou a angustiar-se muito.",
+      "ref": "MAT.26.37",
+      "evidencia": "levando consigo Pedro e os dois filhos de Zebedeu"
+     },
+     {
+      "t": "lacuna",
+      "ref": "MAT.26.38",
+      "i": 8,
+      "palavra": "tristeza",
+      "outras": [
+       "alegria",
+       "certeza",
+       "coragem"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que Jesus encontrou quando voltou para junto dos discípulos?",
+      "alternativas": [
+       "Eles tinham ido embora",
+       "Eles estavam cantando",
+       "Eles estavam dormindo",
+       "Eles discutiam entre si"
+      ],
+      "resposta": "Eles estavam dormindo",
+      "explicacao": "Ele disse a Pedro: “Então, nem uma hora pudestes vigiar comigo?”",
+      "ref": "MAT.26.40",
+      "evidencia": "os achou dormindo"
+     },
+     {
+      "t": "vf",
+      "texto": "Jesus se afastou para orar uma vez só.",
+      "verdade": false,
+      "explicacao": "Ele orou três vezes. Na terceira, disse as mesmas palavras.",
+      "ref": "MAT.26.44",
+      "evidencia": "orou pela terceira vez, dizendo as mesmas palavras"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Jesus pede aos discípulos que vigiem com ele",
+        "ref": "MAT.26.38"
+       },
+       {
+        "texto": "Jesus se prostra sobre o rosto e ora",
+        "ref": "MAT.26.39"
+       },
+       {
+        "texto": "Jesus acha os discípulos dormindo e fala com Pedro",
+        "ref": "MAT.26.40"
+       },
+       {
+        "texto": "Jesus manda que todos se levantem",
+        "ref": "MAT.26.46"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Jesus pediu que o cálice passasse dele, se fosse possível. O que ele disse logo em seguida?",
+      "alternativas": [
+       "Que os discípulos orassem por ele",
+       "Que fosse como o Pai queria",
+       "Que queria sair daquele lugar",
+       "Que ninguém soubesse daquele pedido"
+      ],
+      "resposta": "Que fosse como o Pai queria",
+      "explicacao": "Mais tarde ele orou de novo e disse: “faça-se tua vontade”.",
+      "ref": "MAT.26.39-42",
+      "evidencia": "não seja como eu quero, mas sim, como tu queres"
+     }
+    ],
+    "levar": "MAT.26.39"
+   },
+   {
+    "id": "cruz-3-galo",
+    "titulo": "Três vezes não",
+    "abertura": "Nesta mesma noite, Pedro tinha dito a Jesus que estava pronto para ir com ele até a prisão. Agora, Jesus acaba de ser preso.",
+    "ref": "LUK.22.54-62",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Como Pedro seguiu Jesus até a casa do chefe dos sacerdotes?",
+      "alternativas": [
+       "Correndo ao lado dele",
+       "Junto com os outros discípulos",
+       "Conversando com os guardas",
+       "De longe"
+      ],
+      "resposta": "De longe",
+      "explicacao": "Depois, no pátio, ele se assentou junto ao fogo, entre as pessoas que estavam ali.",
+      "ref": "LUK.22.54-55",
+      "evidencia": "E Pedro seguia de longe"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.22.56",
+      "de": 14,
+      "ate": 18,
+      "quem": "Uma serva",
+      "outros": [
+       "O chefe dos sacerdotes",
+       "Um soldado",
+       "Um dos discípulos"
+      ],
+      "contexto": "Pedro está assentado junto ao fogo, no pátio."
+     },
+     {
+      "t": "vf",
+      "texto": "Um homem afirmou que Pedro também era galileu.",
+      "verdade": true,
+      "explicacao": "Para ele, isso mostrava que Pedro estava com Jesus. Era a terceira pessoa a dizer isso na mesma noite.",
+      "ref": "LUK.22.59",
+      "evidencia": "pois também é galileu"
+     },
+     {
+      "t": "vf",
+      "texto": "O galo só cantou quando Pedro já estava em casa.",
+      "verdade": false,
+      "explicacao": "O galo cantou no mesmo instante, com Pedro ainda falando.",
+      "ref": "LUK.22.60",
+      "evidencia": "imediatamente, estando ele ainda falando, o galo cantou"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Pedro se assenta junto ao fogo no pátio",
+        "ref": "LUK.22.55"
+       },
+       {
+        "texto": "Pedro responde a uma serva",
+        "ref": "LUK.22.57"
+       },
+       {
+        "texto": "O galo canta",
+        "ref": "LUK.22.60"
+       },
+       {
+        "texto": "Pedro sai dali chorando",
+        "ref": "LUK.22.62"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.22.62",
+      "i": 4,
+      "palavra": "amargamente",
+      "outras": [
+       "rapidamente",
+       "baixinho",
+       "escondido"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que aconteceu logo antes de Pedro se lembrar das palavras de Jesus?",
+      "alternativas": [
+       "A serva começou a rir",
+       "Jesus se virou e olhou para ele",
+       "Um guarda o segurou",
+       "Alguém apagou o fogo"
+      ],
+      "resposta": "Jesus se virou e olhou para ele",
+      "explicacao": "Jesus tinha dito que, antes que o galo cantasse, Pedro o negaria três vezes.",
+      "ref": "LUK.22.61",
+      "evidencia": "E o Senhor, virando-se, olhou para Pedro; e Pedro se lembrou"
+     }
+    ],
+    "levar": "LUK.22.61"
+   },
+   {
+    "id": "cruz-4-perdao",
+    "titulo": "Palavras na cruz",
+    "abertura": "O governador Pilatos disse que não achava culpa em Jesus, mas cedeu aos gritos da multidão. Agora Jesus é levado para a cruz.",
+    "ref": "LUK.23.32-49",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Quantos outros homens foram levados com Jesus?",
+      "alternativas": [
+       "Nenhum",
+       "Um",
+       "Dois",
+       "Três"
+      ],
+      "resposta": "Dois",
+      "explicacao": "Eram dois malfeitores. Um ficou à direita e o outro à esquerda.",
+      "ref": "LUK.23.32-33",
+      "evidencia": "E também levaram outros dois"
+     },
+     {
+      "t": "disse",
+      "ref": "LUK.23.34",
+      "de": 3,
+      "ate": 10,
+      "quem": "Jesus",
+      "outros": [
+       "O centurião",
+       "Um dos malfeitores",
+       "Um dos soldados"
+      ],
+      "contexto": "É um pedido feito no lugar chamado Caveira."
+     },
+     {
+      "t": "vf",
+      "texto": "O título acima de Jesus estava escrito em uma língua só.",
+      "verdade": false,
+      "explicacao": "Havia letras gregas, romanas e hebraicas. O título dizia que ele era o Rei dos judeus.",
+      "ref": "LUK.23.38",
+      "evidencia": "com letras gregas, romanas e hebraicas"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "Os soldados",
+        "b": "ofereceram vinagre a Jesus",
+        "ref": "LUK.23.36"
+       },
+       {
+        "a": "Um dos malfeitores",
+        "b": "disse que Jesus nada fez de mal",
+        "ref": "LUK.23.41"
+       },
+       {
+        "a": "As multidões",
+        "b": "voltaram batendo nos peitos",
+        "ref": "LUK.23.48"
+       },
+       {
+        "a": "As mulheres da Galileia",
+        "b": "viram tudo de longe",
+        "ref": "LUK.23.49"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O que um dos malfeitores pediu a Jesus?",
+      "alternativas": [
+       "Que se lembrasse dele",
+       "Que lhe desse água",
+       "Que falasse com os soldados",
+       "Que o levasse para casa"
+      ],
+      "resposta": "Que se lembrasse dele",
+      "explicacao": "O pedido era para quando Jesus viesse em seu Reino.",
+      "ref": "LUK.23.42",
+      "evidencia": "lembra-te de mim, quando vieres em teu Reino"
+     },
+     {
+      "t": "lacuna",
+      "ref": "LUK.23.46",
+      "i": 10,
+      "palavra": "mãos",
+      "outras": [
+       "palavras",
+       "promessas",
+       "leis"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O centurião viu tudo o que aconteceu. O que ele disse sobre Jesus?",
+      "alternativas": [
+       "Que ele era um malfeitor",
+       "Que ele era um rei",
+       "Que ele era justo",
+       "Que ele era galileu"
+      ],
+      "resposta": "Que ele era justo",
+      "explicacao": "Os líderes e os soldados tinham zombado. O centurião deu glória a Deus.",
+      "ref": "LUK.23.47",
+      "evidencia": "“Verdadeiramente este homem era justo”"
+     }
+    ],
+    "levar": "LUK.23.34"
+   },
+   {
+    "id": "cruz-5-manha",
+    "titulo": "Ainda estava escuro",
+    "abertura": "O corpo de Jesus foi posto em um sepulcro, num jardim. Passado o sábado, Maria Madalena, que seguia Jesus desde a Galileia, vai até lá.",
+    "ref": "JHN.20.1-18",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Maria Madalena viu ao chegar ao sepulcro?",
+      "alternativas": [
+       "Guardas na entrada",
+       "A pedra já tirada",
+       "Os discípulos orando",
+       "O jardim fechado"
+      ],
+      "resposta": "A pedra já tirada",
+      "explicacao": "Era de madrugada. Ela correu para contar a Simão Pedro e ao outro discípulo.",
+      "ref": "JHN.20.1-2",
+      "evidencia": "viu a pedra já tirada do sepulcro"
+     },
+     {
+      "t": "vf",
+      "texto": "O outro discípulo chegou ao sepulcro antes de Pedro.",
+      "verdade": true,
+      "explicacao": "Ele correu mais depressa, viu os lençóis e não entrou. Pedro chegou e entrou.",
+      "ref": "JHN.20.4-6",
+      "evidencia": "o outro discípulo correu mais depressa que Pedro, e chegou primeiro ao sepulcro"
+     },
+     {
+      "t": "lacuna",
+      "ref": "JHN.20.7",
+      "i": 17,
+      "palavra": "enrolado",
+      "outras": [
+       "rasgado",
+       "perdido",
+       "molhado"
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Quem Maria viu quando se inclinou para dentro do sepulcro?",
+      "alternativas": [
+       "Simão Pedro e o outro discípulo",
+       "Os guardas do sepulcro",
+       "O jardineiro",
+       "Dois anjos vestidos de branco"
+      ],
+      "resposta": "Dois anjos vestidos de branco",
+      "explicacao": "Eles estavam assentados onde o corpo tinha sido posto, e perguntaram por que ela chorava.",
+      "ref": "JHN.20.11-13",
+      "evidencia": "E viu dois anjos vestidos de branco"
+     },
+     {
+      "t": "disse",
+      "ref": "JHN.20.15",
+      "de": 19,
+      "ate": 31,
+      "quem": "Maria Madalena",
+      "outros": [
+       "Simão Pedro",
+       "O outro discípulo",
+       "Um dos anjos"
+      ],
+      "contexto": "Quem fala pensa que está diante do jardineiro."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Maria corre até Simão Pedro",
+        "ref": "JHN.20.2"
+       },
+       {
+        "texto": "Pedro entra no sepulcro",
+        "ref": "JHN.20.6"
+       },
+       {
+        "texto": "Os discípulos voltam para casa",
+        "ref": "JHN.20.10"
+       },
+       {
+        "texto": "Maria anuncia que viu o Senhor",
+        "ref": "JHN.20.18"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Maria não sabia que era Jesus. O que ele disse logo antes de ela responder “Rabôni”?",
+      "alternativas": [
+       "O nome dela",
+       "O nome de Pedro",
+       "Que ela não o tocasse",
+       "Que ela fosse para casa"
+      ],
+      "resposta": "O nome dela",
+      "explicacao": "Ele disse “Maria!”, e ela se virou. Rabôni quer dizer Mestre.",
+      "ref": "JHN.20.14-16",
+      "evidencia": "Jesus lhe disse: “Maria!” Ela, virando-se, disse-lhe: “Rabôni!”"
+     }
+    ],
+    "levar": "JHN.20.18"
+   }
+  ]
+ },
+ {
+  "id": "igreja",
+  "titulo": "A notícia se espalha",
+  "resumo": "Uma luz no caminho, duas prisões que se abrem e cartas que falam de amor, alegria e paz.",
+  "licoes": [
+   {
+    "id": "igreja-1-damasco",
+    "titulo": "A viagem que mudou tudo",
+    "abertura": "A notícia sobre Jesus já corria de cidade em cidade. Paulo, também chamado Saulo, foi preso em Jerusalém e conta à multidão o que viveu anos antes.",
+    "ref": "ACT.22.3-13",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Em que cidade Paulo nasceu?",
+      "alternativas": [
+       "Em Damasco",
+       "Em Nazaré",
+       "Em Tarso",
+       "Em Jerusalém"
+      ],
+      "resposta": "Em Tarso",
+      "explicacao": "Tarso ficava na Cilícia. Mas ele foi criado em Jerusalém, a cidade onde está falando.",
+      "ref": "ACT.22.3",
+      "evidencia": "nascido em Tarso da Cilícia, e criado nesta cidade"
+     },
+     {
+      "t": "vf",
+      "texto": "Paulo ia a Damasco para visitar amigos.",
+      "verdade": false,
+      "explicacao": "Ele levava cartas e queria trazer presos a Jerusalém os que seguiam aquele caminho.",
+      "ref": "ACT.22.4-5",
+      "evidencia": "fui a Damasco para que os que estivessem ali, eu também os trouxesse amarrados a Jerusalém"
+     },
+     {
+      "t": "lacuna",
+      "ref": "ACT.22.6",
+      "i": 20,
+      "palavra": "luz",
+      "outras": [
+       "estrela",
+       "nuvem",
+       "tocha"
+      ]
+     },
+     {
+      "t": "disse",
+      "ref": "ACT.22.7",
+      "de": 11,
+      "ate": 16,
+      "quem": "Jesus",
+      "outros": [
+       "Ananias",
+       "O sumo sacerdote",
+       "Gamaliel"
+      ],
+      "contexto": "Paulo está caído no chão, perto de Damasco, e ouve uma voz."
+     },
+     {
+      "t": "vf",
+      "texto": "Sem conseguir ver, Paulo foi levado pela mão até Damasco.",
+      "verdade": true,
+      "explicacao": "Ele não via por causa da glória daquela luz. Os que estavam com ele o guiaram.",
+      "ref": "ACT.22.11",
+      "evidencia": "eu fui levado pela mão dos que estavam comigo"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Paulo recebe cartas para levar a Damasco",
+        "ref": "ACT.22.5"
+       },
+       {
+        "texto": "Paulo cai ao chão no caminho",
+        "ref": "ACT.22.7"
+       },
+       {
+        "texto": "Paulo pergunta o que deve fazer",
+        "ref": "ACT.22.10"
+       },
+       {
+        "texto": "Paulo recupera a vista",
+        "ref": "ACT.22.13"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Paulo foi a Damasco para prender pessoas. Como Ananias o chamou quando chegou até ele?",
+      "alternativas": [
+       "Inimigo",
+       "Irmão",
+       "Estrangeiro",
+       "Prisioneiro"
+      ],
+      "resposta": "Irmão",
+      "explicacao": "As palavras foram: “Irmão Saulo, recupere a vista”. E naquela mesma hora ele pôde ver.",
+      "ref": "ACT.22.12-13",
+      "evidencia": "Irmão Saulo, recupere a vista"
+     }
+    ],
+    "levar": "ACT.22.10"
+   },
+   {
+    "id": "igreja-2-porta",
+    "titulo": "Quem está batendo?",
+    "abertura": "O rei Herodes mandou prender Pedro e pôs quatro grupos de soldados para guardá-lo. O plano do rei é apresentá-lo ao povo depois da Páscoa.",
+    "ref": "ACT.12.5-17",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que a igreja fazia enquanto Pedro estava na prisão?",
+      "alternativas": [
+       "Orava a Deus por ele",
+       "Juntava dinheiro para soltá-lo",
+       "Escrevia cartas ao rei",
+       "Procurava outra cidade"
+      ],
+      "resposta": "Orava a Deus por ele",
+      "explicacao": "O texto diz que era uma oração fervorosa.",
+      "ref": "ACT.12.5",
+      "evidencia": "a igreja fazia fervorosa oração a Deus por ele"
+     },
+     {
+      "t": "vf",
+      "texto": "Pedro passou aquela noite acordado, andando pela cela.",
+      "verdade": false,
+      "explicacao": "Ele dormia entre dois soldados, preso com duas correntes. O anjo precisou despertá-lo.",
+      "ref": "ACT.12.6-7",
+      "evidencia": "Pedro estava dormindo entre dois soldados"
+     },
+     {
+      "t": "disse",
+      "ref": "ACT.12.8",
+      "de": 18,
+      "ate": 25,
+      "quem": "O anjo",
+      "outros": [
+       "Um dos soldados",
+       "Herodes",
+       "Rode"
+      ],
+      "contexto": "As correntes já caíram, e Pedro está se vestindo."
+     },
+     {
+      "t": "lacuna",
+      "ref": "ACT.12.10",
+      "i": 13,
+      "palavra": "ferro",
+      "outras": [
+       "madeira",
+       "pedra",
+       "ouro"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Rode reconheceu a voz de Pedro, mas não abriu a porta.",
+      "verdade": true,
+      "explicacao": "Foi de tanta alegria. Ela correu para dentro e deixou Pedro do lado de fora.",
+      "ref": "ACT.12.13-14",
+      "evidencia": "reconhecendo a voz de Pedro, de alegria não abriu a porta"
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Uma luz brilha na prisão",
+        "ref": "ACT.12.7"
+       },
+       {
+        "texto": "Pedro e o anjo passam pelos guardas",
+        "ref": "ACT.12.10"
+       },
+       {
+        "texto": "Pedro bate à porta da casa de Maria",
+        "ref": "ACT.12.13"
+       },
+       {
+        "texto": "Pedro pede silêncio com a mão",
+        "ref": "ACT.12.17"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Na casa, muitos oravam. O que disseram a Rode quando ela anunciou que Pedro estava ali?",
+      "alternativas": [
+       "Que já sabiam disso",
+       "Que ela abrisse depressa",
+       "Que ela falasse mais baixo",
+       "Que ela estava delirando"
+      ],
+      "resposta": "Que ela estava delirando",
+      "explicacao": "Pedro continuou a bater. Quando abriram e o viram, ficaram espantados.",
+      "ref": "ACT.12.12-16",
+      "evidencia": "“Estás delirando”"
+     }
+    ],
+    "levar": "ACT.12.5"
+   },
+   {
+    "id": "igreja-3-meianoite",
+    "titulo": "A prisão tremeu",
+    "abertura": "Paulo e Silas chegaram a Filipos, na Macedônia, para falar de Jesus. Lá foram acusados de perturbar a cidade, e a multidão se levantou contra eles.",
+    "ref": "ACT.16.23-34",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Paulo e Silas faziam na prisão, perto da meia-noite?",
+      "alternativas": [
+       "Dormiam na cela",
+       "Planejavam uma fuga",
+       "Oravam e cantavam hinos",
+       "Conversavam com o carcereiro"
+      ],
+      "resposta": "Oravam e cantavam hinos",
+      "explicacao": "Eles estavam na cela mais interna, com os pés presos no tronco.",
+      "ref": "ACT.16.24-25",
+      "evidencia": "Paulo e Silas estavam orando, e cantando hinos a Deus"
+     },
+     {
+      "t": "vf",
+      "texto": "Os outros presos escutavam Paulo e Silas.",
+      "verdade": true,
+      "explicacao": "Os dois cantavam hinos a Deus, perto da meia-noite.",
+      "ref": "ACT.16.25",
+      "evidencia": "e os outros presos os escutavam"
+     },
+     {
+      "t": "lacuna",
+      "ref": "ACT.16.26",
+      "i": 5,
+      "palavra": "terremoto",
+      "outras": [
+       "trovão",
+       "incêndio",
+       "vento"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Quando as portas se abriram, os presos fugiram.",
+      "verdade": false,
+      "explicacao": "Paulo clamou em alta voz que todos estavam ali.",
+      "ref": "ACT.16.26-28",
+      "evidencia": "porque todos nós estamos aqui"
+     },
+     {
+      "t": "disse",
+      "ref": "ACT.16.30",
+      "de": 5,
+      "ate": 15,
+      "quem": "O carcereiro",
+      "outros": [
+       "Um dos presos",
+       "Um magistrado",
+       "Um soldado"
+      ],
+      "contexto": "A pergunta é feita a Paulo e Silas, que acabam de ser levados para fora."
+     },
+     {
+      "t": "ordem",
+      "eventos": [
+       {
+        "texto": "Os pés de Paulo e Silas são presos no tronco",
+        "ref": "ACT.16.24"
+       },
+       {
+        "texto": "As correntes de todos se soltam",
+        "ref": "ACT.16.26"
+       },
+       {
+        "texto": "O carcereiro pede luzes e entra tremendo",
+        "ref": "ACT.16.29"
+       },
+       {
+        "texto": "A casa do carcereiro ouve a palavra do Senhor",
+        "ref": "ACT.16.32"
+       }
+      ]
+     },
+     {
+      "t": "escolha",
+      "pergunta": "O carcereiro tinha prendido os pés dos dois. O que ele fez por eles naquela mesma noite?",
+      "alternativas": [
+       "Levou os dois aos magistrados",
+       "Lavou suas feridas e lhes deu comida",
+       "Trocou os dois de cela",
+       "Mandou os dois para outra cidade"
+      ],
+      "resposta": "Lavou suas feridas e lhes deu comida",
+      "explicacao": "Ele os levou para casa, pôs comida à mesa e alegrou-se muito.",
+      "ref": "ACT.16.33-34",
+      "evidencia": "lavou-lhes as feridas dos açoites"
+     }
+    ],
+    "levar": "ACT.16.25"
+   },
+   {
+    "id": "igreja-4-amor",
+    "titulo": "O que o amor faz",
+    "abertura": "Paulo escreveu uma carta à igreja da cidade de Corinto, onde havia brigas entre os irmãos. No meio da carta, ele fala de amor.",
+    "ref": "1CO.13.1-8",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "Paulo diz que, se falasse sem ter amor, seria como o quê?",
+      "alternativas": [
+       "Como um rio que secou",
+       "Como um sino que retine",
+       "Como uma porta fechada",
+       "Como uma lâmpada apagada"
+      ],
+      "resposta": "Como um sino que retine",
+      "explicacao": "Paulo fala também do metal que soa.",
+      "ref": "1CO.13.1",
+      "evidencia": "seria como o metal que soa, ou como o sino que retine"
+     },
+     {
+      "t": "vf",
+      "texto": "Para Paulo, dar tudo aos pobres já basta, mesmo sem amor.",
+      "verdade": false,
+      "explicacao": "Ele escreve que, sem amor, nada disso lhe aproveitaria.",
+      "ref": "1CO.13.3",
+      "evidencia": "e não tivesse amor, nada me aproveitaria"
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "O amor é",
+        "b": "paciente e bondoso",
+        "ref": "1CO.13.4"
+       },
+       {
+        "a": "O amor não é",
+        "b": "invejoso nem arrogante",
+        "ref": "1CO.13.4"
+       },
+       {
+        "a": "O amor não busca",
+        "b": "os próprios interesses",
+        "ref": "1CO.13.5"
+       },
+       {
+        "a": "O amor se alegra com",
+        "b": "a verdade",
+        "ref": "1CO.13.6"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "1CO.13.7",
+      "i": 5,
+      "palavra": "espera",
+      "outras": [
+       "cobra",
+       "esquece",
+       "vence"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Segundo Paulo, o amor não se ira.",
+      "verdade": true,
+      "explicacao": "Ele diz também que o amor não trata mal e não é rancoroso.",
+      "ref": "1CO.13.5",
+      "evidencia": "não se ira, não é rancoroso"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Se tivesse fé para mover montes, mas não tivesse amor, o que Paulo diz que seria?",
+      "alternativas": [
+       "Um grande mestre",
+       "Um homem forte",
+       "Um exemplo para todos",
+       "Nada"
+      ],
+      "resposta": "Nada",
+      "explicacao": "Ele diz o mesmo de quem soubesse todos os mistérios. E, logo adiante, escreve que o amor nunca falha.",
+      "ref": "1CO.13.2",
+      "evidencia": "e não tivesse amor, nada seria"
+     }
+    ],
+    "levar": "1CO.13.4"
+   },
+   {
+    "id": "igreja-5-paz",
+    "titulo": "Alegria atrás das grades",
+    "abertura": "Paulo está preso outra vez e escreve aos irmãos de Filipos, a cidade do carcereiro que lavou suas feridas. Eles tinham mandado ajuda, e ele responde.",
+    "ref": "PHP.4.4-13",
+    "passos": [
+     {
+      "t": "escolha",
+      "pergunta": "O que Paulo pede e logo repete aos irmãos?",
+      "alternativas": [
+       "Que se alegrem no Senhor",
+       "Que mandem mais ajuda",
+       "Que venham visitá-lo",
+       "Que falem com os guardas"
+      ],
+      "resposta": "Que se alegrem no Senhor",
+      "explicacao": "Ele escreve: “Volto a dizer: alegrai-vos”.",
+      "ref": "PHP.4.4",
+      "evidencia": "Alegrai-vos sempre no Senhor. Volto a dizer: alegrai-vos."
+     },
+     {
+      "t": "pares",
+      "pares": [
+       {
+        "a": "A bondade deles",
+        "b": "para todas as pessoas conhecerem",
+        "ref": "PHP.4.5"
+       },
+       {
+        "a": "Os pedidos",
+        "b": "para Deus conhecer",
+        "ref": "PHP.4.6"
+       },
+       {
+        "a": "A paz de Deus",
+        "b": "para guardar os corações e as mentes",
+        "ref": "PHP.4.7"
+       },
+       {
+        "a": "O que é puro e justo",
+        "b": "para ocupar os pensamentos",
+        "ref": "PHP.4.8"
+       }
+      ]
+     },
+     {
+      "t": "lacuna",
+      "ref": "PHP.4.6",
+      "i": 2,
+      "palavra": "ansiosos",
+      "outras": [
+       "alegres",
+       "reunidos",
+       "atentos"
+      ]
+     },
+     {
+      "t": "vf",
+      "texto": "Paulo escreve que a paz de Deus é fácil de entender.",
+      "verdade": false,
+      "explicacao": "Ele escreve que ela excede todo entendimento.",
+      "ref": "PHP.4.7",
+      "evidencia": "que excede todo entendimento"
+     },
+     {
+      "t": "vf",
+      "texto": "Paulo conta que já soube o que é ter fartura e o que é ter fome.",
+      "verdade": true,
+      "explicacao": "Ele diz que está instruído em todas as coisas, tanto em ter muito como em sofrer necessidade.",
+      "ref": "PHP.4.12",
+      "evidencia": "tanto a estar farto, como a ter fome"
+     },
+     {
+      "t": "escolha",
+      "pergunta": "Mesmo preso, o que Paulo diz que já aprendeu?",
+      "alternativas": [
+       "A viver sem a ajuda de ninguém",
+       "A escapar das prisões",
+       "A contentar-se com o que tem",
+       "A não sentir mais saudade"
+      ],
+      "resposta": "A contentar-se com o que tem",
+      "explicacao": "Logo adiante, ele conta de onde vem a sua força.",
+      "ref": "PHP.4.11",
+      "evidencia": "já aprendi a contentar-me com o que tenho"
+     }
+    ],
+    "levar": "PHP.4.13"
+   }
+  ]
+ }
+]

@@ -54,7 +54,8 @@ const tabela = (page: Page, nome: string) =>
     const r = pedido.result.transaction(nome).objectStore(nome).getAll()
     await new Promise((ok) => (r.onsuccess = ok))
     pedido.result.close()
-    return r.result as Record<string, unknown>[]
+    // As missões do dia entram na mesma tabela e têm os próprios testes.
+    return (r.result as Record<string, unknown>[]).filter((x) => x.jogo !== 'missao')
   }, nome)
 
 test('carta fechada não entrega o que está escrito, nem na página', async ({ page }) => {

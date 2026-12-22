@@ -4,7 +4,7 @@ import { COMECO } from '@/nucleo/backup'
 import { diaCorrido } from '@/nucleo/calendario'
 import { leituraDeHoje, manterData, noMeuRitmo, seguirDeHoje, type Hoje, type IdPlano, type Lidos, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { lerTrecho } from '@/nucleo/trecho'
-import { banco, contarDia, gravar, insistir } from './banco'
+import { banco, contarDia, cumprir, gravar, insistir } from './banco'
 
 export const PLANOS_DE_LEITURA = planos as Plano[]
 const acharPlano = (id: IdPlano) => PLANOS_DE_LEITURA.find((p) => p.id === id)!
@@ -141,7 +141,13 @@ async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[], marca = 
     const continuou = parados > 0 && !mantem && faltam.every((t) => a.lidos.has(t))
     return { ativo: continuou ? noMeuRitmo(plano, ativo, naVez(a), hoje) : ativo, lidos: depois }
   })
-  if (desfazer) await gravar(() => contarDia(new Date(), marca))
+  if (desfazer)
+    await gravar(() =>
+      banco.transaction('rw', banco.dias, banco.partidas, async () => {
+        await cumprir('ler')
+        await contarDia(new Date(), marca)
+      }),
+    )
   return desfazer
 }
 

@@ -4,8 +4,11 @@ import type { NextConfig } from 'next'
 // resposta, e arquivo estático não manda: toda troca de tela virava recarregar a página, sem o ?l=JHN&c=3.
 delete process.env.NEXT_DEPLOYMENT_ID
 
+/** No computador de quem programa, a sala online vem de `npm run servir 4400`. Publicada, ela é api/sala.ts. */
+const EM_CASA = process.env.NODE_ENV === 'development'
+
 const config: NextConfig = {
-  output: 'export',
+  ...(EM_CASA ? { rewrites: async () => [{ source: '/api/:x*', destination: 'http://localhost:4400/api/:x*' }] } : { output: 'export' as const }),
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,

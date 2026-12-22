@@ -77,7 +77,8 @@ const tabela = (page: Page, qual: string) =>
     const r = pedido.result.transaction(qual).objectStore(qual).getAll()
     await new Promise((ok) => (r.onsuccess = ok))
     pedido.result.close()
-    return r.result as Record<string, unknown>[]
+    // As missões do dia entram na mesma tabela e têm os próprios testes.
+    return (r.result as Record<string, unknown>[]).filter((x) => x.jogo !== 'missao')
   }, qual)
 
 test('escolher um tema: 8 palavras dele, cada uma uma vez só na grade, e o foco no título', async ({ page }) => {

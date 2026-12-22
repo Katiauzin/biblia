@@ -12,7 +12,13 @@ export const JOGOS: readonly { id: Jogo; href: string; nome: string; cor: CorDoJ
   { id: 'livros', href: '/ordem-dos-livros', nome: 'Ordem dos livros', cor: 'algodao' },
   { id: 'memoria', href: '/memoria', nome: 'Memória', cor: 'jenipapo' },
   { id: 'caca', href: '/caca-palavras', nome: 'Caça-palavras', cor: 'acafrao' },
+  { id: 'palavra', href: '/palavra-do-dia', nome: 'Palavra do dia', cor: 'mate' },
+  { id: 'vf', href: '/verdadeiro-ou-falso', nome: 'Verdadeiro ou falso', cor: 'pau' },
+  { id: 'disse', href: '/quem-disse', nome: 'Quem disse?', cor: 'anil' },
+  { id: 'grupos', href: '/grupos-de-quatro', nome: 'Grupos de quatro', cor: 'algodao' },
+  { id: 'cruzada', href: '/cruzadinha', nome: 'Cruzadinha', cor: 'jenipapo' },
 ]
 
-/** Telas em que um aviso por cima atrapalharia: os jogos e o modo grupo. */
-export const emJogo = (rota: string) => rota === '/grupo' || JOGOS.some((j) => j.href === rota)
+/** Telas em que um aviso por cima atrapalharia: os jogos, as lições e as partidas com outras pessoas. */
+const COMO_JOGO = ['/grupo', '/sala', '/licao']
+export const emJogo = (rota: string) => COMO_JOGO.includes(rota) || JOGOS.some((j) => j.href === rota)

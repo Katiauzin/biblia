@@ -1,0 +1,1472 @@
+[
+  {
+    "id": "fala-mat-4-19",
+    "nivel": "facil",
+    "ref": "MAT.4.19",
+    "de": 2,
+    "ate": 11,
+    "quem": "Jesus",
+    "outros": [
+      "João Batista",
+      "Pedro",
+      "Filipe"
+    ],
+    "contexto": "Foi dito a dois irmãos que lançavam a rede no mar da Galileia."
+  },
+  {
+    "id": "fala-jhn-14-6",
+    "nivel": "facil",
+    "ref": "JHN.14.6",
+    "de": 3,
+    "ate": 11,
+    "quem": "Jesus",
+    "outros": [
+      "João Batista",
+      "Pedro",
+      "Moisés"
+    ],
+    "contexto": "Foi a resposta a Tomé, que perguntou como saber o caminho."
+  },
+  {
+    "id": "fala-mat-22-21",
+    "nivel": "facil",
+    "ref": "MAT.22.21",
+    "de": 7,
+    "ate": 23,
+    "quem": "Jesus",
+    "outros": [
+      "Pilatos",
+      "Herodes",
+      "Mateus"
+    ],
+    "contexto": "Foi a resposta a quem perguntou se era certo pagar tributo a César."
+  },
+  {
+    "id": "fala-mat-14-31",
+    "nivel": "facil",
+    "ref": "MAT.14.31",
+    "de": 9,
+    "ate": 15,
+    "quem": "Jesus",
+    "outros": [
+      "João",
+      "Tiago",
+      "André"
+    ],
+    "contexto": "Foi dito a Pedro, quando ele teve medo do vento e começou a afundar."
+  },
+  {
+    "id": "fala-mat-19-24",
+    "nivel": "facil",
+    "ref": "MAT.19.24",
+    "de": 4,
+    "ate": 23,
+    "quem": "Jesus",
+    "outros": [
+      "Pedro",
+      "O jovem rico",
+      "João Batista"
+    ],
+    "contexto": "Foi dito aos discípulos, depois que um jovem rico foi embora triste."
+  },
+  {
+    "id": "fala-gen-2-18",
+    "nivel": "facil",
+    "ref": "GEN.2.18",
+    "de": 5,
+    "ate": 20,
+    "quem": "Deus",
+    "outros": [
+      "Adão",
+      "Noé",
+      "Abraão"
+    ],
+    "contexto": "Foi no jardim do Éden, antes de a mulher ser criada."
+  },
+  {
+    "id": "fala-exo-3-14",
+    "nivel": "facil",
+    "ref": "EXO.3.14",
+    "de": 4,
+    "ate": 8,
+    "quem": "Deus",
+    "outros": [
+      "Moisés",
+      "Faraó",
+      "Arão"
+    ],
+    "contexto": "Foi na sarça que ardia, quando Moisés perguntou que nome deveria dizer ao povo."
+  },
+  {
+    "id": "fala-gen-9-13",
+    "nivel": "facil",
+    "ref": "GEN.9.13",
+    "de": 0,
+    "ate": 16,
+    "quem": "Deus",
+    "outros": [
+      "Noé",
+      "Sem",
+      "Abraão"
+    ],
+    "contexto": "Foi depois do dilúvio, quando a família de Noé já tinha saído da arca."
+  },
+  {
+    "id": "fala-gen-4-9",
+    "nivel": "facil",
+    "ref": "GEN.4.9",
+    "de": 14,
+    "ate": 21,
+    "quem": "Caim",
+    "outros": [
+      "Adão",
+      "Esaú",
+      "Ló"
+    ],
+    "contexto": "Foi a resposta a Deus, que perguntou onde estava Abel."
+  },
+  {
+    "id": "fala-gen-2-23",
+    "nivel": "facil",
+    "ref": "GEN.2.23",
+    "de": 3,
+    "ate": 23,
+    "quem": "Adão",
+    "outros": [
+      "Noé",
+      "Caim",
+      "Abraão"
+    ],
+    "contexto": "Foi no jardim do Éden, ao ver a mulher pela primeira vez."
+  },
+  {
+    "id": "fala-gen-3-13",
+    "nivel": "facil",
+    "ref": "GEN.3.13",
+    "de": 15,
+    "ate": 20,
+    "quem": "Eva",
+    "outros": [
+      "Adão",
+      "Sara",
+      "Rebeca"
+    ],
+    "contexto": "Foi a resposta a Deus, depois de comer o fruto da árvore proibida."
+  },
+  {
+    "id": "fala-gen-22-7",
+    "nivel": "facil",
+    "ref": "GEN.22.7",
+    "de": 20,
+    "ate": 34,
+    "quem": "Isaque",
+    "outros": [
+      "Ismael",
+      "Jacó",
+      "Esaú"
+    ],
+    "contexto": "Foi uma pergunta de filho para pai, a caminho do monte na terra de Moriá."
+  },
+  {
+    "id": "fala-gen-25-32",
+    "nivel": "facil",
+    "ref": "GEN.25.32",
+    "de": 3,
+    "ate": 13,
+    "quem": "Esaú",
+    "outros": [
+      "Jacó",
+      "Rúben",
+      "Ismael"
+    ],
+    "contexto": "Foi quando voltou cansado do campo e pediu o guisado do irmão."
+  },
+  {
+    "id": "fala-gen-40-8",
+    "nivel": "facil",
+    "ref": "GEN.40.8",
+    "de": 17,
+    "ate": 26,
+    "quem": "José, filho de Jacó",
+    "outros": [
+      "Faraó",
+      "Potifar",
+      "O copeiro do rei"
+    ],
+    "contexto": "Foi na prisão do Egito, a dois homens que tinham sonhado na mesma noite."
+  },
+  {
+    "id": "fala-exo-3-11",
+    "nivel": "facil",
+    "ref": "EXO.3.11",
+    "de": 5,
+    "ate": 20,
+    "quem": "Moisés",
+    "outros": [
+      "Arão",
+      "Josué",
+      "Jetro"
+    ],
+    "contexto": "Foi diante da sarça que ardia, ao receber uma missão difícil."
+  },
+  {
+    "id": "fala-exo-5-2",
+    "nivel": "facil",
+    "ref": "EXO.5.2",
+    "de": 3,
+    "ate": 17,
+    "quem": "Faraó",
+    "outros": [
+      "Balaque",
+      "Jetro",
+      "Potifar"
+    ],
+    "contexto": "Foi a resposta ao primeiro pedido para deixar o povo sair do Egito."
+  },
+  {
+    "id": "fala-jos-24-15",
+    "nivel": "facil",
+    "ref": "JOS.24.15",
+    "de": 38,
+    "ate": 44,
+    "quem": "Josué",
+    "outros": [
+      "Calebe",
+      "Moisés",
+      "Gideão"
+    ],
+    "contexto": "Foi em Siquém, ao pedir que o povo escolhesse a quem queria servir."
+  },
+  {
+    "id": "fala-jdg-16-15",
+    "nivel": "facil",
+    "ref": "JDG.16.15",
+    "de": 4,
+    "ate": 15,
+    "quem": "Dalila",
+    "outros": [
+      "Jael",
+      "Débora",
+      "Noemi"
+    ],
+    "contexto": "Foi uma queixa a Sansão, para descobrir de onde vinha a força dele."
+  },
+  {
+    "id": "fala-1sa-17-43",
+    "nivel": "facil",
+    "ref": "1SA.17.43",
+    "de": 6,
+    "ate": 15,
+    "quem": "Golias",
+    "outros": [
+      "Saul",
+      "Eliabe",
+      "Abner"
+    ],
+    "contexto": "Foi no vale de Elá, ao ver um rapaz chegar com um cajado para lutar."
+  },
+  {
+    "id": "fala-1sa-17-45",
+    "nivel": "facil",
+    "ref": "1SA.17.45",
+    "de": 15,
+    "ate": 34,
+    "quem": "Davi",
+    "outros": [
+      "Jônatas",
+      "Saul",
+      "Samuel"
+    ],
+    "contexto": "Foi a resposta ao gigante filisteu, pouco antes da luta."
+  },
+  {
+    "id": "fala-1ki-18-21",
+    "nivel": "facil",
+    "ref": "1KI.18.21",
+    "de": 8,
+    "ate": 14,
+    "quem": "Elias",
+    "outros": [
+      "Eliseu",
+      "Obadias",
+      "Acabe"
+    ],
+    "contexto": "Foi no monte Carmelo, diante de todo o povo e dos profetas de Baal."
+  },
+  {
+    "id": "fala-est-4-16",
+    "nivel": "facil",
+    "ref": "EST.4.16",
+    "de": 37,
+    "ate": 53,
+    "quem": "Ester",
+    "outros": [
+      "Vasti",
+      "Zeres",
+      "Mardoqueu"
+    ],
+    "contexto": "Foi em Susã, depois de pedir que os judeus jejuassem por três dias."
+  },
+  {
+    "id": "fala-job-1-21",
+    "nivel": "facil",
+    "ref": "JOB.1.21",
+    "de": 14,
+    "ate": 26,
+    "quem": "Jó",
+    "outros": [
+      "Elifaz",
+      "Bildade",
+      "Zofar"
+    ],
+    "contexto": "Foi depois de receber, no mesmo dia, uma notícia triste atrás da outra."
+  },
+  {
+    "id": "fala-isa-6-8",
+    "nivel": "facil",
+    "ref": "ISA.6.8",
+    "de": 20,
+    "ate": 22,
+    "quem": "Isaías",
+    "outros": [
+      "Jeremias",
+      "Ezequiel",
+      "Jonas"
+    ],
+    "contexto": "Foi em uma visão no templo, quando o Senhor perguntou quem iria por ele."
+  },
+  {
+    "id": "fala-dan-3-18",
+    "nivel": "facil",
+    "ref": "DAN.3.18",
+    "de": 3,
+    "ate": 18,
+    "quem": "Sadraque, Mesaque e Abednego",
+    "outros": [
+      "Os astrólogos da Babilônia",
+      "Os conselheiros do rei",
+      "Os acusadores de Daniel"
+    ],
+    "contexto": "Foi diante de Nabucodonosor, com a fornalha já à espera."
+  },
+  {
+    "id": "fala-jon-1-12",
+    "nivel": "facil",
+    "ref": "JON.1.12",
+    "de": 4,
+    "ate": 29,
+    "quem": "Jonas",
+    "outros": [
+      "O capitão do navio",
+      "Um dos marinheiros",
+      "O rei de Nínive"
+    ],
+    "contexto": "Foi em um navio que ia para Társis, no meio de uma tempestade."
+  },
+  {
+    "id": "fala-luk-1-37",
+    "nivel": "facil",
+    "ref": "LUK.1.37",
+    "de": 0,
+    "ate": 6,
+    "quem": "O anjo Gabriel",
+    "outros": [
+      "Isabel",
+      "Zacarias",
+      "Simeão"
+    ],
+    "contexto": "Foi em Nazaré, ao contar a Maria que Isabel também esperava um filho."
+  },
+  {
+    "id": "fala-luk-1-38",
+    "nivel": "facil",
+    "ref": "LUK.1.38",
+    "de": 3,
+    "ate": 15,
+    "quem": "Maria, mãe de Jesus",
+    "outros": [
+      "Isabel",
+      "Marta",
+      "Maria Madalena"
+    ],
+    "contexto": "Foi a resposta ao anjo Gabriel, na cidade de Nazaré."
+  },
+  {
+    "id": "fala-mat-2-2",
+    "nivel": "facil",
+    "ref": "MAT.2.2",
+    "de": 1,
+    "ate": 16,
+    "quem": "Os magos do oriente",
+    "outros": [
+      "Os pastores de Belém",
+      "Os escribas de Jerusalém",
+      "Os discípulos de João"
+    ],
+    "contexto": "Foi a pergunta de alguns viajantes ao chegar a Jerusalém."
+  },
+  {
+    "id": "fala-mat-2-8",
+    "nivel": "facil",
+    "ref": "MAT.2.8",
+    "de": 5,
+    "ate": 25,
+    "quem": "Herodes",
+    "outros": [
+      "Pilatos",
+      "Caifás",
+      "Simeão"
+    ],
+    "contexto": "Foi um pedido falso aos magos, antes de eles irem a Belém."
+  },
+  {
+    "id": "fala-jhn-1-29",
+    "nivel": "facil",
+    "ref": "JHN.1.29",
+    "de": 11,
+    "ate": 21,
+    "quem": "João Batista",
+    "outros": [
+      "Pedro",
+      "André",
+      "Filipe"
+    ],
+    "contexto": "Foi do outro lado do Jordão, ao ver Jesus se aproximar."
+  },
+  {
+    "id": "fala-mat-4-9",
+    "nivel": "facil",
+    "ref": "MAT.4.9",
+    "de": 2,
+    "ate": 9,
+    "quem": "O diabo",
+    "outros": [
+      "Herodes",
+      "Pilatos",
+      "Caifás"
+    ],
+    "contexto": "Foi uma tentação no alto de um monte, com todos os reinos do mundo à vista."
+  },
+  {
+    "id": "fala-luk-19-8",
+    "nivel": "facil",
+    "ref": "LUK.19.8",
+    "de": 17,
+    "ate": 29,
+    "quem": "Zaqueu",
+    "outros": [
+      "Mateus",
+      "Judas Iscariotes",
+      "O jovem rico"
+    ],
+    "contexto": "Foi em Jericó, no dia em que Jesus entrou em sua casa."
+  },
+  {
+    "id": "fala-luk-15-21",
+    "nivel": "facil",
+    "ref": "LUK.15.21",
+    "de": 5,
+    "ate": 23,
+    "quem": "O filho pródigo",
+    "outros": [
+      "O irmão do filho pródigo",
+      "O mordomo injusto",
+      "O publicano da parábola"
+    ],
+    "contexto": "Foi na volta para casa, depois de gastar tudo em uma terra distante."
+  },
+  {
+    "id": "fala-mat-26-15",
+    "nivel": "facil",
+    "ref": "MAT.26.15",
+    "de": 2,
+    "ate": 11,
+    "quem": "Judas Iscariotes",
+    "outros": [
+      "Pedro",
+      "Tomé",
+      "Pilatos"
+    ],
+    "contexto": "Foi uma conversa com os chefes dos sacerdotes, pouco antes da Páscoa."
+  },
+  {
+    "id": "fala-jhn-18-38",
+    "nivel": "facil",
+    "ref": "JHN.18.38",
+    "de": 3,
+    "ate": 7,
+    "quem": "Pilatos",
+    "outros": [
+      "Herodes",
+      "Caifás",
+      "Nicodemos"
+    ],
+    "contexto": "Foi durante o interrogatório de Jesus, logo antes de sair para falar com os judeus."
+  },
+  {
+    "id": "fala-jhn-20-13",
+    "nivel": "facil",
+    "ref": "JHN.20.13",
+    "de": 12,
+    "ate": 22,
+    "quem": "Maria Madalena",
+    "outros": [
+      "Marta",
+      "Joana",
+      "Maria, mãe de Jesus"
+    ],
+    "contexto": "Foi a resposta a dois anjos, chorando perto do sepulcro vazio."
+  },
+  {
+    "id": "fala-act-3-6",
+    "nivel": "facil",
+    "ref": "ACT.3.6",
+    "de": 3,
+    "ate": 26,
+    "quem": "Pedro",
+    "outros": [
+      "João",
+      "Paulo",
+      "Barnabé"
+    ],
+    "contexto": "Foi na porta do Templo chamada Formosa, a um homem que pedia esmola."
+  },
+  {
+    "id": "fala-luk-2-49",
+    "nivel": "medio",
+    "ref": "LUK.2.49",
+    "de": 4,
+    "ate": 19,
+    "quem": "Jesus",
+    "outros": [
+      "João Batista",
+      "Simeão",
+      "José, marido de Maria"
+    ],
+    "contexto": "Foi no Templo de Jerusalém, no fim de três dias de busca."
+  },
+  {
+    "id": "fala-mat-8-20",
+    "nivel": "medio",
+    "ref": "MAT.8.20",
+    "de": 4,
+    "ate": 24,
+    "quem": "Jesus",
+    "outros": [
+      "João Batista",
+      "Paulo",
+      "Pedro"
+    ],
+    "contexto": "Foi a resposta a um escriba que prometeu ir junto para qualquer lugar."
+  },
+  {
+    "id": "fala-jhn-2-19",
+    "nivel": "medio",
+    "ref": "JHN.2.19",
+    "de": 4,
+    "ate": 12,
+    "quem": "Jesus",
+    "outros": [
+      "Caifás",
+      "João Batista",
+      "Nicodemos"
+    ],
+    "contexto": "Foi em Jerusalém, quando os judeus pediram um sinal."
+  },
+  {
+    "id": "fala-mrk-6-31",
+    "nivel": "medio",
+    "ref": "MRK.6.31",
+    "de": 4,
+    "ate": 15,
+    "quem": "Jesus",
+    "outros": [
+      "Pedro",
+      "João Batista",
+      "Tiago"
+    ],
+    "contexto": "Foi um convite aos apóstolos, que não tinham tempo nem para comer."
+  },
+  {
+    "id": "fala-jhn-16-33",
+    "nivel": "medio",
+    "ref": "JHN.16.33",
+    "de": 12,
+    "ate": 24,
+    "quem": "Jesus",
+    "outros": [
+      "Paulo",
+      "Pedro",
+      "João"
+    ],
+    "contexto": "Foi uma palavra de despedida aos discípulos, na noite em que Judas o traiu."
+  },
+  {
+    "id": "fala-luk-19-40",
+    "nivel": "medio",
+    "ref": "LUK.19.40",
+    "de": 4,
+    "ate": 12,
+    "quem": "Jesus",
+    "outros": [
+      "João Batista",
+      "Pedro",
+      "Zaqueu"
+    ],
+    "contexto": "Foi a resposta a fariseus que queriam silenciar a multidão perto de Jerusalém."
+  },
+  {
+    "id": "fala-job-38-4",
+    "nivel": "medio",
+    "ref": "JOB.38.4",
+    "de": 0,
+    "ate": 11,
+    "quem": "Deus",
+    "outros": [
+      "Eliú",
+      "Elifaz",
+      "Zofar"
+    ],
+    "contexto": "Foi o começo da resposta a Jó, de dentro de um redemoinho."
+  },
+  {
+    "id": "fala-jon-4-9",
+    "nivel": "medio",
+    "ref": "JON.4.9",
+    "de": 5,
+    "ate": 11,
+    "quem": "Deus",
+    "outros": [
+      "Jonas",
+      "O capitão do navio",
+      "O rei de Nínive"
+    ],
+    "contexto": "Foi fora de Nínive, depois que a planta que dava sombra se secou."
+  },
+  {
+    "id": "fala-jer-1-5",
+    "nivel": "medio",
+    "ref": "JER.1.5",
+    "de": 0,
+    "ate": 23,
+    "quem": "Deus",
+    "outros": [
+      "Isaías",
+      "Baruque",
+      "Hilquias"
+    ],
+    "contexto": "Foi no chamado de um jovem de Anatote para ser profeta."
+  },
+  {
+    "id": "fala-1ki-19-9",
+    "nivel": "medio",
+    "ref": "1KI.19.9",
+    "de": 23,
+    "ate": 26,
+    "quem": "Deus",
+    "outros": [
+      "Acabe",
+      "Eliseu",
+      "Jezabel"
+    ],
+    "contexto": "Foi em uma caverna do monte Horebe, a um profeta em fuga."
+  },
+  {
+    "id": "fala-gen-29-26",
+    "nivel": "medio",
+    "ref": "GEN.29.26",
+    "de": 3,
+    "ate": 19,
+    "quem": "Labão",
+    "outros": [
+      "Isaque",
+      "Jacó",
+      "Esaú"
+    ],
+    "contexto": "Foi a desculpa para ter entregado Lia em casamento no lugar de Raquel."
+  },
+  {
+    "id": "fala-gen-32-26",
+    "nivel": "medio",
+    "ref": "GEN.32.26",
+    "de": 10,
+    "ate": 16,
+    "quem": "Jacó",
+    "outros": [
+      "Esaú",
+      "Isaque",
+      "Labão"
+    ],
+    "contexto": "Foi ao romper do dia, depois de uma noite inteira de luta."
+  },
+  {
+    "id": "fala-exo-18-18",
+    "nivel": "medio",
+    "ref": "EXO.18.18",
+    "de": 12,
+    "ate": 23,
+    "quem": "Jetro",
+    "outros": [
+      "Arão",
+      "Josué",
+      "Hur"
+    ],
+    "contexto": "Foi um conselho a Moisés, que julgava o povo da manhã até a tarde."
+  },
+  {
+    "id": "fala-exo-32-24",
+    "nivel": "medio",
+    "ref": "EXO.32.24",
+    "de": 8,
+    "ate": 20,
+    "quem": "Arão",
+    "outros": [
+      "Moisés",
+      "Josué",
+      "Bezalel"
+    ],
+    "contexto": "Foi a desculpa dada ao pé do monte Sinai, por causa de um ídolo de ouro."
+  },
+  {
+    "id": "fala-jdg-4-8",
+    "nivel": "medio",
+    "ref": "JDG.4.8",
+    "de": 4,
+    "ate": 16,
+    "quem": "Baraque",
+    "outros": [
+      "Gideão",
+      "Sansão",
+      "Jefté"
+    ],
+    "contexto": "Foi a resposta à profetisa Débora, antes da batalha contra Sísera."
+  },
+  {
+    "id": "fala-jdg-14-14",
+    "nivel": "medio",
+    "ref": "JDG.14.14",
+    "de": 3,
+    "ate": 11,
+    "quem": "Sansão",
+    "outros": [
+      "Gideão",
+      "Jefté",
+      "Davi"
+    ],
+    "contexto": "Foi um enigma proposto em um banquete de casamento."
+  },
+  {
+    "id": "fala-rut-1-21",
+    "nivel": "medio",
+    "ref": "RUT.1.21",
+    "de": 0,
+    "ate": 10,
+    "quem": "Noemi",
+    "outros": [
+      "Rute",
+      "Orfa",
+      "Ana"
+    ],
+    "contexto": "Foi na chegada a Belém, depois de anos nos campos de Moabe."
+  },
+  {
+    "id": "fala-rut-2-12",
+    "nivel": "medio",
+    "ref": "RUT.2.12",
+    "de": 0,
+    "ate": 22,
+    "quem": "Boaz",
+    "outros": [
+      "Noemi",
+      "Elimeleque",
+      "O supervisor dos ceifeiros"
+    ],
+    "contexto": "Foi em um campo de Belém, a uma estrangeira que colhia espigas."
+  },
+  {
+    "id": "fala-1sa-3-6",
+    "nivel": "medio",
+    "ref": "1SA.3.6",
+    "de": 27,
+    "ate": 34,
+    "quem": "Eli",
+    "outros": [
+      "Elcana",
+      "Jessé",
+      "Samuel"
+    ],
+    "contexto": "Foi à noite, no templo, a um menino que ouviu uma voz."
+  },
+  {
+    "id": "fala-1sa-7-12",
+    "nivel": "medio",
+    "ref": "1SA.7.12",
+    "de": 18,
+    "ate": 23,
+    "quem": "Samuel",
+    "outros": [
+      "Saul",
+      "Eli",
+      "Davi"
+    ],
+    "contexto": "Foi ao pôr uma pedra como lembrança, depois de uma vitória sobre os filisteus."
+  },
+  {
+    "id": "fala-1sa-19-11",
+    "nivel": "medio",
+    "ref": "1SA.19.11",
+    "de": 26,
+    "ate": 35,
+    "quem": "Mical",
+    "outros": [
+      "Abigail",
+      "Merabe",
+      "Jônatas"
+    ],
+    "contexto": "Foi um aviso a Davi, quando os homens de Saul vigiavam a casa."
+  },
+  {
+    "id": "fala-1sa-25-10",
+    "nivel": "medio",
+    "ref": "1SA.25.10",
+    "de": 9,
+    "ate": 27,
+    "quem": "Nabal",
+    "outros": [
+      "Saul",
+      "Doegue",
+      "Aquis"
+    ],
+    "contexto": "Foi a resposta grosseira a dez rapazes que pediam comida."
+  },
+  {
+    "id": "fala-2sa-18-33",
+    "nivel": "medio",
+    "ref": "2SA.18.33",
+    "de": 25,
+    "ate": 39,
+    "quem": "Davi",
+    "outros": [
+      "Joabe",
+      "Saul",
+      "Husai"
+    ],
+    "contexto": "Foi o choro de um pai, ao saber da morte do filho."
+  },
+  {
+    "id": "fala-1ki-10-8",
+    "nivel": "medio",
+    "ref": "1KI.10.8",
+    "de": 0,
+    "ate": 16,
+    "quem": "A rainha de Sabá",
+    "outros": [
+      "Bate-Seba",
+      "Jezabel",
+      "A filha de Faraó"
+    ],
+    "contexto": "Foi em Jerusalém, durante uma visita ao rei Salomão."
+  },
+  {
+    "id": "fala-1ki-18-17",
+    "nivel": "medio",
+    "ref": "1KI.18.17",
+    "de": 8,
+    "ate": 14,
+    "quem": "Acabe",
+    "outros": [
+      "Jezabel",
+      "Obadias",
+      "Josafá"
+    ],
+    "contexto": "Foi no encontro com Elias, depois de anos de seca."
+  },
+  {
+    "id": "fala-2ki-2-9",
+    "nivel": "medio",
+    "ref": "2KI.2.9",
+    "de": 25,
+    "ate": 35,
+    "quem": "Eliseu",
+    "outros": [
+      "Geazi",
+      "Jeú",
+      "Obadias"
+    ],
+    "contexto": "Foi o último pedido a Elias, logo depois de os dois passarem o Jordão."
+  },
+  {
+    "id": "fala-2ki-5-12",
+    "nivel": "medio",
+    "ref": "2KI.5.12",
+    "de": 0,
+    "ate": 14,
+    "quem": "Naamã",
+    "outros": [
+      "Geazi",
+      "O rei da Síria",
+      "O rei de Israel"
+    ],
+    "contexto": "Foi um desabafo de raiva, ao saber que deveria se lavar no Jordão."
+  },
+  {
+    "id": "fala-est-4-14",
+    "nivel": "medio",
+    "ref": "EST.4.14",
+    "de": 26,
+    "ate": 40,
+    "quem": "Mardoqueu",
+    "outros": [
+      "Hamã",
+      "Assuero",
+      "Harbona"
+    ],
+    "contexto": "Foi um recado a Ester, quando os judeus corriam perigo."
+  },
+  {
+    "id": "fala-est-5-13",
+    "nivel": "medio",
+    "ref": "EST.5.13",
+    "de": 0,
+    "ate": 16,
+    "quem": "Hamã",
+    "outros": [
+      "Assuero",
+      "Memucã",
+      "Harbona"
+    ],
+    "contexto": "Foi em casa, depois de contar vantagem para a mulher e os amigos."
+  },
+  {
+    "id": "fala-dan-6-20",
+    "nivel": "medio",
+    "ref": "DAN.6.20",
+    "de": 22,
+    "ate": 34,
+    "quem": "Dario",
+    "outros": [
+      "Nabucodonosor",
+      "Belsazar",
+      "Ciro"
+    ],
+    "contexto": "Foi de manhã bem cedo, com voz triste, perto da cova."
+  },
+  {
+    "id": "fala-dan-4-30",
+    "nivel": "medio",
+    "ref": "DAN.4.30",
+    "de": 3,
+    "ate": 30,
+    "quem": "Nabucodonosor",
+    "outros": [
+      "Belsazar",
+      "Dario",
+      "Ciro"
+    ],
+    "contexto": "Foi durante um passeio sobre o palácio real, em um momento de orgulho."
+  },
+  {
+    "id": "fala-jon-1-6",
+    "nivel": "medio",
+    "ref": "JON.1.6",
+    "de": 11,
+    "ate": 30,
+    "quem": "O capitão do navio",
+    "outros": [
+      "Jonas",
+      "O rei de Nínive",
+      "Um morador de Nínive"
+    ],
+    "contexto": "Foi no meio de uma tempestade, a um passageiro que dormia."
+  },
+  {
+    "id": "fala-luk-23-42",
+    "nivel": "medio",
+    "ref": "LUK.23.42",
+    "de": 4,
+    "ate": 12,
+    "quem": "Um malfeitor crucificado",
+    "outros": [
+      "O centurião",
+      "Simão de Cirene",
+      "José de Arimateia"
+    ],
+    "contexto": "Foi um pedido a Jesus, no lugar chamado Caveira."
+  },
+  {
+    "id": "fala-jhn-4-29",
+    "nivel": "medio",
+    "ref": "JHN.4.29",
+    "de": 0,
+    "ate": 16,
+    "quem": "A mulher samaritana",
+    "outros": [
+      "Marta",
+      "Maria Madalena",
+      "A mulher cananeia"
+    ],
+    "contexto": "Foi um convite ao povo da cidade de Sicar, depois de uma conversa junto à fonte."
+  },
+  {
+    "id": "fala-jhn-1-46",
+    "nivel": "medio",
+    "ref": "JHN.1.46",
+    "de": 4,
+    "ate": 9,
+    "quem": "Natanael",
+    "outros": [
+      "Filipe",
+      "André",
+      "Nicodemos"
+    ],
+    "contexto": "Foi a primeira reação ao ouvir falar de Jesus."
+  },
+  {
+    "id": "fala-jhn-11-39",
+    "nivel": "medio",
+    "ref": "JHN.11.39",
+    "de": 11,
+    "ate": 20,
+    "quem": "Marta",
+    "outros": [
+      "Maria, irmã de Lázaro",
+      "Maria Madalena",
+      "Tomé"
+    ],
+    "contexto": "Foi em Betânia, quando Jesus mandou tirar a pedra do sepulcro."
+  },
+  {
+    "id": "fala-mat-8-8",
+    "nivel": "medio",
+    "ref": "MAT.8.8",
+    "de": 5,
+    "ate": 24,
+    "quem": "O centurião de Cafarnaum",
+    "outros": [
+      "Jairo",
+      "Nicodemos",
+      "Zaqueu"
+    ],
+    "contexto": "Foi quando Jesus se ofereceu para ir à casa de um doente."
+  },
+  {
+    "id": "fala-act-7-60",
+    "nivel": "medio",
+    "ref": "ACT.7.60",
+    "de": 8,
+    "ate": 14,
+    "quem": "Estêvão",
+    "outros": [
+      "Filipe",
+      "Barnabé",
+      "Tiago"
+    ],
+    "contexto": "Foi uma oração em voz alta, de joelhos, por quem lhe atirava pedras."
+  },
+  {
+    "id": "fala-mrk-9-24",
+    "nivel": "medio",
+    "ref": "MRK.9.24",
+    "de": 9,
+    "ate": 13,
+    "quem": "O pai de um menino doente",
+    "outros": [
+      "Jairo",
+      "Bartimeu",
+      "Nicodemos"
+    ],
+    "contexto": "Foi um grito com lágrimas, depois que Jesus disse que tudo é possível ao que crê."
+  },
+  {
+    "id": "fala-act-21-13",
+    "nivel": "medio",
+    "ref": "ACT.21.13",
+    "de": 16,
+    "ate": 35,
+    "quem": "Paulo",
+    "outros": [
+      "Barnabé",
+      "Pedro",
+      "Ágabo"
+    ],
+    "contexto": "Foi em Cesareia, quando os amigos choravam e pediam que ele não fosse adiante."
+  },
+  {
+    "id": "fala-jhn-4-32",
+    "nivel": "dificil",
+    "ref": "JHN.4.32",
+    "de": 4,
+    "ate": 12,
+    "quem": "Jesus",
+    "outros": [
+      "Filipe",
+      "A mulher samaritana",
+      "João Batista"
+    ],
+    "contexto": "Foi junto à fonte de Jacó, quando os discípulos trouxeram alimento."
+  },
+  {
+    "id": "fala-exo-33-20",
+    "nivel": "dificil",
+    "ref": "EXO.33.20",
+    "de": 2,
+    "ate": 14,
+    "quem": "Deus",
+    "outros": [
+      "Moisés",
+      "Josué",
+      "Arão"
+    ],
+    "contexto": "Foi a resposta a quem pediu para ver a glória divina."
+  },
+  {
+    "id": "fala-gen-37-26",
+    "nivel": "dificil",
+    "ref": "GEN.37.26",
+    "de": 6,
+    "ate": 18,
+    "quem": "Judá",
+    "outros": [
+      "Rúben",
+      "Simeão",
+      "Levi"
+    ],
+    "contexto": "Foi perto da cisterna onde José estava, antes de ele ser vendido."
+  },
+  {
+    "id": "fala-num-11-28",
+    "nivel": "dificil",
+    "ref": "NUM.11.28",
+    "de": 15,
+    "ate": 18,
+    "quem": "Josué",
+    "outros": [
+      "Calebe",
+      "Arão",
+      "Eleazar"
+    ],
+    "contexto": "Foi ao saber que dois homens profetizavam no acampamento."
+  },
+  {
+    "id": "fala-num-23-11",
+    "nivel": "dificil",
+    "ref": "NUM.23.11",
+    "de": 8,
+    "ate": 19,
+    "quem": "Balaque",
+    "outros": [
+      "Balaão",
+      "Seom",
+      "Ogue"
+    ],
+    "contexto": "Foi a reclamação de um rei de Moabe, depois de ouvir um discurso que não queria."
+  },
+  {
+    "id": "fala-jdg-1-15",
+    "nivel": "dificil",
+    "ref": "JDG.1.15",
+    "de": 4,
+    "ate": 19,
+    "quem": "Acsa",
+    "outros": [
+      "Raabe",
+      "Débora",
+      "Jael"
+    ],
+    "contexto": "Foi um pedido ao pai, Calebe, na época do casamento."
+  },
+  {
+    "id": "fala-jdg-13-22",
+    "nivel": "dificil",
+    "ref": "JDG.13.22",
+    "de": 6,
+    "ate": 11,
+    "quem": "Manoá",
+    "outros": [
+      "Sansão",
+      "Elcana",
+      "Jefté"
+    ],
+    "contexto": "Foi depois que o anjo do SENHOR subiu na chama do altar."
+  },
+  {
+    "id": "fala-1sa-1-8",
+    "nivel": "dificil",
+    "ref": "1SA.1.8",
+    "de": 21,
+    "ate": 28,
+    "quem": "Elcana",
+    "outros": [
+      "Eli",
+      "Samuel",
+      "Jessé"
+    ],
+    "contexto": "Foi uma tentativa de consolar Ana, que chorava e não comia."
+  },
+  {
+    "id": "fala-1sa-17-28",
+    "nivel": "dificil",
+    "ref": "1SA.17.28",
+    "de": 26,
+    "ate": 33,
+    "quem": "Eliabe",
+    "outros": [
+      "Abinadabe",
+      "Samá",
+      "Saul"
+    ],
+    "contexto": "Foi uma bronca em Davi, que tinha chegado ao acampamento do exército."
+  },
+  {
+    "id": "fala-1sa-21-15",
+    "nivel": "dificil",
+    "ref": "1SA.21.15",
+    "de": 0,
+    "ate": 14,
+    "quem": "Aquis",
+    "outros": [
+      "Saul",
+      "Aimeleque",
+      "Golias"
+    ],
+    "contexto": "Foi em Gate, ao ver Davi riscar as portas e babar na barba."
+  },
+  {
+    "id": "fala-2sa-9-8",
+    "nivel": "dificil",
+    "ref": "2SA.9.8",
+    "de": 4,
+    "ate": 16,
+    "quem": "Mefibosete",
+    "outros": [
+      "Ziba",
+      "Itai",
+      "Husai"
+    ],
+    "contexto": "Foi diante de Davi, ao receber de volta as terras da família."
+  },
+  {
+    "id": "fala-2sa-15-21",
+    "nivel": "dificil",
+    "ref": "2SA.15.21",
+    "de": 15,
+    "ate": 32,
+    "quem": "Itai",
+    "outros": [
+      "Husai",
+      "Joabe",
+      "Abisai"
+    ],
+    "contexto": "Foi na saída de Jerusalém, quando Davi fugia de Absalão."
+  },
+  {
+    "id": "fala-2ki-10-16",
+    "nivel": "dificil",
+    "ref": "2KI.10.16",
+    "de": 2,
+    "ate": 9,
+    "quem": "Jeú",
+    "outros": [
+      "Jonadabe",
+      "Acabe",
+      "Eliseu"
+    ],
+    "contexto": "Foi um convite para subir no carro e ir junto a Samaria."
+  },
+  {
+    "id": "fala-2ki-18-23",
+    "nivel": "dificil",
+    "ref": "2KI.18.23",
+    "de": 16,
+    "ate": 28,
+    "quem": "Rabsaqué",
+    "outros": [
+      "Ezequias",
+      "Eliaquim",
+      "Sebna"
+    ],
+    "contexto": "Foi uma provocação do enviado da Assíria, diante dos muros de Jerusalém."
+  },
+  {
+    "id": "fala-2ki-22-8",
+    "nivel": "dificil",
+    "ref": "2KI.22.8",
+    "de": 9,
+    "ate": 17,
+    "quem": "Hilquias",
+    "outros": [
+      "Safã",
+      "Josias",
+      "Jeremias"
+    ],
+    "contexto": "Foi durante os consertos do templo, no tempo do rei Josias."
+  },
+  {
+    "id": "fala-2ch-20-12",
+    "nivel": "dificil",
+    "ref": "2CH.20.12",
+    "de": 23,
+    "ate": 35,
+    "quem": "Josafá",
+    "outros": [
+      "Acabe",
+      "Jaaziel",
+      "Asa"
+    ],
+    "contexto": "Foi uma oração no templo, quando uma grande multidão vinha contra Judá."
+  },
+  {
+    "id": "fala-ezr-9-6",
+    "nivel": "dificil",
+    "ref": "EZR.9.6",
+    "de": 18,
+    "ate": 31,
+    "quem": "Esdras",
+    "outros": [
+      "Neemias",
+      "Zorobabel",
+      "Ageu"
+    ],
+    "contexto": "Foi uma oração de joelhos, com as roupas rasgadas, em Jerusalém."
+  },
+  {
+    "id": "fala-neh-4-3",
+    "nivel": "dificil",
+    "ref": "NEH.4.3",
+    "de": 13,
+    "ate": 26,
+    "quem": "Tobias, o amonita",
+    "outros": [
+      "Sambalate",
+      "Semaías",
+      "Gesém, o árabe"
+    ],
+    "contexto": "Foi uma zombaria contra os judeus que reconstruíam Jerusalém."
+  },
+  {
+    "id": "fala-job-32-6",
+    "nivel": "dificil",
+    "ref": "JOB.32.6",
+    "de": 9,
+    "ate": 28,
+    "quem": "Eliú",
+    "outros": [
+      "Elifaz",
+      "Bildade",
+      "Zofar"
+    ],
+    "contexto": "Foi depois que os três amigos de Jó pararam de responder."
+  },
+  {
+    "id": "fala-isa-7-12",
+    "nivel": "dificil",
+    "ref": "ISA.7.12",
+    "de": 3,
+    "ate": 9,
+    "quem": "Acaz",
+    "outros": [
+      "Ezequias",
+      "Uzias",
+      "Jotão"
+    ],
+    "contexto": "Foi a resposta de um rei de Judá, ao ouvir que podia pedir um sinal a Deus."
+  },
+  {
+    "id": "fala-jer-36-18",
+    "nivel": "dificil",
+    "ref": "JER.36.18",
+    "de": 4,
+    "ate": 19,
+    "quem": "Baruque",
+    "outros": [
+      "Jeremias",
+      "Safã",
+      "Jeoaquim"
+    ],
+    "contexto": "Foi a explicação aos príncipes, que queriam saber como o rolo tinha sido escrito."
+  },
+  {
+    "id": "fala-amo-7-13",
+    "nivel": "dificil",
+    "ref": "AMO.7.13",
+    "de": 0,
+    "ate": 16,
+    "quem": "Amazias, sacerdote de Betel",
+    "outros": [
+      "Jeroboão",
+      "Oseias",
+      "Uzias"
+    ],
+    "contexto": "Foi uma ordem para que Amós fosse embora para a terra de Judá."
+  },
+  {
+    "id": "fala-luk-24-18",
+    "nivel": "dificil",
+    "ref": "LUK.24.18",
+    "de": 7,
+    "ate": 23,
+    "quem": "Cleofas",
+    "outros": [
+      "Pedro",
+      "Tomé",
+      "José de Arimateia"
+    ],
+    "contexto": "Foi no caminho de Emaús, a um companheiro de viagem ainda não reconhecido."
+  },
+  {
+    "id": "fala-jhn-7-51",
+    "nivel": "dificil",
+    "ref": "JHN.7.51",
+    "de": 0,
+    "ate": 16,
+    "quem": "Nicodemos",
+    "outros": [
+      "Caifás",
+      "Gamaliel",
+      "José de Arimateia"
+    ],
+    "contexto": "Foi uma pergunta aos fariseus, que queriam prender Jesus."
+  },
+  {
+    "id": "fala-act-5-39",
+    "nivel": "dificil",
+    "ref": "ACT.5.39",
+    "de": 0,
+    "ate": 18,
+    "quem": "Gamaliel",
+    "outros": [
+      "Caifás",
+      "Nicodemos",
+      "Félix"
+    ],
+    "contexto": "Foi um conselho no supremo conselho, a favor de soltar os apóstolos."
+  },
+  {
+    "id": "fala-act-24-25",
+    "nivel": "dificil",
+    "ref": "ACT.24.25",
+    "de": 21,
+    "ate": 30,
+    "quem": "Félix",
+    "outros": [
+      "Festo",
+      "Agripa",
+      "Gálio"
+    ],
+    "contexto": "Foi a reação de um governador assustado, depois de ouvir Paulo."
+  },
+  {
+    "id": "fala-act-26-28",
+    "nivel": "dificil",
+    "ref": "ACT.26.28",
+    "de": 5,
+    "ate": 13,
+    "quem": "Agripa",
+    "outros": [
+      "Félix",
+      "Festo",
+      "Sérgio Paulo"
+    ],
+    "contexto": "Foi a resposta de um rei a Paulo, em Cesareia."
+  }
+]

@@ -156,6 +156,87 @@ const DESENHOS: Record<Jogo, ReactNode> = {
       )}
     </>
   ),
+  // Cinco letras: uma no lugar, uma fora dele e as outras de fora.
+  palavra: (
+    <>
+      <Pano cor={M} />
+      {(
+        [
+          [12, 17, 'S', A, 0],
+          [41, 13, 'A', C, -5],
+          [70, 17, 'L', P, 0],
+          [99, 14, 'M', C, 6],
+          [128, 17, 'O', A, 0],
+        ] as const
+      ).map(([x, y, letra, cor, gira]) => (
+        <g key={x}>
+          <Retalho x={x} y={y} w={26} h={30} cor={cor} gira={gira} />
+          <text x={x + 13} y={y + 21} className={css.numero} fill={linha(cor)}>
+            {letra}
+          </text>
+        </g>
+      ))}
+      <path d="M12 66H154" className={css.fio} />
+    </>
+  ),
+  // Dois lados, um certo e um não.
+  vf: (
+    <>
+      <Pano cor={P} />
+      <Retalho x={14} y={14} w={62} h={58} cor={A}>
+        <path d="M19 30l9 9 16-18" className={css.bordado} stroke={J} />
+      </Retalho>
+      <Retalho x={90} y={14} w={62} h={58} cor={C} gira={5}>
+        <path d="M21 19l20 20M41 19l-20 20" className={css.bordado} stroke={P} />
+      </Retalho>
+    </>
+  ),
+  // Uma fala e quem pode ter dito.
+  disse: (
+    <>
+      <Pano cor={B} />
+      <Retalho x={14} y={10} w={98} h={42} cor={C}>
+        <path d="M14 14H70M14 28H52" className={css.bordado} stroke={B} />
+      </Retalho>
+      <path d="M34 53l-5 17 22-17z" fill={C} />
+      <Retalho x={104} y={44} w={24} h={30} cor={A} gira={-7} />
+      <Retalho x={132} y={42} w={24} h={30} cor={U} gira={6} />
+    </>
+  ),
+  // Quatro cores, quatro de cada.
+  grupos: (
+    <>
+      <Pano cor={L} />
+      {[A, P, B, M].flatMap((cor, y) => [0, 1, 2, 3].map((x) => <Retalho key={`${x},${y}`} x={12 + x * 36.5} y={6 + y * 19.5} w={32} h={15.5} cor={cor} gira={y === 3 ? (x % 2 ? 5 : -5) : 0} />))}
+    </>
+  ),
+  // Duas palavras que se cruzam.
+  cruzada: (
+    <>
+      <Pano cor={J} />
+      {[...'FAROL'].map((letra, i) => (
+        <g key={`d${i}`}>
+          <Retalho x={14 + i * 27} y={32} w={24} h={22} cor={i === 2 ? A : C} />
+          <text x={26 + i * 27} y={49} className={css.letra} fill={J}>
+            {letra}
+          </text>
+        </g>
+      ))}
+      {(
+        [
+          ['A', 7],
+          ['I', 57],
+        ] as const
+      ).map(([letra, y]) => (
+        <g key={y}>
+          <Retalho x={68} y={y} w={24} h={22} cor={C} />
+          <text x={80} y={y + 17} className={css.letra} fill={J}>
+            {letra}
+          </text>
+        </g>
+      ))}
+    </>
+  ),
 }
 
 /** Uma bandeira para cada equipe, no varal. */

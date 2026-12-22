@@ -1,0 +1,956 @@
+[
+  {
+    "id": "provisoria-001",
+    "nivel": "medio",
+    "texto": "No princípio, a terra já estava cheia de plantas.",
+    "verdade": false,
+    "explicacao": "A terra estava desordenada e vazia, e as trevas cobriam o abismo.",
+    "ref": "GEN.1.2",
+    "evidencia": "a terra estava desordenada e vazia"
+  },
+  {
+    "id": "provisoria-002",
+    "nivel": "dificil",
+    "texto": "Os luminares do céu também servem para marcar os dias e os anos.",
+    "verdade": true,
+    "explicacao": "Eles iluminam a terra e também marcam as estações, os dias e os anos. É um calendário no céu.",
+    "ref": "GEN.1.14",
+    "evidencia": "sejam por sinais, e para as estações, e para dias e anos"
+  },
+  {
+    "id": "provisoria-003",
+    "nivel": "facil",
+    "texto": "O homem não quis comer do fruto.",
+    "verdade": false,
+    "explicacao": "A mulher comeu e deu o fruto ao marido, que estava com ela. Ele comeu também.",
+    "ref": "GEN.3.6",
+    "evidencia": "deu também ao seu marido com ela, e ele comeu"
+  },
+  {
+    "id": "provisoria-004",
+    "nivel": "medio",
+    "texto": "O homem contou a Deus que se escondeu porque teve medo.",
+    "verdade": true,
+    "explicacao": "Ele ouviu a voz de Deus no jardim e teve medo. Foi isso que respondeu quando Deus perguntou onde ele estava.",
+    "ref": "GEN.3.10",
+    "evidencia": "tive medo, porque estava nu; e me escondi"
+  },
+  {
+    "id": "provisoria-005",
+    "nivel": "dificil",
+    "texto": "Deus só foi falar com Caim depois do que aconteceu no campo.",
+    "verdade": false,
+    "explicacao": "Deus já tinha falado com ele antes, quando Caim ficou irritado. Perguntou a razão e disse que ele devia dominar o pecado.",
+    "ref": "GEN.4.6-7",
+    "evidencia": "Por que te irritaste, e por que o teu semblante descaiu?"
+  },
+  {
+    "id": "provisoria-006",
+    "nivel": "facil",
+    "texto": "Noé esperou sete dias para soltar a pomba de novo.",
+    "verdade": true,
+    "explicacao": "Ele esperou uma semana e tentou de novo. Depois esperou outra semana e soltou a pomba mais uma vez.",
+    "ref": "GEN.8.10-12",
+    "evidencia": "E esperou ainda outros sete dias, e voltou a enviar a pomba"
+  },
+  {
+    "id": "provisoria-007",
+    "nivel": "medio",
+    "texto": "Noé saiu da arca antes de Deus mandar.",
+    "verdade": false,
+    "explicacao": "Noé viu a terra enxuta, mas esperou. Ele só saiu quando Deus mandou, com a família e os animais.",
+    "ref": "GEN.8.15-18",
+    "evidencia": "E falou Deus a Noé dizendo: Sai da arca tu"
+  },
+  {
+    "id": "provisoria-008",
+    "nivel": "dificil",
+    "texto": "No início da história, todos falavam a mesma língua.",
+    "verdade": true,
+    "explicacao": "Toda a terra tinha uma só língua e as mesmas palavras. Isso muda até o fim da história.",
+    "ref": "GEN.11.1",
+    "evidencia": "toda a terra de uma língua e umas mesmas palavras"
+  },
+  {
+    "id": "provisoria-009",
+    "nivel": "facil",
+    "texto": "Ao chamar Abrão, Deus já disse o nome da terra para onde ele iria.",
+    "verdade": false,
+    "explicacao": "Deus só disse que mostraria a terra. Abrão foi mesmo assim.",
+    "ref": "GEN.12.1",
+    "evidencia": "para terra que eu te mostrarei"
+  },
+  {
+    "id": "provisoria-010",
+    "nivel": "medio",
+    "texto": "Abrão fez mais de um altar pelo caminho.",
+    "verdade": true,
+    "explicacao": "Ele fez um altar em Siquém e outro num monte perto de Betel.",
+    "ref": "GEN.12.7-8",
+    "evidencia": "edificou ali altar ao SENHOR e invocou o nome do SENHOR"
+  },
+  {
+    "id": "provisoria-011",
+    "nivel": "dificil",
+    "texto": "Abraão ficou sentado e esperou os homens chegarem até ele.",
+    "verdade": false,
+    "explicacao": "Abraão saiu correndo da porta da tenda para receber os três e se inclinou até a terra.",
+    "ref": "GEN.18.2",
+    "evidencia": "saiu correndo da porta de sua tenda a recebê-los"
+  },
+  {
+    "id": "provisoria-012",
+    "nivel": "facil",
+    "texto": "Sara riu ao ouvir falar de um filho, porque já era idosa.",
+    "verdade": true,
+    "explicacao": "Sara e Abraão já eram idosos. Ela riu consigo mesma, pensando na idade dos dois.",
+    "ref": "GEN.18.11-12",
+    "evidencia": "Riu, pois, Sara consigo mesma"
+  },
+  {
+    "id": "provisoria-013",
+    "nivel": "medio",
+    "texto": "Jacó dormiu ali porque sabia que Deus estava naquele lugar.",
+    "verdade": false,
+    "explicacao": "Ele parou ali porque o sol já tinha se posto. Só ao acordar percebeu que Deus estava naquele lugar.",
+    "ref": "GEN.28.16",
+    "evidencia": "Certamente o SENHOR está neste lugar, e eu não sabia."
+  },
+  {
+    "id": "provisoria-014",
+    "nivel": "dificil",
+    "texto": "Jacó deu um nome novo àquele lugar.",
+    "verdade": true,
+    "explicacao": "A cidade se chamava Luz, e Jacó a chamou de Betel. Ele tinha dito que ali era casa de Deus.",
+    "ref": "GEN.28.19",
+    "evidencia": "chamou o nome daquele lugar Betel, porém antes o nome da cidade era Luz"
+  },
+  {
+    "id": "provisoria-015",
+    "nivel": "facil",
+    "texto": "José se perdeu no campo e precisou de ajuda para achar os irmãos.",
+    "verdade": true,
+    "explicacao": "Um homem achou José perdido e contou que os irmãos tinham ido para Dotã.",
+    "ref": "GEN.37.15-17",
+    "evidencia": "andando ele perdido pelo campo"
+  },
+  {
+    "id": "provisoria-016",
+    "nivel": "medio",
+    "texto": "Os irmãos deixaram José ficar com a roupa de cores.",
+    "verdade": false,
+    "explicacao": "Assim que ele chegou, os irmãos tiraram dele a roupa de cores. Era o presente do pai.",
+    "ref": "GEN.37.23",
+    "evidencia": "eles fizeram desnudar a José sua roupa, a roupa de cores"
+  },
+  {
+    "id": "provisoria-017",
+    "nivel": "dificil",
+    "texto": "Os irmãos responderam na hora, cheios de alegria.",
+    "verdade": false,
+    "explicacao": "Eles ficaram perturbados e não conseguiram responder. José pediu então que chegassem mais perto.",
+    "ref": "GEN.45.3",
+    "evidencia": "seus irmãos não puderam lhe responder, porque estavam perturbados"
+  },
+  {
+    "id": "provisoria-018",
+    "nivel": "facil",
+    "texto": "Ainda faltavam cinco anos de fome.",
+    "verdade": true,
+    "explicacao": "Já tinham passado dois anos, e restavam cinco. Por isso José tinha pressa em trazer a família.",
+    "ref": "GEN.45.6-11",
+    "evidencia": "já houve dois anos de fome em meio da terra, e ainda restam cinco anos"
+  },
+  {
+    "id": "provisoria-019",
+    "nivel": "medio",
+    "texto": "A filha de Faraó pensou que o menino era egípcio.",
+    "verdade": false,
+    "explicacao": "Ela percebeu logo que o menino era hebreu. Ele chorava, e ela teve compaixão.",
+    "ref": "EXO.2.6",
+    "evidencia": "Dos meninos dos hebreus é este"
+  },
+  {
+    "id": "provisoria-020",
+    "nivel": "dificil",
+    "texto": "O nome Moisés foi escolhido pela filha de Faraó.",
+    "verdade": true,
+    "explicacao": "Ela adotou o menino e deu a ele esse nome. A razão está na frase dela: “Porque das águas o tirei”.",
+    "ref": "EXO.2.10",
+    "evidencia": "pôs-lhe por nome Moisés, dizendo: Porque das águas o tirei"
+  },
+  {
+    "id": "provisoria-021",
+    "nivel": "facil",
+    "texto": "Moisés cobriu o rosto porque teve medo.",
+    "verdade": true,
+    "explicacao": "Quando ouviu quem falava com ele, Moisés cobriu o rosto. Ele teve medo de olhar.",
+    "ref": "EXO.3.6",
+    "evidencia": "Moisés cobriu seu rosto, porque teve medo de olhar a Deus"
+  },
+  {
+    "id": "provisoria-022",
+    "nivel": "medio",
+    "texto": "Foi Moisés quem contou a Deus que o povo sofria no Egito.",
+    "verdade": false,
+    "explicacao": "Foi Deus quem falou disso. Ele disse que viu a aflição do povo e ouviu o clamor.",
+    "ref": "EXO.3.7",
+    "evidencia": "Vi a aflição do meu povo que está no Egito, e ouvi seu clamor"
+  },
+  {
+    "id": "provisoria-023",
+    "nivel": "dificil",
+    "texto": "O povo disse que era melhor morrer livre do que servir aos egípcios.",
+    "verdade": false,
+    "explicacao": "Foi o contrário. Com medo, eles disseram que era melhor servir aos egípcios do que morrer no deserto.",
+    "ref": "EXO.14.12",
+    "evidencia": "melhor nos teria sido servir aos egípcios, que morrermos no deserto"
+  },
+  {
+    "id": "provisoria-024",
+    "nivel": "facil",
+    "texto": "Na travessia, as águas ficaram como um muro dos dois lados.",
+    "verdade": true,
+    "explicacao": "O povo passou em seco, com as águas à direita e à esquerda.",
+    "ref": "EXO.14.22",
+    "evidencia": "tendo as águas como muro à sua direita e à sua esquerda"
+  },
+  {
+    "id": "provisoria-025",
+    "nivel": "medio",
+    "texto": "Quem recolheu pouco ficou com fome.",
+    "verdade": false,
+    "explicacao": "Eles mediam o pão por gômer, uma medida da época. Não sobrou para quem recolheu muito, nem faltou para quem recolheu pouco.",
+    "ref": "EXO.16.18",
+    "evidencia": "nem faltava ao que havia recolhido pouco"
+  },
+  {
+    "id": "provisoria-026",
+    "nivel": "dificil",
+    "texto": "O pão derretia logo que o sol aquecia.",
+    "verdade": true,
+    "explicacao": "Eles recolhiam o pão a cada manhã. Quando o sol esquentava, ele derretia.",
+    "ref": "EXO.16.21",
+    "evidencia": "logo que o sol aquecia, derretia-se"
+  },
+  {
+    "id": "provisoria-027",
+    "nivel": "facil",
+    "texto": "Uma das ordens é não falar falso testemunho contra o próximo.",
+    "verdade": true,
+    "explicacao": "Falso testemunho é contar mentira contra alguém. A ordem vem logo depois de “Não furtarás”.",
+    "ref": "EXO.20.15-16",
+    "evidencia": "Não falarás contra teu próximo falso testemunho."
+  },
+  {
+    "id": "provisoria-028",
+    "nivel": "medio",
+    "texto": "A ordem de não cobiçar vale só para a casa do próximo.",
+    "verdade": false,
+    "explicacao": "A lista começa pela casa e termina com “nem coisa alguma”. Vale para tudo o que é do próximo.",
+    "ref": "EXO.20.17",
+    "evidencia": "nem coisa alguma de teu próximo"
+  },
+  {
+    "id": "provisoria-029",
+    "nivel": "dificil",
+    "texto": "Josué não devia se afastar da lei nem para a direita nem para a esquerda.",
+    "verdade": true,
+    "explicacao": "Foi o que Deus pediu, para que Josué fosse próspero em tudo o que fizesse.",
+    "ref": "JOS.1.7",
+    "evidencia": "não te apartes dela nem à direita nem à esquerda"
+  },
+  {
+    "id": "provisoria-030",
+    "nivel": "facil",
+    "texto": "Josué avisou que o povo atravessaria o rio naquele mesmo dia.",
+    "verdade": false,
+    "explicacao": "Ele disse que seria dentro de três dias. Até lá, o povo devia preparar comida.",
+    "ref": "JOS.1.11",
+    "evidencia": "dentro de três dias passareis o Jordão"
+  },
+  {
+    "id": "provisoria-031",
+    "nivel": "medio",
+    "texto": "O Jordão estava quase seco naquela época do ano.",
+    "verdade": false,
+    "explicacao": "Era tempo de colheita, quando o Jordão costuma transbordar sobre todas as margens.",
+    "ref": "JOS.3.15",
+    "evidencia": "o Jordão costuma transbordar sobre todas as suas margens"
+  },
+  {
+    "id": "provisoria-032",
+    "nivel": "dificil",
+    "texto": "Os sacerdotes ficaram firmes no meio do rio enquanto o povo passava.",
+    "verdade": true,
+    "explicacao": "Eles ficaram ali, em lugar seco, até a última pessoa atravessar.",
+    "ref": "JOS.3.17",
+    "evidencia": "ficaram firmes em seco, no meio do Jordão"
+  },
+  {
+    "id": "provisoria-033",
+    "nivel": "facil",
+    "texto": "Débora preferiu esperar em casa a notícia da batalha.",
+    "verdade": false,
+    "explicacao": "Ela disse que iria junto, levantou-se e foi com Baraque até Quedes.",
+    "ref": "JDG.4.9",
+    "evidencia": "levantando-se Débora foi com Baraque a Quedes"
+  },
+  {
+    "id": "provisoria-034",
+    "nivel": "medio",
+    "texto": "Os camelos dos midianitas eram tantos que pareciam a areia da praia.",
+    "verdade": true,
+    "explicacao": "O texto diz que eles enchiam o vale como gafanhotos e que os camelos eram como a areia do mar.",
+    "ref": "JDG.7.12",
+    "evidencia": "como a areia que está na praia do mar"
+  },
+  {
+    "id": "provisoria-035",
+    "nivel": "dificil",
+    "texto": "Orfa e Rute choraram quando Noemi disse que voltassem para casa.",
+    "verdade": true,
+    "explicacao": "Noemi beijou as duas, e elas choraram alto. No começo, nenhuma queria deixar a sogra.",
+    "ref": "RUT.1.8-10",
+    "evidencia": "elas choraram a voz em grito"
+  },
+  {
+    "id": "provisoria-036",
+    "nivel": "facil",
+    "texto": "Em Belém, Noemi contou que voltava com as mãos cheias.",
+    "verdade": false,
+    "explicacao": "Ela disse que saiu cheia e voltou vazia. Em Moabe, tinha perdido o marido e os filhos.",
+    "ref": "RUT.1.21",
+    "evidencia": "Eu me fui cheia, mas vazia me fez voltar o SENHOR"
+  },
+  {
+    "id": "provisoria-037",
+    "nivel": "medio",
+    "texto": "Naqueles dias, era raro ouvir a palavra de Deus.",
+    "verdade": true,
+    "explicacao": "O texto conta isso logo no começo. Também não havia visões naqueles dias.",
+    "ref": "1SA.3.1",
+    "evidencia": "a palavra do SENHOR era rara naqueles dias"
+  },
+  {
+    "id": "provisoria-038",
+    "nivel": "dificil",
+    "texto": "Na primeira vez, Eli já entendeu que era Deus quem chamava.",
+    "verdade": false,
+    "explicacao": "Nas duas primeiras vezes, ele mandou Samuel voltar para a cama. Só entendeu na terceira.",
+    "ref": "1SA.3.5-8",
+    "evidencia": "Então entendeu Eli que o SENHOR chamava ao jovem"
+  },
+  {
+    "id": "provisoria-039",
+    "nivel": "facil",
+    "texto": "No começo, Saul disse que Davi não podia enfrentar o filisteu.",
+    "verdade": true,
+    "explicacao": "Para Saul, Davi era jovem demais, e o filisteu era homem de guerra desde a juventude.",
+    "ref": "1SA.17.33",
+    "evidencia": "Não poderás tu ir contra aquele filisteu"
+  },
+  {
+    "id": "provisoria-040",
+    "nivel": "medio",
+    "texto": "Salomão disse que já se sentia pronto e experiente para reinar.",
+    "verdade": false,
+    "explicacao": "Ele disse que era muito jovem e que não sabia como entrar nem sair.",
+    "ref": "1KI.3.7",
+    "evidencia": "sou um tenro jovem, que não sei como entrar nem sair"
+  },
+  {
+    "id": "provisoria-041",
+    "nivel": "dificil",
+    "texto": "Deus gostou do pedido de Salomão.",
+    "verdade": true,
+    "explicacao": "O texto diz que foi do agrado de Deus que Salomão pedisse isso.",
+    "ref": "1KI.3.10",
+    "evidencia": "foi do agrado do Senhor que Salomão pedisse isso"
+  },
+  {
+    "id": "provisoria-042",
+    "nivel": "facil",
+    "texto": "Elias ficou junto ao ribeiro até a chuva voltar.",
+    "verdade": false,
+    "explicacao": "Sem chuva, o ribeiro secou. Então Deus mandou Elias para a cidade de Sarepta.",
+    "ref": "1KI.17.7-9",
+    "evidencia": "secou-se o ribeiro; porque não havia chovido sobre a terra"
+  },
+  {
+    "id": "provisoria-043",
+    "nivel": "medio",
+    "texto": "A viúva tinha pão pronto guardado em casa.",
+    "verdade": false,
+    "explicacao": "Ela só tinha um punhado de farinha no jarro e um pouco de azeite.",
+    "ref": "1KI.17.12",
+    "evidencia": "não tenho pão cozido; que somente um punhado de farinha tenho no jarro"
+  },
+  {
+    "id": "provisoria-044",
+    "nivel": "dificil",
+    "texto": "Naamã achava os rios de Damasco melhores que as águas de Israel.",
+    "verdade": true,
+    "explicacao": "Ele falou de Abana e Farpar, rios da sua terra, e foi embora indignado.",
+    "ref": "2KI.5.12",
+    "evidencia": "Não são Abana e Farpar, rios de Damasco, melhores que todas as águas de Israel?"
+  },
+  {
+    "id": "provisoria-045",
+    "nivel": "facil",
+    "texto": "As águas do salmo são agitadas e barulhentas.",
+    "verdade": false,
+    "explicacao": "São águas tranquilas, perto de verdes pastos. É um lugar de descanso.",
+    "ref": "PSA.23.2",
+    "evidencia": "leva-me a águas tranquilas"
+  },
+  {
+    "id": "provisoria-046",
+    "nivel": "medio",
+    "texto": "Quem canta diz que o bem vai segui-lo todos os dias da vida.",
+    "verdade": true,
+    "explicacao": "Ele tem certeza disso, e também de que vai habitar na casa de Deus para sempre.",
+    "ref": "PSA.23.6",
+    "evidencia": "me seguirão todos os dias de minha vida"
+  },
+  {
+    "id": "provisoria-047",
+    "nivel": "dificil",
+    "texto": "Quem ora diz que Deus o cerca por trás e pela frente.",
+    "verdade": true,
+    "explicacao": "E ainda diz que Deus põe a mão sobre ele.",
+    "ref": "PSA.139.5",
+    "evidencia": "Tu me cercas por trás e pela frente"
+  },
+  {
+    "id": "provisoria-048",
+    "nivel": "facil",
+    "texto": "O salmo diz que as trevas conseguem esconder alguém de Deus.",
+    "verdade": false,
+    "explicacao": "Para Deus, a noite é tão clara quanto o dia. O escuro não esconde ninguém dele.",
+    "ref": "PSA.139.12",
+    "evidencia": "para ti as trevas são como a luz"
+  },
+  {
+    "id": "provisoria-049",
+    "nivel": "medio",
+    "texto": "É melhor um grande tesouro com inquietação do que pouco com temor a Deus.",
+    "verdade": false,
+    "explicacao": "O provérbio diz o contrário: o pouco com temor a Deus vale mais que o tesouro inquieto.",
+    "ref": "PRO.15.16",
+    "evidencia": "Melhor é o pouco tendo o temor ao SENHOR"
+  },
+  {
+    "id": "provisoria-050",
+    "nivel": "dificil",
+    "texto": "O coração alegre é comparado a um banquete que não acaba.",
+    "verdade": true,
+    "explicacao": "O texto fala de um banquete contínuo, uma festa que não tem hora para acabar.",
+    "ref": "PRO.15.15",
+    "evidencia": "o coração alegre é como um banquete contínuo"
+  },
+  {
+    "id": "provisoria-051",
+    "nivel": "facil",
+    "texto": "O Pregador diz que existe também um tempo de não abraçar.",
+    "verdade": true,
+    "explicacao": "Há tempo de abraçar e tempo de afastar-se do abraço. Até o carinho tem a sua hora.",
+    "ref": "ECC.3.5",
+    "evidencia": "tempo de abraçar e tempo de afastar-se de abraçar"
+  },
+  {
+    "id": "provisoria-052",
+    "nivel": "medio",
+    "texto": "O Pregador diz que Deus fez tudo belo ao seu tempo.",
+    "verdade": true,
+    "explicacao": "Depois de falar de tantos tempos diferentes, ele diz que tudo tem a sua beleza.",
+    "ref": "ECC.3.11",
+    "evidencia": "Tudo ele fez belo ao seu tempo"
+  },
+  {
+    "id": "provisoria-053",
+    "nivel": "dificil",
+    "texto": "Deus disse que Jó podia fazer as perguntas.",
+    "verdade": false,
+    "explicacao": "Foi o contrário: desta vez é Deus quem pergunta, e Jó quem deve explicar.",
+    "ref": "JOB.38.3",
+    "evidencia": "eu te perguntarei, e tu me explicarás"
+  },
+  {
+    "id": "provisoria-054",
+    "nivel": "facil",
+    "texto": "Deus começou elogiando o que Jó tinha falado.",
+    "verdade": false,
+    "explicacao": "As primeiras palavras de Deus são uma pergunta sobre quem fala sem conhecimento.",
+    "ref": "JOB.38.2",
+    "evidencia": "palavras sem conhecimento"
+  },
+  {
+    "id": "provisoria-055",
+    "nivel": "medio",
+    "texto": "Depois do teste, os quatro estavam mais bem nutridos que os outros rapazes.",
+    "verdade": true,
+    "explicacao": "Eles tinham melhor aparência que os rapazes que comiam da porção do rei. Por isso Melsar continuou a lhes dar legumes.",
+    "ref": "DAN.1.15-16",
+    "evidencia": "mais bem nutridos que os outros rapazes"
+  },
+  {
+    "id": "provisoria-056",
+    "nivel": "dificil",
+    "texto": "Dos quatro rapazes, só Daniel recebeu conhecimento e inteligência.",
+    "verdade": false,
+    "explicacao": "Deus deu conhecimento e inteligência aos quatro. Daniel, além disso, entendia visões e sonhos.",
+    "ref": "DAN.1.17",
+    "evidencia": "Quanto a estes quatro rapazes, Deus lhes deu conhecimento e inteligência"
+  },
+  {
+    "id": "provisoria-057",
+    "nivel": "facil",
+    "texto": "O rei deu aos três mais uma chance de adorar a estátua.",
+    "verdade": true,
+    "explicacao": "Eles só precisavam se prostrar e adorar quando ouvissem os instrumentos. Se não, iriam para a fornalha na mesma hora.",
+    "ref": "DAN.3.15",
+    "evidencia": "prostrai-vos e adorai a estátua que eu fiz"
+  },
+  {
+    "id": "provisoria-058",
+    "nivel": "medio",
+    "texto": "As capas dos três saíram da fornalha com cheiro de fogo.",
+    "verdade": false,
+    "explicacao": "O fogo não tinha causado efeito algum neles. Nem o cabelo queimou, nem cheiro ficou.",
+    "ref": "DAN.3.27",
+    "evidencia": "nem cheiro de fogo passara por eles"
+  },
+  {
+    "id": "provisoria-059",
+    "nivel": "dificil",
+    "texto": "Daniel contou que um anjo fechou a boca dos leões.",
+    "verdade": true,
+    "explicacao": "Foi a resposta dele ao rei, de dentro da cova. Os leões não lhe fizeram dano.",
+    "ref": "DAN.6.22",
+    "evidencia": "Meu Deus enviou seu anjo, que fechou a boca dos leões"
+  },
+  {
+    "id": "provisoria-060",
+    "nivel": "facil",
+    "texto": "Mardoqueu aceitou as roupas que Ester mandou.",
+    "verdade": false,
+    "explicacao": "Ester quis tirar dele o saco do luto, mas ele não aceitou as roupas. Então ela mandou perguntar o que havia.",
+    "ref": "EST.4.4-5",
+    "evidencia": "porém ele não as aceitou"
+  },
+  {
+    "id": "provisoria-061",
+    "nivel": "medio",
+    "texto": "Neemias orou a Deus antes de fazer seu pedido ao rei.",
+    "verdade": true,
+    "explicacao": "O rei perguntou o que ele pedia. Neemias orou e só então respondeu.",
+    "ref": "NEH.2.4-5",
+    "evidencia": "Então orei ao Deus dos céus"
+  },
+  {
+    "id": "provisoria-062",
+    "nivel": "dificil",
+    "texto": "Neemias foi ver os muros de dia, com todos os oficiais.",
+    "verdade": false,
+    "explicacao": "Ele saiu de noite, com poucos homens, e os oficiais não souberam aonde ele tinha ido.",
+    "ref": "NEH.2.12-16",
+    "evidencia": "E os oficiais não sabiam aonde eu tinha ido"
+  },
+  {
+    "id": "provisoria-063",
+    "nivel": "facil",
+    "texto": "Maria ficou perturbada com as palavras do anjo.",
+    "verdade": true,
+    "explicacao": "Ela se perguntava que saudação era aquela. Então o anjo lhe disse para não temer.",
+    "ref": "LUK.1.29-30",
+    "evidencia": "perturbou-se muito por suas palavras"
+  },
+  {
+    "id": "provisoria-064",
+    "nivel": "medio",
+    "texto": "Os pastores tiveram medo quando o anjo apareceu.",
+    "verdade": true,
+    "explicacao": "Eles vigiavam o rebanho de noite e se viram cercados de luz. O anjo logo disse: “Não temais”.",
+    "ref": "LUK.2.9-10",
+    "evidencia": "E tiveram grande temor"
+  },
+  {
+    "id": "provisoria-065",
+    "nivel": "dificil",
+    "texto": "Os pastores guardaram segredo do que tinham visto.",
+    "verdade": false,
+    "explicacao": "Eles contaram o que tinham ouvido sobre o menino, e todos se maravilharam.",
+    "ref": "LUK.2.17-18",
+    "evidencia": "contaram o que lhes havia sido dito acerca do menino"
+  },
+  {
+    "id": "provisoria-066",
+    "nivel": "facil",
+    "texto": "Herodes ficou alegre com a notícia dos magos.",
+    "verdade": false,
+    "explicacao": "Ele ficou perturbado, e toda Jerusalém com ele.",
+    "ref": "MAT.2.3",
+    "evidencia": "ficou perturbado, e com ele toda Jerusalém"
+  },
+  {
+    "id": "provisoria-067",
+    "nivel": "medio",
+    "texto": "No começo, José e Maria pensaram que Jesus vinha com os companheiros de viagem.",
+    "verdade": true,
+    "explicacao": "Eles andaram o caminho de um dia pensando assim. Depois o procuraram entre os parentes e conhecidos.",
+    "ref": "LUK.2.44",
+    "evidencia": "pensavam que ele vinha pelo caminho entre os companheiros de viagem"
+  },
+  {
+    "id": "provisoria-068",
+    "nivel": "dificil",
+    "texto": "José e Maria entenderam logo a resposta de Jesus.",
+    "verdade": false,
+    "explicacao": "O texto diz que eles não entenderam. Mesmo assim, Maria guardava todas essas coisas no coração.",
+    "ref": "LUK.2.49-51",
+    "evidencia": "eles não entenderam as palavras que lhes dizia"
+  },
+  {
+    "id": "provisoria-069",
+    "nivel": "facil",
+    "texto": "Jesus mandou lançar as redes bem perto da margem.",
+    "verdade": false,
+    "explicacao": "Ele mandou ir à água profunda e lançar as redes lá.",
+    "ref": "LUK.5.4",
+    "evidencia": "Vai à água profunda, e lançai vossas redes"
+  },
+  {
+    "id": "provisoria-070",
+    "nivel": "medio",
+    "texto": "Jesus disse que Simão passaria a pescar gente.",
+    "verdade": true,
+    "explicacao": "Simão estava espantado com tantos peixes. Jesus lhe disse para não ter medo e falou desse novo trabalho.",
+    "ref": "LUK.5.10",
+    "evidencia": "de agora em diante tu pescarás gente"
+  },
+  {
+    "id": "provisoria-071",
+    "nivel": "dificil",
+    "texto": "Todas as sementes caíram em boa terra.",
+    "verdade": false,
+    "explicacao": "A semente caiu em quatro lugares diferentes, e só uma parte achou boa terra.",
+    "ref": "LUK.8.5-8",
+    "evidencia": "caiu uma parte à beira do caminho"
+  },
+  {
+    "id": "provisoria-072",
+    "nivel": "facil",
+    "texto": "Os que estão sobre a pedra recebem a palavra com alegria, mas não têm raiz.",
+    "verdade": true,
+    "explicacao": "Eles começam alegres, mas só por algum tempo. Sem raiz, não ficam firmes.",
+    "ref": "LUK.8.13",
+    "evidencia": "recebem a palavra com alegria; mas esses não têm raiz"
+  },
+  {
+    "id": "provisoria-073",
+    "nivel": "medio",
+    "texto": "O sacerdote parou para ajudar o homem ferido.",
+    "verdade": false,
+    "explicacao": "Ele viu o homem e passou pelo outro lado. O levita fez o mesmo.",
+    "ref": "LUK.10.31-32",
+    "evidencia": "vendo-o, passou pelo outro lado"
+  },
+  {
+    "id": "provisoria-074",
+    "nivel": "dificil",
+    "texto": "O samaritano levou o homem ferido para uma hospedaria.",
+    "verdade": true,
+    "explicacao": "Ele cuidou das feridas, pôs o homem sobre o animal de montaria e cuidou dele na hospedaria.",
+    "ref": "LUK.10.34",
+    "evidencia": "levou-o para uma hospedaria, e cuidou dele"
+  },
+  {
+    "id": "provisoria-075",
+    "nivel": "facil",
+    "texto": "O homem ficou bravo com a ovelha quando a encontrou.",
+    "verdade": false,
+    "explicacao": "Ele a pôs sobre os ombros, com alegria.",
+    "ref": "LUK.15.5",
+    "evidencia": "a põe sobre seus ombros, com alegria"
+  },
+  {
+    "id": "provisoria-076",
+    "nivel": "medio",
+    "texto": "Jesus disse que há alegria diante dos anjos por um pecador que se arrepende.",
+    "verdade": true,
+    "explicacao": "Basta um para haver alegria. É assim que Jesus termina a história da moeda.",
+    "ref": "LUK.15.10",
+    "evidencia": "há alegria diante dos anjos de Deus por um pecador que se arrepende"
+  },
+  {
+    "id": "provisoria-077",
+    "nivel": "dificil",
+    "texto": "Sem dinheiro, o filho foi trabalhar cuidando de porcos.",
+    "verdade": true,
+    "explicacao": "Ele gastou tudo, veio a fome, e ninguém lhe dava nada. Teve vontade de comer a comida dos porcos.",
+    "ref": "LUK.15.14-16",
+    "evidencia": "o mandou aos seus campos para alimentar os porcos"
+  },
+  {
+    "id": "provisoria-078",
+    "nivel": "facil",
+    "texto": "O pai recebeu o filho de volta como um dos empregados.",
+    "verdade": false,
+    "explicacao": "Era isso que o filho ia pedir. O pai mandou trazer a melhor roupa, um anel e sandálias.",
+    "ref": "LUK.15.19-22",
+    "evidencia": "Trazei a melhor roupa, e o vesti"
+  },
+  {
+    "id": "provisoria-079",
+    "nivel": "medio",
+    "texto": "Jesus ensina a tirar primeiro o cisco do olho do irmão.",
+    "verdade": false,
+    "explicacao": "Primeiro vem a trave do próprio olho. Só então dá para ver bem o cisco do irmão.",
+    "ref": "LUK.6.42",
+    "evidencia": "tira primeiro a trave do teu olho"
+  },
+  {
+    "id": "provisoria-080",
+    "nivel": "dificil",
+    "texto": "Jesus disse que a boca fala daquilo que o coração tem em abundância.",
+    "verdade": true,
+    "explicacao": "É como a árvore e o fruto: o que está dentro aparece.",
+    "ref": "LUK.6.45",
+    "evidencia": "sua boca fala daquilo que o coração tem em abundância"
+  },
+  {
+    "id": "provisoria-081",
+    "nivel": "facil",
+    "texto": "Jesus mandou encher os vasos com vinho.",
+    "verdade": false,
+    "explicacao": "Ele mandou encher os vasos com água. Os serventes encheram até a borda.",
+    "ref": "JHN.2.7",
+    "evidencia": "“Enchei esses vasos com água”"
+  },
+  {
+    "id": "provisoria-082",
+    "nivel": "medio",
+    "texto": "Os serventes sabiam de onde aquele vinho tinha vindo.",
+    "verdade": true,
+    "explicacao": "Quem não sabia era o mestre do banquete. Os serventes sabiam, porque tinham tirado a água.",
+    "ref": "JHN.2.9",
+    "evidencia": "os serventes que haviam tirado a água sabiam"
+  },
+  {
+    "id": "provisoria-083",
+    "nivel": "dificil",
+    "texto": "Jesus deixava os discípulos sem explicação sobre as parábolas.",
+    "verdade": false,
+    "explicacao": "Aos discípulos ele explicava tudo em particular.",
+    "ref": "MRK.4.34",
+    "evidencia": "mas aos seus discípulos explicava tudo em particular"
+  },
+  {
+    "id": "provisoria-084",
+    "nivel": "facil",
+    "texto": "Outros barquinhos também foram junto com o barco de Jesus.",
+    "verdade": true,
+    "explicacao": "Eles deixaram a multidão e partiram, e havia outros barquinhos com ele.",
+    "ref": "MRK.4.36",
+    "evidencia": "mas havia também com ele outros barquinhos"
+  },
+  {
+    "id": "provisoria-085",
+    "nivel": "medio",
+    "texto": "Quando perguntou a Filipe onde comprar pão, Jesus já sabia o que ia fazer.",
+    "verdade": true,
+    "explicacao": "A pergunta era para testar Filipe.",
+    "ref": "JHN.6.5-6",
+    "evidencia": "porque ele bem sabia o que ia fazer"
+  },
+  {
+    "id": "provisoria-086",
+    "nivel": "dificil",
+    "texto": "No fim, sobraram só cinco cestos de pedaços.",
+    "verdade": false,
+    "explicacao": "Foram doze cestos cheios. E tudo tinha começado com cinco pães de cevada e dois peixinhos.",
+    "ref": "JHN.6.13",
+    "evidencia": "encheram doze cestos de pedaços dos cinco pães de cevada"
+  },
+  {
+    "id": "provisoria-087",
+    "nivel": "facil",
+    "texto": "O cego soube que Jesus estava passando porque outras pessoas lhe contaram.",
+    "verdade": true,
+    "explicacao": "Ele ouviu a multidão, perguntou o que era aquilo e recebeu a resposta.",
+    "ref": "LUK.18.36-37",
+    "evidencia": "disseram-lhe que Jesus Nazareno estava passando"
+  },
+  {
+    "id": "provisoria-088",
+    "nivel": "medio",
+    "texto": "Zaqueu subiu numa árvore para se esconder de Jesus.",
+    "verdade": false,
+    "explicacao": "Ele subiu num sicômoro, que é uma árvore, para ver Jesus passar.",
+    "ref": "LUK.19.4",
+    "evidencia": "subiu num sicômoro para o ver"
+  },
+  {
+    "id": "provisoria-089",
+    "nivel": "dificil",
+    "texto": "Muita gente já tinha montado naquele animal.",
+    "verdade": false,
+    "explicacao": "Jesus disse que ninguém jamais tinha se assentado nele.",
+    "ref": "LUK.19.30",
+    "evidencia": "em que ninguém jamais se assentou"
+  },
+  {
+    "id": "provisoria-090",
+    "nivel": "facil",
+    "texto": "A multidão de discípulos louvava a Deus pelas maravilhas que tinha visto.",
+    "verdade": true,
+    "explicacao": "Foi na descida do monte das Oliveiras. Eles estavam cheios de alegria e louvavam em alta voz.",
+    "ref": "LUK.19.37",
+    "evidencia": "por todas as maravilhas que tinham visto"
+  },
+  {
+    "id": "provisoria-091",
+    "nivel": "medio",
+    "texto": "Jesus levou consigo Pedro e os dois filhos de Zebedeu.",
+    "verdade": true,
+    "explicacao": "Foi ali, com os três, que ele começou a angustiar-se muito.",
+    "ref": "MAT.26.37",
+    "evidencia": "levando consigo Pedro e os dois filhos de Zebedeu"
+  },
+  {
+    "id": "provisoria-092",
+    "nivel": "dificil",
+    "texto": "Jesus se afastou para orar uma vez só.",
+    "verdade": false,
+    "explicacao": "Ele orou três vezes. Na terceira, disse as mesmas palavras.",
+    "ref": "MAT.26.44",
+    "evidencia": "orou pela terceira vez, dizendo as mesmas palavras"
+  },
+  {
+    "id": "provisoria-093",
+    "nivel": "facil",
+    "texto": "Um homem afirmou que Pedro também era galileu.",
+    "verdade": true,
+    "explicacao": "Para ele, isso mostrava que Pedro estava com Jesus. Era a terceira pessoa a dizer isso na mesma noite.",
+    "ref": "LUK.22.59",
+    "evidencia": "pois também é galileu"
+  },
+  {
+    "id": "provisoria-094",
+    "nivel": "medio",
+    "texto": "O galo só cantou quando Pedro já estava em casa.",
+    "verdade": false,
+    "explicacao": "O galo cantou no mesmo instante, com Pedro ainda falando.",
+    "ref": "LUK.22.60",
+    "evidencia": "imediatamente, estando ele ainda falando, o galo cantou"
+  },
+  {
+    "id": "provisoria-095",
+    "nivel": "dificil",
+    "texto": "O título acima de Jesus estava escrito em uma língua só.",
+    "verdade": false,
+    "explicacao": "Havia letras gregas, romanas e hebraicas. O título dizia que ele era o Rei dos judeus.",
+    "ref": "LUK.23.38",
+    "evidencia": "com letras gregas, romanas e hebraicas"
+  },
+  {
+    "id": "provisoria-096",
+    "nivel": "facil",
+    "texto": "O outro discípulo chegou ao sepulcro antes de Pedro.",
+    "verdade": true,
+    "explicacao": "Ele correu mais depressa, viu os lençóis e não entrou. Pedro chegou e entrou.",
+    "ref": "JHN.20.4-6",
+    "evidencia": "o outro discípulo correu mais depressa que Pedro, e chegou primeiro ao sepulcro"
+  },
+  {
+    "id": "provisoria-097",
+    "nivel": "medio",
+    "texto": "Paulo ia a Damasco para visitar amigos.",
+    "verdade": false,
+    "explicacao": "Ele levava cartas e queria trazer presos a Jerusalém os que seguiam aquele caminho.",
+    "ref": "ACT.22.4-5",
+    "evidencia": "fui a Damasco para que os que estivessem ali, eu também os trouxesse amarrados a Jerusalém"
+  },
+  {
+    "id": "provisoria-098",
+    "nivel": "dificil",
+    "texto": "Sem conseguir ver, Paulo foi levado pela mão até Damasco.",
+    "verdade": true,
+    "explicacao": "Ele não via por causa da glória daquela luz. Os que estavam com ele o guiaram.",
+    "ref": "ACT.22.11",
+    "evidencia": "eu fui levado pela mão dos que estavam comigo"
+  },
+  {
+    "id": "provisoria-099",
+    "nivel": "facil",
+    "texto": "Pedro passou aquela noite acordado, andando pela cela.",
+    "verdade": false,
+    "explicacao": "Ele dormia entre dois soldados, preso com duas correntes. O anjo precisou despertá-lo.",
+    "ref": "ACT.12.6-7",
+    "evidencia": "Pedro estava dormindo entre dois soldados"
+  },
+  {
+    "id": "provisoria-100",
+    "nivel": "medio",
+    "texto": "Rode reconheceu a voz de Pedro, mas não abriu a porta.",
+    "verdade": true,
+    "explicacao": "Foi de tanta alegria. Ela correu para dentro e deixou Pedro do lado de fora.",
+    "ref": "ACT.12.13-14",
+    "evidencia": "reconhecendo a voz de Pedro, de alegria não abriu a porta"
+  },
+  {
+    "id": "provisoria-101",
+    "nivel": "dificil",
+    "texto": "Os outros presos escutavam Paulo e Silas.",
+    "verdade": true,
+    "explicacao": "Os dois cantavam hinos a Deus, perto da meia-noite.",
+    "ref": "ACT.16.25",
+    "evidencia": "e os outros presos os escutavam"
+  },
+  {
+    "id": "provisoria-102",
+    "nivel": "facil",
+    "texto": "Quando as portas se abriram, os presos fugiram.",
+    "verdade": false,
+    "explicacao": "Paulo clamou em alta voz que todos estavam ali.",
+    "ref": "ACT.16.26-28",
+    "evidencia": "porque todos nós estamos aqui"
+  },
+  {
+    "id": "provisoria-103",
+    "nivel": "medio",
+    "texto": "Para Paulo, dar tudo aos pobres já basta, mesmo sem amor.",
+    "verdade": false,
+    "explicacao": "Ele escreve que, sem amor, nada disso lhe aproveitaria.",
+    "ref": "1CO.13.3",
+    "evidencia": "e não tivesse amor, nada me aproveitaria"
+  },
+  {
+    "id": "provisoria-104",
+    "nivel": "dificil",
+    "texto": "Segundo Paulo, o amor não se ira.",
+    "verdade": true,
+    "explicacao": "Ele diz também que o amor não trata mal e não é rancoroso.",
+    "ref": "1CO.13.5",
+    "evidencia": "não se ira, não é rancoroso"
+  },
+  {
+    "id": "provisoria-105",
+    "nivel": "facil",
+    "texto": "Paulo escreve que a paz de Deus é fácil de entender.",
+    "verdade": false,
+    "explicacao": "Ele escreve que ela excede todo entendimento.",
+    "ref": "PHP.4.7",
+    "evidencia": "que excede todo entendimento"
+  },
+  {
+    "id": "provisoria-106",
+    "nivel": "medio",
+    "texto": "Paulo conta que já soube o que é ter fartura e o que é ter fome.",
+    "verdade": true,
+    "explicacao": "Ele diz que está instruído em todas as coisas, tanto em ter muito como em sofrer necessidade.",
+    "ref": "PHP.4.12",
+    "evidencia": "tanto a estar farto, como a ter fome"
+  }
+]
