@@ -6,12 +6,14 @@ import { banco, contarDia, gravar } from './banco'
 /** Tudo aqui funciona mesmo quando o aparelho não deixa guardar: a pessoa joga, e só o registro se perde. */
 
 export const guardarResposta = ({ id, tema, nivel }: Pergunta, certa: boolean) =>
-  gravar(async () => {
-    // Duas respostas no mesmo milissegundo não podem cair na mesma chave.
-    let em = Date.now()
-    while (await banco.respostas.get([id, em])) em++
-    await banco.respostas.add({ id, em, tema, nivel, certa })
-  })
+  gravar(() =>
+    banco.transaction('rw', banco.respostas, async () => {
+      // Duas respostas no mesmo milissegundo não podem cair na mesma chave.
+      let em = Date.now()
+      while (await banco.respostas.get([id, em])) em++
+      await banco.respostas.add({ id, em, tema, nivel, certa })
+    }),
+  )
 
 /** `quando` é a hora em que a partida começou: quem passa da meia-noite termina o desafio do dia em que começou. */
 export const guardarPartida = (p: Omit<Partida, 'em' | 'dia'>, quando: Date) =>
