@@ -108,7 +108,7 @@ export default async function Tela() {
             <h3>Erros de digitação</h3>
             <span>{digitacao.length}</span>
           </summary>
-          <p className="sub">Letra trocada, palavra repetida ou espaço fora do lugar. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
+          <p className="sub">Letra trocada, palavra repetida ou que faltava, concordância, espaço e pontuação. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
           <Digitacao />
         </details>
       </section>
