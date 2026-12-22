@@ -14,6 +14,13 @@
   --ler: var(--fonte-ler), Georgia, serif;
   --letra: 20px;
 
+  /* o pano: a trama e as dobras vão por cima das cores, a franja recorta a ponta
+     e os fios são os do tear vazio (scripts/pano.py) */
+  --trama: url('/pano/trama.png');
+  --dobras: url('/pano/dobras.png');
+  --franja: url('/pano/franja.png');
+  --fios: url('/pano/fios.png');
+
   --raio: 14px;
   --margem: 24px;
   --nav: 74px;

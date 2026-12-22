@@ -35,6 +35,7 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
   return (
     <section className={css.dia} aria-labelledby="dia" aria-busy={!verso && !erro}>
       <div className={css.fios}>{verso && <Tecido key={cod} pesos={pesosDasPalavras(texto)} cores={FIOS} altura={92} tecer />}</div>
+      {verso && <p className={css.legenda}>Cada listra é uma palavra do versículo.</p>}
       <h2 id="dia" className="so">
         Versículo do dia
       </h2>

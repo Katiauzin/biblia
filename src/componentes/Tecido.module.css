@@ -2,8 +2,35 @@
   display: flex;
   /* no alto contraste do aparelho, as listras continuam aparecendo */
   forced-color-adjust: none;
+  position: relative;
   overflow: hidden;
   width: 100%;
+}
+/* Os fios que atravessam todas as cores. Faixa estreita é uma fita, de fio mais fino. */
+.tecido::after {
+  position: absolute;
+  inset: 0;
+  background: var(--trama) 0 0 / 40px;
+  pointer-events: none;
+  content: '';
+}
+.liso::after {
+  content: none;
+}
+.medio::after {
+  background-size: 54px;
+}
+/* O pano grande cai em dobras e termina em franja. */
+.grande::after {
+  background:
+    linear-gradient(transparent calc(100% - 23px), rgb(10 16 30 / 0.32) calc(100% - 19px), transparent calc(100% - 17px)),
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 64px;
+}
+.grande {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 17px) no-repeat,
+    var(--franja) 0 100% / 64px 20px repeat-x;
 }
 .tecido i {
   display: block;
@@ -15,6 +42,15 @@
 }
 .tece i {
   animation: tece 0.36s calc(var(--n) * 18ms) var(--mola) both;
+}
+/* primeiro as cores, depois os fios que prendem tudo */
+.tece::after {
+  animation: aparece 0.5s 0.3s both;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
 }
 .tece i:nth-child(odd) {
   transform-origin: top;

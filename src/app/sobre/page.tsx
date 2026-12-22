@@ -49,6 +49,12 @@ export default async function Tela() {
         <Tecido pesos={livros.map((l) => l.letras)} cores={TRAMA} altura={40} className={css.trama} />
       </section>
 
+      <section className={css.bloco} aria-labelledby="tecido">
+        <h2 id="tecido">Por que tecidos?</h2>
+        <p>A palavra “texto” vem de “tecido”. Por isso, as faixas coloridas do app são panos feitos com o próprio texto da Bíblia: cada listra é uma palavra, um versículo ou um livro, e quanto maior ele é, mais larga ela fica.</p>
+        <p>Nos planos e em Você, o pano começa sem cor e se pinta com o que você lê.</p>
+      </section>
+
       <section className={css.bloco} aria-labelledby="texto">
         <h2 id="texto">Texto bíblico</h2>
         <dl className={css.ficha}>

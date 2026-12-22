@@ -14,9 +14,20 @@
   display: flex;
   gap: 1px;
   width: 100%;
+  position: relative;
   overflow: hidden;
   /* no alto contraste, o desenho continua sendo o desenho */
   forced-color-adjust: none;
+}
+/* a mesma trama das outras faixas (Tecido.module.css) */
+.faixa::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px;
+  pointer-events: none;
+  content: '';
 }
 .faixa i {
   flex: var(--p) 1 0;

@@ -240,6 +240,7 @@ export function Pano({ id, parte = 1, className = '' }: { id: string; parte?: nu
   const pedaco = (h: number) => (
     <svg y={70 - h} width={70} height={h} viewBox={`0 ${70 - h} 70 ${h}`}>
       {desenho}
+      <image href="/pano/trama.png" width={70} height={70} />
     </svg>
   )
   return (

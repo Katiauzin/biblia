@@ -2,14 +2,38 @@
   display: flex;
   flex: 1;
   min-height: 26px;
+  position: relative;
   margin-bottom: 20px;
   overflow: hidden;
-  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, var(--c) 55%, transparent) 0 13px);
+}
+/* o tear vazio */
+.urdume::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 72%, transparent);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
 }
 .urdume i {
   position: relative;
   flex: var(--w);
   margin-inline: -0.5px;
+}
+/* os fios soltos ficam presos quando o pano está pronto */
+.pronto::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px;
+  pointer-events: none;
+  content: '';
+  animation: prende 0.45s 0.4s both;
+}
+@keyframes prende {
+  from {
+    opacity: 0;
+  }
 }
 .urdume i::before {
   position: absolute;
