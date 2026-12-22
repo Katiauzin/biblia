@@ -26,7 +26,13 @@ export const metadata: Metadata = {
   description: 'Leia, busque e marque a Bíblia inteira em português, com ou sem internet.',
   applicationName: 'Grão a Grão',
   appleWebApp: { capable: true, title: 'Grão a Grão', statusBarStyle: 'default' },
-  icons: { icon: '/icones/icone.svg', apple: '/icones/apple-180.png' },
+  icons: {
+    icon: [
+      { url: '/icones/livro-32.png', sizes: '32x32' },
+      { url: '/icones/livro-192.png', sizes: '192x192' },
+    ],
+    apple: '/icones/livro-180.png',
+  },
   formatDetection: { telephone: false },
 }
 

@@ -17,9 +17,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#FBFCFB',
     categories: ['books', 'education', 'lifestyle'],
     icons: [
-      { src: '/icones/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icones/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icones/mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icones/livro-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icones/livro-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icones/livro-mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
       { name: 'Buscar na Bíblia', url: '/biblia' },

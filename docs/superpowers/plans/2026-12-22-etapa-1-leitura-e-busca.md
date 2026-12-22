@@ -33,7 +33,7 @@
 ```
 conteudo/fontes/blivre/   original em zip, versículos da revisão anterior, LEIAME
 conteudo/                 correcoes-blivre.json, bloqueios.json, versiculos-do-dia.json
-scripts/                  usfm.ts, importar-biblia.ts, montar-sw.ts, servir.mjs, icones.mjs
+scripts/                  usfm.ts, importar-biblia.ts, montar-sw.ts, servir.mjs, logo.mjs
 public/biblia/blivre/     <versao>/<LIVRO>.json (gerado e versionado)
 src/conteudo/blivre.json  ficha da tradução (gerada)
 src/nucleo/               regras puras: livros, referencia, texto, busca, backup

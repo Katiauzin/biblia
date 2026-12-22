@@ -10,7 +10,7 @@
     "busca": "tsx scripts/montar-busca.ts",
     "dev": "npm run busca && next dev",
     "biblia": "tsx scripts/importar-biblia.ts && npm run busca && tsx scripts/gerar-planos.ts",
-    "icones": "node scripts/icones.mjs",
+    "logo": "node scripts/logo.mjs",
     "build": "npm run busca && next build && tsx scripts/montar-sw.ts",
     "servir": "node scripts/servir.mjs",
     "tipos": "next typegen && tsc --noEmit",

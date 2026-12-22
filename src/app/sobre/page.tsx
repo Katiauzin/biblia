@@ -43,7 +43,7 @@ export default async function Tela() {
       </header>
 
       <section className={css.capa} aria-labelledby="app">
-        <Marca tamanho={56} />
+        <Marca tamanho={96} />
         <h2 id="app">Grão a Grão</h2>
         <p>Um app para ler, buscar e marcar a Bíblia inteira em português, com ou sem internet.</p>
         <Tecido pesos={livros.map((l) => l.letras)} cores={TRAMA} altura={40} className={css.trama} />
