@@ -8,6 +8,9 @@ import { lerTrecho } from '@/nucleo/trecho'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
 import { Marca } from '../Marca'
+import { CartaoDoPlano } from '../planos/CartaoDoPlano'
+import { Semana } from '../progresso/Semana'
+import { CartaoDoDesafio } from '../quiz/CartaoDoDesafio'
 import { resumirGuardados } from '../voce/contas'
 import { ContinuarLendo } from './ContinuarLendo'
 import css from './Inicio.module.css'
@@ -32,6 +35,9 @@ export function Inicio() {
       </div>
       <div className={css.resto}>
         <ContinuarLendo />
+        <CartaoDoDesafio hoje={agora} />
+        <Semana hoje={agora} />
+        <CartaoDoPlano hoje={agora} />
         <Guardados />
         <ConviteInstalar />
         <LivrosNoAparelho />

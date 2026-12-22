@@ -6,6 +6,7 @@ import { lerEndereco } from '@/componentes/leitura/endereco'
 import { Abrindo, Problema } from '@/componentes/leitura/Estados'
 import { TelaCapitulo, type Aberto } from '@/componentes/leitura/TelaCapitulo'
 import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
+import { useDeOnde } from '@/componentes/leitura/VoltarAoJogo'
 import { banco, capitulosLidos, doCapitulo, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
 import { infoLivro } from '@/nucleo/livros'
@@ -38,6 +39,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
   const [falhou, setFalhou] = useState<string>()
   const [tentativa, setTentativa] = useState(0)
   const primeiro = useRef(true)
+  const de = useDeOnde()
   const chave = `${l}.${c}.${v}.${tentativa}`
 
   useEffect(() => {
@@ -47,7 +49,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
       void semEsperar(banco.posicoes.get(l), undefined).then((p) => {
         if (!vivo) return
         const parou = p && p.c >= 1 && p.c <= totalCapitulos(l) ? p : null
-        history.replaceState(parou ? { verso: parou.v } : {}, '', enderecoLeitura({ l, c: parou?.c ?? 1 }))
+        history.replaceState(parou ? { verso: parou.v } : {}, '', enderecoLeitura({ l, c: parou?.c ?? 1, de }))
       })
       return () => {
         vivo = false
@@ -73,7 +75,7 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
       // Quem sai e volta encontra o livro, não o erro de antes.
       setFalhou(undefined)
     }
-  }, [chave, l, c, v, aviso])
+  }, [chave, l, c, v, aviso, de])
 
   const deuErro = falhou === chave
   useEffect(() => {

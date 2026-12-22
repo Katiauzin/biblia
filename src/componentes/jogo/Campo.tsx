@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Navegacao } from '../Navegacao'
 import css from './Campo.module.css'
+import { Cortina } from './Cortina'
 
 export type CorDoCampo = 'acafrao' | 'urucum' | 'pau' | 'anil' | 'mate' | 'jenipapo' | 'algodao'
 const ESCURA: Record<CorDoCampo, boolean> = { acafrao: false, urucum: false, algodao: false, pau: true, anil: true, mate: true, jenipapo: true }
@@ -13,6 +14,7 @@ export function Campo({ cor, children, retorno, largura = 640 }: { cor: CorDoCam
         <div className={css.miolo}>{children}</div>
         {retorno}
       </main>
+      <Cortina />
       <div data-menu="largo">
         <Navegacao />
       </div>

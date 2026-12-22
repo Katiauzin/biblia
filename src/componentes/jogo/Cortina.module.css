@@ -1,0 +1,25 @@
+.cortina {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  pointer-events: none;
+}
+.cortina i {
+  flex: var(--w);
+  margin-inline: -0.5px;
+  background: var(--k);
+  transform: scaleY(0);
+  animation: recolhe 0.34s calc(var(--n) * 22ms) var(--mola) backwards;
+}
+.cortina i:nth-child(odd) {
+  transform-origin: top;
+}
+.cortina i:nth-child(even) {
+  transform-origin: bottom;
+}
+@keyframes recolhe {
+  from {
+    transform: scaleY(1);
+  }
+}

@@ -1,15 +1,20 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { origemDaRota } from '@/nucleo/origens'
 import { enderecoLeitura } from '@/nucleo/referencia'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
 import { Fio } from './Fio'
 import css from './Retorno.module.css'
 
-/** Endereço da leitura no começo do trecho. */
-export const enderecoDoTrecho = (ref: string) => {
-  const t = lerTrecho(ref)!
-  return enderecoLeitura({ l: t.l, c: t.c, v: t.vs[0] ?? 1 })
+/** Endereço da leitura no começo do trecho, já com o caminho de volta para o jogo desta tela. */
+export function useEnderecoDoTrecho() {
+  const de = origemDaRota(usePathname())
+  return (ref: string) => {
+    const t = lerTrecho(ref)!
+    return enderecoLeitura({ l: t.l, c: t.c, v: t.vs[0] ?? 1, de })
+  }
 }
 
 /**
@@ -18,6 +23,7 @@ export const enderecoDoTrecho = (ref: string) => {
  */
 export function Retorno({ children, referencia, acertou, seguir }: { children: ReactNode; referencia?: string; acertou?: boolean; seguir?: { nome: string; aoTocar: () => void } }) {
   const caixa = useRef<HTMLDivElement>(null)
+  const endereco = useEnderecoDoTrecho()
   useEffect(() => caixa.current?.focus({ preventScroll: true }), [])
   const t = referencia ? lerTrecho(referencia) : null
   return (
@@ -29,7 +35,7 @@ export function Retorno({ children, referencia, acertou, seguir }: { children: R
         </div>
         <div className={css.acoes}>
           {t && (
-            <Botao variante="ler" href={enderecoDoTrecho(referencia!)}>
+            <Botao variante="ler" href={endereco(referencia!)}>
               Ler na Bíblia
             </Botao>
           )}

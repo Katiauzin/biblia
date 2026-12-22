@@ -26,6 +26,7 @@ import { alturaCoberta, areaLivre, elementoDoVerso, irAoVerso, mostrarVerso, naT
 import { noBloco, Partes, Texto } from './Texto'
 import { anotarNoHistorico, usePosicao } from './usePosicao'
 import { useVoz } from './useVoz'
+import { useDeOnde, VoltarAoJogo } from './VoltarAoJogo'
 
 export interface Aberto {
   l: string
@@ -50,6 +51,7 @@ const NENHUM: readonly number[] = []
 /** Um capítulo aberto. Quem usa troca a `key` a cada capítulo, e tudo aqui recomeça. */
 export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar, focar }: Aberto & { focar: boolean }) {
   const titulo = formatar({ l, c })
+  const de = useDeOnde()
   const ajustes = useAjustes()
   const dados = useLiveQuery(() => doCapitulo(l, c).catch(() => iniciais), [l, c], iniciais)
   const [escolha, setEscolha] = useState(NINGUEM)
@@ -119,7 +121,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   /* ---------- mudar de capítulo ---------- */
 
   const ir = useCallback((p: Passagem) => {
-    const url = enderecoLeitura(p)
+    const url = enderecoLeitura({ ...p, de })
     setFolha(null)
     if (url === location.pathname + location.search) {
       if (p.v) {
@@ -130,7 +132,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     }
     anotarNoHistorico(l, c, topo.current.v)
     history.pushState({}, '', url)
-  }, [l, c, topo])
+  }, [l, c, topo, de])
 
   // Junto com o desenho da tela: uma seta apertada assim que o texto aparece não se perde.
   useLayoutEffect(() => {
@@ -197,7 +199,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     h.style.setProperty('--coberto', `${alturaCoberta()}px`)
     if (ultimo !== undefined) mostrarVerso(ultimo)
     return () => void h.style.removeProperty('--coberto')
-  }, [ultimo, letraAberta, ouvindo])
+  }, [ultimo, letraAberta, ouvindo, de])
 
   /* ---------- ouvir ---------- */
 
@@ -325,6 +327,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
         <Anotacoes l={l} c={c} notas={dados.notas} aoAbrir={abrirDoFim} aoIr={mostrarTrecho} />
       </div>
 
+      {!ouvindo && <VoltarAoJogo />}
       {folha?.tipo === 'passagem' && (
         <Folha titulo="Escolher capítulo" aoFechar={fecharFolha} className={folhas.folha}>
           <EscolherPassagem inicial={{ l, c }} aoEscolher={ir} />

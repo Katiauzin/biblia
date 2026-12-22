@@ -11,6 +11,7 @@ import type { Versiculo } from '@/nucleo/tipos'
 import { Botao } from '../Botao'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
+import { Progresso } from '../progresso/Progresso'
 import { Tecido } from '../Tecido'
 import { Ajustes } from './Ajustes'
 import { ApagarTudo, Backup } from './Backup'
@@ -30,6 +31,7 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
     <div className={css.voce}>
       <Lidos leituras={dados === null ? [] : dados?.leituras} />
       <div className={css.resto}>
+        <Progresso dados={dados} />
         {dados === null ? (
           <section className={css.bloco} role="alert">
             <h2>Não deu para ler o que está guardado</h2>

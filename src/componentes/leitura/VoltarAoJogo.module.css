@@ -1,0 +1,33 @@
+.base {
+  position: fixed;
+  inset: auto 0 0 var(--trilho);
+  z-index: 15;
+  padding: 10px var(--margem) calc(10px + var(--base-segura));
+  background: var(--folha);
+  box-shadow: 0 -1px 0 var(--apagado);
+}
+.botao {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  min-height: 52px;
+  margin: 0 auto;
+  border-radius: var(--raio);
+  background: var(--acafrao);
+  color: var(--jenipapo);
+  font: 700 18px/1.15 var(--ui);
+  text-align: center;
+}
+@media (max-height: 480px) {
+  .base {
+    padding-block: 4px calc(4px + var(--base-segura));
+  }
+  .botao {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .botao {
+    border: 1px solid;
+  }
+}

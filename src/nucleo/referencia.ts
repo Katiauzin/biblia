@@ -127,8 +127,9 @@ export function sugerirLivros(texto: string): InfoLivro[] {
   return [...new Set([...certos, ...filtrarLivros(texto)])]
 }
 
-export const enderecoLeitura = (r: { l: string; c?: number; v?: number }) =>
-  `/ler?l=${r.l}&c=${r.c ?? 1}${r.v ? `&v=${r.v}` : ''}`
+/** `de` é a tela para onde a pessoa volta, uma das chaves de origens.ts. */
+export const enderecoLeitura = (r: { l: string; c?: number; v?: number; de?: string }) =>
+  `/ler?l=${r.l}&c=${r.c ?? 1}${r.v ? `&v=${r.v}` : ''}${r.de ? `&de=${r.de}` : ''}`
 
 /** Capítulo antes e depois, passando de um livro para outro. */
 export function vizinhos(l: string, c: number): { antes?: { l: string; c: number }; depois?: { l: string; c: number } } {

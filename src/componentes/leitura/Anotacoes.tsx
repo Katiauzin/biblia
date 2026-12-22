@@ -4,6 +4,7 @@ import type { NotaDoCapitulo } from '@/dados/banco'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
 import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
 import css from './Anotacoes.module.css'
+import { useDeOnde } from './VoltarAoJogo'
 
 /** Quantas aparecem antes de a pessoa pedir as outras. */
 const PRIMEIRAS = 5
@@ -61,6 +62,7 @@ export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number
 
 function Item({ nota: { trecho, texto }, aoAbrir, aoIr }: { nota: NotaDoCapitulo; aoAbrir: (t: Trecho) => void; aoIr: (t: Trecho) => void }) {
   const nome = nomeTrecho(trecho)
+  const de = useDeOnde()
   const p = useRef<HTMLParagraphElement>(null)
   const [aberta, setAberta] = useState(false)
   const [sobra, setSobra] = useState(false)
@@ -78,7 +80,7 @@ function Item({ nota: { trecho, texto }, aoAbrir, aoIr }: { nota: NotaDoCapitulo
         <h3>
           {trecho.vs.length ? (
             <a
-              href={enderecoLeitura({ l: trecho.l, c: trecho.c, v: trecho.vs[0] })}
+              href={enderecoLeitura({ l: trecho.l, c: trecho.c, v: trecho.vs[0], de })}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                 e.preventDefault()

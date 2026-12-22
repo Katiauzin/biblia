@@ -7,6 +7,7 @@ import { marcarLido } from '@/dados/banco'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import type { Passagem } from '@/componentes/EscolherPassagem'
 import css from './Leitura.module.css'
+import { useDeOnde } from './VoltarAoJogo'
 
 /** Letras por segundo de quem lê depressa. */
 const RITMO = 40
@@ -22,6 +23,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
   /** Quando o capítulo inteiro cabe na tela, o fim já aparece ao abrir: a hora em que dá para ter lido. */
   const pronto = useRef<number>(undefined)
   const { antes, depois } = vizinhos(l, c)
+  const de = useDeOnde()
   const outroLivro = depois && depois.l !== l ? depois.l : null
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
   const ligacao = (p: Passagem, rotulo: string, classe: string) => (
     <a
       className={classe}
-      href={enderecoLeitura(p)}
+      href={enderecoLeitura({ ...p, de })}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         e.preventDefault()

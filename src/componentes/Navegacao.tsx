@@ -1,15 +1,17 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { JOGOS } from './jogar/lista'
 import type { NomeIcone } from './Icone'
 import { Icone } from './Icone'
 import { Marca } from './Marca'
 import css from './Navegacao.module.css'
 
-/** Uma aba só entra aqui quando a etapa dela fica pronta. */
 const ABAS: { href: string; nome: string; icone: NomeIcone; tambem?: string[] }[] = [
   { href: '/', nome: 'Início', icone: 'inicio' },
   { href: '/biblia', nome: 'Bíblia', icone: 'biblia', tambem: ['/guardados', '/ler'] },
+  { href: '/jogar', nome: 'Jogar', icone: 'jogar', tambem: ['/grupo', ...JOGOS.map((j) => j.href)] },
+  { href: '/planos', nome: 'Planos', icone: 'planos' },
   { href: '/voce', nome: 'Você', icone: 'voce', tambem: ['/sobre'] },
 ]
 
