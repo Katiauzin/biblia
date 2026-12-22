@@ -169,7 +169,9 @@ test('substituir pede confirmação e oferece um backup antes', async ({ page })
   await expect(page.getByRole('link', { name: 'Guardados 1 favorito' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
   await expect(page.getByLabel('Tamanho da letra')).toHaveValue('26')
-  expect(await noAparelho(page)).toEqual({ marcacoes: [], favoritos: [{ ref: 'GEN.1.1', em }], notas: [], posicoes: [], leituras: [] })
+  const { favoritos, ...resto } = await noAparelho(page)
+  expect(favoritos).toEqual([{ ref: 'GEN.1.1', em }])
+  expect(Object.values(resto).flat()).toEqual([])
 })
 
 test('apagar tudo pede confirmação', async ({ page }) => {

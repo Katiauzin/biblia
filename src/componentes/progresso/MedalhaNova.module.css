@@ -1,0 +1,80 @@
+.alto {
+  position: fixed;
+  inset: calc(var(--topo-seguro) + 10px) 0 auto var(--trilho);
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.nova {
+  --foco: #fff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 76px;
+  padding: 10px 6px 10px 14px;
+  border-radius: var(--raio);
+  background: var(--bloco);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--folha);
+  font: 500 16px/1.25 var(--ui);
+  pointer-events: auto;
+  animation: desce 0.32s var(--mola);
+}
+/* quem volta com o teclado enquanto o aviso está aberto não perde o foco atrás dele */
+html:has(.nova) {
+  scroll-padding-top: calc(var(--topo-seguro) + 120px);
+}
+.nova p {
+  flex: 1;
+}
+.nova b {
+  display: block;
+  font: 700 19px/1.15 var(--ui);
+}
+.nova a {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 48px;
+  border-radius: 10px;
+  color: var(--acafrao);
+  font-weight: 700;
+  text-decoration: none;
+}
+.panos {
+  display: flex;
+  flex: none;
+}
+.panos svg {
+  width: 48px;
+  animation: desenrola 0.55s 0.16s var(--mola) both;
+}
+/* várias de uma vez: uma por cima da outra, como panos dobrados */
+.panos svg + svg {
+  margin-left: -26px;
+  box-shadow: -4px 0 0 var(--bloco);
+  animation-delay: 0.26s;
+}
+@keyframes desce {
+  from {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+}
+@keyframes desenrola {
+  from {
+    clip-path: inset(0 0 100% -4px);
+  }
+  to {
+    clip-path: inset(0 0 0 -4px);
+  }
+}
+@media (forced-colors: active) {
+  .nova {
+    border: 1px solid;
+  }
+}

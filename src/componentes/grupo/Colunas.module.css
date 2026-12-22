@@ -1,0 +1,171 @@
+.quadro {
+  container: quadro / inline-size;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.conjunto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.conjunto[data-modo='rodada'] {
+  --numeros: 70px;
+}
+/* Os nomes dividem a mesma linha, para todas as colunas nascerem do mesmo chão. */
+.colunas {
+  display: grid;
+  flex: 1 1 210px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: minmax(var(--minimo, 170px), 1fr) auto;
+  overflow-x: clip;
+}
+.coluna {
+  --bainha: 26px;
+  /* o que sobra para crescer, fora os números e a barra que toda equipe tem */
+  --livre: calc(100cqh - var(--numeros, 50px) - var(--bainha));
+  --alto: calc(var(--livre) * var(--agora));
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  text-align: center;
+}
+.trilho {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.trilho > b {
+  padding-bottom: 8px;
+  font: 800 32px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.trilho > small {
+  padding-bottom: 4px;
+  font: 700 17px/1 var(--ui);
+  animation: sobe 0.3s 0.5s var(--mola) backwards;
+}
+/* A coluna cresce. Os pedaços ficam parados no lugar, e o novo vai aparecendo em cima. */
+.tear {
+  --base: calc(var(--livre) * var(--antes));
+  position: relative;
+  flex: none;
+  height: calc(var(--bainha) + var(--alto));
+  margin-inline: -0.5px;
+  overflow: hidden;
+  animation: cresce 0.6s calc(var(--n) * 110ms) var(--mola) backwards;
+}
+.pedacos {
+  position: absolute;
+  inset: auto 0 var(--bainha);
+  display: flex;
+  flex-direction: column-reverse;
+  height: var(--alto);
+}
+.pedacos > * {
+  border-bottom: 3px solid var(--b);
+}
+.barra {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bainha);
+}
+@keyframes cresce {
+  from {
+    height: calc(var(--bainha) + var(--base));
+  }
+}
+.nome {
+  padding: 10px 6px 0;
+  font: 600 17px/1.12 var(--ui);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.nome b {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 800;
+}
+/* Com espaço para os nomes embaixo das colunas, a lista fica só para o leitor de tela. */
+.lista {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container quadro (min-width: 700px) {
+  .trilho > b {
+    font-size: 38px;
+  }
+  .nome {
+    font-size: 19px;
+  }
+}
+@container quadro (max-width: 559px) {
+  [data-muitas='true'] .trilho > b {
+    font-size: 26px;
+  }
+  [data-muitas='true'] .nome {
+    padding-top: 6px;
+  }
+  [data-muitas='true'] .nome span,
+  [data-muitas='true']:not([data-modo='podio']) .nome {
+    display: none;
+  }
+  [data-muitas='true'] .lista {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: var(--folga, 14px) var(--margem) 0;
+    clip-path: none;
+  }
+}
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 0;
+  border-top: 1px solid color-mix(in srgb, var(--c) 26%, transparent);
+  font: 600 18px/1.12 var(--ui);
+}
+.lista li > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.lista li > b {
+  width: 1.4em;
+}
+.lista strong {
+  min-width: 1.8em;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.amostra {
+  --u: 0.8px;
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+@media (max-height: 640px) {
+  .conjunto {
+    --minimo: 124px;
+    --folga: 8px;
+  }
+  .conjunto[data-modo='podio'] {
+    --minimo: 160px;
+  }
+  .coluna {
+    --bainha: 18px;
+  }
+  .lista li {
+    min-height: 34px;
+    padding-block: 2px;
+    font-size: 17px;
+  }
+}

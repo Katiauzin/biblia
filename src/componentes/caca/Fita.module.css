@@ -1,0 +1,65 @@
+.pano {
+  fill: color-mix(in srgb, var(--k) 30%, var(--claro));
+}
+.ponta,
+.fio {
+  fill: var(--k);
+}
+.achada {
+  animation: tece 0.34s var(--mola);
+}
+@keyframes tece {
+  from {
+    transform: scaleX(0);
+  }
+}
+.agora .pano {
+  fill: var(--acafrao);
+}
+.agora .ponta {
+  fill: var(--jenipapo);
+}
+.agora .fio {
+  fill: none;
+}
+/* tracejada: esta foi o app que mostrou. Sem fundo, para não cobrir as que a pessoa achou */
+.mostrada {
+  animation: surge 0.5s;
+}
+.mostrada .pano {
+  fill: none;
+  stroke: var(--jenipapo);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.2 0.13;
+}
+.mostrada .ponta,
+.mostrada .fio {
+  fill: none;
+}
+.falhou {
+  opacity: 0;
+  animation: desfaz 0.45s ease-in;
+}
+.falhou .pano {
+  fill: var(--algodao);
+  stroke: var(--jenipapo);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.16 0.12;
+}
+.falhou .ponta,
+.falhou .fio {
+  fill: none;
+}
+@keyframes desfaz {
+  0%,
+  45% {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  .pano {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 0.06;
+  }
+}

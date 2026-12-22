@@ -1,0 +1,171 @@
+.titulo {
+  padding: 6px var(--margem) 0;
+  font: 700 22px/1.15 var(--ui);
+}
+.pontos {
+  display: inline-block;
+  animation: sobe 0.26s var(--mola);
+}
+.nivel {
+  padding: 4px var(--margem) 0;
+}
+.corta {
+  overflow-x: clip;
+}
+.jogo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* o tecido encolhe quando o retorno aparece, e o navegador não deve rolar para compensar */
+  overflow-anchor: none;
+}
+.verso {
+  padding: 18px var(--margem) 22px;
+  font: 400 max(var(--tam), var(--letra)) / 1.36 var(--ler);
+  text-wrap: pretty;
+}
+.junto {
+  white-space: nowrap;
+}
+
+/* o vão tem a largura da palavra: nada muda de linha quando ela entra */
+.vao {
+  position: relative;
+  display: inline-block;
+  line-height: 1.12;
+  /* os fios soltos à espera da palavra */
+  background: repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 0.4) 0 8px);
+  box-shadow: 0 5px #fff;
+}
+.palavra {
+  display: inline-block;
+  visibility: hidden;
+  padding-inline: 0.16em;
+  background: var(--claro);
+  color: var(--jenipapo);
+  transform-origin: 0 0;
+  /* o que rola até aqui não pode parar embaixo do retorno */
+  scroll-margin: 90px 0 130px;
+}
+.vao[data-cheio='true'] .palavra {
+  position: relative;
+  z-index: 2;
+  visibility: visible;
+}
+.palavra[data-certo='true'] {
+  background: var(--acafrao);
+}
+
+/* o versículo em tecido */
+.pano {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.pano i {
+  position: relative;
+  flex: var(--w);
+  margin-inline: -0.5px;
+  background: var(--acafrao);
+  animation: tece 0.36s calc(var(--n) * 14ms) var(--mola) backwards;
+}
+.pano i:nth-child(even) {
+  background: var(--algodao);
+  transform-origin: bottom;
+}
+.pano i:nth-child(odd) {
+  transform-origin: top;
+}
+.pano i[data-falta='true'] {
+  background: repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 0.4) 0 8px);
+  box-shadow: inset 0 -5px #fff;
+}
+.pano i[data-falta='true']::before {
+  position: absolute;
+  inset: 0;
+  background: var(--urucum);
+  transform: scaleY(0);
+  transform-origin: top;
+  content: '';
+}
+.pano[data-cheio='true'] i[data-falta='true']::before {
+  transform: none;
+  animation: tece 0.4s 0.3s var(--mola) backwards;
+}
+
+.sem {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+  padding: 12px var(--margem) var(--margem);
+}
+.sem p {
+  margin: 12px 0 14px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+@media (max-width: 359px) {
+  .verso {
+    font-size: max(calc(var(--tam) * 0.86), var(--letra));
+  }
+}
+@media (max-height: 700px) {
+  .titulo {
+    padding-top: 0;
+    font-size: 20px;
+  }
+  .nivel {
+    padding-top: 1px;
+    font-size: 16px;
+  }
+  .verso {
+    padding-block: 12px 16px;
+  }
+}
+
+/* deitado e em tela larga: o versículo de um lado, as palavras do outro */
+@media (min-width: 720px) and (orientation: landscape) {
+  .jogo {
+    display: grid;
+    grid-template: 1fr / 1.35fr 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .pano {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .palavra {
+    scroll-margin-bottom: 0;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .jogo {
+    grid-template: auto minmax(60px, 1fr) / 1.35fr 1fr;
+  }
+  .alto {
+    padding-block: 24px 20px;
+  }
+  .pano {
+    display: flex;
+    grid-area: 2 / 1 / 3 / 3;
+    align-self: stretch;
+    /* até as bordas do campo */
+    margin: 0 calc((100% - 100vw + var(--trilho)) / 2);
+  }
+  .verso {
+    font-size: max(calc(var(--tam) * 1.25), var(--letra));
+  }
+}
+@media (forced-colors: active) {
+  .pano {
+    forced-color-adjust: none;
+  }
+  .vao {
+    border-bottom: 5px solid;
+  }
+}

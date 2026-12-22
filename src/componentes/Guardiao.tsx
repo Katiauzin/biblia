@@ -8,8 +8,9 @@ import { recuperarRascunhos } from '@/dados/rascunho'
 import { appGuardado, iniciarDownload } from '@/dados/semInternet'
 import { nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from './Avisos'
+import { MedalhaNova } from './progresso/MedalhaNova'
 
-/** Cuida do que roda por trás: ajustes, app sem internet, livros e versão nova. Não desenha nada. */
+/** Cuida do que roda por trás: ajustes, app sem internet, livros, versão nova e medalhas. Só desenha o aviso de medalha nova. */
 export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
 
@@ -68,5 +69,5 @@ export function Guardiao() {
     }
   }, [])
 
-  return null
+  return <MedalhaNova />
 }

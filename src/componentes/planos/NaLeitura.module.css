@@ -1,0 +1,62 @@
+.quadro {
+  position: relative;
+  padding: 0 var(--margem) 22px;
+  background: var(--b);
+  color: #fff;
+  --foco: #fff;
+}
+/* cada fio é um trecho de hoje */
+.hoje {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  margin: 0 calc(var(--margem) * -1) 18px;
+  forced-color-adjust: none;
+}
+.hoje i {
+  flex: 1;
+  background: linear-gradient(var(--acafrao) 0 0) no-repeat 0 0 / 0% 100% color-mix(in srgb, #fff 24%, var(--b));
+  transition: background-size 0.45s 0.1s var(--mola);
+}
+.hoje i[data-lido='true'] {
+  background-size: 100% 100%;
+}
+.quadro p {
+  font-size: 16px;
+}
+.quadro .estado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font: 700 22px/1.2 var(--ui);
+}
+.estado svg {
+  animation: surge 0.2s both;
+}
+.quadro a {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  min-height: 64px;
+  margin-top: 16px;
+  padding: 8px 20px;
+  border-radius: var(--raio);
+  background: var(--claro);
+  color: var(--jenipapo);
+  font: 700 20px/1.15 var(--ui);
+  text-decoration: none;
+  transition: transform 0.12s;
+}
+.quadro a:active {
+  transform: scale(0.98);
+}
+.quadro small {
+  font: 500 15px/1.2 var(--ui);
+}
+@media (forced-colors: active) {
+  .quadro,
+  .quadro a {
+    border: 1px solid;
+  }
+}

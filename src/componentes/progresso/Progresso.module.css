@@ -1,0 +1,103 @@
+.bloco {
+  padding: 24px var(--margem) 26px;
+}
+
+.dias {
+  background: var(--tela);
+}
+/* o fio corre o mês inteiro, e cada dia com leitura ou jogo é um pedaço de tecido nele */
+.trinta {
+  display: flex;
+  gap: 2px;
+  height: 44px;
+  margin-top: 16px;
+  background: linear-gradient(var(--borda), var(--borda)) center / 100% 3px no-repeat;
+  forced-color-adjust: none;
+}
+.trinta i {
+  flex: 1;
+}
+.trinta [data-foi='true'] {
+  background: var(--k);
+  animation: tece 0.36s calc(var(--i) * 12ms) var(--mola) both;
+}
+.pontas {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--texto2);
+  font-size: 16px;
+}
+.dias dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(16px, 5.5vw, 36px);
+  margin-top: 16px;
+}
+.dias :global(.sub) {
+  margin-top: 12px;
+}
+.dias dt {
+  color: var(--texto2);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.dias dd {
+  font: 800 28px/1.15 var(--ui);
+}
+
+.temas {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.temas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.temas b {
+  flex: 1;
+  font: 600 18px/1.2 var(--ui);
+}
+.temas strong {
+  min-width: 2.7em;
+  font: 800 20px/1.2 var(--ui);
+  text-align: right;
+}
+.barra {
+  display: flex;
+  flex: 0 0 100%;
+  gap: 4px;
+  height: 16px;
+  background: linear-gradient(var(--apagado), var(--apagado)) center / 100% 3px no-repeat;
+  forced-color-adjust: none;
+}
+.barra i {
+  background: repeating-linear-gradient(90deg, var(--k) 0 16px, color-mix(in srgb, var(--k) 62%, var(--folha)) 16px 20px);
+  animation: enche 0.45s var(--mola) both;
+}
+.barra .ponto {
+  flex: 0 0 22px;
+  background: var(--k);
+}
+.barra .ponto[data-certa='false'] {
+  background: var(--folha);
+  box-shadow: inset 0 0 0 2px var(--borda);
+}
+@keyframes enche {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (min-width: 900px) {
+  .bloco {
+    padding: 30px 48px 32px;
+  }
+}

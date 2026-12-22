@@ -1,0 +1,111 @@
+.lista {
+  margin: 6px calc(var(--margem) * -1) 0;
+}
+.lista li {
+  display: flex;
+  position: relative;
+}
+.lista li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--margem) auto calc(var(--margem) + 44px);
+  height: 1px;
+  background: var(--apagado);
+}
+.marca {
+  position: relative;
+  display: grid;
+  place-items: center start;
+  flex: none;
+  /* a margem da tela faz parte do alvo: o dedo não precisa mirar */
+  width: calc(var(--margem) + 44px);
+  padding-left: var(--margem);
+  cursor: pointer;
+}
+.marca input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.marca span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  box-shadow: inset 0 0 0 2.5px var(--borda);
+  color: var(--jenipapo);
+  transition: transform 0.12s;
+}
+.marca:active span {
+  transform: scale(0.86);
+}
+.marca svg {
+  position: relative;
+  animation: riscar 0.2s 0.14s ease-out both;
+}
+/* o quadrado se tece: três fios, um de cada lado por vez */
+.marca input:checked + span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--urucum) 0 20%, var(--acafrao) 0 80%, var(--urucum) 0);
+  animation: riscar 0.2s ease-out both;
+}
+@keyframes riscar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.marca input:focus-visible + span {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.lista a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 9px var(--margem) 9px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.lista a:focus-visible {
+  outline-offset: -4px;
+}
+.lista b {
+  display: block;
+  font: 600 19px/1.2 var(--ui);
+}
+.lista small {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto2);
+  font: 400 16px/1.3 var(--ui);
+}
+.lista a > svg {
+  color: var(--texto2);
+}
+.lista li[data-lido='true'] b {
+  color: var(--texto2);
+}
+@media (hover: hover) {
+  .lista a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (forced-colors: active) {
+  .marca span {
+    border: 2px solid ButtonText;
+  }
+}

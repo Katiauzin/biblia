@@ -6,6 +6,7 @@ import { carregarLivro } from '@/dados/biblia'
 import { marcarLido } from '@/dados/banco'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import type { Passagem } from '@/componentes/EscolherPassagem'
+import { useNaLeitura } from '@/componentes/planos/useNaLeitura'
 import css from './Leitura.module.css'
 import { useDeOnde } from './VoltarAoJogo'
 
@@ -24,6 +25,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
   const pronto = useRef<number>(undefined)
   const { antes, depois } = vizinhos(l, c)
   const de = useDeOnde()
+  const { marcar: marcarNoPlano, desfazer: desfazerNoPlano, marcou, proxima, quadro } = useNaLeitura(l, c)
   const outroLivro = depois && depois.l !== l ? depois.l : null
 
   useEffect(() => {
@@ -39,7 +41,9 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
     const marcar = async () => {
       if (decidiu.current || document.visibilityState === 'hidden') return
       decidiu.current = true
-      if (await marcarLido(l, c)) setLido(true)
+      if (!(await marcarLido(l, c))) return
+      setLido(true)
+      void marcarNoPlano()
     }
     const mexeu = () => {
       if (conta.current) return
@@ -62,7 +66,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
       removeEventListener('touchmove', mexeu)
       removeEventListener('keydown', mexeu)
     }
-  }, [l, c, letras, doMeio])
+  }, [l, c, letras, doMeio, marcarNoPlano])
 
   // O livro seguinte já fica pronto para a troca não esperar.
   useEffect(() => {
@@ -71,8 +75,9 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
 
   const mudar = async (sim: boolean) => {
     decidiu.current = true
-    if (await marcarLido(l, c, sim)) setLido(sim)
-    else avisar('Não deu para guardar neste aparelho.')
+    if (!(await marcarLido(l, c, sim))) return void avisar('Não deu para guardar neste aparelho.')
+    setLido(sim)
+    void (sim ? marcarNoPlano() : desfazerNoPlano())
   }
   const ligacao = (p: Passagem, rotulo: string, classe: string) => (
     <a
@@ -96,7 +101,7 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
           {lido && (
             <>
               <Icone nome="certo" tamanho={20} traco={3} />
-              Capítulo lido
+              Capítulo lido{marcou && ' e marcado no plano'}
             </>
           )}
         </span>
@@ -104,8 +109,10 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
           {lido ? 'Desfazer' : 'Marcar como lido'}
         </Botao>
       </div>
+      {quadro(aoIr)}
       <nav className={css.vizinhos} aria-label="Outros capítulos">
-        {depois ? ligacao(depois, 'Próximo', css.proximo) : <p>Você chegou ao fim do último livro desta edição.</p>}
+        {/* Quando a próxima leitura do plano é o capítulo seguinte, ela já está no quadro. */}
+        {!depois ? <p>Você chegou ao fim do último livro desta edição.</p> : proxima?.l === depois.l && proxima.c === depois.c ? null : ligacao(depois, 'Próximo', css.proximo)}
         {antes && ligacao(antes, 'Anterior', css.anterior)}
       </nav>
     </div>

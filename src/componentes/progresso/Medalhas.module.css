@@ -1,0 +1,118 @@
+.medalhas {
+  --foco: #fff;
+  --contorno: rgb(255 255 255 / 0.6);
+  padding: 26px var(--margem) 28px;
+  background: var(--bloco);
+  color: #fff;
+  scroll-margin-top: var(--topo-seguro);
+}
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+.topo + p {
+  margin-top: 6px;
+}
+.medalhas h3 {
+  margin: 26px 0 6px;
+}
+.ganhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 18px 10px;
+  margin-top: 18px;
+}
+.ganhas button {
+  display: block;
+  width: 100%;
+  font: 500 14px/1.2 var(--ui);
+  text-align: center;
+  transition: transform 0.16s var(--mola);
+}
+.ganhas button:active {
+  transform: scale(0.95);
+}
+.ganhas svg {
+  margin-bottom: 8px;
+}
+.tece {
+  animation: desenrola 0.5s calc(var(--i) * 45ms) var(--mola) both;
+}
+@keyframes desenrola {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 12px 0;
+}
+.lista b {
+  display: block;
+  font: 600 18px/1.2 var(--ui);
+}
+.lista p {
+  margin-top: 3px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.lista .conta {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ganha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--f-verde);
+  font-weight: 600;
+}
+.medalhas > button {
+  margin-top: 14px;
+}
+
+.todas {
+  --contorno: var(--borda);
+}
+.todas li {
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+.todas [data-olhar] {
+  background: var(--tela);
+}
+
+/* celular deitado: as três próximas lado a lado */
+@media (min-width: 700px) and (max-width: 899px) {
+  .medalhas > .lista {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+@media (hover: hover) {
+  .ganhas button:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (min-width: 900px) {
+  .medalhas {
+    padding: 32px 48px 36px;
+  }
+  .ganhas {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 22px 18px;
+  }
+  .ganhas button {
+    font-size: 15px;
+  }
+}

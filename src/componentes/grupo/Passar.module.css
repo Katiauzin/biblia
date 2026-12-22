@@ -1,0 +1,99 @@
+/* O pano da equipe desce de cima, com a franja solta embaixo. */
+.pano {
+  --u: 2.6px;
+  position: relative;
+  flex: 1 1 140px;
+  min-height: 90px;
+  margin: 0 var(--margem) 26px;
+  transform-origin: top;
+  animation: desce 0.42s var(--mola);
+}
+.pano::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 16px;
+  background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 0 9px);
+  content: '';
+}
+.dentro {
+  container-type: inline-size;
+  padding: 14px var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.dentro h1 {
+  font-size: clamp(26px, calc(150cqi / var(--l)), 104px);
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+  animation: sobe 0.32s 0.08s var(--mola) backwards;
+}
+.dentro small {
+  display: block;
+  margin-bottom: 10px;
+  font: 600 20px/1.15 var(--ui);
+}
+.dentro p {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.pronto {
+  min-height: 64px;
+  margin-top: 22px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  font-size: 21px;
+}
+[data-escuro='false'] .pronto {
+  background: var(--jenipapo);
+  color: var(--claro);
+}
+@keyframes desce {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (max-height: 640px) {
+  .pano {
+    flex-basis: 70px;
+    min-height: 56px;
+    margin-bottom: 20px;
+  }
+  .dentro {
+    padding-block: 8px calc(16px + var(--base-segura));
+  }
+  .dentro small {
+    margin-bottom: 6px;
+  }
+  .dentro p {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+  .pronto {
+    margin-top: 14px;
+  }
+}
+/* Em tela larga, o nome fica em uma linha só. */
+@media (min-width: 700px) {
+  .dentro h1 {
+    font-size: clamp(34px, calc(170cqi / var(--t)), 104px);
+  }
+}
+/* Deitado, sobra pouco alto para o pano. */
+@media (max-height: 480px) {
+  .pano {
+    flex-basis: 40px;
+    min-height: 40px;
+  }
+  .dentro {
+    padding-top: 4px;
+  }
+  .dentro h1 {
+    font-size: clamp(26px, calc(170cqi / var(--t)), 60px);
+  }
+  .dentro p {
+    margin-top: 8px;
+  }
+  .pronto {
+    min-height: 56px;
+    margin-top: 12px;
+  }
+}

@@ -1,0 +1,123 @@
+.carta {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  perspective: 700px;
+  transition: transform 0.12s;
+}
+.carta:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.carta:not(.aberta):active {
+  transform: scale(0.96);
+}
+/* as duas faces dividem a mesma casa da grade: texto maior que a carta faz a carta crescer, e nunca é cortado */
+.dentro {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.34s var(--mola);
+}
+.dentro > * {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  backface-visibility: hidden;
+}
+.aberta .dentro {
+  transform: rotateY(180deg);
+}
+/* o verso é um pano listrado, igual em todas */
+.verso {
+  --sombra: color-mix(in srgb, var(--jenipapo) 48%, transparent);
+  background:
+    linear-gradient(90deg, transparent 14%, var(--acafrao) 0 20%, transparent 0 26%, var(--urucum) 0 44%, transparent 0 50%, var(--algodao) 0 53%, transparent 0),
+    linear-gradient(transparent 62%, var(--sombra) 0 80%, transparent 0 84%, var(--sombra) 0 88%, transparent 0), #34616e;
+}
+.frente {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 7cqi 7cqi 11px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  transform: rotateY(180deg);
+}
+.frente small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 clamp(13px, 6.4cqi, 16px) / 1.1 var(--ui);
+}
+.par small {
+  font-weight: 700;
+}
+.texto {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  font: 600 clamp(14px, 13.4cqi, 22px) / 1.14 var(--ui);
+  overflow-wrap: anywhere;
+}
+/* quem: fios em pé. O que viveu: fios deitados. */
+.personagem {
+  padding-left: 22cqi;
+  background: linear-gradient(90deg, transparent 5cqi, var(--pau) 0 10cqi, transparent 0 13cqi, var(--pau) 0 15cqi, transparent 0) var(--acafrao);
+}
+.personagem .texto {
+  font-weight: 800;
+  font-size: clamp(15px, 15cqi, 32px);
+  line-height: 1.05;
+}
+.acontecimento {
+  background: linear-gradient(0deg, var(--urucum) 3px, transparent 0 5px, var(--urucum) 0 6px, transparent 0) var(--claro);
+}
+.errada .frente {
+  outline: 2px dashed var(--claro);
+  outline-offset: 2px;
+}
+.par .dentro {
+  animation: une 0.4s 0.26s var(--mola);
+}
+@keyframes une {
+  45% {
+    transform: rotateY(180deg) scale(1.07);
+  }
+}
+.fio {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--mate) 0 27%, var(--urucum) 0 60%, var(--pau) 0 70%, var(--mate) 0);
+  animation: passa 0.3s 0.3s ease-out backwards;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@container (max-width: 100px) {
+  .frente {
+    padding-block: 5px 9px;
+  }
+  .texto {
+    line-height: 1.1;
+  }
+}
+@media (max-height: 480px) {
+  .acontecimento .texto {
+    font-size: 15px;
+  }
+}
+@media (forced-colors: active) {
+  .verso,
+  .frente {
+    border: 1px solid;
+  }
+  .verso {
+    border: 4px double;
+  }
+}

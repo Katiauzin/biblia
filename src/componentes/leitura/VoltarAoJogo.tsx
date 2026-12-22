@@ -9,8 +9,9 @@ export const useDeOnde = () => lerOrigem(useSearchParams().get('de'))
 /** Volta para a tela de onde a pessoa veio, mesmo depois de passar por vários capítulos. */
 export function useVoltar(l?: string) {
   const router = useRouter()
-  const de = useDeOnde()
   return () => {
+    // Lido só no toque: o cabeçalho também aparece enquanto a página carrega, quando ainda não há endereço.
+    const de = lerOrigem(new URLSearchParams(location.search).get('de'))
     const nav = window.navigation as Navigation | undefined
     const aqui = nav?.currentEntry?.index ?? 0
     const antes = nav?.entries().findLast((e) => e.index < aqui && e.url && new URL(e.url).pathname !== '/ler')

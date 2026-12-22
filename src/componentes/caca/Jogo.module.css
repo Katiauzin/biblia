@@ -1,0 +1,154 @@
+.jogo {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  padding-bottom: calc(var(--margem) + var(--base-segura));
+}
+.titulo {
+  padding: 2px 16px 6px;
+  font-size: 32px;
+}
+/* sempre do mesmo tamanho: a grade não anda quando a frase muda */
+.fala {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 0 16px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.letras {
+  font: 700 28px/1.1 var(--ui);
+  letter-spacing: 0.08em;
+}
+/* casas separadas por fios da cor do campo, como na capa do jogo */
+.pano {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+  background:
+    linear-gradient(90deg, var(--acafrao) 2px, transparent 0) 0 0 / 10% 10%,
+    linear-gradient(var(--acafrao) 2px, transparent 0) 0 0 / 10% 10%, var(--claro);
+  color: var(--jenipapo);
+  cursor: pointer;
+  touch-action: pinch-zoom;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pano svg,
+.pano [role='grid'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pano svg {
+  overflow: hidden;
+  pointer-events: none;
+}
+.pano [role='grid'],
+.pano [role='row'] {
+  display: grid;
+}
+.pano [role='row'] {
+  grid-template-columns: repeat(10, 1fr);
+}
+.pano [role='gridcell'] {
+  display: grid;
+  place-items: center;
+  touch-action: pinch-zoom;
+  font: 700 5.7cqi/1 var(--ui);
+  text-align: center;
+}
+.pano [role='gridcell']:focus-visible {
+  outline-offset: -3px;
+}
+/* as letras chegam em diagonal, do canto de cima para o de baixo */
+.pano [role='gridcell'] span {
+  animation: surge 0.24s calc(var(--n) * 16ms) backwards;
+}
+.dica {
+  fill: none;
+  stroke: var(--pau);
+  stroke-width: 0.12;
+  animation: chama 0.5s 3 var(--mola);
+}
+@keyframes chama {
+  40% {
+    transform: scale(1.5);
+  }
+}
+.lista {
+  padding: 16px 16px 0;
+}
+.conta {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.acoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.acoes > * {
+  flex: 1;
+  min-height: 50px;
+  padding-inline: 10px;
+  font-size: 17px;
+}
+@media (max-height: 700px) {
+  .titulo {
+    padding-bottom: 2px;
+    font-size: 24px;
+  }
+  .fala {
+    margin-bottom: 4px;
+  }
+}
+@media (min-width: 900px), (max-height: 480px) and (min-width: 540px) {
+  .jogo {
+    grid-template: auto auto 1fr / min(100dvh - 88px - var(--topo-seguro), 56%) 1fr;
+    column-gap: 24px;
+    padding-inline: var(--margem);
+  }
+  .pano {
+    position: sticky;
+    top: 12px;
+    grid-row: 1 / 4;
+    align-self: start;
+    max-width: 680px;
+  }
+  .titulo,
+  .fala {
+    grid-column: 2;
+    padding-inline: 0;
+  }
+  .lista {
+    grid-column: 2;
+    padding: 8px 0 0;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  /* sobra lugar para o retorno sem cobrir a grade */
+  .jogo {
+    grid-template-columns: min(100dvh - 230px, 56%) 1fr;
+  }
+  .titulo {
+    padding-bottom: 12px;
+    font-size: 44px;
+  }
+  .lista {
+    padding-top: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .pano [role='gridcell'] {
+    border: 1px solid;
+  }
+}

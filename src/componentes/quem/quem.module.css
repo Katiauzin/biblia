@@ -1,0 +1,231 @@
+.titulo {
+  padding: 8px var(--margem) 18px;
+  font-size: 40px;
+}
+.valor {
+  display: inline-block;
+  animation: cai 0.26s var(--mola);
+}
+@keyframes cai {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+.jogo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-anchor: none;
+}
+
+/* as dicas: a próxima abre como um fio que passa */
+.tiras {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+.tiras li {
+  display: flex;
+  flex: 0.5 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 22px;
+  /* em tela larga, a tira continua até a borda */
+  border-image: linear-gradient(var(--t), var(--t)) fill 0 / 0 / 0 100vw;
+  background: var(--t);
+  color: var(--jenipapo);
+  transition:
+    flex-grow 0.32s var(--mola),
+    min-height 0.32s var(--mola);
+}
+.tiras li[data-escura='true'] {
+  color: #fff;
+}
+.tiras li[data-aberta='true'] {
+  flex-grow: 1;
+  min-height: 58px;
+}
+.dobra {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s var(--mola);
+}
+.tiras li[data-aberta='true'] .dobra {
+  flex: 1;
+  grid-template-rows: 1fr;
+}
+.dica {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--margem);
+  color: inherit;
+  font: 600 20px/1.22 var(--ui);
+  text-decoration: none;
+}
+.dica b {
+  flex: none;
+  width: 1.5em;
+  font: 800 25px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.dica b[data-passou='true'] {
+  text-decoration: line-through 3px;
+}
+.dica .texto {
+  flex: 1;
+  padding-block: 9px;
+}
+.tiras li[data-nova='true'] .texto,
+.nome {
+  animation: passa 0.42s calc(80ms + var(--n, 0) * 70ms) ease-out backwards;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.dica u {
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+a.dica:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
+}
+.dica em {
+  flex: none;
+  animation: surge 0.2s 0.2s backwards;
+}
+
+.mais {
+  display: grid;
+  align-items: center;
+  min-height: 90px;
+  padding: 14px var(--margem);
+}
+.mais button {
+  flex-direction: column;
+  gap: 3px;
+  min-height: 62px;
+}
+.mais small {
+  font: 400 15px/1.15 var(--ui);
+}
+.mais p {
+  font: 600 18px/1.25 var(--ui);
+  text-align: center;
+  text-wrap: balance;
+  animation: surge 0.24s;
+}
+
+/* no fim: quem era */
+.nome {
+  display: inline-block;
+}
+.resumo {
+  padding: 0 var(--margem) 20px;
+  font-size: 19px;
+  line-height: 1.35;
+  animation: surge 0.3s 0.2s backwards;
+}
+.jogo[data-fim='true'] .titulo {
+  padding-bottom: 10px;
+}
+
+@media (max-height: 700px) {
+  .titulo {
+    padding: 0 var(--margem) 12px;
+    font-size: 32px;
+  }
+  .tiras li {
+    min-height: 16px;
+  }
+  .tiras li[data-aberta='true'] {
+    min-height: 46px;
+  }
+  .dica {
+    font-size: 17px;
+  }
+  .dica .texto {
+    padding-block: 5px;
+  }
+  .mais {
+    min-height: 74px;
+    padding-block: 10px;
+  }
+  .mais button {
+    min-height: 54px;
+    padding-block: 6px;
+  }
+  .resumo {
+    padding-bottom: 14px;
+    font-size: 17px;
+  }
+}
+
+/* deitado e em tela larga: as dicas de um lado, os nomes do outro */
+@media (min-width: 720px) and (orientation: landscape) {
+  .jogo {
+    display: grid;
+    grid-template: auto 1fr / 1.35fr 1fr;
+    column-gap: 40px;
+  }
+  .alto {
+    grid-column: 1;
+  }
+  .tiras {
+    grid-area: 2 / 1;
+  }
+  .tiras li {
+    border-image-outset: 0 0 0 100vw;
+  }
+  .escolha {
+    display: flex;
+    grid-area: 2 / 2;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .jogo[data-fim='true'] {
+    grid-template: 1fr / 1fr 1.35fr;
+    column-gap: 0;
+  }
+  .jogo[data-fim='true'] .alto {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  .jogo[data-fim='true'] .tiras {
+    grid-area: 1 / 2;
+  }
+  .jogo[data-fim='true'] .tiras li {
+    border-image-outset: 0 100vw 0 0;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .titulo {
+    padding-top: 28px;
+    font-size: 56px;
+  }
+  .dica {
+    font-size: 23px;
+  }
+  .dica b {
+    font-size: 30px;
+  }
+  .resumo {
+    font-size: 21px;
+  }
+}
+@media (forced-colors: active) {
+  .tiras li {
+    border: 1px solid;
+    border-image: none;
+  }
+}

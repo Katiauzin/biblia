@@ -190,13 +190,15 @@ test.describe('guardar', () => {
     await expect(numero(page, 2)).toHaveAttribute('aria-pressed', 'false')
   })
 
-  test('compartilhar manda o mesmo texto', async ({ page }) => {
+  test('compartilhar abre a imagem, e a dois toques manda o mesmo texto', async ({ page }) => {
     await page.addInitScript(() => {
       navigator.share = async (d) => void ((window as unknown as { mandou: unknown }).mandou = d)
     })
     await abrir(page, '/ler?l=MRK&c=5&v=19', 'Marcos 5')
     await page.getByRole('button', { name: 'Versículos 18 e 19' }).click()
     await page.getByRole('button', { name: 'Compartilhar' }).click()
+    await expect(page).toHaveURL(/\/compartilhar\?ref=MRK\.5\.18-19$/)
+    await page.getByRole('button', { name: 'Enviar só o texto' }).click({ timeout: 25_000 })
     await expect.poll(() => page.evaluate(() => (window as unknown as { mandou: unknown }).mandou)).toEqual({ text: `${versiculo('MRK', 5, 19)}\n\nMarcos 5:18-19 (Bíblia Livre)` })
   })
 

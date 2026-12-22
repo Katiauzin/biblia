@@ -1,0 +1,36 @@
+/* O tecido de cada equipe: a cor dela com fios por cima. `--u` é o tamanho do desenho. */
+.pano {
+  display: block;
+  background-color: var(--base);
+  forced-color-adjust: none;
+}
+.pano[data-equipe='0'] {
+  --base: var(--acafrao);
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(7 * var(--u, 1px)), var(--pau) 0 calc(12 * var(--u, 1px)), transparent 0 calc(15 * var(--u, 1px)), var(--claro) 0 calc(17 * var(--u, 1px)), transparent 0 calc(22 * var(--u, 1px)));
+}
+.pano[data-equipe='1'] {
+  --base: var(--urucum);
+  background-image: repeating-linear-gradient(0deg, transparent 0 calc(6 * var(--u, 1px)), var(--jenipapo) 0 calc(10 * var(--u, 1px)), transparent 0 calc(13 * var(--u, 1px)), var(--claro) 0 calc(15 * var(--u, 1px)), transparent 0 calc(20 * var(--u, 1px)));
+}
+.pano[data-equipe='2'] {
+  --base: var(--pau);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 calc(8 * var(--u, 1px)), var(--acafrao) 0 calc(11 * var(--u, 1px)), transparent 0 calc(18 * var(--u, 1px))),
+    repeating-linear-gradient(0deg, transparent 0 calc(8 * var(--u, 1px)), var(--acafrao) 0 calc(11 * var(--u, 1px)), transparent 0 calc(18 * var(--u, 1px)));
+}
+.pano[data-equipe='3'] {
+  --base: var(--anil);
+  background-image: repeating-linear-gradient(45deg, transparent 0 calc(7 * var(--u, 1px)), var(--algodao) 0 calc(11 * var(--u, 1px)), transparent 0 calc(14 * var(--u, 1px)));
+}
+.pano[data-equipe='4'] {
+  --base: var(--mate);
+  background-image: conic-gradient(var(--acafrao) 25%, transparent 0 50%, var(--acafrao) 0 75%, transparent 0);
+  background-size: calc(16 * var(--u, 1px)) calc(16 * var(--u, 1px));
+}
+.pano[data-equipe='5'] {
+  --base: var(--algodao);
+  /* pontos de bordado: as faixas da cor do pano cortam os fios */
+  background-image:
+    repeating-linear-gradient(90deg, var(--algodao) 0 calc(3 * var(--u, 1px)), transparent 0 calc(12 * var(--u, 1px)), var(--algodao) 0 calc(15 * var(--u, 1px))),
+    repeating-linear-gradient(0deg, transparent 0 calc(4 * var(--u, 1px)), var(--anil) 0 calc(9 * var(--u, 1px)), transparent 0 calc(13 * var(--u, 1px)));
+}

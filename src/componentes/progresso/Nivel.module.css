@@ -1,0 +1,63 @@
+.nivel {
+  padding: calc(28px + var(--topo-seguro)) var(--margem) 26px;
+  background: var(--mate);
+  color: #fff;
+  --foco: #fff;
+}
+.nivel h1 {
+  font-size: 44px;
+}
+.nivel p {
+  max-width: 34em;
+  margin-top: 8px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.conta {
+  min-height: 1.35em;
+  font-variant-numeric: tabular-nums;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.acoes > * {
+  flex: 1 1 auto;
+}
+.tear {
+  height: 26px;
+  margin-top: 18px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.4)) right / 2px 100% no-repeat,
+    linear-gradient(90deg, rgb(255 255 255 / 0.4) 2px, transparent 0) 0 0 / 9px 100% round;
+  forced-color-adjust: none;
+}
+.tear i {
+  display: block;
+  width: var(--feito);
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--acafrao) 0 22px, var(--claro) 22px 26px, var(--acafrao) 26px 34px, var(--urucum) 34px 45px);
+  transition: width 0.4s var(--mola);
+  animation: passa 0.6s 0.1s var(--mola) both;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (min-width: 900px) {
+  .nivel {
+    padding: 40px 48px 12px;
+  }
+  .nivel h1 {
+    font-size: 56px;
+  }
+  .acoes > * {
+    flex: 0 1 200px;
+  }
+}

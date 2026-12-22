@@ -1,0 +1,167 @@
+import { useMemo, useSyncExternalStore } from 'react'
+import PLANOS from '@/conteudo/planos.json'
+import { diaCorrido } from '@/nucleo/calendario'
+import type { DiaAtivo, Leitura, LidoNoPlano, Partida, Resposta } from '@/nucleo/guardados'
+import { conquistadas, livrosLidos, MEDALHAS, PONTOS_CAPITULO, type Feitos, type Medalha } from '@/nucleo/progresso'
+import { sequencia } from '@/nucleo/sequencia'
+import { banco } from './banco'
+import { TRADUCAO } from './biblia'
+
+/** O que o progresso olha, de tudo o que a pessoa guardou. */
+export interface Base {
+  leituras: Leitura[]
+  respostas: Resposta[]
+  partidas: Partida[]
+  dias: DiaAtivo[]
+  notas: { length: number }
+  lidosNoPlano: LidoNoPlano[]
+}
+
+const TOTAIS = new Map(TRADUCAO.livros.map((l) => [l.id, l.versiculos.length]))
+
+export const pontosDe = (g: Pick<Base, 'leituras' | 'partidas'>) => g.partidas.reduce((n, p) => n + p.pontos, g.leituras.length * PONTOS_CAPITULO)
+
+/** Planos com todos os trechos lidos. O que ficou para ler depois não conta. */
+export function planosLidos(lidos: readonly LidoNoPlano[]): number {
+  if (!lidos.length) return 0
+  const tem = new Set(lidos.map((x) => `${x.plano}/${x.t}`))
+  return PLANOS.filter((p) => p.dias.every((d) => d.t.every((t) => tem.has(`${p.id}/${t}`)))).length
+}
+
+export function feitosDe(g: Base, hoje: number): Feitos {
+  const { total, maior } = sequencia(
+    g.dias.map((d) => d.dia),
+    hoje,
+  )
+  return {
+    capitulos: g.leituras.length,
+    livros: livrosLidos(
+      g.leituras.map((x) => x.cap),
+      TOTAIS,
+    ),
+    dias: total,
+    maiorSequencia: maior,
+    certas: g.respostas.filter((r) => r.certa).length,
+    perguntas: new Set(g.respostas.map((r) => r.id)).size,
+    desafios: new Set(g.partidas.filter((p) => p.jogo === 'quiz' && p.modo === 'dia').map((p) => p.dia)).size,
+    jogos: new Set(g.partidas.map((p) => p.jogo)).size,
+    comPoucasDicas: g.partidas.reduce((n, p) => n + (p.poucasDicas ?? 0), 0),
+    planos: planosLidos(g.lidosNoPlano),
+    anotacoes: g.notas.length,
+  }
+}
+
+/** Os feitos de agora, direto do aparelho. */
+export const lerFeitos = (hoje = diaCorrido(new Date())) =>
+  banco.transaction('r', [banco.leituras, banco.respostas, banco.partidas, banco.dias, banco.notas, banco.lidosNoPlano], async () => {
+    const [leituras, respostas, partidas, dias, notas, lidosNoPlano] = await Promise.all([
+      banco.leituras.toArray(),
+      banco.respostas.toArray(),
+      banco.partidas.toArray(),
+      banco.dias.toArray(),
+      banco.notas.count(),
+      banco.lidosNoPlano.toArray(),
+    ])
+    return feitosDe({ leituras, respostas, partidas, dias, notas: { length: notas }, lidosNoPlano }, hoje)
+  })
+
+const semNada = (f: Feitos) => Object.values(f).every((x) => (typeof x === 'number' ? !x : !x.length))
+
+/** As medalhas da pessoa, na ordem da lista. Uma já anunciada continua com ela, mesmo que apague uma anotação depois. */
+export function ganhas(f: Feitos, anunciadas: readonly string[]): string[] {
+  if (semNada(f)) return []
+  const tem = new Set([...conquistadas(f), ...anunciadas])
+  return MEDALHAS.filter((m) => tem.has(m.id)).map((m) => m.id)
+}
+
+/** As que faltam, da mais perto para a mais longe. No empate, primeiro a que pede menos. */
+export const proximas = (f: Feitos, tem: readonly string[], n: number): Medalha[] =>
+  MEDALHAS.filter((m) => !tem.includes(m.id))
+    .map((m) => ({ m, parte: m.conta(f)[0] / m.conta(f)[1], meta: m.conta(f)[1] }))
+    .sort((a, b) => b.parte - a.parte || a.meta - b.meta)
+    .slice(0, n)
+    .map((x) => x.m)
+
+const CHAVE = 'graoagrao.medalhas'
+const ouvintes = new Set<() => void>()
+const separar = (s: string) => s.split(',').filter(Boolean)
+const lerAnunciadas = () => {
+  try {
+    return localStorage.getItem(CHAVE) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+/** As medalhas já anunciadas neste aparelho. */
+export function useAnunciadas(): string[] {
+  const s = useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f)
+      return () => ouvintes.delete(f)
+    },
+    lerAnunciadas,
+    () => '',
+  )
+  return useMemo(() => separar(s), [s])
+}
+
+/** As desta visita, para que apagar tudo e desfazer não repita os avisos. */
+const nestaVisita = new Set<string>()
+
+/** As medalhas que a pessoa acabou de ganhar. Já ficam guardadas como anunciadas: cada uma aparece aqui uma vez só. */
+export function medalhasNovas(f: Feitos): string[] {
+  const antes = lerAnunciadas()
+  separar(antes).forEach((id) => nestaVisita.add(id))
+  const tem = ganhas(f, separar(antes))
+  const novas = tem.filter((id) => !nestaVisita.has(id))
+  const agora = tem.join()
+  if (agora === antes) return []
+  try {
+    if (agora) localStorage.setItem(CHAVE, agora)
+    else localStorage.removeItem(CHAVE)
+  } catch {
+    // Sem onde guardar, o aviso se repetiria a cada vez que o app abrisse.
+    return []
+  }
+  novas.forEach((id) => nestaVisita.add(id))
+  ouvintes.forEach((o) => o())
+  return novas
+}
+
+export interface DiaDaSemana {
+  nome: string
+  curto: string
+  /** `foi`: teve leitura ou jogo. `fio`: passou sem. `agora`: é hoje, e ainda dá tempo. `vem`: ainda vai chegar. */
+  como: 'foi' | 'fio' | 'agora' | 'vem'
+  hoje: boolean
+}
+const NOMES = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo']
+const JA = 'Hoje já virou tecido.'
+const AINDA = 'Um capítulo ou um jogo já conta para hoje.'
+
+/** A semana de segunda a domingo, e uma frase que nunca cobra. */
+export function semana(dias: Iterable<number>, agora: Date): { titulo: string; apoio: string; dias: DiaDaSemana[] } {
+  const hoje = diaCorrido(agora)
+  const ativos = new Set(dias)
+  const s = sequencia(ativos, hoje)
+  // O dia corrido zero, 1º de janeiro de 1970, foi uma quinta-feira.
+  const segunda = hoje - ((hoje + 3) % 7)
+  const [titulo, apoio] = !s.total
+    ? ['Sua semana', 'Um capítulo ou um jogo já vira tecido.']
+    : s.hoje && s.total === 1
+      ? ['Seu primeiro dia', JA]
+      : s.voltou || (s.hoje && s.atual === 1)
+        ? ['Que bom ver você de novo', s.hoje ? JA : AINDA]
+        : s.atual === 1
+          ? ['Vamos continuar?', AINDA]
+          : [`Sequência de ${s.atual.toLocaleString('pt-BR')} dias`, !s.hoje ? AINDA : s.atual > 2 && s.atual === s.maior ? 'É a sua maior até aqui.' : JA]
+  return {
+    titulo,
+    apoio,
+    dias: NOMES.map((nome, i) => {
+      const d = segunda + i
+      return { nome, curto: d === hoje ? 'hoje' : nome.slice(0, 3), como: ativos.has(d) && d <= hoje ? 'foi' : d < hoje ? 'fio' : d > hoje ? 'vem' : 'agora', hoje: d === hoje }
+    }),
+  }
+}

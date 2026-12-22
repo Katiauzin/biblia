@@ -1,0 +1,40 @@
+.relogio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border-radius: 10px;
+  font: 800 26px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.relogio[data-pouco='true'] {
+  background: var(--jenipapo);
+  color: #fff;
+}
+.fios {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 0 var(--margem) 8px;
+}
+.fios i {
+  flex: 1;
+  background: var(--c);
+  transition:
+    transform 0.3s,
+    opacity 0.3s;
+}
+.fios i[data-foi] {
+  opacity: 0.22;
+  transform: scaleY(0.4);
+}
+@media (forced-colors: active) {
+  .fios {
+    forced-color-adjust: none;
+  }
+}

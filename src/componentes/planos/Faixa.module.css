@@ -1,0 +1,33 @@
+/* Registradas para a cor crescer na listra quando a pessoa marca um trecho. */
+@property --lido {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@property --hoje {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.faixa {
+  --falta: color-mix(in srgb, #fff 22%, var(--b));
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  overflow: hidden;
+  /* no alto contraste, o desenho continua sendo o desenho */
+  forced-color-adjust: none;
+}
+.faixa i {
+  flex: var(--p) 1 0;
+  background: linear-gradient(to top, var(--acafrao) var(--lido), var(--claro) 0 var(--hoje), var(--falta) 0);
+  transform-origin: bottom;
+  transition:
+    --lido 0.5s var(--mola),
+    --hoje 0.5s var(--mola);
+  animation: tece 0.36s calc(var(--n) * 18ms) var(--mola) both;
+}
+.faixa i:nth-child(even) {
+  background: linear-gradient(to bottom, var(--acafrao) var(--lido), var(--claro) 0 var(--hoje), var(--falta) 0);
+  transform-origin: top;
+}

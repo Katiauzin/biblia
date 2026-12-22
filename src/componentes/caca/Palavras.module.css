@@ -1,0 +1,102 @@
+.palavras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.palavras li {
+  position: relative;
+  display: flex;
+  min-height: 54px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  transition: background 0.3s;
+}
+.palavras li > .nome {
+  flex: 1;
+  padding-left: 14px;
+}
+.nome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 18px/1.15 var(--ui);
+}
+.palavras button {
+  flex: none;
+  min-width: 56px;
+  padding: 0 10px;
+  border-left: 1px solid color-mix(in srgb, var(--jenipapo) 22%, transparent);
+  font: 500 16px/1.1 var(--ui);
+  text-align: center;
+}
+.palavras button:active {
+  background: var(--algodao);
+}
+.palavras button:focus-visible,
+.palavras a:focus-visible {
+  border-radius: 6px;
+  outline-offset: -4px;
+}
+.palavras a {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 2px;
+  padding: 6px 8px 6px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.palavras li.achada {
+  background: color-mix(in srgb, var(--k) 30%, var(--claro));
+}
+/* a mesma tira que ficou na grade */
+.achada::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  background: var(--k);
+  content: '';
+}
+.achada .risco {
+  background: linear-gradient(currentColor, currentColor) 0 58% / 100% 2px no-repeat;
+  animation: risca 0.3s 0.16s ease-out backwards;
+}
+.achada svg {
+  animation: surge 0.2s 0.34s backwards;
+}
+@keyframes risca {
+  from {
+    background-size: 0 2px;
+  }
+}
+.palavras li.mostrada {
+  outline: 2px dashed var(--jenipapo);
+  outline-offset: -2px;
+}
+.onde {
+  font: 400 15px/1.2 var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+@media (max-width: 359px) {
+  .palavras li > .nome {
+    padding-left: 10px;
+  }
+  .nome {
+    font-size: 17px;
+  }
+  .palavras button {
+    min-width: 48px;
+    padding: 0 6px;
+  }
+  .palavras a {
+    padding-left: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .palavras li {
+    border: 1px solid;
+  }
+}

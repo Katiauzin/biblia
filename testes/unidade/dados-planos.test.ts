@@ -1,0 +1,220 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ate, minutos, quais } from '@/componentes/planos/fichas'
+import { banco } from '@/dados/banco'
+import { comecar, hojeNoPlano, lerNosPlanos, lerPlanos, marcar, parar, parteDoPlano, PLANOS_DE_LEITURA, planosCompletos, seguir, trechosDo, type Andamento } from '@/dados/planos'
+import { diaCorrido } from '@/nucleo/calendario'
+import type { IdPlano } from '@/nucleo/planos'
+
+const COMECOU = new Date(2026, 11, 22, 9)
+const HOJE = diaCorrido(COMECOU)
+const em = (dias: number) => vi.setSystemTime(new Date(2026, 11, 22 + dias, 9))
+const plano = (id: IdPlano) => PLANOS_DE_LEITURA.find((p) => p.id === id)!
+const dia = (id: IdPlano, n: number) => plano(id).dias[n - 1].t
+const aberto = async (id: IdPlano) => (await lerPlanos()).ativos.find((a) => a.plano.id === id)!
+const hoje = async (id: IdPlano, dias = 0) => hojeNoPlano(await aberto(id), HOJE + dias)
+const ler = async (id: IdPlano, ts: string[]) => {
+  for (const t of ts) await marcar(id, t, true)
+}
+const guardados = async (id: IdPlano) => new Map((await banco.lidosNoPlano.where('plano').equals(id).toArray()).map((x) => [x.t, x.em]))
+
+beforeEach(async () => {
+  vi.useFakeTimers({ now: COMECOU, toFake: ['Date'] })
+  await banco.open()
+  await Promise.all(banco.tables.map((t) => t.clear()))
+})
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+describe('começar, marcar e parar', () => {
+  it('começa hoje, no dia 1, e o desfazer tira o plano', async () => {
+    const desfazer = await comecar('nt90')
+    expect(await hoje('nt90')).toMatchObject({ dia: 1, faltam: dia('nt90', 1), feito: false, parados: 0, fim: HOJE + 89 })
+    await desfazer!()
+    expect((await lerPlanos()).ativos).toEqual([])
+  })
+  it('marca e desmarca à mão. Marcar conta o dia, e a leitura da Bíblia não muda', async () => {
+    await comecar('nt90')
+    const [a] = dia('nt90', 1)
+    await marcar('nt90', a, true)
+    expect((await hoje('nt90')).faltam).not.toContain(a)
+    expect((await banco.dias.toArray()).map((d) => d.dia)).toEqual([HOJE])
+    expect(await banco.leituras.count()).toBe(0)
+    await marcar('nt90', a, false)
+    expect((await hoje('nt90')).faltam).toContain(a)
+    expect((await guardados('nt90')).size).toBe(0)
+  })
+  it('marcar de novo não muda a hora em que leu', async () => {
+    await comecar('nt90')
+    const [a] = dia('nt90', 1)
+    await marcar('nt90', a, true)
+    em(1)
+    await marcar('nt90', a, true)
+    expect((await guardados('nt90')).get(a)).toBe(COMECOU.getTime())
+  })
+  it('parar limpa o plano. O desfazer devolve tudo, e o que foi lido nesse meio-tempo em outro plano fica', async () => {
+    await comecar('nt90')
+    await comecar('ano')
+    await ler('nt90', dia('nt90', 1))
+    const antes = await guardados('nt90')
+    const desfazer = await parar('nt90')
+    expect((await guardados('nt90')).size).toBe(0)
+    await marcar('ano', 'GEN.1', true)
+    await desfazer!()
+    expect(await guardados('nt90')).toEqual(antes)
+    expect((await guardados('ano')).has('GEN.1')).toBe(true)
+    expect((await lerPlanos()).ativos).toHaveLength(2)
+  })
+  it('vem primeiro o plano lido por último ou, sem leitura, o que começou por último', async () => {
+    await comecar('nt90')
+    vi.advanceTimersByTime(60_000)
+    await comecar('ano')
+    expect((await lerPlanos()).ativos.map((a) => a.plano.id)).toEqual(['ano', 'nt90'])
+    vi.advanceTimersByTime(60_000)
+    await marcar('nt90', 'MAT.1', true)
+    expect((await lerPlanos()).ativos.map((a) => a.plano.id)).toEqual(['nt90', 'ano'])
+  })
+  it('se o aparelho não deixa guardar, devolve nulo e não quebra', async () => {
+    vi.spyOn(banco.planos, 'put').mockRejectedValue(new Error('cheio'))
+    expect(await comecar('nt90')).toBeNull()
+    expect((await lerPlanos()).ativos).toEqual([])
+    vi.spyOn(banco.planos, 'toArray').mockRejectedValue(new Error('bloqueado'))
+    expect(await lerPlanos()).toEqual({ ativos: [], completos: new Set() })
+  })
+})
+
+describe('o capítulo lido na Bíblia conta nos planos', () => {
+  beforeEach(async () => {
+    await comecar('ano')
+    await comecar('nt90')
+    await comecar('salmos30')
+  })
+  it('em todos os planos em andamento que têm o capítulo, e desfaz só o que marcou', async () => {
+    await marcar('ano', 'MAT.1', true)
+    const desfazer = await lerNosPlanos('MAT', 1)
+    expect((await guardados('nt90')).has('MAT.1')).toBe(true)
+    expect((await guardados('salmos30')).size).toBe(0)
+    await desfazer!()
+    expect((await guardados('nt90')).size).toBe(0)
+    expect((await guardados('ano')).has('MAT.1')).toBe(true)
+  })
+  it('capítulo inteiro: todas as partes', async () => {
+    await lerNosPlanos('PSA', 119)
+    expect([...(await guardados('salmos30')).keys()].sort()).toEqual(['PSA.119.1-88', 'PSA.119.89-176'])
+    expect([...(await guardados('ano')).keys()]).toEqual(['PSA.119'])
+  })
+  it('só uma parte: a que a pessoa foi ler', async () => {
+    expect(parteDoPlano('PSA', 119, 89)).toBe('PSA.119.89-176')
+    expect(parteDoPlano('PSA', 119, 1)).toBe('PSA.119.1-88')
+    expect(parteDoPlano('PSA', 119, 40)).toBeUndefined()
+    expect(parteDoPlano('MAT', 5, 1)).toBeUndefined()
+    await lerNosPlanos('PSA', 119, 'PSA.119.89-176')
+    expect([...(await guardados('salmos30')).keys()]).toEqual(['PSA.119.89-176'])
+    expect((await guardados('ano')).size).toBe(0)
+  })
+  it('sem nada para marcar, não há o que desfazer', async () => {
+    await lerNosPlanos('MAT', 1)
+    expect(await lerNosPlanos('MAT', 1)).toBeNull()
+    await parar('ano')
+    expect(await lerNosPlanos('GEN', 1)).toBeNull()
+  })
+})
+
+describe('depois de uma pausa', () => {
+  beforeEach(async () => {
+    await comecar('nt90')
+    await ler('nt90', dia('nt90', 1))
+    em(5)
+  })
+  it('as três formas de seguir partem do mesmo ponto, e o desfazer volta a ele', async () => {
+    const base = (await aberto('nt90')).ativo
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 2, parados: 4 })
+    await seguir('nt90', 'hoje', base)
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 6, parados: 0, fim: HOJE + 89 })
+    const desfazer = await seguir('nt90', 'data', base)
+    expect(await hoje('nt90', 5)).toMatchObject({ parados: 0, fim: HOJE + 89 })
+    expect((await aberto('nt90')).ativo.depois).toEqual([])
+    await seguir('nt90', 'ritmo', base)
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 2, parados: 0, fim: HOJE + 93 })
+    await desfazer!()
+    expect((await aberto('nt90')).ativo).toEqual(base)
+  })
+  it('quem lê o dia inteiro sem escolher continuou de onde parou, e a pergunta não volta amanhã', async () => {
+    await ler('nt90', dia('nt90', 2))
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 2, feito: true })
+    expect(await hoje('nt90', 6)).toMatchObject({ dia: 3, parados: 0, fim: HOJE + 93 })
+  })
+  it('ler um trecho de "Ler depois" não conta como a leitura de hoje', async () => {
+    await seguir('nt90', 'hoje', (await aberto('nt90')).ativo)
+    const [a] = (await aberto('nt90')).ativo.depois
+    await marcar('nt90', a, true)
+    expect(await hoje('nt90', 5)).toMatchObject({ dia: 6, feito: false, faltam: dia('nt90', 6), lidos: dia('nt90', 1).length + 1 })
+  })
+})
+
+it('ler por conta própria um trecho lá da frente não conta como a leitura de hoje', async () => {
+  await comecar('nt90')
+  for (const t of dia('nt90', 60)) await lerNosPlanos(t.split('.')[0], Number(t.split('.')[1]))
+  expect(await hoje('nt90')).toMatchObject({ dia: 1, feito: false, faltam: dia('nt90', 1), lidos: dia('nt90', 60).length })
+  await ler('nt90', dia('nt90', 1))
+  expect(await hoje('nt90')).toMatchObject({ dia: 1, feito: true, adiante: dia('nt90', 2) })
+})
+
+describe('planos completos', () => {
+  const completar = (id: IdPlano, menos = 0) => banco.lidosNoPlano.bulkPut(trechosDo(plano(id)).slice(menos).map((t) => ({ plano: id, t, em: COMECOU.getTime() })))
+  it('conta quando todos os trechos foram lidos', async () => {
+    await comecar('salmos30')
+    await completar('salmos30', 1)
+    expect(await planosCompletos()).toBe(0)
+    const desfazer = await marcar('salmos30', trechosDo(plano('salmos30'))[0], true)
+    expect(await planosCompletos()).toBe(1)
+    expect(await hoje('salmos30')).toMatchObject({ terminou: true })
+    await desfazer!()
+    expect(await planosCompletos()).toBe(0)
+  })
+  it('começar de novo parte do zero e não apaga o que já foi completado', async () => {
+    await comecar('salmos30')
+    await completar('salmos30')
+    em(40)
+    await comecar('salmos30')
+    expect(await hoje('salmos30', 40)).toMatchObject({ dia: 1, lidos: 0, terminou: false, parados: 0 })
+    expect((await lerPlanos()).completos).toEqual(new Set(['salmos30']))
+    const [a, b] = dia('salmos30', 1)
+    await ler('salmos30', [a, b])
+    await marcar('salmos30', a, false)
+    expect(await hoje('salmos30', 40)).toMatchObject({ lidos: 1 })
+    expect(await planosCompletos()).toBe(1)
+    await parar('salmos30')
+    expect(await planosCompletos()).toBe(1)
+    await comecar('salmos30')
+    expect(await hoje('salmos30', 40)).toMatchObject({ lidos: 0 })
+  })
+})
+
+describe('os textos', () => {
+  it('juntam os capítulos seguidos', () => {
+    expect(quais(['MAT.5'])).toBe('Mateus 5')
+    expect(quais(['MAT.5', 'MAT.6'])).toBe('Mateus 5 e 6')
+    expect(quais(dia('salmos30', 1))).toBe('Salmos 1 a 8 e Provérbios 1')
+    expect(quais(['PSA.118', 'PSA.119.1-88', 'PRO.25'])).toBe('Salmo 118, Salmo 119:1-88 e Provérbios 25')
+    expect(quais(['GEN.49', 'GEN.50', 'EXO.1'])).toBe('Gênesis 49 e 50 e Êxodo 1')
+  })
+  it('dizem o tempo e a data como se fala', () => {
+    expect([1, 10, 59, 60, 61, 150, 121].map(minutos)).toEqual(['1 minuto', '10 minutos', '59 minutos', '1 hora', '1 hora e 1 minuto', '2 horas e 30 minutos', '2 horas e 1 minuto'])
+    expect(ate(HOJE, HOJE)).toBe('hoje')
+    expect(ate(HOJE + 9, HOJE)).toBe('31 de dezembro')
+    expect(ate(HOJE + 10, HOJE)).toBe('1º de janeiro')
+    expect(ate(HOJE + 368, HOJE)).toBe('25 de dezembro de 2027')
+  })
+})
+
+it('todo plano cabe na tela: a leitura de cada dia se calcula depressa, mesmo mantendo a data', async () => {
+  await comecar('ano')
+  em(300)
+  await seguir('ano', 'data', (await aberto('ano')).ativo)
+  const a: Andamento = await aberto('ano')
+  const t = performance.now()
+  expect(hojeNoPlano(a, HOJE + 300).faltam.length).toBeGreaterThan(5)
+  expect(performance.now() - t).toBeLessThan(200)
+})

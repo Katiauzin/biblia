@@ -1,0 +1,16 @@
+.fim {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+/* o tecido da partida vai de um lado ao outro da tela */
+.fim > * > :first-child {
+  margin-inline: var(--sangria);
+}
+.mudar {
+  min-height: 44px;
+  margin-top: 4px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

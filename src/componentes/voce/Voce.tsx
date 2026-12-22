@@ -11,6 +11,7 @@ import type { Versiculo } from '@/nucleo/tipos'
 import { Botao } from '../Botao'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
+import { Nivel } from '../progresso/Nivel'
 import { Progresso } from '../progresso/Progresso'
 import { Tecido } from '../Tecido'
 import { Ajustes } from './Ajustes'
@@ -29,7 +30,10 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
   const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length })
   return (
     <div className={css.voce}>
-      <Lidos leituras={dados === null ? [] : dados?.leituras} />
+      <div className={css.alto}>
+        <Nivel dados={dados} />
+        <Lidos leituras={dados === null ? [] : dados?.leituras} />
+      </div>
       <div className={css.resto}>
         <Progresso dados={dados} />
         {dados === null ? (
@@ -83,7 +87,7 @@ function Lidos({ leituras }: { leituras?: Leitura[] }) {
     const { id } = LIVROS[i]
     const lidos = porLivro.get(id)
     if (!lidos) return 'var(--falta)'
-    const tinta = i < 39 ? 'var(--acafrao)' : 'var(--urucum)'
+    const tinta = i < 39 ? 'var(--antigo)' : 'var(--novo)'
     const parte = lidos / totalCapitulos(id)
     if (parte >= 1) return tinta
     // Um capítulo só em um livro grande seria um fio invisível. Por isso o mínimo.
@@ -91,16 +95,12 @@ function Lidos({ leituras }: { leituras?: Leitura[] }) {
   }
   return (
     <section className={css.lidos}>
-      <h1>Você</h1>
+      <h2>Sua leitura, livro por livro</h2>
       <p>
         {leituras &&
-          (leituras.length ? (
-            `Você já leu ${leituras.length.toLocaleString('pt-BR')} dos ${CAPITULOS.toLocaleString('pt-BR')} capítulos, em ${conta(porLivro.size, 'livro', 'livros')}.`
-          ) : (
-            <>
-              O que você ler até o fim aparece aqui. <Link href="/biblia">Escolher um livro</Link>
-            </>
-          ))}
+          (leituras.length
+            ? `Você já leu ${leituras.length.toLocaleString('pt-BR')} dos ${CAPITULOS.toLocaleString('pt-BR')} capítulos, em ${conta(porLivro.size, 'livro', 'livros')}.`
+            : 'O que você ler até o fim aparece aqui.')}
       </p>
       <div className={css.livros}>{leituras && <Tecido pesos={LIVROS.map((l) => l.letras)} cores={cor} altura={64} vao={1} tecer />}</div>
       <p className={css.pontas} aria-hidden="true">

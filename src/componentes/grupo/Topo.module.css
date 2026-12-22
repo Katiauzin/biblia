@@ -1,0 +1,28 @@
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px var(--margem) 10px 12px;
+  font: 600 17px/1.1 var(--ui);
+}
+.pano {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  --u: 0.8px;
+}
+.nome {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.lado {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 640px) {
+  .topo {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+}

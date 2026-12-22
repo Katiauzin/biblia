@@ -2,9 +2,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import dias from '../../../conteudo/versiculos-do-dia.json'
 import { banco, favoritar } from '@/dados/banco'
-import { enviarTexto } from '@/dados/compartilhar'
 import { doDia } from '@/nucleo/calendario'
-import { citar, referenciaDe } from '@/nucleo/citacao'
+import { referenciaDe } from '@/nucleo/citacao'
 import { codigo, enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
 import { acharVerso, pesosDasPalavras, textoDe } from '@/nucleo/texto'
 import { avisar } from '../Avisos'
@@ -25,13 +24,6 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
   const cod = ref ? codigo(ref) : ''
   const favorito = useLiveQuery(async () => Boolean(cod && (await banco.favoritos.get(cod).catch(() => undefined))), [cod], false)
   const texto = verso ? textoDe(verso) : ''
-
-  async function compartilhar() {
-    if (!pedido || !verso) return
-    const fim = await enviarTexto(citar(pedido.l, pedido.c, [verso]))
-    if (fim === 'copiado') avisar('Versículo copiado')
-    if (fim === 'falhou') avisar('Não deu para compartilhar neste aparelho.')
-  }
 
   async function mudarFavorito() {
     if (!ref) return
@@ -68,7 +60,7 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
             <Botao variante="claro" href={ref ? enderecoLeitura(ref) : '/biblia'}>
               Ler na Bíblia
             </Botao>
-            <BotaoIcone className={css.redondo} rotulo="Compartilhar" nome="envia" onClick={compartilhar} />
+            <BotaoIcone className={css.redondo} rotulo="Compartilhar" nome="envia" href={`/compartilhar?ref=${cod}&de=inicio`} />
             <BotaoIcone className={css.redondo} rotulo="Favoritar" nome="favorito" cheio={favorito} aria-pressed={favorito} onClick={mudarFavorito} />
           </>
         )}

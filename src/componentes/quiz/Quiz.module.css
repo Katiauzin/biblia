@@ -1,0 +1,15 @@
+.quiz {
+  /* quanto um enfeite passa da coluna para ir de um lado ao outro da tela */
+  --sangria: calc((100% - 100vw + var(--trilho)) / 2);
+  overflow-x: clip;
+}
+/* os pontos que acabaram de entrar */
+.pontos {
+  display: inline-block;
+  animation: entrou 0.32s var(--mola);
+}
+@keyframes entrou {
+  40% {
+    transform: translateY(-3px) scale(1.14);
+  }
+}

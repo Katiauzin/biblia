@@ -1,0 +1,15 @@
+.pano {
+  width: 100%;
+  height: auto;
+  /* no alto contraste, o desenho continua sendo o desenho */
+  forced-color-adjust: none;
+}
+.contorno {
+  stroke: var(--contorno, var(--borda));
+  stroke-width: 2.5;
+  stroke-dasharray: 7 5;
+}
+.convite {
+  opacity: 0.26;
+  filter: grayscale(1);
+}

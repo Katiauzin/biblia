@@ -1,0 +1,313 @@
+.alto {
+  padding: calc(26px + var(--topo-seguro)) var(--margem) 18px;
+}
+.alto p {
+  margin-top: 10px;
+  max-width: 34em;
+}
+.espera {
+  min-height: 60dvh;
+}
+
+/* sem plano: três tecidos para escolher */
+.ofertas {
+  display: grid;
+}
+.ofertas li {
+  display: flex;
+  flex-direction: column;
+  background: var(--b);
+  color: #fff;
+  --foco: #fff;
+}
+.ofertas li > div:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  padding: 20px var(--margem) 28px;
+}
+.ofertas h2 {
+  font-size: 25px;
+  text-wrap: balance;
+}
+.ofertas p {
+  margin-top: 8px;
+}
+.ofertas b {
+  font-weight: 600;
+}
+.ofertas .comecar {
+  width: 100%;
+  margin-top: 20px;
+}
+.jaLeu {
+  display: block;
+}
+
+/* o plano em andamento */
+.cartao {
+  position: relative;
+  padding: 24px var(--margem) 26px;
+  background: var(--b);
+  color: #fff;
+  --foco: #fff;
+}
+.cartao h2 {
+  font-size: 25px;
+  text-wrap: balance;
+}
+.cartao h2 + p {
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.cartao .data {
+  margin-top: 2px;
+  font-size: 16px;
+}
+.progresso {
+  height: 48px;
+  margin: 16px 0 14px;
+}
+.progresso > div {
+  height: 100% !important;
+}
+.hoje {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 14px;
+  font: 600 18px/1.3 var(--ui);
+}
+.hoje svg {
+  animation: surge 0.2s both;
+}
+.cartao .completo {
+  font: 800 38px/1.02 var(--ui);
+}
+.cartao .completo ~ .data {
+  margin-top: 6px;
+}
+.cartao:has(.completo) .progresso {
+  height: 150px;
+}
+.botoes {
+  display: grid;
+  gap: 10px;
+}
+dialog .botoes {
+  margin-top: 18px;
+}
+
+.bloco {
+  padding: 24px var(--margem) 8px;
+}
+.bloco > p {
+  margin-top: 4px;
+}
+.mais {
+  margin: 8px 0 12px;
+}
+.parar {
+  display: flex;
+  justify-content: center;
+  padding: 4px var(--margem) 14px;
+}
+.parar button {
+  min-height: 48px;
+  color: var(--link);
+  font-size: 17px;
+}
+
+.outros {
+  padding: 24px var(--margem) 26px;
+  background: var(--tela);
+}
+.outros + .outros {
+  padding-top: 4px;
+}
+.outros li {
+  margin-top: 18px;
+}
+.outros b {
+  display: block;
+  font: 600 19px/1.2 var(--ui);
+}
+.outros small {
+  display: block;
+  margin-top: 3px;
+  color: var(--texto2);
+  font: 400 16px/1.35 var(--ui);
+}
+.oferta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px 14px;
+}
+.oferta > :first-child {
+  grid-column: 1 / -1;
+}
+.oferta .comecar {
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 17px;
+}
+.outro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 14px;
+  width: 100%;
+  overflow: hidden;
+  padding-bottom: 14px;
+  border-radius: var(--raio);
+  background: var(--folha);
+  transition: transform 0.12s;
+}
+.outro:active {
+  transform: scale(0.98);
+}
+.outro > :first-child {
+  grid-column: 1 / -1;
+  height: 26px;
+  background: var(--b);
+}
+.outro > span {
+  padding-left: 16px;
+}
+.outro > svg {
+  margin-right: 14px;
+  color: var(--texto2);
+}
+@media (hover: hover) {
+  .outro:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (max-width: 359px) {
+  .oferta {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* deitado ou no computador, os três lado a lado */
+@media (min-width: 700px) {
+  .ofertas {
+    grid-template: 1fr auto / repeat(3, 1fr);
+  }
+  /* o pé dos três tecidos fica na mesma linha, mesmo com títulos de tamanhos diferentes */
+  .ofertas li {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .ofertas .comecar {
+    margin-top: auto;
+  }
+  .ofertas p:last-of-type {
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 900px) {
+  .alto {
+    padding: 44px 48px 24px;
+  }
+  .alto h1 {
+    font-size: 48px;
+  }
+  .planos[data-vazio='true'] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    margin-bottom: -48px;
+  }
+  .ofertas {
+    flex: 1;
+  }
+  .ofertas .pano {
+    height: 100% !important;
+    min-height: 200px;
+  }
+  .ofertas li > div:last-child {
+    padding: 28px 32px 40px;
+  }
+  .ofertas h2 {
+    font-size: 30px;
+  }
+
+  /* o tecido do plano ocupa a esquerda inteira, e o que fazer corre à direita */
+  .planos[data-vazio='false'] {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.08fr);
+    margin-bottom: -48px;
+  }
+  .cartao {
+    grid-area: 1 / 1 / 3 / 2;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 460px;
+    padding: 44px 48px 48px;
+  }
+  .cartao h2 {
+    font-size: 36px;
+  }
+  .cartao .completo {
+    font-size: 48px;
+  }
+  .cartao .progresso {
+    flex: 1;
+    height: auto;
+    margin: 28px 0 24px;
+  }
+  .planos[data-vazio='false'] .alto {
+    grid-area: 1 / 2;
+    padding-bottom: 0;
+  }
+  .resto {
+    grid-area: 2 / 2;
+  }
+  .bloco,
+  .parar,
+  .outros {
+    padding-inline: 48px;
+  }
+  .bloco {
+    --margem: 48px;
+  }
+  .outros:last-child {
+    min-height: 100%;
+    padding-bottom: 48px;
+  }
+}
+/* celular deitado: a ação principal cabe na primeira tela */
+@media (min-width: 640px) and (max-width: 899px) and (max-height: 500px) {
+  .cartao {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 16px 24px;
+    padding-block: 18px 22px;
+  }
+  .cartao .progresso {
+    grid-area: 2 / 1 / 3 / 3;
+    height: 44px;
+    margin: 0;
+  }
+  .ofertas .pano {
+    height: 56px !important;
+  }
+}
+@media (forced-colors: active) {
+  .ofertas li,
+  .cartao,
+  .outro {
+    border: 1px solid;
+  }
+}

@@ -1,0 +1,58 @@
+.opcoes .opcao {
+  transition:
+    transform 0.12s,
+    background-color 0.24s,
+    color 0.24s;
+}
+.opcoes .opcao[aria-disabled='true'] {
+  cursor: default;
+  transform: none;
+}
+.opcoes[data-duas='true'] .opcao {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 66px;
+}
+.opcoes[data-duas='true'] em {
+  gap: 5px;
+  font-size: 14px;
+}
+.opcoes[data-duas='true'] em svg {
+  width: 16px;
+  height: 16px;
+}
+/* o selo entra no lugar da segunda linha: a letra diminui para a peça continuar do mesmo tamanho */
+.opcoes[data-duas='true'] .opcao:has(em) > span:first-child {
+  font-size: 16px;
+  line-height: 1.05;
+}
+/* espaço para o fio que passa embaixo da certa */
+.opcoes[data-duas='true'] .opcao:has(em svg) {
+  padding-bottom: 13px;
+}
+@media (max-width: 359px) {
+  .opcoes[data-duas='true'] .opcao {
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+  .opcoes[data-duas='true'] .opcao:has(em) > span:first-child {
+    font-size: 15px;
+  }
+}
+@media (max-height: 700px) {
+  .opcoes[data-duas='true'] .opcao {
+    min-height: 58px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .opcoes[data-duas='true'] .opcao:has(em svg) {
+    padding-bottom: 12px;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .opcoes .opcao {
+    font-size: 20px;
+  }
+}

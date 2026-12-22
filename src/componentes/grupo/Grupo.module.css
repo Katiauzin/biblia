@@ -1,0 +1,26 @@
+/* Não ocupa espaço: só trava os toques e aumenta a tela para quem vê de longe. */
+.palco {
+  display: contents;
+}
+.palco[data-travada='true'] {
+  pointer-events: none;
+}
+.sair {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+/* Na televisão, no projetor ou no computador, várias pessoas leem ao mesmo tempo. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  .grande > main {
+    --vezes: 1.5;
+    zoom: var(--vezes);
+    min-height: calc(100dvh / var(--vezes));
+    padding-left: calc(var(--trilho) / var(--vezes));
+  }
+}
+@media (min-width: 1700px) and (min-height: 860px) {
+  .grande > main {
+    --vezes: 2;
+  }
+}

@@ -1,19 +1,25 @@
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { avisar } from '@/componentes/Avisos'
 import { Botao } from '@/componentes/Botao'
 import { Folha } from '@/componentes/Folha'
 import { Icone } from '@/componentes/Icone'
 import { CORES, favoritar, marcar, NOME_COR, type Cor, type DoCapitulo } from '@/dados/banco'
-import { copiar, enviarTexto } from '@/dados/compartilhar'
+import { copiar } from '@/dados/compartilhar'
 import { citar, referenciaDe } from '@/nucleo/citacao'
 import type { Versiculo } from '@/nucleo/tipos'
+import { codigoTrecho, trechoDe } from '@/nucleo/trecho'
 import css from './Folhas.module.css'
 import { noBloco } from './Texto'
+import { anotarNoHistorico } from './usePosicao'
+import { useDeOnde } from './VoltarAoJogo'
 
 const NAO_GUARDOU = 'Não deu para guardar neste aparelho.'
 
 /** O que fazer com os versículos escolhidos. Fica aberta enquanto a pessoa soma outros. */
 export function Acoes({ l, c, versos, dados, aoFechar, aoAnotar }: { l: string; c: number; versos: Versiculo[]; dados: DoCapitulo; aoFechar: () => void; aoAnotar: () => void }) {
+  const router = useRouter()
+  const de = useDeOnde()
   const [ocupado, setOcupado] = useState(false)
   const cores = new Set(versos.map((x) => noBloco(x, (v) => dados.marcas.get(v))))
   const atual = cores.size === 1 ? [...cores][0] : undefined
@@ -22,12 +28,11 @@ export function Acoes({ l, c, versos, dados, aoFechar, aoAnotar }: { l: string; 
   /** Guarda no primeiro número do bloco; ao tirar, limpa todos. */
   const refs = (todos: boolean) => versos.flatMap((x) => Array.from({ length: todos ? (x.ate ?? x.v) - x.v + 1 : 1 }, (_, i) => ({ l, c, v: x.v + i })))
 
-  const fazer = (f: () => Promise<string | null>) => async () => {
+  const fazer = (f: () => Promise<string>) => async () => {
     if (ocupado) return
     setOcupado(true)
     const recado = await f()
     setOcupado(false)
-    if (recado === null) return
     aoFechar()
     if (recado) avisar(recado)
   }
@@ -63,10 +68,11 @@ export function Acoes({ l, c, versos, dados, aoFechar, aoAnotar }: { l: string; 
           </button>
           <button
             type="button"
-            onClick={fazer(async () => {
-              const fim = await enviarTexto(citar(l, c, versos))
-              return { enviado: '', cancelado: null, copiado: 'Texto copiado. Cole onde quiser.', falhou: 'Não deu para compartilhar. Tente de novo.' }[fim]
-            })}
+            onClick={() => {
+              // Quem volta de lá encontra o versículo que escolheu.
+              anotarNoHistorico(l, c, versos[0].v)
+              router.push(`/compartilhar?ref=${codigoTrecho(trechoDe(l, c, versos))}${de ? `&de=${de}` : ''}`)
+            }}
           >
             <Icone nome="envia" tamanho={22} />
             Compartilhar

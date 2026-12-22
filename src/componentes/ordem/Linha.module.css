@@ -1,0 +1,261 @@
+.titulo {
+  padding: 2px var(--margem) 16px;
+  font-size: 30px;
+  line-height: 1.06;
+}
+
+/* escolha */
+.escolha {
+  padding: 0 0 calc(var(--margem) + var(--base-segura));
+}
+.escolha > :not(.capa) {
+  margin-inline: var(--margem);
+}
+.capa svg {
+  width: 100%;
+  height: 132px;
+}
+.escolha h1 {
+  margin-top: 20px;
+  font-size: 40px;
+}
+.escolha > p {
+  margin-top: 10px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.escolha > button {
+  width: calc(100% - 2 * var(--margem));
+  margin-top: 20px;
+}
+.escolha h2 {
+  margin-top: 36px;
+}
+.escolha ul {
+  margin-top: 10px;
+}
+.escolha li {
+  border-bottom: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.escolha li:last-child {
+  border: 0;
+}
+.escolha li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 0;
+  font: 600 18px/1.2 var(--ui);
+}
+.escolha li span {
+  flex: 1;
+}
+.escolha small {
+  display: block;
+  margin-top: 3px;
+  font: 400 16px/1.25 var(--ui);
+}
+.escolha em {
+  flex: none;
+  font: 400 15px/1 var(--ui);
+}
+.escolha li svg {
+  transition: transform 0.16s var(--mola);
+}
+@media (hover: hover) {
+  .escolha li button:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* o fio */
+.fio {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 0 var(--margem) 20px;
+}
+.fio::before,
+.fio::after {
+  position: absolute;
+  top: 12px;
+  bottom: 32px;
+  left: calc(var(--margem) + 19px);
+  width: 6px;
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+  content: '';
+}
+.fio::after {
+  background: linear-gradient(var(--acafrao) 0 24%, #fff 0 31%, var(--urucum) 0 58%, var(--acafrao) 0 80%, #fff 0);
+  clip-path: inset(0 0 100%);
+}
+.fio[data-fim]::after {
+  clip-path: none;
+  animation: fecha 0.7s 0.18s ease-in-out backwards;
+}
+.fio li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fio[data-arrasta] li:not([data-pega]) {
+  transition: transform 0.18s var(--mola);
+}
+.numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--mate);
+  box-shadow: inset 0 0 0 3px var(--c);
+  font: 800 19px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 0.14s var(--mola);
+}
+.fio li[data-certo='true'] .numero {
+  background: var(--acafrao);
+  color: var(--jenipapo);
+  box-shadow: none;
+}
+.fio[data-fim] .numero {
+  cursor: default;
+  touch-action: auto;
+}
+.fio[data-fim] .numero {
+  animation: acende 0.3s calc(180ms + var(--n) * 90ms) var(--mola) backwards;
+}
+.peca {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 7px 4px 7px 16px;
+  border-radius: var(--raio);
+  background: var(--claro);
+  color: var(--jenipapo);
+  font: 600 17px/1.2 var(--ui);
+  text-decoration: none;
+  transition: box-shadow 0.14s;
+}
+.peca > span:first-child {
+  flex: 1;
+}
+.peca em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  color: var(--mate);
+  font: 700 15px/1 var(--ui);
+  animation: surge 0.2s;
+}
+.peca small {
+  display: block;
+  margin-top: 3px;
+  color: var(--anil);
+  font: 600 16px/1.2 var(--ui);
+}
+a.peca {
+  padding-right: 14px;
+}
+a.peca:active {
+  transform: scale(0.98);
+}
+.fio li[data-pega] {
+  z-index: 3;
+}
+.fio li[data-pega] .numero {
+  scale: 1.12;
+  cursor: grabbing;
+}
+.fio li[data-pega] .peca {
+  box-shadow: 0 0 0 3px var(--acafrao);
+}
+.setas {
+  --foco: var(--anil);
+  display: flex;
+  flex: none;
+}
+.setas button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  border-radius: 10px;
+}
+.setas button:focus-visible {
+  outline-offset: -3px;
+}
+.setas button:active {
+  background: var(--algodao);
+}
+.setas button:disabled {
+  background: none;
+  opacity: 0.25;
+  cursor: default;
+}
+@media (hover: hover) {
+  .setas button:not(:disabled):hover {
+    background: var(--algodao);
+  }
+}
+/* em tela estreita, os botões ficam um sobre o outro para o texto caber */
+@media (max-width: 359px) {
+  .fio li {
+    gap: 8px;
+  }
+  .setas {
+    flex-direction: column;
+    margin-block: -4px;
+  }
+  .setas button {
+    height: 44px;
+  }
+  .peca {
+    padding-left: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .titulo {
+    padding-bottom: 14px;
+    font-size: 26px;
+  }
+  .capa svg {
+    height: 96px;
+  }
+  .escolha h1 {
+    font-size: 34px;
+  }
+}
+@keyframes fecha {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes acende {
+  from {
+    background: var(--mate);
+    color: #fff;
+    scale: 0.8;
+  }
+}
+@media (forced-colors: active) {
+  .numero,
+  .peca {
+    border: 1px solid;
+  }
+}

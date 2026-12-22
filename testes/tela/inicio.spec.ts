@@ -18,7 +18,7 @@ const semear = (page: Page, dados: Record<string, object[]>) =>
   page.evaluate(
     (dados) =>
       new Promise<void>((ok, falha) => {
-        const r = indexedDB.open('graoagrao', 10)
+        const r = indexedDB.open('graoagrao')
         r.onerror = () => falha(r.error)
         r.onsuccess = () => {
           const t = r.result.transaction(Object.keys(dados), 'readwrite')
@@ -128,21 +128,16 @@ test.describe('versículo do dia', () => {
     await expect(botao).toHaveAttribute('aria-pressed', 'false')
   })
 
-  test('compartilhar copia onde o aparelho não tem compartilhamento', async ({ page, context }) => {
+  test('compartilhar leva o versículo de hoje para a imagem', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
     await abrir(page)
-    await dia(page).getByRole('button', { name: 'Compartilhar' }).click()
-    await expect(page.getByText('Versículo copiado')).toBeVisible()
+    await dia(page).getByRole('link', { name: 'Compartilhar' }).click()
+    await expect(page.getByRole('img', { name: `Imagem com o texto: ${HOJE.texto} ${HOJE.nome}, Bíblia Livre.` })).toBeVisible({ timeout: 25_000 })
+    // Só o texto continua a dois toques.
+    await page.getByRole('button', { name: 'Enviar só o texto' }).click()
+    await expect(page.getByText('Texto copiado. Cole onde quiser.')).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${HOJE.texto}\n\n${HOJE.nome} (Bíblia Livre)`)
-  })
-
-  test('compartilhar abre o compartilhamento do aparelho', async ({ page }) => {
-    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: async (x: ShareData) => void ((window as unknown as { enviado?: string }).enviado = x.text) }))
-    await abrir(page)
-    await dia(page).getByRole('button', { name: 'Compartilhar' }).click()
-    await expect.poll(() => page.evaluate(() => (window as unknown as { enviado?: string }).enviado)).toContain(HOJE.texto)
-    await expect(page.getByText('Versículo copiado')).toHaveCount(0)
   })
 })
 

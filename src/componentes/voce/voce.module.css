@@ -6,22 +6,18 @@
 }
 
 .lidos {
-  padding: 28px var(--margem) 22px;
-  background: var(--mate);
-  color: #fff;
-  --foco: #fff;
-  --falta: color-mix(in srgb, var(--jenipapo) 48%, var(--mate));
+  --antigo: var(--pau);
+  --novo: var(--anil);
+  --falta: var(--apagado);
+  padding: 24px var(--margem) 24px;
+}
+[data-tema='escuro'] .lidos {
+  --antigo: var(--f-rosa);
+  --novo: var(--f-azul);
 }
 .lidos > p {
-  margin-top: 6px;
-  min-height: 2.7em;
-  font-size: 19px;
-  line-height: 1.35;
-}
-.lidos a {
-  /* em linha, a folga aumenta a área de toque sem mexer no texto */
-  padding-block: 12px;
-  color: inherit;
+  min-height: 1.45em;
+  margin-top: 4px;
 }
 .livros {
   height: 64px;
@@ -38,15 +34,12 @@
 }
 .lidos .pontas,
 .lidos .legenda {
-  min-height: 0;
+  color: var(--texto2);
   font-size: 16px;
 }
-.pontas {
+.lidos .pontas {
   display: flex;
   justify-content: space-between;
-}
-.lidos .legenda {
-  margin-top: 10px;
 }
 
 .linha {
@@ -79,7 +72,7 @@
   }
 }
 
-/* tela larga: o tecido dos livros ocupa a esquerda inteira, o resto corre à direita */
+/* tela larga: o nível e o tecido dos livros ocupam a esquerda inteira, o resto corre à direita */
 @media (min-width: 900px) {
   .voce {
     display: grid;
@@ -87,17 +80,32 @@
     align-items: start;
     margin-bottom: -48px;
   }
-  .lidos {
+  .alto {
     position: sticky;
     top: 0;
     display: flex;
     flex-direction: column;
     height: 100dvh;
-    padding: 40px 48px;
+    background: var(--mate);
+  }
+  .lidos,
+  [data-tema='escuro'] .lidos {
+    --antigo: var(--acafrao);
+    --novo: var(--urucum);
+    --falta: color-mix(in srgb, var(--jenipapo) 48%, var(--mate));
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 28px 48px 40px;
+    color: #fff;
+  }
+  .lidos .pontas,
+  .lidos .legenda {
+    color: inherit;
   }
   .livros {
     flex: 1;
-    margin-top: 24px;
+    margin-top: 20px;
   }
   .bloco,
   .linha {

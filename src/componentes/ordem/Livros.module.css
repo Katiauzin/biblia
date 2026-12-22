@@ -1,0 +1,277 @@
+/* escolha */
+.escolha {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.pano {
+  flex: 1 1 160px;
+  min-height: 96px;
+  max-height: 380px;
+  margin-inline: calc(-1 * var(--margem));
+}
+.pano > * {
+  height: 100% !important;
+}
+.escolha h1 {
+  margin: 12px 0 10px;
+}
+.modos {
+  display: grid;
+  gap: 12px;
+}
+.modo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 84px;
+  padding: 14px 18px;
+  border-radius: var(--raio);
+  background: var(--claro);
+  font: 700 21px/1.15 var(--ui);
+  transition: transform 0.12s;
+}
+.modo:active {
+  transform: scale(0.98);
+}
+.modo small {
+  display: block;
+  margin-top: 5px;
+  font: 400 17px/1.25 var(--ui);
+}
+.forte {
+  background: var(--jenipapo);
+  color: #fff;
+}
+
+/* relógio */
+.tempo {
+  height: 6px;
+  margin-inline: var(--margem);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.tempo i {
+  display: block;
+  height: 100%;
+  background: var(--mate);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+.tempo[data-pouco='true'] i {
+  background: var(--pau);
+}
+
+/* jogo */
+.jogo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.alto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px var(--margem) 0;
+}
+.alto h1 {
+  font-size: 32px;
+}
+.alto p {
+  min-height: 2.6em;
+  margin-top: 6px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.movel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 190px;
+  max-height: 360px;
+  margin-block: auto;
+  padding-top: 8px;
+}
+.estante {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 8px solid var(--jenipapo);
+}
+.estante > li {
+  flex: var(--w, 1) 1 0;
+  min-width: 34px;
+  transition: flex-grow 0.32s var(--mola);
+}
+.livro {
+  display: grid;
+  place-items: center;
+  min-height: calc(100% - var(--h) * 1%);
+  padding-block: 12px;
+  background: var(--k);
+  color: var(--t);
+  transform-origin: bottom;
+  animation: entra 0.34s var(--mola);
+}
+.livro span {
+  font: 700 17px/1.1 var(--ui);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.vaga {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  height: 62%;
+  padding-bottom: 10px;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--c) 22%, transparent) 0 11px);
+}
+.vaga b {
+  padding: 4px 6px;
+  background: var(--b);
+  font: 700 17px/1 var(--ui);
+}
+.vaga[data-agora='true'] {
+  background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--c) 60%, transparent) 0 11px);
+  box-shadow: inset 0 -5px var(--jenipapo);
+}
+.opcoes {
+  padding-top: 22px;
+  padding-bottom: var(--base-segura);
+  animation: sobe 0.26s var(--mola);
+}
+.opcoes .opcao,
+.saiu {
+  min-height: 62px;
+}
+.opcao small {
+  display: block;
+  min-height: 0;
+  font: 600 15px/1.2 var(--ui);
+}
+.opcao small:empty {
+  display: none;
+}
+.opcao kbd {
+  display: none;
+}
+.saiu {
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+}
+.resto {
+  margin-top: 26px;
+}
+.resto ol {
+  margin-top: 10px;
+  counter-reset: livro;
+}
+.resto li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+  counter-increment: livro;
+}
+.resto li::before {
+  width: 1.8em;
+  font-weight: 700;
+  content: counter(livro);
+}
+.resto a {
+  flex: 1;
+  padding: 11px 0;
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--c) 45%, transparent);
+}
+@media (hover: hover) and (min-width: 900px) {
+  .opcao > span {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+  }
+  .opcao kbd {
+    display: block;
+    margin-left: auto;
+    color: color-mix(in srgb, var(--jenipapo) 72%, transparent);
+    font: 600 16px/1 var(--ui);
+  }
+}
+@media (max-width: 359px) {
+  .opcoes .opcao {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .livro span {
+    font-size: 16px;
+  }
+}
+@media (max-height: 700px) {
+  .alto {
+    padding-top: 10px;
+  }
+  .alto h1 {
+    font-size: 26px;
+  }
+  .alto p {
+    margin-top: 2px;
+    font-size: 17px;
+  }
+  .opcoes {
+    padding-top: 14px;
+  }
+  .opcoes .opcao,
+  .saiu {
+    min-height: 56px;
+  }
+  .escolha h1 {
+    margin-block: 6px 4px;
+    font-size: 30px;
+  }
+}
+/* deitado: a estante de um lado, os livros do outro */
+@media (max-height: 480px) and (min-width: 600px) {
+  .pano {
+    flex-basis: 84px;
+    min-height: 72px;
+  }
+  .modos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .alto p {
+    min-height: 0;
+  }
+  .jogo {
+    flex-direction: row;
+  }
+  .alto,
+  .opcoes {
+    flex: 1;
+    padding-top: 8px;
+  }
+  .alto {
+    padding-right: 0;
+    padding-bottom: var(--margem);
+  }
+  .opcoes {
+    display: grid;
+  }
+}
+@keyframes entra {
+  from {
+    transform: translateY(-34px) rotate(-5deg);
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  .livro,
+  .vaga,
+  .modo {
+    border: 1px solid;
+  }
+}

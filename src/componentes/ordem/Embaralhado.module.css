@@ -1,0 +1,142 @@
+.titulo {
+  padding: 6px var(--margem) 14px;
+  font-size: 26px;
+  line-height: 1.06;
+}
+.espera {
+  padding: 6px var(--margem) var(--margem);
+}
+.espera p {
+  margin: 12px 0 20px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.mesa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* a linha do versículo: papel pautado, com um pedaço por casa */
+.linha,
+.banco {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px 6px;
+  padding-inline: var(--margem);
+}
+.linha {
+  flex: 1;
+  min-height: 156px;
+  background: repeating-linear-gradient(transparent 0 49px, color-mix(in srgb, var(--c) 38%, transparent) 0 51px, transparent 0 52px) content-box;
+}
+.banco {
+  padding-block: 24px 20px;
+}
+.linha li {
+  max-width: 100%;
+}
+.pedaco {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  font: 500 20px/1.25 var(--ler);
+  transition: scale 0.12s;
+}
+.pedaco:active {
+  scale: 0.96;
+}
+.pedaco[data-firme='true'] {
+  background: #bfe8cf;
+}
+.saiu {
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+  color: transparent;
+  user-select: none;
+}
+
+/* respondido */
+.versiculo {
+  padding: 10px var(--margem) 24px;
+  font: 400 27px/1.36 var(--ler);
+  text-wrap: pretty;
+  animation: surge 0.3s;
+}
+.tecido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.tecido > * {
+  margin-bottom: 0;
+}
+@media (max-width: 359px) {
+  .linha,
+  .banco {
+    padding-inline: 16px;
+  }
+  .pedaco {
+    padding-inline: 10px;
+    font-size: 19px;
+  }
+}
+/* em tela baixa, o que já subiu não ocupa lugar embaixo: a linha e os pedaços cabem juntos */
+@media (max-height: 700px) {
+  .titulo {
+    padding: 0 var(--margem) 10px;
+    font-size: 24px;
+  }
+  .linha {
+    min-height: 52px;
+  }
+  .banco {
+    padding-block: 16px 14px;
+  }
+  .saiu {
+    display: none;
+  }
+  .versiculo {
+    font-size: 24px;
+  }
+}
+@media (max-width: 359px) and (max-height: 700px) {
+  .titulo {
+    padding-inline: 16px;
+    font-size: 22px;
+  }
+}
+/* deitado: a linha de um lado, os pedaços do outro */
+@media (max-height: 480px) and (min-width: 600px) {
+  .mesa {
+    flex-direction: row;
+  }
+  .linha,
+  .banco {
+    flex: 1;
+  }
+  .linha {
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  .banco {
+    padding-top: 0;
+  }
+}
+@media (forced-colors: active) {
+  .pedaco {
+    border: 1px solid;
+  }
+  .pedaco[data-firme='true'] {
+    border-width: 3px;
+  }
+  .saiu {
+    visibility: hidden;
+  }
+}

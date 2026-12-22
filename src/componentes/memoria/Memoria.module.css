@@ -1,0 +1,132 @@
+.fim {
+  display: contents;
+}
+.titulo {
+  padding: 2px 16px 14px;
+  font-size: 34px;
+}
+.mesa {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(94px, 1fr);
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.mesa li {
+  container-type: inline-size;
+  animation: distribui 0.36s calc(var(--n) * 26ms) var(--mola) backwards;
+}
+@keyframes distribui {
+  from {
+    transform: translateY(24px) rotate(-3deg);
+    opacity: 0;
+  }
+}
+/* a mesa inteira comemora, uma carta depois da outra */
+.pronta li {
+  animation: onda 0.42s calc(260ms + var(--n) * 38ms) var(--mola);
+}
+@keyframes onda {
+  40% {
+    transform: translateY(-10px);
+  }
+}
+/* sempre do mesmo tamanho: a mesa não muda de lugar quando a frase muda */
+.destaque {
+  --foco: var(--link);
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 14px 16px calc(14px + var(--base-segura));
+  background: var(--folha);
+  color: var(--texto);
+  box-shadow: 0 -1px 0 var(--apagado);
+}
+.dentro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1032px;
+  min-height: 70px;
+  margin-inline: auto;
+  font-size: 17px;
+  line-height: 1.3;
+  animation: surge 0.2s;
+}
+.dentro strong {
+  display: block;
+  font: 700 19px/1.2 var(--ui);
+}
+.dentro > a,
+.dentro > button {
+  flex: none;
+  max-width: 45%;
+  padding-inline: 16px;
+}
+@media (min-width: 560px) {
+  .titulo,
+  .mesa,
+  .destaque {
+    padding-inline: var(--margem);
+  }
+  .mesa {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .titulo {
+    padding-bottom: 10px;
+    font-size: 24px;
+  }
+}
+/* em tela baixa a mesa vale mais que o título, que continua lá para o leitor de tela */
+@media (max-height: 600px) {
+  .titulo {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .mesa {
+    padding-bottom: 10px;
+  }
+  .destaque {
+    padding-block: 8px calc(8px + var(--base-segura));
+  }
+}
+@media (max-width: 359px) {
+  .mesa {
+    grid-auto-rows: minmax(104px, 1fr);
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .destaque {
+    padding-inline: 12px;
+  }
+  .dentro {
+    gap: 10px;
+    min-height: 80px;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .dentro strong {
+    font-size: 18px;
+  }
+  .dentro > a,
+  .dentro > button {
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 480px) and (min-width: 540px) {
+  .mesa {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .destaque {
+    padding-block: 6px;
+  }
+  .dentro {
+    min-height: 56px;
+  }
+}

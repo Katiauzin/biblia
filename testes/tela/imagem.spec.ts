@@ -1,0 +1,336 @@
+import { readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Download, type Page } from '@playwright/test'
+import { versiculo } from './texto'
+
+const JOAO = versiculo('JHN', 3, 16)
+const seguidos = (l: string, c: number, de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, i) => versiculo(l, c, de + i)).join(' ')
+const previa = (page: Page) => page.getByRole('img', { name: /^Imagem com o texto/ })
+const radio = (page: Page, name: string) => page.getByRole('radio', { name })
+const botao = (page: Page, name: string) => page.getByRole('button', { name })
+const FUNDOS = ['Rede', 'Trama', 'Franja', 'Novelo']
+const FORMATOS = [
+  ['Quadrado', 1080, 1080],
+  ['Retrato', 1080, 1350],
+  ['Status', 1080, 1920],
+] as const
+
+type Espiao = { enviados: { nome?: string; tipo?: string; texto?: string }[]; resposta?: string }
+/** Um aparelho que compartilha arquivos. `resposta` é o erro que ele devolve. */
+const comEnvio = (page: Page, resposta?: string) =>
+  page.addInitScript((resposta) => {
+    const w = window as unknown as Espiao
+    w.enviados = []
+    navigator.canShare = () => true
+    navigator.share = async (d) => {
+      w.enviados.push({ nome: d?.files?.[0].name, tipo: d?.files?.[0].type, texto: d?.text })
+      await new Promise((ok) => setTimeout(ok, 150))
+      if (resposta) throw new DOMException('', resposta)
+    }
+  }, resposta)
+const semEnvio = (page: Page) =>
+  page.addInitScript(() => {
+    for (const k of ['share', 'canShare']) Object.defineProperty(navigator, k, { value: undefined })
+  })
+const enviados = (page: Page) => page.evaluate(() => (window as unknown as Espiao).enviados)
+
+async function abrir(page: Page, ref: string) {
+  await page.goto(`/compartilhar?ref=${ref}`)
+  await expect(previa(page)).toBeVisible({ timeout: 25_000 })
+}
+async function baixar(page: Page): Promise<Download> {
+  const [d] = await Promise.all([page.waitForEvent('download'), botao(page, 'Baixar imagem').click()])
+  return d
+}
+/** Largura, altura e as cores de algumas linhas do PNG, abertas de verdade pelo navegador. */
+async function abrirPng(page: Page, d: Download, linhas: number[]) {
+  const dados = readFileSync(await d.path()).toString('base64')
+  return page.evaluate(
+    async ([dados, linhas]) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${dados}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.naturalWidth
+      c.height = img.naturalHeight
+      const t = c.getContext('2d')!
+      t.drawImage(img, 0, 0)
+      const cores = linhas.map((y) => {
+        const p = t.getImageData(0, y, c.width, 1).data
+        return new Set(Array.from({ length: c.width }, (_, x) => p.slice(x * 4, x * 4 + 3).join())).size
+      })
+      return { w: c.width, h: c.height, cores }
+    },
+    [dados, linhas] as const,
+  )
+}
+
+test('baixa um PNG com nome legível, igual à prévia', async ({ page }) => {
+  await semEnvio(page)
+  await abrir(page, 'JHN.3.16')
+  await expect(page.getByRole('heading', { level: 1, name: 'Compartilhar' })).toBeVisible()
+  await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${JOAO} João 3:16, Bíblia Livre.`)
+  await expect(botao(page, 'Compartilhar imagem')).toHaveCount(0)
+  await page.waitForTimeout(900)
+  const d = await baixar(page)
+  expect(d.suggestedFilename()).toBe('joao-3-16.png')
+  await expect(page.getByText('Imagem baixada: joao-3-16.png')).toBeVisible()
+  // O arquivo saiu antes da animação, já inteiro: tem de ser a mesma imagem que ficou na tela.
+  const naTela = await previa(page).evaluate((c: HTMLCanvasElement) => c.toDataURL('image/png').split(',')[1])
+  expect(readFileSync(await d.path()).toString('base64')).toBe(naTela)
+  const { w, h, cores } = await abrirPng(page, d, [20, 1070])
+  expect([w, h]).toEqual([1080, 1080])
+  expect(cores[0]).toBeGreaterThan(3)
+  expect(cores[1]).toBe(1)
+})
+
+test('os 4 fundos nos 3 formatos dão 12 imagens diferentes, no tamanho certo', async ({ page }) => {
+  await semEnvio(page)
+  await abrir(page, 'PSA.23.1')
+  const vistas = new Set<string>()
+  for (const [formato, w, h] of FORMATOS) {
+    await radio(page, formato).check()
+    for (const fundo of FUNDOS) {
+      await radio(page, fundo).check()
+      await page.waitForTimeout(800)
+      const d = await baixar(page)
+      vistas.add(readFileSync(await d.path()).toString('base64'))
+      expect(await abrirPng(page, d, [0]), `${fundo} ${formato}`).toMatchObject({ w, h })
+    }
+  }
+  expect(vistas.size).toBe(12)
+})
+
+test('compartilha o arquivo, e dois toques contam um só', async ({ page }) => {
+  await comEnvio(page)
+  await abrir(page, 'JHN.3.16-17')
+  await page.waitForTimeout(500)
+  await botao(page, 'Compartilhar imagem').dblclick()
+  await expect(page.getByText('Imagem compartilhada.')).toBeVisible()
+  expect(await enviados(page)).toEqual([{ nome: 'joao-3-16-17.png', tipo: 'image/png', texto: undefined }])
+})
+
+test('cancelar não é erro; recusa explica o que fazer', async ({ page, browser }) => {
+  await comEnvio(page, 'AbortError')
+  await abrir(page, 'JHN.3.16')
+  await page.waitForTimeout(500)
+  await botao(page, 'Compartilhar imagem').click()
+  await page.waitForTimeout(500)
+  await expect(page.locator('[data-aviso]')).toHaveCount(0)
+
+  const outra = await browser.newPage()
+  await comEnvio(outra, 'NotAllowedError')
+  await abrir(outra, 'JHN.3.16')
+  await outra.waitForTimeout(500)
+  await botao(outra, 'Compartilhar imagem').click()
+  await expect(outra.getByText('Não deu para compartilhar. Tente de novo ou baixe a imagem.')).toBeVisible()
+  await outra.close()
+})
+
+test('envia só o texto, com a referência', async ({ page, browser }) => {
+  await comEnvio(page)
+  await abrir(page, 'MRK.5.19')
+  await expect(previa(page)).toHaveAccessibleName(/ Marcos 5:18-19, Bíblia Livre\.$/)
+  await botao(page, 'Enviar só o texto').click()
+  const texto = `${versiculo('MRK', 5, 19)}\n\nMarcos 5:18-19 (Bíblia Livre)`
+  await expect.poll(() => enviados(page)).toEqual([{ texto }])
+
+  const semNada = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
+  const outra = await semNada.newPage()
+  await semEnvio(outra)
+  await abrir(outra, 'MRK.5.19')
+  await botao(outra, 'Enviar só o texto').click()
+  await expect(outra.getByText('Texto copiado. Cole onde quiser.')).toBeVisible()
+  expect(await outra.evaluate(() => navigator.clipboard.readText())).toBe(texto)
+  await semNada.close()
+})
+
+test('fundo e formato mudam pelo teclado e ficam lembrados', async ({ page }) => {
+  await abrir(page, 'JHN.3.16')
+  await expect(radio(page, 'Rede')).toBeChecked()
+  await radio(page, 'Rede').focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(radio(page, 'Franja')).toBeChecked()
+  await page.keyboard.press('Tab')
+  await expect(radio(page, 'Quadrado')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(previa(page)).toHaveAttribute('height', '1350')
+  await page.reload()
+  await expect(radio(page, 'Franja')).toBeChecked({ timeout: 25_000 })
+  await expect(radio(page, 'Retrato')).toBeChecked()
+  await expect(previa(page)).toHaveAttribute('height', '1350')
+})
+
+test('escolha guardada que não existe mais não quebra a tela', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('graoagrao.imagem', '{"fundo":"mar","formato":7}'))
+  await abrir(page, 'JHN.3.16')
+  await expect(radio(page, 'Rede')).toBeChecked()
+  await expect(radio(page, 'Quadrado')).toBeChecked()
+})
+
+test('trocar o formato não tira os botões do lugar', async ({ page }) => {
+  await abrir(page, 'JHN.3.16')
+  const antes = await botao(page, 'Baixar imagem').boundingBox()
+  for (const [formato, w, h] of FORMATOS) {
+    await radio(page, formato).check()
+    await page.waitForTimeout(400)
+    expect(await botao(page, 'Baixar imagem').boundingBox()).toEqual(antes)
+    const r = (await previa(page).boundingBox())!
+    expect(r.width / r.height).toBeCloseTo(w / h, 1)
+  }
+})
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 664],
+  [390, 844],
+  [844, 390],
+  [1280, 800],
+])
+  test(`em ${width}x${height}, o aviso não tapa nenhum botão`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await comEnvio(page)
+    await abrir(page, 'JHN.3.16')
+    await botao(page, 'Enviar só o texto').click()
+    const aviso = page.locator('[data-aviso]')
+    await expect(aviso).toBeVisible()
+    await page.waitForTimeout(300)
+    const tapados = await aviso.evaluate((a) => {
+      const r = a.getBoundingClientRect()
+      return [...document.querySelectorAll('main button, main label')]
+        .filter((e) => {
+          const b = e.getBoundingClientRect()
+          return b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top
+        })
+        .map((e) => e.textContent)
+    })
+    expect(tapados).toEqual([])
+  })
+
+test.describe('texto comprido', () => {
+  test('não cabe no Quadrado: explica e oferece o Status', async ({ page }) => {
+    await comEnvio(page)
+    await page.goto('/compartilhar?ref=JHN.15.1-7')
+    await expect(page.getByRole('heading', { name: 'Não cabe no formato Quadrado' })).toBeVisible({ timeout: 25_000 })
+    await expect(botao(page, 'Compartilhar imagem')).toHaveCount(0)
+    await expect(botao(page, 'Baixar imagem')).toHaveCount(0)
+    await expect(botao(page, 'Enviar só o texto')).toBeVisible()
+    await botao(page, 'Mudar para Status').click()
+    await expect(radio(page, 'Status')).toBeChecked()
+    await expect(previa(page)).toBeFocused()
+    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 15, 1, 7)} João 15:1-7, Bíblia Livre.`)
+    await expect(botao(page, 'Compartilhar imagem')).toBeVisible()
+  })
+
+  test('nem no Status: pede menos versículos e o texto continua disponível', async ({ page }) => {
+    await comEnvio(page)
+    await page.goto('/compartilhar?ref=JHN.3.1-21')
+    await expect(page.getByRole('heading', { name: 'É texto demais para uma imagem' })).toBeVisible({ timeout: 25_000 })
+    await expect(page.getByRole('radio')).toHaveCount(0)
+    await botao(page, 'Enviar só o texto').click()
+    await expect.poll(() => enviados(page)).toEqual([{ texto: `${seguidos('JHN', 3, 1, 21)}\n\nJoão 3:1-21 (Bíblia Livre)` }])
+    await botao(page, 'Escolher menos versículos').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'João 3' })).toBeVisible({ timeout: 25_000 })
+  })
+})
+
+test.describe('endereço', () => {
+  for (const [ref, texto] of [
+    ['', 'O endereço não diz um versículo que exista'],
+    ['?ref=JHN.3.99', 'O endereço não diz um versículo que exista'],
+    ['?ref=XYZ.1.1', 'O endereço não diz um versículo que exista'],
+    ['?ref=JHN.3', 'Um capítulo inteiro não cabe em uma imagem'],
+  ])
+    test(`/compartilhar${ref} explica e leva à Bíblia`, async ({ page }) => {
+      await page.goto(`/compartilhar${ref}`)
+      await expect(page.getByRole('heading', { level: 1, name: 'Qual versículo você quer compartilhar?' })).toBeVisible({ timeout: 25_000 })
+      await expect(page.getByText(texto)).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Escolher na Bíblia' })).toHaveAttribute('href', /^\/biblia/)
+    })
+
+  test('sem internet e sem o livro: explica e tenta de novo', async ({ page }) => {
+    await page.route('**/biblia/blivre/**', (r) => r.abort())
+    await page.goto('/compartilhar?ref=JHN.3.16')
+    await expect(page.getByRole('heading', { level: 1, name: 'Não deu para abrir João' })).toBeVisible({ timeout: 25_000 })
+    await page.unroute('**/biblia/blivre/**')
+    await botao(page, 'Tentar de novo').click()
+    await expect(previa(page)).toBeVisible()
+  })
+})
+
+test.describe('voltar', () => {
+  test('da leitura e de volta ao mesmo versículo', async ({ page }) => {
+    await page.goto('/ler?l=JHN&c=6')
+    const verso = page.locator('[data-v="40"]')
+    await expect(verso).toBeVisible({ timeout: 25_000 })
+    await page.getByRole('button', { name: 'Versículo 40', exact: true }).click()
+    await page.getByRole('button', { name: 'Versículo 41', exact: true }).click()
+    await botao(page, 'Compartilhar').click()
+    await expect(page).toHaveURL(/\/compartilhar\?ref=JHN\.6\.40-41$/)
+    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 6, 40, 41)} João 6:40-41, Bíblia Livre.`, { timeout: 25_000 })
+    await botao(page, 'Voltar').click()
+    await expect(page).toHaveURL(/\/ler\?l=JHN&c=6$/)
+    await expect(verso).toBeInViewport({ timeout: 25_000 })
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+
+  test('do Início e de volta', async ({ page }) => {
+    await page.goto('/')
+    const dia = page.getByRole('region', { name: 'Versículo do dia' })
+    await expect(dia.getByRole('blockquote')).toBeVisible({ timeout: 25_000 })
+    await dia.getByRole('link', { name: 'Compartilhar' }).click()
+    await expect(previa(page)).toBeVisible({ timeout: 25_000 })
+    await botao(page, 'Voltar').click()
+    await expect(page).toHaveURL(/:\d+\/$/)
+  })
+
+  // Safari antigo não conta por onde a pessoa passou, e quem abre o endereço direto não passou por lugar nenhum.
+  for (const [de, destino] of [
+    ['', /\/ler\?l=JHN&c=3&v=16$/],
+    ['&de=quiz', /\/ler\?l=JHN&c=3&v=16&de=quiz$/],
+    ['&de=inicio', /:\d+\/$/],
+  ] as const)
+    test(`sem saber de onde veio${de}`, async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(window, 'navigation', { value: undefined }))
+      await abrir(page, `JHN.3.16${de}`)
+      await botao(page, 'Voltar').click()
+      await expect(page).toHaveURL(destino, { timeout: 25_000 })
+    })
+})
+
+for (const tema of ['claro', 'escuro'])
+  test(`acessível e sem rolar para o lado, no tema ${tema}`, async ({ page }) => {
+    await comEnvio(page)
+    await page.addInitScript((tema) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ tema })), tema)
+    await abrir(page, 'JHN.3.16')
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+      [1280, 800],
+      [195, 422],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(400)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}`).toBeLessThanOrEqual(0)
+      const cortados = await page.evaluate(() => [...document.querySelectorAll('main button, main label')].filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().height < 44).map((e) => e.textContent))
+      expect(cortados, `${width}`).toEqual([])
+      const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
+      expect(violations.map((v) => `${width} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([])
+    }
+  })
+
+test('com "Reduzir animações", a imagem aparece pronta', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
+  await abrir(page, 'JHN.3.16')
+  for (const nome of ['Status', 'Novelo']) {
+    await radio(page, nome).check()
+    const [a, b] = await previa(page).evaluate(async (c: HTMLCanvasElement) => {
+      const a = c.toDataURL()
+      await new Promise((ok) => setTimeout(ok, 300))
+      return [a, c.toDataURL()]
+    })
+    expect(a).toBe(b)
+  }
+})

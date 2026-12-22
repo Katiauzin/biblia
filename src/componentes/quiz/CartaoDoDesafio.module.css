@@ -1,0 +1,67 @@
+.desafio {
+  --foco: var(--jenipapo);
+  background: var(--acafrao);
+  color: var(--jenipapo);
+}
+/* uma listra por pergunta: fios soltos até responder, tecido depois */
+.fios {
+  display: flex;
+  height: 18px;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in srgb, currentColor 55%, transparent) 0 13px);
+  forced-color-adjust: none;
+}
+.fios i {
+  flex: 3;
+}
+.fios i:nth-child(2) {
+  flex: 5;
+}
+.fios i:nth-child(4) {
+  flex: 4;
+}
+.fios [data-como] {
+  animation: tece 0.36s var(--mola) both;
+}
+.fios [data-como='certa'] {
+  background: var(--pau);
+}
+.fios [data-como='certa']:nth-child(even) {
+  background: var(--mate);
+}
+.fios [data-como='outra'] {
+  background: repeating-linear-gradient(90deg, var(--jenipapo) 0 3px, var(--acafrao) 0 6px);
+}
+.dentro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px var(--margem) 20px;
+}
+.dentro p {
+  margin-top: 4px;
+  text-wrap: balance;
+}
+/* as duas frases ocupam duas linhas: feito ou por fazer, o cartão tem a mesma altura */
+@media (max-width: 479px) {
+  .dentro p {
+    min-height: 50px;
+  }
+}
+.desafio .acao {
+  flex: none;
+  background: var(--jenipapo);
+  color: #fff;
+}
+/* enquanto lê o aparelho, o lugar já está guardado */
+.desafio[data-lido='false'] :is(p, .acao) {
+  visibility: hidden;
+}
+.desafio[data-lido='true'] :is(p, .acao) {
+  animation: surge 0.2s;
+}
+@media (min-width: 900px) {
+  .dentro {
+    padding: 22px 48px 26px;
+  }
+}

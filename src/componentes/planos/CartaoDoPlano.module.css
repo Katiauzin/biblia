@@ -1,0 +1,84 @@
+/* Enquanto lê o aparelho, o que vem abaixo espera junto, em vez de aparecer e pular. */
+.espera {
+  min-height: 100px;
+}
+.espera ~ * {
+  visibility: hidden;
+}
+.cartao {
+  background: var(--b);
+  color: #fff;
+  --foco: #fff;
+}
+.faixa {
+  height: 24px;
+}
+.dentro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--margem) 24px;
+}
+.dentro > div {
+  flex: 1 1 260px;
+}
+.dentro > a {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.dentro p {
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.dentro .agora {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-weight: 600;
+}
+.convite {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 100px;
+  padding: 18px var(--margem);
+  color: inherit;
+  text-decoration: none;
+}
+.convite:focus-visible {
+  outline-offset: -5px;
+}
+.convite b {
+  display: block;
+  font: 700 22px/1.15 var(--ui);
+}
+.convite span span {
+  display: block;
+  margin-top: 4px;
+}
+.convite > svg {
+  color: var(--texto2);
+}
+@media (hover: hover) {
+  .convite:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (min-width: 900px) {
+  .dentro {
+    padding: 22px 48px 28px;
+  }
+  .convite {
+    padding: 22px 48px;
+  }
+}
+@media (forced-colors: active) {
+  .cartao {
+    border: 1px solid;
+  }
+}

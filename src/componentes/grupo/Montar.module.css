@@ -1,0 +1,185 @@
+.montar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.capa {
+  display: flex;
+  flex-direction: column;
+}
+.titulo {
+  padding: 0 var(--margem) 20px;
+}
+.titulo p {
+  max-width: 34em;
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+/* Um pano para cada equipe. Quando a quantidade muda, eles abrem e fecham. */
+.panos {
+  display: flex;
+  height: 84px;
+  overflow-x: clip;
+}
+.panos > * {
+  flex: 1 1 0;
+  margin-inline: -0.5px;
+  transition: flex-grow 0.3s var(--mola);
+}
+.panos .fora {
+  flex-grow: 0.0001;
+}
+.folha {
+  --foco: var(--link);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--folha);
+  color: var(--texto);
+}
+.campos {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 24px var(--margem);
+}
+.campos section + section {
+  margin-top: 34px;
+}
+.campos h2 {
+  margin-bottom: 14px;
+}
+/* quem anda com o teclado vê o item com foco, e não o rodapé que está por cima dele */
+.campos input {
+  scroll-margin-bottom: 60px;
+}
+.campos fieldset {
+  margin-top: 20px;
+}
+/* São oito temas: em vez de uma linha só, eles se arrumam em quantas precisar. */
+.temas fieldset > div {
+  flex-wrap: wrap;
+}
+.temas label {
+  flex: 1 1 auto;
+}
+.temas label span {
+  padding-inline: 14px;
+}
+.nomes {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.nomes li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  animation: surge 0.24s;
+}
+.amostra {
+  border-radius: var(--raio) 0 0 var(--raio);
+}
+.nomes input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--borda);
+  border-left: 0;
+  border-radius: 0 var(--raio) var(--raio) 0;
+  background: var(--folha);
+  font: 600 18px/1.2 var(--ui);
+}
+.nomes input:focus-visible {
+  outline-offset: 0;
+}
+.nomes input[aria-invalid] {
+  border-color: var(--erro);
+}
+.nomes p {
+  grid-column: 2;
+  padding: 6px 16px 2px;
+  color: var(--erro);
+  font: 600 16px/1.25 var(--ui);
+}
+.rodape {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  padding: 14px max(var(--margem), calc((100% - 640px) / 2 + var(--margem))) calc(18px + var(--base-segura));
+  background: var(--folha);
+  box-shadow: 0 -1px 0 var(--apagado);
+}
+.rodape p {
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+@media (max-height: 640px) {
+  .titulo {
+    padding-bottom: 14px;
+  }
+  .titulo p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .panos {
+    height: 40px;
+  }
+  .campos {
+    padding-top: 16px;
+  }
+  .campos h2 {
+    margin-bottom: 0;
+  }
+  .campos h2 + fieldset {
+    margin-top: 12px;
+  }
+  .rodape {
+    padding-block: 10px calc(12px + var(--base-segura));
+  }
+  .rodape p {
+    margin-bottom: 8px;
+  }
+}
+@media (max-height: 480px) {
+  .rodape {
+    position: static;
+  }
+}
+@media (min-width: 900px) {
+  .montar {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+  }
+  .capa {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+  .titulo {
+    padding: 0 48px 36px;
+  }
+  .titulo h1 {
+    font-size: 60px;
+  }
+  .titulo p {
+    font-size: 20px;
+  }
+  .panos {
+    flex: 1;
+    --u: 2.2px;
+  }
+  .campos {
+    max-width: 720px;
+    padding: 44px 48px;
+  }
+  .nomes {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .rodape {
+    padding-inline: max(48px, calc((100% - 720px) / 2 + 48px));
+  }
+}
