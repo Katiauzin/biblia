@@ -46,7 +46,6 @@ const FRESCA = 600
 
 export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
   const lidas = new Map<string, { sala: Sala; marca: string; em: number }>()
-  const filas = new Map<string, Promise<unknown>>()
 
   const guardarLida = (sala: Sala, marca: string) => {
     if (lidas.size > 500) lidas.clear()
@@ -61,39 +60,60 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     return l
   }
 
-  /** Lê, muda e grava. Dentro deste servidor, um de cada vez; se outro servidor gravou no meio, tenta de novo. */
-  async function mudar(codigo: string, f: (s: Sala, agora: number) => void | false): Promise<Sala> {
-    const vez = (filas.get(codigo) ?? Promise.resolve()).catch(() => {}).then(async () => {
+  type Mudanca = { f: (s: Sala, agora: number) => void | false; chegou: number; ok: (s: Sala) => void; erro: (e: unknown) => void }
+  const filas = new Map<string, Mudanca[]>()
+
+  /**
+   * Lê, muda e grava. O que chega enquanto uma gravação está em curso espera e vai junto na próxima: oito respostas no
+   * mesmo instante viram uma gravação só. Cada uma vale pela hora em que chegou, não pela hora em que foi gravada.
+   */
+  function mudar(codigo: string, f: Mudanca['f']): Promise<Sala> {
+    return new Promise<Sala>((ok, erro) => {
+      const m = { f, chegou: relogio(), ok, erro }
+      const fila = filas.get(codigo)
+      if (fila) return void fila.push(m)
+      const nova = [m]
+      filas.set(codigo, nova)
+      void (async () => {
+        while (nova.length) await gravarJuntas(codigo, nova.splice(0))
+        filas.delete(codigo)
+      })()
+    })
+  }
+  async function gravarJuntas(codigo: string, lote: Mudanca[]): Promise<void> {
+    try {
       for (let k = 0; k < TENTATIVAS; k++) {
         // A primeira tentativa aproveita a última leitura: se ela estiver velha, a gravação recusa.
         const { sala, marca } = await ler(codigo, k ? 0 : 60_000)
         const nova = structuredClone(sala)
-        const agora = relogio()
-        assentar(nova, agora)
-        try {
-          if (f(nova, agora) === false) {
-            if (k) return sala
-            continue
+        const saidas: (() => void)[] = []
+        let mudou = false
+        let velha = false
+        for (const m of lote) {
+          const antes = structuredClone(nova)
+          try {
+            assentar(nova, m.chegou)
+            if (m.f(nova, m.chegou) === false) velha = true
+            else mudou = true
+            saidas.push(() => m.ok(nova))
+          } catch (e) {
+            Object.assign(nova, antes)
+            velha = true
+            saidas.push(() => m.erro(e))
           }
-        } catch (e) {
-          // Uma leitura velha pode recusar o que já vale. Só a nova diz não.
-          if (k) throw e
-          continue
         }
-        const ficou = await cofre.gravar(nova, marca)
+        // Uma leitura velha pode recusar o que já vale. Só a nova diz não.
+        if (velha && !k) continue
+        const ficou = mudou ? await cofre.gravar(nova, marca) : marca
         if (ficou) {
-          guardarLida(nova, ficou)
-          return nova
+          if (mudou) guardarLida(nova, ficou)
+          return saidas.forEach((s) => s())
         }
-        await new Promise((ok) => setTimeout(ok, 20 + randomInt(60)))
+        await new Promise((ok) => setTimeout(ok, 20 + randomInt(80)))
       }
       throw new Nao('devagar', 503)
-    })
-    filas.set(codigo, vez)
-    try {
-      return await vez
-    } finally {
-      if (filas.get(codigo) === vez) filas.delete(codigo)
+    } catch (e) {
+      lote.forEach((m) => m.erro(e))
     }
   }
 
@@ -273,7 +293,7 @@ const medir = (c: Cofre): Cofre => {
   const com = async <T>(nome: string, f: () => Promise<T>) => {
     const t = Date.now()
     const r = await f()
-    console.log(JSON.stringify({ eu, nome, ms: Date.now() - t, ok: r !== null, fim: Date.now() }))
+    console.log(JSON.stringify({ eu, nome, ms: Date.now() - t, r: r === null || typeof r === 'string' ? r : (r as { marca?: string }).marca }))
     return r
   }
   return { ler: (x) => com('ler', () => c.ler(x)), gravar: (s, m) => com('gravar', () => c.gravar(s, m)) }
