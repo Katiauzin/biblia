@@ -25,6 +25,9 @@ export function naMemoria(): Cofre {
   }
 }
 
+/** Quem entrega o arquivo comprimido põe W/ na frente da marca, e a gravação só aceita a marca sem isso. */
+export const forte = (marca: string) => marca.replace(/^W\//, '')
+
 const caminho = (codigo: string) => `salas/${codigo}.json`
 
 /** Na Vercel, em um arquivo privado que some sozinho em um ou dois dias. */
@@ -34,7 +37,7 @@ export async function naVercel(): Promise<Cofre> {
     async ler(codigo) {
       const r = await get(caminho(codigo), { access: 'private', useCache: false })
       if (r?.statusCode !== 200) return null
-      return { sala: (await new Response(r.stream).json()) as Sala, marca: r.blob.etag }
+      return { sala: (await new Response(r.stream).json()) as Sala, marca: forte(r.blob.etag) }
     },
     async gravar(sala, marca) {
       try {
@@ -44,7 +47,7 @@ export async function naVercel(): Promise<Cofre> {
           ttlDays: 1,
           ...(marca ? { allowOverwrite: true, ifMatch: marca } : { allowOverwrite: false }),
         })
-        return r.etag
+        return forte(r.etag)
       } catch (e) {
         if (e instanceof BlobPreconditionFailedError || (!marca && /already exists/i.test(String(e)))) return null
         throw e

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CONTAGEM, lerCodigoDaSala, lerConfig, limparNome, lugares, PAUSA, type Visao } from '@/nucleo/sala'
-import { naMemoria, type Cofre } from '@/servidor/cofre'
+import { forte, naMemoria, type Cofre } from '@/servidor/cofre'
 import { criarSalas, sortear } from '@/servidor/salas'
 import { montarSalas, comoArquivo } from '../../scripts/montar-salas'
 import { readFileSync } from 'node:fs'
@@ -179,6 +179,11 @@ describe('dois servidores com a mesma sala', () => {
     expect(v.momento.fase).toBe('resposta')
     expect(Object.keys(v.revelada!.respostas)).toHaveLength(8)
   })
+})
+
+it('a marca lida serve para gravar, mesmo quando vem com W/ na frente', () => {
+  expect(forte('W/"abc"')).toBe('"abc"')
+  expect(forte('"abc"')).toBe('"abc"')
 })
 
 describe('o que a pessoa escreve', () => {
