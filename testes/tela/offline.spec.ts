@@ -100,3 +100,34 @@ test('na primeira visita, sem abrir a página de novo, Atualizar também traz a 
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
   await expect(page.getByText('Nova versão disponível')).toHaveCount(0)
 })
+
+// Foi o defeito do endereço público em 22/12/2026: tocar em um versículo abria "Qual livro você quer ler?".
+for (const [quando, outra] of [
+  ['com o app guardado no aparelho', ''],
+  ['quando as telas guardadas são de outra publicação', '1'],
+])
+  test(`tocar em um versículo leva até ele, ${quando}`, async ({ page }) => {
+    const porta = outra ? 4305 : 4304
+    const site = `http://localhost:${porta}`
+    const servidor = await ligar(porta, '', outra)
+    await page.goto(site)
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true)
+    let cargas = 0
+    page.on('load', () => cargas++)
+    for (const [tela, link] of [
+      ['/', page.getByRole('link', { name: 'Ler na Bíblia' }).first()],
+      ['/', page.getByRole('link', { name: /^Marcos/ }).first()],
+      ['/biblia?q=videira+verdadeira', page.getByRole('list', { name: 'Versículos achados' }).getByRole('link').first()],
+    ] as const) {
+      await page.goto(site + tela)
+      const destino = await link.getAttribute('href')
+      expect(destino).toMatch(/^\/ler\?l=/)
+      cargas = 0
+      await link.click()
+      await expect(page).toHaveURL(site + destino)
+      await expect(page.locator('main [data-v]').first()).toBeVisible()
+      // Na mesma publicação, trocar de tela não recarrega o app.
+      if (!outra) expect(cargas).toBe(0)
+    }
+    await desligar(servidor)
+  })

@@ -2,9 +2,9 @@ import { type ChildProcess, spawn } from 'node:child_process'
 
 const ligados = new Set<ChildProcess>()
 
-/** Servidor só de um teste, para poder desligar de verdade. `selo` imita uma versão nova do app. */
-export async function ligar(porta: number, selo = ''): Promise<ChildProcess> {
-  const p = spawn('node', ['scripts/servir.mjs', String(porta)], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, SELO: selo } })
+/** Servidor só de um teste, para poder desligar de verdade. `selo` imita uma versão nova do app; `outra`, telas de outra publicação. */
+export async function ligar(porta: number, selo = '', outra = ''): Promise<ChildProcess> {
+  const p = spawn('node', ['scripts/servir.mjs', String(porta)], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, SELO: selo, OUTRA: outra } })
   ligados.add(p)
   await new Promise<void>((ok, erro) => {
     p.stdout!.once('data', () => ok())

@@ -1,5 +1,5 @@
 /** Depois do `next build`: gera out/sw.js com a lista de arquivos do app. */
-import { statSync, rmSync } from 'node:fs'
+import { readFileSync, statSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { injectManifest } from '@serwist/build'
 import { build } from 'esbuild'
@@ -7,6 +7,9 @@ import { RAIZ } from './importar-biblia'
 
 const out = join(RAIZ, 'out')
 const temporario = join(out, 'sw-base.js')
+
+// Com a identificação da publicação na página, toda troca de tela vira recarregar (veja next.config.ts).
+if (readFileSync(join(out, 'ler.html'), 'utf8').includes('data-dpl-id')) throw new Error('As telas saíram com data-dpl-id: os links para versículos perderiam o endereço.')
 
 await build({
   entryPoints: [join(RAIZ, 'src/sw/sw.ts')],

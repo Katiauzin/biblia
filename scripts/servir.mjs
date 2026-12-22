@@ -19,6 +19,8 @@ const TIPOS = {
 
 /** Nos testes, imita uma versão nova do app: muda o sw.js sem montar tudo de novo. */
 const selo = process.env.SELO
+/** Imita as telas de outra publicação: o Next vê que não são da mesma e recarrega a página inteira. */
+const outra = process.env.OUTRA
 
 createServer((req, res) => {
   const caminho = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')
@@ -33,5 +35,6 @@ createServer((req, res) => {
     'Cache-Control': caminho.startsWith('/_next/static') || caminho.startsWith('/biblia/blivre') ? 'public, max-age=31536000, immutable' : 'no-cache',
   })
   if (selo && caminho === '/sw.js') return res.end(`${readFileSync(arquivo)}\n// ${selo}`)
+  if (outra && arquivo.endsWith('.txt')) return res.end(readFileSync(arquivo, 'utf8').replace(/"b":"[^"]*"/, '"b":"outra"'))
   createReadStream(arquivo).pipe(res)
 }).listen(porta, () => console.log(`http://localhost:${porta}`))

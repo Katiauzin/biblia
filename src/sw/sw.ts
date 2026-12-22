@@ -20,6 +20,14 @@ const serwist = new Serwist({
     ignoreURLParametersMatching: [/.*/],
     cleanURLs: true,
     directoryIndex: 'index.html',
+    plugins: [
+      {
+        // A resposta guardada traz o endereço sem os parâmetros, e o Next pode navegar para ele. Refeita, ela
+        // fica com o endereço que a tela pediu, com o livro e o capítulo.
+        cachedResponseWillBeUsed: async ({ cachedResponse, request }) =>
+          cachedResponse && new URL(request.url).pathname.endsWith('.txt') ? new Response(cachedResponse.body, cachedResponse) : cachedResponse,
+      },
+    ],
   },
   skipWaiting: false,
   clientsClaim: true,

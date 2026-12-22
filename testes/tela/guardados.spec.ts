@@ -8,7 +8,7 @@ const semear = (page: Page, dados: Record<string, object[]>) =>
   page.evaluate(
     (dados) =>
       new Promise<void>((ok, falha) => {
-        const r = indexedDB.open('graoagrao', 10)
+        const r = indexedDB.open('graoagrao')
         r.onerror = () => falha(r.error)
         r.onsuccess = () => {
           const t = r.result.transaction(Object.keys(dados), 'readwrite')
