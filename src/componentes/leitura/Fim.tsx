@@ -15,8 +15,8 @@ const RITMO = 40
 export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: number; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
   const [lido, setLido] = useState(jaLido)
   const fim = useRef<HTMLDivElement>(null)
-  /** Quem usou o botão decide: o app não marca mais sozinho nesta visita. */
-  const decidiu = useRef(jaLido)
+  /** Quem usou o botão decide: o app não marca mais sozinho nesta visita. Reler um capítulo já lido também conta o dia. */
+  const decidiu = useRef(false)
   /** Quem abriu direto em um versículo do fim só conta como quem leu depois de rolar a tela ou de ouvir até o fim. */
   const conta = useRef(!doMeio)
   /** Quando o capítulo inteiro cabe na tela, o fim já aparece ao abrir: a hora em que dá para ter lido. */

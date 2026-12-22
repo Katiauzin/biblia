@@ -1,6 +1,7 @@
 import { diaCorrido } from './calendario'
 
-export type IdPlano = 'ano' | 'nt90' | 'salmos30'
+export const PLANOS = ['ano', 'nt90', 'salmos30'] as const
+export type IdPlano = (typeof PLANOS)[number]
 
 /** Um dia do plano: os trechos, como GEN.1 ou PSA.119.1-88, e os minutos de leitura. */
 export interface DiaDoPlano {

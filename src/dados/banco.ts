@@ -1,9 +1,11 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useSyncExternalStore } from 'react'
+import { diaCorrido } from '@/nucleo/calendario'
+import type { PlanoAtivo } from '@/nucleo/planos'
 import { codigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
-import { juntarTextos, NOTA_MAX, type Cor, type Favorito, type Leitura, type Marcacao, type Nota, type Posicao } from '@/nucleo/guardados'
+import { juntarTextos, NOTA_MAX, type Cor, type DiaAtivo, type Favorito, type Leitura, type LidoNoPlano, type Marcacao, type Nota, type Partida, type Posicao, type Resposta, type Visto } from '@/nucleo/guardados'
 
 export * from '@/nucleo/guardados'
 
@@ -13,6 +15,12 @@ class Banco extends Dexie {
   notas!: EntityTable<Nota, 'ref'>
   posicoes!: EntityTable<Posicao, 'livro'>
   leituras!: EntityTable<Leitura, 'cap'>
+  respostas!: Table<Resposta, [string, number]>
+  partidas!: Table<Partida, [string, number]>
+  vistos!: EntityTable<Visto, 'item'>
+  dias!: EntityTable<DiaAtivo, 'dia'>
+  planos!: EntityTable<PlanoAtivo, 'id'>
+  lidosNoPlano!: Table<LidoNoPlano, [string, string]>
   constructor() {
     super('graoagrao')
     this.version(1).stores({
@@ -22,6 +30,24 @@ class Banco extends Dexie {
       posicoes: 'livro, em',
       leituras: 'cap, em',
     })
+    this.version(2)
+      .stores({
+        respostas: '[id+em], em',
+        partidas: '[jogo+em], [jogo+dia], em',
+        vistos: 'item',
+        dias: 'dia',
+        planos: 'id',
+        lidosNoPlano: '[plano+t], plano',
+      })
+      // Quem já lia no app começa com os dias em que terminou capítulos.
+      .upgrade(async (t) => {
+        const dias = new Map<number, DiaAtivo>()
+        for (const { em } of await t.table<Leitura>('leituras').orderBy('em').toArray()) {
+          const dia = diaCorrido(new Date(em))
+          if (!dias.has(dia)) dias.set(dia, { dia, em })
+        }
+        await t.table('dias').bulkPut([...dias.values()])
+      })
   }
 }
 
@@ -46,7 +72,7 @@ export const useNaoGuarda = () =>
 
 let pediu = false
 /** Toda gravação passa por aqui. Devolve false se o aparelho não deixou guardar. */
-async function gravar(f: () => Promise<unknown>): Promise<boolean> {
+export async function gravar(f: () => Promise<unknown>): Promise<boolean> {
   try {
     await f()
     if (falhou) {
@@ -109,12 +135,21 @@ export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): P
 
 export const guardarPosicao = (l: string, c: number, v: number) => gravar(() => banco.posicoes.put({ livro: l, c, v, em: Date.now() }))
 
+/** Conta o dia em que a pessoa leu ou jogou. Vale a primeira vez de cada dia. */
+export async function contarDia(quando = new Date()) {
+  const dia = diaCorrido(quando)
+  if (!(await banco.dias.get(dia))) await banco.dias.put({ dia, em: quando.getTime() })
+}
+
 export const marcarLido = (l: string, c: number, sim = true) =>
-  gravar(async () => {
-    const cap = `${l}.${c}`
-    if (!sim) return banco.leituras.delete(cap)
-    if (!(await banco.leituras.get(cap))) await banco.leituras.add({ cap, em: Date.now() })
-  })
+  gravar(() =>
+    banco.transaction('rw', banco.leituras, banco.dias, async () => {
+      const cap = `${l}.${c}`
+      if (!sim) return banco.leituras.delete(cap)
+      if (!(await banco.leituras.get(cap))) await banco.leituras.add({ cap, em: Date.now() })
+      await contarDia()
+    }),
+  )
 
 type Tabela = 'marcacoes' | 'favoritos' | 'notas'
 /** Apaga e devolve como desfazer. */

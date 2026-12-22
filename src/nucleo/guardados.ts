@@ -1,3 +1,6 @@
+import type { Nivel, Tema } from './perguntas'
+import type { IdPlano, PlanoAtivo } from './planos'
+
 /** O que a pessoa guarda no aparelho. */
 
 export const CORES = ['amarelo', 'laranja', 'rosa', 'azul', 'verde'] as const
@@ -33,6 +36,47 @@ export interface Leitura {
   em: number
 }
 
+/** Os jogos que guardam partida. O modo grupo tem placar próprio e não entra aqui. */
+export const JOGOS = ['quiz', 'quem', 'lacuna', 'linha', 'embaralhado', 'livros', 'memoria', 'caca'] as const
+export type Jogo = (typeof JOGOS)[number]
+
+/** Uma resposta no quiz. `id` é o da pergunta. */
+export interface Resposta {
+  id: string
+  em: number
+  tema: Tema
+  nivel: Nivel
+  certa: boolean
+}
+/** Uma partida terminada. `dia` é o dia corrido em que ela começou, no calendário da pessoa. */
+export interface Partida {
+  jogo: Jogo
+  em: number
+  dia: number
+  modo?: string
+  pontos: number
+  certas: number
+  total: number
+  /** Só em Quem sou eu?: personagens descobertos com uma ou duas dicas. */
+  poucasDicas?: number
+}
+/** Item de jogo que já apareceu, como quem/davi. Serve para não repetir logo. */
+export interface Visto {
+  item: string
+  em: number
+}
+/** Dia corrido em que a pessoa leu ou jogou. */
+export interface DiaAtivo {
+  dia: number
+  em: number
+}
+/** Trecho lido dentro de um plano. Fica separado da leitura livre: reler no plano também conta. */
+export interface LidoNoPlano {
+  plano: IdPlano
+  t: string
+  em: number
+}
+
 export const NOTA_MAX = 5000
 
 /**
@@ -53,4 +97,10 @@ export interface Guardado {
   notas: Nota[]
   posicoes: Posicao[]
   leituras: Leitura[]
+  respostas: Resposta[]
+  partidas: Partida[]
+  vistos: Visto[]
+  dias: DiaAtivo[]
+  planos: PlanoAtivo[]
+  lidosNoPlano: LidoNoPlano[]
 }

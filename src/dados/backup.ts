@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { BackupInvalido, diferencas, inverter, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TABELAS, TAMANHO_MAX, type BackupLido, type Mudanca } from '@/nucleo/backup'
+import { BackupInvalido, chaveNoBanco, diferencas, inverter, juntar, lerBackup, montarBackup, NADA, nomeDoArquivo, TABELAS, TAMANHO_MAX, type BackupLido, type Mudanca } from '@/nucleo/backup'
 import type { Guardado } from '@/nucleo/guardados'
 import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
 import { banco } from './banco'
@@ -76,7 +76,7 @@ async function gravar(mudancas: Mudanca[]) {
   for (const t of TABELAS) {
     const daqui = mudancas.filter((m) => m.tabela === t)
     await banco.table(t).bulkPut(daqui.flatMap((m) => m.depois ?? []))
-    await banco.table(t).bulkDelete(daqui.filter((m) => !m.depois).map((m) => m.chave))
+    await banco.table(t).bulkDelete(daqui.filter((m) => !m.depois).map((m) => chaveNoBanco(t, m.antes!)))
   }
 }
 

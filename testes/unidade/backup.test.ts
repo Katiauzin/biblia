@@ -8,6 +8,7 @@ import type { Guardado } from '@/nucleo/guardados'
 const AGORA = Date.parse('2026-12-22T15:00:00Z')
 const DIA = 86_400_000
 const ontem = AGORA - DIA
+const HOJE = Math.floor(AGORA / DIA)
 
 const cheio: Guardado = {
   marcacoes: [
@@ -18,6 +19,15 @@ const cheio: Guardado = {
   notas: [{ ref: 'ROM.8.28', texto: 'uma ideia\n\ncom <b>dois</b> parágrafos & "aspas"', em: ontem }],
   posicoes: [{ livro: 'JHN', c: 15, v: 9, em: ontem }],
   leituras: [{ cap: 'JHN.3', em: ontem }],
+  respostas: [{ id: 'reis-001', em: ontem, tema: 'reis', nivel: 'facil', certa: true }],
+  partidas: [
+    { jogo: 'quiz', em: ontem, dia: HOJE - 1, modo: 'dia', pontos: 60, certas: 4, total: 5 },
+    { jogo: 'quem', em: ontem, dia: HOJE - 1, pontos: 18, certas: 2, total: 3, poucasDicas: 1 },
+  ],
+  vistos: [{ item: 'quem/davi', em: ontem }],
+  dias: [{ dia: HOJE - 1, em: ontem }],
+  planos: [{ id: 'nt90', inicio: HOJE - 3, depois: ['MAT.2'], em: ontem }],
+  lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: ontem }],
 }
 const so = (parte: Partial<Guardado>): Guardado => ({ ...NADA, ...parte })
 const backup = (g: Guardado = cheio) => montarBackup(g, { ...PADRAO, tema: 'escuro' }, new Date(AGORA))
@@ -42,7 +52,7 @@ describe('fazer', () => {
   it('sai e volta igual', () => {
     const b = backup()
     expect(Object.keys(b)).toEqual(['formato', 'app', 'criadoEm', 'dados'])
-    expect(Object.keys(b.dados).sort()).toEqual(['ajustes', 'favoritos', 'leituras', 'marcacoes', 'notas', 'posicoes'])
+    expect(Object.keys(b.dados).sort()).toEqual(['ajustes', 'dias', 'favoritos', 'leituras', 'lidosNoPlano', 'marcacoes', 'notas', 'partidas', 'planos', 'posicoes', 'respostas', 'vistos'])
     expect(ler(JSON.stringify(b))).toEqual({ criadoEm: AGORA, guardado: cheio, ajustes: { ...PADRAO, tema: 'escuro' }, ignorados: 0, datasAcertadas: 0 })
   })
   it('usa a data do aparelho no nome', () => {
@@ -147,6 +157,49 @@ describe('item com defeito fica de fora e é contado', () => {
   })
   it('ajustes estranhos voltam ao padrão', () => {
     expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { tema: 'rosa', letra: 999, x: 1 }))).ajustes).toEqual({ ...PADRAO, letra: 34 })
+  })
+})
+
+describe('jogos e planos', () => {
+  const com = (t: string, itens: unknown[]) => ler(arquivo((b) => (b.dados as unknown as Record<string, unknown[]>)[t].push(...itens)))
+  it('um backup de antes dos jogos continua entrando', () => {
+    const r = ler(arquivo((b) => ['respostas', 'partidas', 'vistos', 'dias', 'planos', 'lidosNoPlano'].forEach((t) => Reflect.deleteProperty(b.dados, t))))
+    expect(r.ignorados).toBe(0)
+    expect(r.guardado).toEqual({ ...cheio, respostas: [], partidas: [], vistos: [], dias: [], planos: [], lidosNoPlano: [] })
+  })
+  it('lista dos jogos estragada recusa o arquivo', () => {
+    expect(motivo(arquivo((b) => Object.assign(b.dados, { partidas: {} })))).toContain('incompleto')
+  })
+  it.each<[string, unknown[]]>([
+    ['respostas', [{ id: 'reis-1', em: ontem, tema: 'reis', nivel: 'facil', certa: true }, { id: 'reis-001', em: ontem, tema: 'x', nivel: 'facil', certa: true }, { id: 'reis-001', em: ontem, tema: 'reis', nivel: 'facil', certa: 'sim' }]],
+    ['partidas', [{ jogo: 'x', em: ontem, dia: HOJE, pontos: 1, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: -5, certas: 1, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE, pontos: 5, certas: 2, total: 1 }, { jogo: 'quiz', em: ontem, dia: HOJE + 900, pontos: 5, certas: 1, total: 1 }]],
+    ['vistos', [{ item: 'davi', em: ontem }, { item: 'quem/<b>', em: ontem }]],
+    ['dias', [{ dia: 1, em: ontem }, { dia: HOJE + 0.5, em: ontem }, { dia: HOJE + 30, em: ontem }]],
+    ['planos', [{ id: 'x', inicio: HOJE, depois: [], em: ontem }, { id: 'ano', inicio: '1', depois: [], em: ontem }, { id: 'ano', inicio: HOJE, em: ontem }]],
+    ['lidosNoPlano', [{ plano: 'ano', t: 'GEN.99', em: ontem }, { plano: 'x', t: 'GEN.1', em: ontem }]],
+  ])('defeito em %s fica de fora e é contado', (t, itens) => {
+    const r = com(t, itens)
+    expect(r.guardado).toEqual(cheio)
+    expect(r.ignorados).toBe(itens.length)
+  })
+  it('trecho estragado em "ler depois" sai sem derrubar o plano', () => {
+    const r = com('planos', [{ id: 'ano', inicio: HOJE, depois: ['GEN.1', 'GEN.99', 5, 'GEN.1'], em: ontem }])
+    expect(r.guardado.planos[1]).toEqual({ id: 'ano', inicio: HOJE, depois: ['GEN.1'], em: ontem })
+  })
+  it('juntar soma, sem contar a mesma resposta ou partida duas vezes', () => {
+    const outro = so({
+      respostas: [cheio.respostas[0], { ...cheio.respostas[0], em: ontem + 9, certa: false }],
+      partidas: [cheio.partidas[0], { ...cheio.partidas[0], em: ontem + 9 }],
+      dias: [{ dia: HOJE - 1, em: ontem + 9 }, { dia: HOJE, em: AGORA }],
+      planos: [{ id: 'nt90', inicio: HOJE, depois: [], em: AGORA }],
+    })
+    const g = juntar(cheio, outro).guardado
+    expect(g.respostas).toHaveLength(2)
+    expect(g.partidas).toHaveLength(3)
+    expect(g.dias).toEqual([{ dia: HOJE - 1, em: ontem }, { dia: HOJE, em: AGORA }])
+    expect(g.planos).toEqual(outro.planos)
+    expect(diferencas(g, juntar(g, outro).guardado)).toEqual([])
+    expect(diferencas(g, juntar(g, cheio).guardado)).toEqual([])
   })
 })
 

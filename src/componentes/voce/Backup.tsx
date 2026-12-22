@@ -22,6 +22,10 @@ const resumir = (d: Guardado) =>
     conta(d.notas.length, 'anotação', 'anotações'),
     conta(d.leituras.length, 'capítulo lido', 'capítulos lidos'),
     conta(d.posicoes.length, 'lugar onde você parou', 'lugares onde você parou'),
+    conta(d.respostas.length, 'resposta no quiz', 'respostas no quiz'),
+    conta(d.partidas.length, 'partida', 'partidas'),
+    conta(d.dias.length, 'dia com leitura ou jogo', 'dias com leitura ou jogo'),
+    conta(d.planos.length, 'plano de leitura', 'planos de leitura'),
   ])
 
 const comDesfazer = (texto: string, desfazer: Desfazer) =>
@@ -115,6 +119,13 @@ const LINHAS: [Tabela, string][] = [
   ['leituras', 'Capítulos lidos'],
   ['posicoes', 'Onde você parou'],
 ]
+/** Só aparecem quando o backup traz alguma. */
+const LINHAS_DOS_JOGOS: [Tabela, string][] = [
+  ['respostas', 'Respostas no quiz'],
+  ['partidas', 'Partidas'],
+  ['dias', 'Dias com leitura ou jogo'],
+  ['planos', 'Planos de leitura'],
+]
 
 /** Mostra o que há no backup. Só grava quando a pessoa confirma. */
 function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; aoFechar: () => void }) {
@@ -162,7 +173,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
           </tr>
         </thead>
         <tbody>
-          {LINHAS.map(([t, nome]) => (
+          {[...LINHAS, ...LINHAS_DOS_JOGOS.filter(([t]) => lido.guardado[t].length)].map(([t, nome]) => (
             <tr key={t}>
               <th scope="row">{nome}</th>
               <td>{lido.guardado[t].length}</td>
