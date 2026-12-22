@@ -453,6 +453,8 @@ test.describe('versículo embaralhado', () => {
       expect(primeiro.y - titulo.y - titulo.height, `${width}`).toBeLessThan(230)
     }
     await page.setViewportSize({ width: 390, height: 844 })
+    // A tela se acomoda à largura nova no quadro seguinte. O que não pode andar é depois disso.
+    await page.waitForTimeout(150)
     const ultimo = page.getByRole('button', { name: p[3], exact: true })
     const antes = await ultimo.boundingBox()
     await montar(page, p.slice(0, 3))
