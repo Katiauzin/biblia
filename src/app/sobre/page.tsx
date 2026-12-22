@@ -11,6 +11,7 @@ import { enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
 import type { CorrecaoPublicada } from '@/nucleo/tipos'
 import digitacao from '../../../conteudo/digitacao-blivre.json'
 import pacote from '../../../package.json'
+import { Digitacao } from './Digitacao'
 import css from './sobre.module.css'
 
 export const metadata: Metadata = { title: 'Sobre' }
@@ -102,16 +103,7 @@ export default async function Tela() {
             <span>{digitacao.length}</span>
           </summary>
           <p className="sub">Letra trocada, palavra repetida ou espaço fora do lugar. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
-          <ul className={css.digitacao}>
-            {(digitacao as { ref: string; de: string; para: string }[]).map((d, i) => (
-              <li key={i}>
-                <Link href={enderecoLeitura(lerCodigo(d.ref)!)}>{formatar(lerCodigo(d.ref)!)}</Link>
-                <span>
-                  Estava <del>{d.de.trim()}</del>, ficou <ins>{d.para.trim()}</ins>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Digitacao />
         </details>
       </section>
 

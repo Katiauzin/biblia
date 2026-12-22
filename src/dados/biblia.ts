@@ -1,4 +1,4 @@
-import blivre from '@/conteudo/blivre.json'
+import blivre from '@/conteudo/blivre.json' with { type: 'json' }
 import type { Capitulo, Livro, Traducao } from '@/nucleo/tipos'
 
 export const TRADUCAO = blivre as Traducao

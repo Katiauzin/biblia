@@ -255,6 +255,17 @@ test('se o aparelho não deixar ler os dados, explica e deixa tentar de novo', a
   await expect(aviso).toBeHidden()
 })
 
+/** A lista de erros de digitação vem por livro, só quando a pessoa abre. */
+async function conferirDigitacao(page: Page) {
+  const lista = JSON.parse(readFileSync('conteudo/digitacao-blivre.json', 'utf8')) as { ref: string; de: string; para: string }[]
+  const daqui = lista.filter((d) => d.ref.startsWith('RUT'))
+  const livro = page.locator('details').filter({ has: page.getByRole('heading', { level: 4, name: 'Rute', exact: true }) }).last()
+  await livro.locator('summary').click()
+  await expect(livro.getByRole('listitem')).toHaveCount(daqui.length)
+  await expect(livro.getByRole('listitem').first()).toContainText(`Estava “${daqui[0].de}”, ficou “${daqui[0].para}”`)
+  await livro.locator('summary').click()
+}
+
 test('Sobre mostra a licença, as fontes e todas as correções', async ({ page }) => {
   await page.goto('/sobre')
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible({ timeout: 25_000 })
@@ -266,8 +277,9 @@ test('Sobre mostra a licença, as fontes e todas as correções', async ({ page 
 
   const secao = page.getByRole('region', { name: 'O que mudou no texto' })
   for (const s of await secao.locator('summary').all()) await s.click()
+  await conferirDigitacao(page)
   expect(TRADUCAO.correcoes.length).toBeGreaterThan(0)
-  await expect(secao.getByRole('heading', { level: 4 })).toHaveCount(TRADUCAO.correcoes.length)
+  await expect(secao.getByRole('listitem').getByRole('heading', { level: 4 })).toHaveCount(TRADUCAO.correcoes.length)
   for (const c of TRADUCAO.correcoes) {
     const [l, cap, v] = c.ref.split('.')
     const item = secao.getByRole('listitem').filter({ has: page.locator(`a[href="/ler?l=${l}&c=${cap}&v=${v}"]`) })

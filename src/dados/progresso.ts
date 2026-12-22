@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import PLANOS from '@/conteudo/planos.json'
+import PLANOS from '@/conteudo/planos.json' with { type: 'json' }
 import { diaCorrido } from '@/nucleo/calendario'
 import type { DiaAtivo, Leitura, LidoNoPlano, Partida, Resposta } from '@/nucleo/guardados'
 import { conquistadas, livrosLidos, MEDALHAS, PONTOS_CAPITULO, type Feitos, type Medalha } from '@/nucleo/progresso'

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import planos from '@/conteudo/planos.json'
+import planos from '@/conteudo/planos.json' with { type: 'json' }
 import { diaCorrido } from '@/nucleo/calendario'
 import { leituraDeHoje, manterData, noMeuRitmo, seguirDeHoje, type Hoje, type IdPlano, type Lidos, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { lerTrecho } from '@/nucleo/trecho'

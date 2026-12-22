@@ -124,10 +124,26 @@
   font-size: 15px;
 }
 .digitacao {
-  padding-bottom: 14px;
+  border-top: 1px solid var(--apagado);
+}
+.digitacao summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.digitacao summary h4 {
+  flex: 1;
+  margin: 0;
+  font: 600 17px/1.2 var(--ui);
+}
+.digitacao summary span {
+  color: var(--texto2);
+  font-variant-numeric: tabular-nums;
 }
 .digitacao li {
-  padding: 8px 0;
+  padding: 4px 0 12px;
 }
 .digitacao li + li {
   border-top: 1px solid var(--apagado);
@@ -138,15 +154,8 @@
   min-height: 44px;
   font-weight: 600;
 }
-.digitacao :is(del, ins) {
-  font: 400 18px/1.5 var(--ler);
-  text-decoration: none;
-}
-.digitacao del {
-  color: var(--texto2);
-}
-.digitacao ins {
-  font-weight: 640;
+.digitacao li span {
+  font: 400 17px/1.45 var(--ler);
 }
 .verso {
   font: 400 18px/1.5 var(--ler);

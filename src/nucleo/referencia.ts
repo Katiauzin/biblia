@@ -1,4 +1,4 @@
-import blivre from '@/conteudo/blivre.json'
+import blivre from '@/conteudo/blivre.json' with { type: 'json' }
 import { filtrarLivros } from './busca'
 import { infoLivro, LIVROS, type InfoLivro } from './livros'
 import { normalizar } from './texto'
