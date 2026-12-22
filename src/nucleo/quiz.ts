@@ -49,17 +49,21 @@ const porNivel = (l: readonly Pergunta[]) => [...l].sort((a, b) => NIVEIS.indexO
 
 /**
  * As 5 perguntas do dia, iguais para todos. O banco é repartido como cartas, da mais fácil para a mais difícil:
- * cada dia recebe de todos os níveis, e a mesma pergunta só volta quando o banco inteiro já passou.
+ * cada dia recebe de todos os níveis, com temas diferentes, e a mesma pergunta só volta quando o banco inteiro já passou.
  */
 export function rodadaDoDia(banco: readonly Pergunta[], dia: number): Questao[] {
   const dias = Math.floor(banco.length / POR_DIA)
   if (!dias) return montar(banco, comSemente(dia))
   const baralho = porNivel(embaralhar([...banco].sort((a, b) => (a.id < b.id ? -1 : 1)), comSemente(2026)))
-  const vez = ((dia % dias) + dias) % dias
-  return montar(
-    Array.from({ length: POR_DIA }, (_, i) => baralho[vez + i * dias]),
-    comSemente(dia),
-  )
+  const maos: Pergunta[][] = Array.from({ length: dias }, () => [])
+  for (let i = 0; i < POR_DIA; i++) {
+    const monte = baralho.slice(i * dias, (i + 1) * dias)
+    for (const mao of maos) {
+      const k = monte.findIndex((p) => mao.every((x) => x.tema !== p.tema))
+      mao.push(...monte.splice(Math.max(0, k), 1))
+    }
+  }
+  return montar(maos[((dia % dias) + dias) % dias], comSemente(dia))
 }
 
 export const pontosDe = (respostas: readonly { nivel: Nivel; certa: boolean }[]) => respostas.reduce((s, r) => s + (r.certa ? PONTOS[r.nivel] : 0), 0)
