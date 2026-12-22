@@ -244,7 +244,15 @@ describe('no aparelho', () => {
   })
   const memoria = () => {
     const m = new Map<string, string>()
-    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => m.set(k, v), removeItem: (k: string) => m.delete(k) }
+    return {
+      get length() {
+        return m.size
+      },
+      key: (i: number) => [...m.keys()][i],
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => m.set(k, v),
+      removeItem: (k: string) => m.delete(k),
+    }
   }
   const lido = (g = cheio) => ler(JSON.stringify(backup(g)))
   const temAqui = { ref: 'GEN.1.1', cor: 'azul', em: ontem } as const
@@ -294,10 +302,15 @@ describe('no aparelho', () => {
   })
   it('apaga tudo, e desfaz', async () => {
     await importar(lido(), 'substituir')
+    // Uma anotação que não chegou a ser guardada também é da pessoa: sem isto, ela voltaria ao abrir o app de novo.
+    const rascunho = 'graoagrao.rascunho.aba.JHN.3'
+    localStorage.setItem(rascunho, 'x')
     const desfazer = await apagarTudo()
     expect(await lerGuardado()).toEqual(NADA)
     expect(lerAjustes()).toEqual(PADRAO)
+    expect(localStorage.getItem(rascunho)).toBeNull()
     await desfazer()
+    expect(localStorage.getItem(rascunho)).toBe('x')
     expect(diferencas(await lerGuardado(), cheio)).toEqual([])
     expect(lerAjustes().tema).toBe('escuro')
   })

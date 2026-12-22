@@ -13,7 +13,7 @@ const TEMAS = [
 const VOZES = [
   { valor: 0.8, nome: 'Devagar' },
   { valor: 1, nome: 'Normal' },
-  { valor: 1.25, nome: 'Rápido' },
+  { valor: 1.25, nome: 'Rápida' },
 ] as const
 const ANIMACOES = [
   { valor: 'auto', nome: 'Automático' },

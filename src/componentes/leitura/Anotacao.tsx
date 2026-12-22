@@ -38,11 +38,14 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
         if (!fim) return false
         a.guardado = fim
         // Outra aba mudou a mesma anotação: as duas foram juntadas, e o campo mostra o resultado.
-        if (fim.texto !== novo && a.texto.trim() === novo) {
-          a.texto = fim.texto
-          setTexto(fim.texto)
+        // Se a pessoa continuou escrevendo enquanto gravava, o que ela escreveu a mais fica no fim.
+        if (fim.texto !== novo) {
+          if (a.texto.trim() === novo) a.texto = fim.texto
+          else a.texto = fim.texto.endsWith(novo) ? fim.texto.slice(0, -novo.length) + a.texto : `${fim.texto}\n\n${a.texto}`
+          setTexto(a.texto)
         }
         if (a.texto.trim() === a.guardado.texto) largarRascunho()
+        else guardarRascunho(alvo, a.texto, a.guardado)
         return true
       })),
     [alvo],
@@ -80,13 +83,16 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
     }
   }, [inicial])
 
-  const fechar = async () => {
+  const fechar = async (peloTeclado = false) => {
     if (!(await guardar(true))) return setFalhou(true)
     largarRascunho()
     aoFechar()
     const { guardado } = agora.current
     if (guardado.texto === inicial.texto) return
-    avisar(guardado.texto ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void anotar(alvo, inicial.texto, guardado) })
+    const mostrar = () => avisar(guardado.texto ? 'Anotação guardada.' : 'Anotação apagada.', { rotulo: 'Desfazer', fazer: () => void anotar(alvo, inicial.texto, guardado).then((deu) => deu ?? avisar('Não deu para desfazer.')), focar: peloTeclado })
+    // O aviso devolve o foco para onde a pessoa estava. Espera a tela tirar o sinal da anotação apagada e escolher esse lugar.
+    if (peloTeclado) setTimeout(mostrar, 200)
+    else mostrar()
   }
   const mudar = (t: string) => {
     agora.current.texto = t
@@ -95,7 +101,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
   }
 
   return (
-    <Folha titulo={`Anotação em ${nome}`} aoFechar={fechar} className={`${css.folha} ${css.anotacao}`}>
+    <Folha titulo={`Anotação em ${nome}`} aoFechar={() => void fechar()} className={`${css.folha} ${css.anotacao}`}>
       <div className={css.pilha}>
         {citacao && <p className={css.citado}>{citacao}</p>}
         <textarea
@@ -112,7 +118,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
         {falhou ? (
           <>
             <p role="alert">
-              {copiou === undefined ? 'Este aparelho não deixou guardar a anotação. Copie o texto antes de sair.' : copiou ? 'Anotação copiada. Cole em um lugar seguro.' : 'Não deu para copiar. Selecione o texto e copie.'}
+              {copiou === undefined ? 'Não deu para guardar a anotação. Copie o texto antes de sair.' : copiou ? 'Anotação copiada. Cole em um lugar seguro.' : 'Não deu para copiar. Selecione o texto e copie.'}
             </p>
             <Botao cheio icone="copia" onClick={async () => setCopiou(await copiar(texto))}>
               Copiar
@@ -126,15 +132,15 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
             {inicial.texto && (
               <Botao
                 variante="suave"
-                onClick={() => {
+                onClick={(e) => {
                   mudar('')
-                  void fechar()
+                  void fechar(e.detail === 0)
                 }}
               >
                 Apagar
               </Botao>
             )}
-            <Botao onClick={fechar}>Guardar</Botao>
+            <Botao onClick={() => void fechar()}>Guardar</Botao>
           </div>
         )}
       </div>

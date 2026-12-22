@@ -5,18 +5,106 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
-.tamanho {
-  margin-top: 4px;
-}
-.guardados {
+/* em duas linhas curtas, ao lado do título: a lista de livros sobe */
+.titulo h1 {
   flex: none;
-  min-height: 44px;
-  padding: 6px 14px 6px 12px;
-  gap: 8px;
-  font-size: 16px;
+}
+.titulo p {
+  text-align: right;
+  line-height: 1.25;
+}
+.titulo p span {
+  display: inline-block;
 }
 .busca {
   margin-top: 14px;
+}
+.caminhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+/*
+ * Como um trecho marcado: a cor no fundo e o fio embaixo.
+ * Metades iguais; se os números crescerem, cada uma toma o que precisa e, no aperto, passa para a linha de baixo.
+ */
+.caminho {
+  flex: 1 1 0;
+  justify-content: start;
+  gap: 8px;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 6px 12px 4px;
+  border-bottom: 4px solid var(--fio);
+  border-radius: 0;
+  background: var(--fundo);
+  font-size: 17px;
+}
+.caminho:first-child {
+  --fundo: var(--m-azul);
+  --fio: var(--f-azul);
+}
+.caminho:last-child {
+  --fundo: var(--m-amarelo);
+  --fio: var(--f-amarelo);
+}
+.caminho svg {
+  color: var(--fio);
+}
+.caminho b {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* o desenho cede o lugar ao número quando os dois não cabem */
+.caminhos[data-grande] svg {
+  display: none;
+}
+@media (max-width: 379px) {
+  .caminho {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+  .caminho svg {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .caminho:hover {
+    text-decoration: underline;
+  }
+}
+/* no celular, os achados da busca sobem para o lugar deles */
+@media (max-width: 759px) {
+  .topo[data-buscando] .caminhos {
+    display: none;
+  }
+}
+/* em tela larga, tudo em uma linha. A largura é fixa para o campo não encolher quando os números chegam. */
+@media (min-width: 760px) {
+  .topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    gap: 14px 12px;
+  }
+  .titulo {
+    grid-column: 1 / -1;
+  }
+  .busca,
+  .caminhos {
+    margin-top: 0;
+  }
+  .caminho {
+    min-height: 56px;
+    padding-inline: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .caminho svg {
+    color: inherit;
+  }
 }

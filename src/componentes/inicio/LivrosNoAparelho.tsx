@@ -30,7 +30,7 @@ function situacao({ estado, livros, total }: SemInternet): { texto: string; bota
     case 'esperando':
       return { texto: `Seu aparelho está economizando dados. Quer guardar a Bíblia inteira para ler sem internet? São até ${MEGAS} MB.`, botao: 'Guardar agora' }
     case 'sem-internet':
-      return { texto: `A internet parou enquanto a Bíblia era guardada. Já estão no aparelho ${quantos}.`, botao: 'Tentar de novo' }
+      return { texto: `A internet parou enquanto a Bíblia era guardada. Já estão no aparelho ${quantos}. Se aparecer o aviso de nova versão, toque em Atualizar.`, botao: 'Tentar de novo' }
     case 'sem-espaco':
       return { texto: `Faltou espaço no aparelho para guardar a Bíblia inteira. Já estão nele ${quantos}. Libere espaço e tente de novo.`, botao: 'Tentar de novo' }
     case 'parado':

@@ -58,6 +58,9 @@
   color: var(--texto2);
   font-size: 16px;
 }
+.endereco {
+  overflow-wrap: anywhere;
+}
 .grupo {
   border-top: 1px solid var(--borda);
 }

@@ -1,13 +1,14 @@
 'use client'
-import type { Table } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { banco } from '@/dados/banco'
 import { porExtenso, saudacao } from '@/nucleo/calendario'
 import { lerCodigo } from '@/nucleo/referencia'
+import { lerTrecho } from '@/nucleo/trecho'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
 import { Marca } from '../Marca'
+import { resumirGuardados } from '../voce/contas'
 import { ContinuarLendo } from './ContinuarLendo'
 import css from './Inicio.module.css'
 import { LivrosNoAparelho } from './LivrosNoAparelho'
@@ -39,20 +40,20 @@ export function Inicio() {
   )
 }
 
-const contar = async (t: Table) => (await t.toCollection().primaryKeys()).filter((ref) => lerCodigo(ref)).length
-const quantos = (n: number, um: string, varios: string) => (n ? [`${n} ${n === 1 ? um : varios}`] : [])
+/** Só o que as listas vão mostrar: um código estragado não conta. */
+async function contarGuardados() {
+  const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => t.toCollection().primaryKeys())).catch(() => [[], [], []])
+  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length }
+}
 
 function Guardados() {
-  const texto = useLiveQuery(async () => {
-    const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => contar(t))).catch(() => [0, 0, 0])
-    const partes = [...quantos(m, 'marcação', 'marcações'), ...quantos(f, 'favorito', 'favoritos'), ...quantos(n, 'anotação', 'anotações')]
-    return partes.length ? new Intl.ListFormat('pt-BR').format(partes) : 'Marque um versículo e ele fica aqui'
-  }, [])
+  const n = useLiveQuery(contarGuardados, [])
+  const { texto, href } = n ? resumirGuardados(n) : { href: '/guardados' }
   return (
-    <Link href="/guardados" className={css.guardados}>
+    <Link href={href} className={css.guardados}>
       <span>
         <b>Guardados</b>
-        <span className="sub">{texto}</span>
+        <span className="sub">{n && (texto || 'Marque um versículo e ele fica aqui')}</span>
       </span>
       <Icone nome="avanca" tamanho={20} />
     </Link>

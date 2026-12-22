@@ -41,3 +41,12 @@
 .campo input::-webkit-search-decoration {
   display: none;
 }
+/* alto contraste do aparelho: as sombras somem, e com elas a borda e o sinal de foco */
+@media (forced-colors: active) {
+  .campo {
+    border: 1px solid;
+  }
+  .campo:focus-within {
+    outline: 3px solid Highlight;
+  }
+}

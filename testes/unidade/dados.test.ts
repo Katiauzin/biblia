@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
-import { guardarRascunho, recuperarRascunho } from '@/dados/rascunho'
+import { guardarRascunho, largarRascunho, recuperarRascunhos, tirarRascunhos } from '@/dados/rascunho'
 
 /** Cache Storage mínimo, em memória. */
 class CacheFalso {
@@ -74,6 +74,39 @@ describe('livros no aparelho', () => {
     expect(fetch).toHaveBeenCalledTimes(46)
     expect((await livrosGuardados()).size).toBe(66)
   })
+  it('internet que não responde: desiste depois de um tempo, e o que chegar atrasado fica guardado', async () => {
+    vi.useFakeTimers()
+    let soltar = () => {}
+    rede = (u) => new Promise((ok) => (soltar = () => ok(new Response(arquivo(u)))))
+    const pedido = carregarLivro('RUT')
+    const falha = expect(pedido).rejects.toBeInstanceOf(LivroIndisponivel)
+    await vi.advanceTimersByTimeAsync(15_000)
+    await falha
+    vi.useRealTimers()
+    soltar()
+    await vi.waitFor(async () => expect((await livrosGuardados()).size).toBe(1))
+    rede = async () => Promise.reject(new TypeError('sem rede'))
+    expect((await carregarLivro('RUT')).capitulos).toHaveLength(4)
+  })
+  it('internet que não responde: usa o livro de uma versão anterior do texto', async () => {
+    const velho = new CacheFalso()
+    velho.m.set('/biblia/blivre/velha/RUT.json', new Response(arquivo(`/biblia/blivre/${TRADUCAO.versao}/RUT.json`)))
+    guardados.set('biblia-blivre-velha', velho)
+    vi.useFakeTimers()
+    rede = () => new Promise(() => {})
+    const pedido = carregarLivro('RUT')
+    await vi.advanceTimersByTimeAsync(15_000)
+    vi.useRealTimers()
+    expect((await pedido).id).toBe('RUT')
+  })
+  it('o download inteiro não tem prazo: uma internet lenta chega ao fim', async () => {
+    vi.useFakeTimers()
+    rede = (u) => new Promise((ok) => setTimeout(ok, 40_000, new Response(arquivo(u))))
+    const fim = baixarTudo(() => {})
+    await vi.advanceTimersByTimeAsync(40_000 * 20)
+    vi.useRealTimers()
+    expect(await fim).toBe('pronto')
+  })
   it('texto novo: usa o antigo sem internet e só apaga quando o novo está inteiro', async () => {
     const velho = new CacheFalso()
     velho.m.set('/biblia/blivre/velha/RUT.json', new Response(arquivo(`/biblia/blivre/${TRADUCAO.versao}/RUT.json`)))
@@ -131,17 +164,39 @@ describe('o que a pessoa guarda', () => {
     expect((await b.anotar(em316, '', fim!))!.texto).toBe('')
     expect(await b.banco.notas.count()).toBe(0)
   })
-  it('o rascunho volta depois de fechar no meio, sem apagar nada', async () => {
-    const m = new Map<string, string>()
-    vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) })
-    expect(await recuperarRascunho()).toBe(false)
-    guardarRascunho({ l: 'JHN', c: 3, vs: [16, 17] }, 'quase perdi', b.SEM_NOTA)
-    expect(await recuperarRascunho()).toBe(true)
-    expect((await b.banco.notas.get('JHN.3.16-17'))!.texto).toBe('quase perdi')
-    expect(await recuperarRascunho()).toBe(false)
-    localStorage.setItem('graoagrao.rascunho', '{"ref":"XXX.1","texto":"x"}')
-    expect(await recuperarRascunho()).toBe(false)
-    expect(localStorage.getItem('graoagrao.rascunho')).toBeNull()
+  it('anotação mudada no mesmo instante em outra aba também é juntada', async () => {
+    vi.useFakeTimers({ now: 1000, toFake: ['Date'] })
+    const antes = (await b.anotar(em316, 'começo'))!
+    await b.anotar(em316, 'da outra aba', antes)
+    const fim = await b.anotar(em316, 'desta aba', antes)
+    vi.useRealTimers()
+    expect(fim!.texto).toBe('da outra aba\n\ndesta aba')
+  })
+  it('guardar o mesmo texto não muda a data', async () => {
+    const antes = (await b.anotar(em316, 'igual'))!
+    await new Promise((ok) => setTimeout(ok, 5))
+    expect(await b.anotar(em316, ' igual ', antes)).toEqual(antes)
+    expect(await b.anotar(em316, 'igual', b.SEM_NOTA)).toEqual(antes)
+  })
+  it('quando as duas não cabem juntas, nada é cortado nem trocado, e o aparelho não leva a culpa', async () => {
+    const [de, daqui] = ['a', 'b'].map((x) => x.repeat(b.NOTA_MAX - 10))
+    await b.anotar(em316, de)
+    expect(await b.anotar(em316, daqui, b.SEM_NOTA)).toBeNull()
+    expect(await b.anotar(em316, 'c'.repeat(b.NOTA_MAX + 1))).toBeNull()
+    expect((await b.banco.notas.get('JHN.3.16'))!.texto).toBe(de)
+    expect(b.naoGuarda()).toBe(false)
+  })
+  it('desfazer uma anotação apagada não leva a que foi escrita depois', async () => {
+    await b.anotar(em316, 'a primeira')
+    const desfazer = await b.apagar('notas', 'JHN.3.16')
+    await b.anotar(em316, 'a segunda')
+    expect(await desfazer!()).toBe(true)
+    expect((await b.banco.notas.get('JHN.3.16'))!.texto).toBe('a segunda\n\na primeira')
+    await b.marcar([r(16)], 'azul')
+    const outra = await b.apagar('marcacoes', 'JHN.3.16')
+    await b.marcar([r(16)], 'rosa')
+    expect(await outra!()).toBe(true)
+    expect((await b.banco.marcacoes.get('JHN.3.16'))!.cor).toBe('rosa')
   })
   it('favorita e anota; anotação vazia apaga', async () => {
     await b.favoritar([r(16)], true)
@@ -183,6 +238,170 @@ describe('o que a pessoa guarda', () => {
   it('põe na ordem da Bíblia, não na alfabética', () => {
     const refs = ['REV.1.1', 'JHN.3.16', 'JHN.3.2', 'GEN.50.1', '1CO.1.1', 'ACT.2.1'].map((ref) => ({ ref }))
     expect(refs.sort(b.naOrdem).map((x) => x.ref)).toEqual(['GEN.50.1', 'JHN.3.2', 'JHN.3.16', 'ACT.2.1', '1CO.1.1', 'REV.1.1'])
+    // Anotações de capítulo e de trecho entram na mesma ordem.
+    const notas = ['ACT.1', 'JHN.3.16', 'JHN.3.2-4,9', 'JHN.3', 'JHN.10.1'].map((ref) => ({ ref }))
+    expect(notas.sort(b.naOrdem).map((x) => x.ref)).toEqual(['JHN.3', 'JHN.3.2-4,9', 'JHN.3.16', 'JHN.10.1', 'ACT.1'])
+  })
+})
+
+/** localStorage em memória. */
+class Armario {
+  m = new Map<string, string>()
+  get length() {
+    return this.m.size
+  }
+  key = (i: number) => [...this.m.keys()][i] ?? null
+  getItem = (k: string) => this.m.get(k) ?? null
+  setItem = (k: string, v: string) => void this.m.set(k, v)
+  removeItem = (k: string) => void this.m.delete(k)
+}
+
+describe('rascunho da anotação', () => {
+  const trecho = { l: 'JHN', c: 3, vs: [16, 17] }
+  const REF = 'JHN.3.16-17'
+  let armario: Armario
+  /** O cadeado da outra aba só abre quando ela fecha. */
+  let fecharAba = () => {}
+
+  /** Outra aba do app, com a memória dela. */
+  async function outraAba() {
+    vi.resetModules()
+    return import('@/dados/rascunho')
+  }
+  const recuperar = async () => {
+    const vistos: { onde: string; sobra?: string }[] = []
+    await recuperarRascunhos((x) => vistos.push({ onde: x.trecho.vs.join(), sobra: x.sobra }))
+    return vistos
+  }
+  const pausa = (ms = 0) => new Promise((ok) => setTimeout(ok, ms))
+  const nota = async (ref = REF) => (await b.banco.notas.get(ref))?.texto
+
+  beforeEach(async () => {
+    armario = new Armario()
+    vi.stubGlobal('localStorage', armario)
+    const filas = new Map<string, Promise<unknown>>()
+    vi.stubGlobal('navigator', {
+      locks: {
+        request(nome: string, f: () => Promise<unknown>) {
+          const vez = (filas.get(nome) ?? Promise.resolve()).then(() => Promise.race([f(), new Promise<void>((ok) => (fecharAba = ok))]))
+          filas.set(nome, vez)
+          return vez
+        },
+      },
+    })
+    await b.banco.notas.clear()
+  })
+
+  it('volta depois de a aba fechar no meio, uma vez só', async () => {
+    const aba = await outraAba()
+    expect(await recuperar()).toEqual([])
+    aba.guardarRascunho(trecho, 'quase perdi', b.SEM_NOTA)
+    await pausa()
+    fecharAba()
+    expect(await recuperar()).toEqual([{ onde: '16,17', sobra: undefined }])
+    expect(await nota()).toBe('quase perdi')
+    expect(armario.length).toBe(0)
+    expect(await recuperar()).toEqual([])
+  })
+  it('não mexe no que outra aba ainda está escrevendo, e cuida disso quando ela fecha', async () => {
+    const aba = await outraAba()
+    aba.guardarRascunho(trecho, 'ainda escrevendo', b.SEM_NOTA)
+    const vistos: string[] = []
+    const fim = recuperarRascunhos((x) => vistos.push(x.trecho.l))
+    await pausa(30)
+    expect([await nota(), armario.length, vistos]).toEqual([undefined, 1, []])
+    aba.guardarRascunho(trecho, 'ainda escrevendo, e mais', b.SEM_NOTA)
+    fecharAba()
+    await fim
+    expect([await nota(), armario.length, vistos]).toEqual(['ainda escrevendo, e mais', 0, ['JHN']])
+  })
+  it('se a outra aba guardou e largou, não há nada para recuperar', async () => {
+    const aba = await outraAba()
+    aba.guardarRascunho(trecho, 'escrito', b.SEM_NOTA)
+    const vistos: string[] = []
+    const fim = recuperarRascunhos((x) => vistos.push(x.trecho.l))
+    aba.largarRascunho()
+    await pausa()
+    fecharAba()
+    await fim
+    expect([await nota(), vistos]).toEqual([undefined, []])
+  })
+  it('duas abas escrevendo ao mesmo tempo não apagam o rascunho uma da outra', async () => {
+    const aba = await outraAba()
+    aba.guardarRascunho(trecho, 'de lá', b.SEM_NOTA)
+    guardarRascunho({ l: 'PSA', c: 23, vs: [] }, 'daqui', b.SEM_NOTA)
+    largarRascunho()
+    expect([...armario.m.values()].map((x) => JSON.parse(x).texto)).toEqual(['de lá'])
+  })
+  it('não ressuscita uma anotação apagada: texto igual ao guardado não é rascunho', async () => {
+    const aba = await outraAba()
+    const antes = { texto: 'abc', em: 1 }
+    aba.guardarRascunho(trecho, 'abc d', antes)
+    aba.guardarRascunho(trecho, 'abc ', antes)
+    expect(armario.length).toBe(0)
+    aba.guardarRascunho(trecho, '  ', antes)
+    expect(armario.length).toBe(0)
+  })
+  it('o que já tinha sido guardado não é anunciado nem muda de data', async () => {
+    const aba = await outraAba()
+    aba.guardarRascunho(trecho, 'já guardado', b.SEM_NOTA)
+    const antes = await b.anotar(trecho, 'já guardado')
+    await pausa()
+    fecharAba()
+    expect(await recuperar()).toEqual([])
+    expect(await b.banco.notas.get(REF)).toEqual({ ref: REF, ...antes })
+    expect(armario.length).toBe(0)
+  })
+  it('se não couber junto com a que existe, entrega o texto inteiro e só esquece quando a pessoa copia', async () => {
+    const aba = await outraAba()
+    const [de, daqui] = ['a', 'b'].map((x) => x.repeat(b.NOTA_MAX - 10))
+    await b.anotar(trecho, de)
+    aba.guardarRascunho(trecho, daqui, b.SEM_NOTA)
+    await pausa()
+    fecharAba()
+    expect(await recuperar()).toEqual([{ onde: '16,17', sobra: daqui }])
+    expect(await nota()).toBe(de)
+    expect(armario.length).toBe(1)
+    await recuperarRascunhos((x) => x.esquecer())
+    expect(armario.length).toBe(0)
+  })
+  it('se o aparelho não deixar gravar, o rascunho espera', async () => {
+    const aba = await outraAba()
+    aba.guardarRascunho(trecho, 'espera', b.SEM_NOTA)
+    await pausa()
+    fecharAba()
+    const cheio = () => {
+      throw new Error('disco cheio')
+    }
+    b.banco.notas.hook('creating', cheio)
+    expect(await recuperar()).toEqual([])
+    b.banco.notas.hook('creating').unsubscribe(cheio)
+    expect(armario.length).toBe(1)
+    expect(await recuperar()).toHaveLength(1)
+    expect(await nota()).toBe('espera')
+  })
+  it('conhece o rascunho único da versão anterior e joga fora o que estiver estragado', async () => {
+    armario.setItem('graoagrao.rascunho', JSON.stringify({ ref: REF, texto: 'antigo', base: b.SEM_NOTA }))
+    expect(await recuperar()).toHaveLength(1)
+    expect(await nota()).toBe('antigo')
+    for (const ruim of ['{"ref":"XXX.1","texto":"x"}', '{', 'null', '{"ref":"JHN.3","texto":5,"base":{"texto":"","em":0}}']) armario.setItem(`graoagrao.rascunho.x.${ruim.length}`, ruim)
+    armario.setItem('graoagrao.ajustes', '{}')
+    expect(await recuperar()).toEqual([])
+    expect([...armario.m.keys()]).toEqual(['graoagrao.ajustes'])
+  })
+  it('sem localStorage, segue sem rascunho', async () => {
+    vi.stubGlobal('localStorage', undefined)
+    guardarRascunho(trecho, 'x', b.SEM_NOTA)
+    largarRascunho()
+    expect(await recuperar()).toEqual([])
+  })
+  it('apagar tudo leva os rascunhos, e desfazer traz de volta', () => {
+    armario.setItem('graoagrao.rascunho.x.JHN.3', 'a')
+    armario.setItem('graoagrao.ajustes', '{}')
+    const devolver = tirarRascunhos()
+    expect([...armario.m.keys()]).toEqual(['graoagrao.ajustes'])
+    devolver()
+    expect(armario.getItem('graoagrao.rascunho.x.JHN.3')).toBe('a')
   })
 })
 

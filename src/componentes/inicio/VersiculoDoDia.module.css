@@ -101,3 +101,8 @@
     flex: 0 1 240px;
   }
 }
+@media (forced-colors: active) {
+  .acoes .redondo {
+    border: 1px solid;
+  }
+}

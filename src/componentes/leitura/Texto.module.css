@@ -173,6 +173,54 @@
 }
 .anotado {
   color: var(--link);
+  font: 600 14px/1 var(--ui);
+  text-decoration: none;
+}
+.anotado svg {
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+.anotado span {
+  margin-left: 4px;
+}
+/* a área de toque de um sinal não cobre a do outro */
+.anotado + .anotado {
+  margin-left: 24px;
+}
+.anotado::after {
+  width: max(44px, 100% + 12px);
+}
+
+/* o fio na margem mostra quais versículos fazem parte da anotação */
+.linhas .comFio::after {
+  content: '';
+  position: absolute;
+  top: 0.35em;
+  bottom: 0.35em;
+  left: -12px;
+  /* o destaque do versículo de baixo não cobre o fio */
+  z-index: 1;
+  border-left: 2px solid var(--fio);
+}
+.linhas .segue::after {
+  bottom: -0.9em;
+}
+
+.corrido .comFio .numero {
+  color: var(--link);
+}
+
+/* observação antiga no fim de algumas cartas */
+.observacao {
+  display: block;
+  margin: 0.9em 0 0.55em;
+  color: var(--texto2);
+  font: 400 calc(var(--letra) * 0.8) / 1.5 var(--ler);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.linhas .observacao {
+  padding-left: calc(var(--letra) * 1.5);
 }
 .aparte {
   user-select: none;
@@ -181,5 +229,15 @@
 @media (hover: hover) {
   .numero:hover {
     color: var(--texto);
+  }
+}
+/* no alto contraste do aparelho, o sublinhado transparente ganharia cor, e o fundo do destaque some */
+@media (forced-colors: active) {
+  .verso:not(.marcado) {
+    text-decoration-line: none;
+  }
+  .realce {
+    outline: 1px solid;
+    outline-offset: 5px;
   }
 }

@@ -94,10 +94,10 @@ export function ListaLivros(props: Comum) {
           {t.grupos.map(({ nome: grupo, livros }) => (
             <div key={grupo} className={css.grupo}>
               {/* "Atos" e "Apocalipse" são grupo e livro ao mesmo tempo: o nome aparece uma vez só. */}
-              <h3 id={id + grupo} className={livros[0].nome === grupo ? 'so' : undefined}>
+              <h3 id={id + grupo.replaceAll(' ', '-')} className={livros[0].nome === grupo ? 'so' : undefined}>
                 {grupo}
               </h3>
-              <ul className={css.grade} aria-labelledby={id + grupo}>
+              <ul className={css.grade} aria-labelledby={id + grupo.replaceAll(' ', '-')}>
                 {livros.map((l) => (
                   <Livro key={l.id} livro={l} {...props} />
                 ))}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import bloqueios from '../../conteudo/bloqueios.json'
 import { citar, referenciaDe } from '@/nucleo/citacao'
-import { codigo, formatar, interpretar, lerCodigo, trechos, vizinhos } from '@/nucleo/referencia'
+import { codigo, formatar, interpretar, lerCodigo, sugerirLivros, trechos, vizinhos } from '@/nucleo/referencia'
 
 const ok = (t: string) => {
   const p = interpretar(t)
@@ -40,7 +40,52 @@ describe('interpretar', () => {
     ['ap 22:21', 'REV.22.21'],
     ['Marcos 5:19', 'MRK.5.19'],
     ['mc 5:19', 'MRK.5.19'],
+    // jeito de quem dita por voz
+    ['João capítulo 3', 'JHN.3'],
+    ['joão cap. 3', 'JHN.3'],
+    ['João 3 versículo 16', 'JHN.3.16'],
+    ['João, capítulo 3, versículos 16 a 18.', 'JHN.3.16.18'],
+    ['1 Coríntios capitulo 13 v. 4', '1CO.13.4'],
+    // vários capítulos: abre o primeiro
+    ['Gênesis 1-3', 'GEN.1'],
+    ['Mateus 5 a 7', 'MAT.5'],
+    ['Salmos 1 até 3', 'PSA.1'],
+    ['Rute 1 e 2', 'RUT.1'],
+    ['Judas 3-5', 'JUD.1.3'],
+    // no meio da digitação
+    ['Salmo 23.', 'PSA.23'],
+    ['João 3:', 'JHN.3'],
+    ['João 3:16-', 'JHN.3.16'],
+    ['Mateus 5 a', 'MAT.5'],
+    ['João 3 v', 'JHN.3'],
+    ['João 3 versículo', 'JHN.3'],
+    // sem o número do livro: o primeiro que tem o que foi pedido
+    ['corintios 13', '1CO.13'],
+    ['timoteo 3:16', '1TI.3.16'],
+    ['timóteo 3:17', '2TI.3.17'],
+    ['reis 3', '1KI.3'],
+    ['reis 23', '2KI.23'],
+    ['samuel 17', '1SA.17'],
   ])('%s → %s', (texto, esperado) => expect(ok(texto)).toBe(esperado))
+
+  it('sem o número do livro, sugere os outros que têm o mesmo trecho', () => {
+    expect(interpretar('corintios 13')).toMatchObject({ l: '1CO', outros: ['2CO'] })
+    expect(interpretar('corintios 16')).toMatchObject({ l: '1CO', outros: [] })
+    expect(interpretar('pedro 1:3')).toMatchObject({ l: '1PE', c: 1, v: 3, outros: ['2PE'] })
+    // só o nome continua sendo uma palavra: a lista de livros mostra os dois
+    expect(interpretar('corintios')).toBeNull()
+    expect(sugerirLivros('corintios').map((l) => l.id)).toEqual(['1CO', '2CO'])
+  })
+
+  it('sugere primeiro o livro que o texto diz', () => {
+    const ids = (t: string) => sugerirLivros(t).map((l) => l.id)
+    expect(ids('jó')[0]).toBe('JOB')
+    expect(ids('jo').slice(0, 2)).toEqual(['JHN', 'JOB'])
+    expect(ids('II Reis')).toEqual(['2KI'])
+    expect(ids('i corintios')).toEqual(['1CO'])
+    expect(ids('xyz')).toEqual([])
+    expect(new Set(ids('jo')).size).toBe(ids('jo').length)
+  })
 
   it('sem acento, Jo abre João e sugere Jó', () => {
     expect(interpretar('Jo 3')).toMatchObject({ l: 'JHN', c: 3, outros: ['JOB'] })
@@ -55,7 +100,7 @@ describe('interpretar', () => {
     expect(interpretar('João 0')).toMatchObject({ tipo: 'fora' })
   })
 
-  it.each(['amor', 'amor de Deus', '', '   ', '3:16', '144', 'pai nosso', 'no', 'deus 1', 'a', '12 tribos', '7 igrejas'])('"%s" não é referência', (t) =>
+  it.each(['amor', 'amor de Deus', '', '   ', '3:16', '144', 'pai nosso', 'no', 'deus 1', 'a', '12 tribos', '7 igrejas', 'capítulo 3', 'versículo 16', '3 reis 1', 'amor.', 'paz:'])('"%s" não é referência', (t) =>
     expect(interpretar(t)).toBeNull(),
   )
 })

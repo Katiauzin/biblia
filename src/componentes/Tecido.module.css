@@ -1,5 +1,7 @@
 .tecido {
   display: flex;
+  /* no alto contraste do aparelho, as listras continuam aparecendo */
+  forced-color-adjust: none;
   overflow: hidden;
   width: 100%;
 }

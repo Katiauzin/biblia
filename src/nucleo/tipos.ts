@@ -5,8 +5,11 @@ export interface Ref {
   v: number
 }
 
-/** Pedaço de um versículo: texto, palavra acrescentada pelo tradutor, nota ou citação de outro trecho. */
-export type Parte = string | { a: string } | { n: string; k?: string } | { r: string }
+/**
+ * Pedaço de um versículo: texto, palavra acrescentada pelo tradutor, observação sobre a carta, nota ou citação de outro trecho.
+ * A observação (`o`) aparece na leitura, mas não é do versículo: copiar, compartilhar, voz e busca ficam sem ela.
+ */
+export type Parte = string | { a: string } | { o: string } | { n: string; k?: string } | { r: string }
 
 export interface Versiculo {
   v: number
@@ -52,6 +55,8 @@ export interface Traducao {
   nome: string
   descricao: string
   autores: string
+  /** Endereço que os autores pedem para citar junto com os nomes. */
+  site: string
   licenca: { nome: string; url: string }
   fonte: { nome: string; url: string; arquivo: string; sha256: string; baixadaEm: string }
   fonteAnterior: { nome: string; url: string; sha256: string }

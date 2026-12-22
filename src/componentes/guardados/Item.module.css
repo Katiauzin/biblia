@@ -63,9 +63,20 @@
 .nota > div {
   flex: 1;
 }
+.nota h3 {
+  margin-bottom: 2px;
+  font: 600 16px/1.4 var(--ui);
+}
 .nota p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.nota .curta {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }
 .nota button {
   position: relative;

@@ -11,9 +11,10 @@ import type { MotivoVoz } from '@/dados/voz'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
-import { codigoTrecho, ondeTermina, trechoDe, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
+import { codigoTrecho, ondeTermina, textoDoTrecho, trechoDe, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
 import { Acoes } from './Acoes'
 import { Anotacao } from './Anotacao'
+import { Anotacoes } from './Anotacoes'
 import { Cabecalho } from './Cabecalho'
 import { Fim } from './Fim'
 import folhas from './Folhas.module.css'
@@ -44,6 +45,7 @@ type FolhaAberta =
   | { tipo: 'sem-voz'; motivo: MotivoVoz }
 
 const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
+const NENHUM: readonly number[] = []
 
 /** Um capítulo aberto. Quem usa troca a `key` a cada capítulo, e tudo aqui recomeça. */
 export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar, focar }: Aberto & { focar: boolean }) {
@@ -52,14 +54,15 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   const dados = useLiveQuery(() => doCapitulo(l, c).catch(() => iniciais), [l, c], iniciais)
   const [escolha, setEscolha] = useState(NINGUEM)
   const [folha, setFolha] = useState<FolhaAberta | null>(null)
-  const [chegou, setChegou] = useState(destacar ? (alvo ?? null) : null)
+  /** Versículos com destaque breve, para a pessoa achar o que pediu. */
+  const [chegou, setChegou] = useState(destacar && alvo ? [alvo] : NENHUM)
   const raiz = useRef<HTMLDivElement>(null)
   const texto = useRef<HTMLDivElement>(null)
   const refTitulo = useRef<HTMLHeadingElement>(null)
-  const { vistos, topo } = usePosicao(l, c, texto)
   const { fala, voz } = useVoz(ajustes.voz, (motivo) => setFolha({ tipo: 'sem-voz', motivo }))
   const escolhidos = useMemo(() => cap.versos.filter((x) => escolha.vs.includes(x.v)), [cap, escolha])
   const ouvindo = fala.estado !== 'parada'
+  const { vistos, topo, voltarAoLugar } = usePosicao(l, c, texto, destacar, ouvindo)
 
   const fecharFolha = useCallback(() => setFolha(null), [])
   const limpar = useCallback(() => setEscolha(NINGUEM), [])
@@ -99,8 +102,8 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   }, [titulo])
 
   useEffect(() => {
-    if (chegou === null) return
-    const t = setTimeout(() => setChegou(null), 2600)
+    if (!chegou.length) return
+    const t = setTimeout(() => setChegou(NENHUM), 2600)
     return () => clearTimeout(t)
   }, [chegou])
 
@@ -110,10 +113,8 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   useLayoutEffect(() => {
     if (jeitoAntes.current === jeito) return
     jeitoAntes.current = jeito
-    const { v, dy } = topo.current
-    const altura = elementoDoVerso(v)?.offsetHeight ?? 0
-    irAoVerso(v, false, 0, Math.max(dy, 40 - altura))
-  }, [jeito, topo])
+    voltarAoLugar()
+  }, [jeito, voltarAoLugar])
 
   /* ---------- mudar de capítulo ---------- */
 
@@ -123,7 +124,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     if (url === location.pathname + location.search) {
       if (p.v) {
         irAoVerso(p.v, true)
-        setChegou(p.v)
+        setChegou([p.v])
       } else scrollTo({ top: 0 })
       return
     }
@@ -151,7 +152,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   const tocar = useCallback(
     (v: number) => {
       if (letraAberta) return setFolha(null)
-      setChegou(null)
+      setChegou(NENHUM)
       setEscolha((e) => {
         const vs = e.vs.includes(v) ? e.vs.filter((x) => x !== v) : [...e.vs, v]
         return vs.length ? { vs, ancora: e.ancora ?? v } : NINGUEM
@@ -160,12 +161,34 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
     [letraAberta],
   )
   const abrirNota = useCallback((v: number, parte: number) => setFolha({ tipo: 'nota', v, parte }), [])
-  const abrirAnotacao = useCallback((v: number) => {
+
+  /* ---------- anotar ---------- */
+
+  /** A anotação aberta por último, e quem fica com o foco se ela for apagada e levar junto o botão que a abriu. */
+  const anotada = useRef<{ ref: string; perto: () => HTMLElement | null | undefined } | null>(null)
+  const abrirAnotacao = useCallback((trecho: Trecho, doFim = false) => {
+    anotada.current = {
+      ref: codigoTrecho(trecho),
+      perto: () => (doFim ? raiz.current?.querySelector<HTMLElement>('[data-anotacoes] :is(h2, button)') : elementoDoVerso(ondeTermina(cap, trecho)!)?.querySelector<HTMLElement>('[data-numero]')),
+    }
     setEscolha(NINGUEM)
-    const x = acharVerso(cap, v)
-    const n = x && dados.notas.find((n) => ondeTermina(cap, n.trecho) === x.v)
-    if (n) setFolha({ tipo: 'anotacao', trecho: n.trecho })
-  }, [cap, dados.notas])
+    setFolha({ tipo: 'anotacao', trecho })
+  }, [cap])
+  const abrirDoFim = useCallback((trecho: Trecho) => abrirAnotacao(trecho, true), [abrirAnotacao])
+  useEffect(() => {
+    const a = anotada.current
+    if (!a || folha || document.activeElement !== document.body || dados.notas.some((n) => n.ref === a.ref)) return
+    anotada.current = null
+    a.perto()?.focus({ preventScroll: true })
+  }, [folha, dados.notas])
+
+  /** Da lista do fim para o texto: leva ao começo do trecho e destaca os versículos dele. */
+  const mostrarTrecho = useCallback((trecho: Trecho) => {
+    const vs = versosDoTrecho(cap, trecho).map((x) => x.v)
+    irAoVerso(vs[0], true)
+    setChegou(vs)
+    elementoDoVerso(vs[0])?.querySelector<HTMLElement>('[data-numero]')?.focus({ preventScroll: true })
+  }, [cap])
 
   // Abre espaço no fim da página e traz o último escolhido para fora de trás da folha.
   const ultimo = escolha.vs.at(-1)
@@ -178,13 +201,19 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
 
   /* ---------- ouvir ---------- */
 
+  const [comecou, setComecou] = useState<number>()
   const ouvir = () => {
     const falas = cap.versos.map((x) => ({ v: x.v, texto: textoDe(x) }))
-    const desde = escolhidos[0]?.v ?? topo.current.v
+    // Quem já passou do texto quer ouvir o capítulo, não só o último versículo.
+    const desde = escolhidos[0]?.v ?? (topo.current.fim > 0 ? topo.current.v : primeiro)
+    setComecou(desde)
     limpar()
     setFolha(null)
     void voz.current?.tocar(falas, desde, ajustes.voz)
   }
+  const ultimoVerso = cap.versos.at(-1)!.v
+  /** A voz chegou ao fim do capítulo. Quem mandou ler só o último versículo ainda não ouviu o capítulo. */
+  const ouviuTudo = ouvindo && fala.v === ultimoVerso && comecou !== ultimoVerso
   /** Os controles somem ao parar: o foco volta para o botão que começou a leitura. */
   const parar = () => {
     voz.current?.parar()
@@ -223,6 +252,8 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
   /* ---------- desenho ---------- */
 
   const pesos = useMemo(() => pesosDoCapitulo(cap), [cap])
+  const letras = pesos.reduce((a, b) => a + b, 0)
+  const realce = useMemo(() => (fala.v === null ? chegou : [fala.v]), [fala.v, chegou])
   const vao = pesos.length > 100 ? 0 : pesos.length > 50 ? 1 : 2
   const cores = (i: number) => {
     const cor = noBloco(cap.versos[i], (v) => dados.marcas.get(v))
@@ -248,41 +279,7 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
         </BotaoIcone>
       </Cabecalho>
 
-      <div className={css.coluna}>
-        {cap.titulo && (
-          <p className={css.salmo}>
-            <Partes p={cap.titulo} notas={ajustes.notas} aoAbrirNota={abrirNota} />
-          </p>
-        )}
-        <Texto
-          ref={texto}
-          versos={cap.versos}
-          dados={dados}
-          corrido={ajustes.corrido}
-          notas={ajustes.notas}
-          escolhidos={escolha.vs}
-          realce={fala.v ?? chegou}
-          aoTocar={tocar}
-          aoAbrirNota={abrirNota}
-          aoAbrirAnotacao={abrirAnotacao}
-          ancora={escolhidos.length ? escolha.ancora : null}
-          folha={
-            <Acoes
-              l={l}
-              c={c}
-              versos={escolhidos}
-              dados={dados}
-              aoFechar={limpar}
-              aoAnotar={() => {
-                setFolha({ tipo: 'anotacao', trecho: trechoDe(l, c, escolhidos) })
-                limpar()
-              }}
-            />
-          }
-        />
-        <Fim l={l} c={c} jaLido={lido} doMeio={Boolean(alvo) && !ouvindo} aoIr={ir} />
-      </div>
-
+      {/* Logo depois do botão Ouvir no caminho do teclado. Na tela, fica preso na base. */}
       {ouvindo && (
         <Controles
           fala={fala}
@@ -295,6 +292,39 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
         />
       )}
 
+      <div className={css.coluna}>
+        {cap.titulo && (
+          <p className={css.salmo}>
+            <Partes p={cap.titulo} notas={ajustes.notas} aoAbrirNota={abrirNota} />
+          </p>
+        )}
+        <Texto
+          ref={texto}
+          cap={cap}
+          dados={dados}
+          corrido={ajustes.corrido}
+          notas={ajustes.notas}
+          escolhidos={escolha.vs}
+          realce={realce}
+          aoTocar={tocar}
+          aoAbrirNota={abrirNota}
+          aoAbrirAnotacao={abrirAnotacao}
+          ancora={escolhidos.length ? escolha.ancora : null}
+          folha={
+            <Acoes
+              l={l}
+              c={c}
+              versos={escolhidos}
+              dados={dados}
+              aoFechar={limpar}
+              aoAnotar={() => abrirAnotacao(trechoDe(l, c, escolhidos))}
+            />
+          }
+        />
+        <Fim l={l} c={c} letras={letras} jaLido={lido} doMeio={Boolean(alvo) && !ouviuTudo} aoIr={ir} />
+        <Anotacoes l={l} c={c} notas={dados.notas} aoAbrir={abrirDoFim} aoIr={mostrarTrecho} />
+      </div>
+
       {folha?.tipo === 'passagem' && (
         <Folha titulo="Escolher capítulo" aoFechar={fecharFolha} className={folhas.folha}>
           <EscolherPassagem inicial={{ l, c }} aoEscolher={ir} />
@@ -306,9 +336,10 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, destacar,
       )}
       {folha?.tipo === 'anotacao' && (
         <Anotacao
+          key={codigoTrecho(folha.trecho)}
           trecho={folha.trecho}
           atual={dados.notas.find((n) => n.ref === codigoTrecho(folha.trecho))}
-          citacao={versosDoTrecho(cap, folha.trecho).map(textoDe).join(' ')}
+          citacao={textoDoTrecho(cap, folha.trecho)}
           aoFechar={fecharFolha}
         />
       )}

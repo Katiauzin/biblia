@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { LIVROS } from '@/nucleo/livros'
 import { acharVerso, numeroDe, textoDasPartes, textoDe } from '@/nucleo/texto'
 import type { Livro, Parte } from '@/nucleo/tipos'
+import bloqueios from '../../conteudo/bloqueios.json'
 import { abrirFonte, importar, lerCorrecoes, RAIZ } from '../../scripts/importar-biblia'
 import { lerUsfm, partes } from '../../scripts/usfm'
 
@@ -13,6 +14,15 @@ const verso = (ref: string) => {
   return acharVerso(livros.find((x) => x.id === l)!.capitulos[Number(c) - 1], Number(v))!
 }
 const notas = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'n' in x ? [x.n] : []))
+const observacao = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'o' in x ? [x.o] : []))
+const palavras = (s: string) => s.match(/\p{L}+/gu) ?? []
+const bloqueado = (ref: string) => {
+  const [l, c, v] = ref.split('.')
+  return bloqueios.some((b) => {
+    const [bl, bc, bv] = b.ref.split('.')
+    return bl === l && bc === c && Number(v) >= Number(bv) && Number(v) <= (b.ate ?? Number(bv))
+  })
+}
 const cada = (f: (ref: string, texto: string, p: Parte[]) => void) => {
   for (const l of livros) l.capitulos.forEach((c, i) => c.versos.forEach((v) => f(`${l.id}.${i + 1}.${v.v}`, textoDe(v), v.p)))
 }
@@ -35,8 +45,24 @@ describe('texto importado', () => {
 
   it('nenhum versículo vazio, com marcador ou com sobra de nota', () => {
     const ruins: string[] = []
-    cada((ref, t) => {
-      if (t.length < 5 || /\\|\bN4\b|\bRP\b|\bSBL\b|\bNA\b|\bLit\.|trad\. alt|Comparar com|\[|\]|\d/.test(t)) ruins.push(`${ref} ${t}`)
+    cada((ref, t, p) => {
+      if (t.length < 5 || /\\|\bN4\b|\bRP\b|\bSBL\b|\bNA\b|\bLit\.|trad\. alt|Comparar com|no início do versículo|[[\]{}]|\d/.test(t) || p.some((x) => typeof x === 'object' && 'a' in x && /^ou:/i.test(x.a))) ruins.push(`${ref} ${t}`)
+    })
+    expect(ruins).toEqual([])
+  })
+
+  // Em Mateus 27:35 e Lucas 9:56 o fim da nota aparecia de novo depois dela; em outros quatro, só o parêntese.
+  it('nenhum pedaço de nota logo depois da nota', () => {
+    const ruins: string[] = []
+    cada((ref, _, p) => {
+      p.forEach((x, i) => {
+        const depois = p[i + 1]
+        if (typeof x !== 'object' || !('n' in x) || typeof depois !== 'string') return
+        const seguinte = palavras(depois).slice(0, 4).join(' ')
+        const antes = textoDasPartes(p.slice(0, i))
+        const repete = palavras(depois).length > 3 && [antes, x.n].every((s) => palavras(s).join(' ').includes(seguinte))
+        if (repete || /^\s*[)\]”’]/.test(depois)) ruins.push(`${ref} ${depois}`)
+      })
     })
     expect(ruins).toEqual([])
   })
@@ -44,7 +70,7 @@ describe('texto importado', () => {
   it('espaços no lugar certo', () => {
     const ruins: string[] = []
     cada((ref, t) => {
-      if (/ {2}| [,.;:!?)”’]|[“‘(] |[,;:][a-zà-ú]|[a-zà-ú] -[a-zà-ú]/i.test(t)) ruins.push(`${ref} ${t}`)
+      if (/ {2}| [,.;:!?)”’]|[“‘(] |[,;:.!?][a-zà-ú(]|[a-zà-ú] -[a-zà-ú]|[a-zà-ú]- [a-zà-ú]/i.test(t)) ruins.push(`${ref} ${t}`)
     })
     expect(ruins).toEqual([])
   })
@@ -63,7 +89,8 @@ describe('texto importado', () => {
         const ref = `${l.id}.${c}.${m[1]}`
         if (corrigidas.has(ref)) continue
         const cru = m[2].replace(/\\(f|rq) .*?\\\1\*/g, '').replace(/\\add\*?/g, '')
-        if (so(cru) !== so(textoDe(verso(ref)))) ruins.push(ref)
+        const { p } = verso(ref)
+        if (so(cru) !== so(textoDasPartes(p) + observacao(p).join(''))) ruins.push(ref)
       }
     }
     expect(ruins).toEqual([])
@@ -87,6 +114,19 @@ describe('correções', () => {
     expect(textoDe(verso('MAT.5.44'))).toMatch(/orai pelos que vos maltratam e vos perseguem,$/)
     expect(textoDe(verso('1CO.13.10'))).toBe('Mas quando vier o que é completo, então o que é em parte será aniquilado.')
     expect(notas(verso('1CO.13.10').p)).toEqual(['Ou: perfeito'])
+    expect(textoDe(verso('1TI.5.17'))).toMatch(/^Os presbíteros que lideram bem /)
+    expect(notas(verso('1TI.5.17').p)).toEqual(['Ou: anciãos'])
+    expect(textoDe(verso('LUK.9.56'))).toMatch(/mas sim para salvá-las\. E foram para outra aldeia\.$/)
+    expect(notas(verso('LUK.9.56').p)[0]).toMatch(/salvá-las\.” no início do versículo$/)
+    expect(textoDe(verso('MAT.27.35')).match(/lançaram sortes/g)).toHaveLength(1)
+    expect(verso('MAT.27.35').p.at(-1)).toEqual({ r: 'Salmos 22:18' })
+  })
+  it.each(['JER.17.5', 'JER.17.23', 'LAM.1.19', 'EZK.22.10'])('%s: o parêntese voltou para a nota', (ref) => {
+    expect(textoDe(verso(ref))).not.toContain(')')
+    expect(notas(verso(ref).p)[0]).toMatch(/\([^()]+\)$/)
+  })
+  it('o versículo corrigido fica fora de quiz, jogos e versículo do dia', () => {
+    expect(lerCorrecoes().filter((c) => !bloqueado(c.ref)).map((c) => c.ref)).toEqual([])
   })
   it('Marcos 5:19 abre no bloco 18-19', () => {
     expect(verso('MRK.5.19')).toBe(verso('MRK.5.18'))
@@ -99,9 +139,52 @@ describe('correções', () => {
     expect(() => importar(undefined, [...c, { ...c[0], ref: 'GEN.1.999' }])).toThrow(/sem versículo/)
   })
   it('a lista publicada mostra antes e depois', () => {
-    expect(ficha.correcoes).toHaveLength(15)
+    expect(ficha.correcoes).toHaveLength(24)
     for (const c of ficha.correcoes) expect(c.motivo.length).toBeGreaterThan(20)
   })
+})
+
+describe('observação no fim das cartas', () => {
+  const cartas = bloqueios.filter((b) => b.motivo.includes('observação sobre a carta')).map((b) => b.ref)
+  it('está nas 14 cartas da lista de bloqueios, e só nelas', () => {
+    const achadas: string[] = []
+    cada((ref, _, p) => observacao(p).length && achadas.push(ref))
+    expect(achadas).toEqual(cartas)
+    expect(cartas).toHaveLength(14)
+  })
+  it.each(cartas)('%s: aparece na leitura, mas não é do versículo', (ref) => {
+    const { p } = verso(ref)
+    expect(observacao(p)).toHaveLength(1)
+    expect(observacao(p)[0]).toMatch(/escrita (de|da|em) /i)
+    expect(textoDe(verso(ref))).not.toMatch(/escrita|enviada/i)
+    expect(textoDe(verso(ref))).toMatch(/[.!]$/)
+  })
+  it('para se a observação sumir do original', () => {
+    const fonte = abrirFonte()
+    fonte.set('2CO', fonte.get('2CO')!.replace(/\\add A Segunda Carta[^\\]*\\add\*/, ''))
+    expect(() => importar(fonte)).toThrow(/2CO\.13\.14.*observação/)
+  })
+})
+
+describe('trechos que não estão em todos os manuscritos', () => {
+  /** Quantas palavras do versículo a nota diz que faltam em parte dos manuscritos. */
+  const faltam = (texto: string, p: Parte[]) =>
+    notas(p).reduce((soma, n) => {
+      if (/não contém (todo )?o versículo/.test(n)) return soma + palavras(texto).length
+      for (const [, q] of n.matchAll(/não cont[éê]m:? “([^”]+)”/g)) {
+        const [de, ate] = q.replace(/[[\]]/g, '').split(' (...) ')
+        soma += palavras(ate ? texto.slice(texto.indexOf(de)) : de).length
+      }
+      return soma
+    }, 0)
+  it('todo versículo com metade ou mais nessa situação está na lista de bloqueios', () => {
+    const livres: string[] = []
+    cada((ref, t, p) => {
+      if (faltam(t, p) * 2 >= palavras(t).length && !bloqueado(ref)) livres.push(ref)
+    })
+    expect(livres).toEqual([])
+  })
+  it.each(['ACT.15.34', 'LUK.9.55', 'LUK.9.56', 'LUK.20.30'])('%s está na lista', (ref) => expect(bloqueado(ref)).toBe(true))
 })
 
 describe('leitor de USFM', () => {
@@ -116,6 +199,7 @@ describe('leitor de USFM', () => {
       { r: 'Isaías 7:14' },
     ])
     expect(textoDasPartes(partes('retê \\add -la \\add* ; eu “ vou ”', 'x'))).toBe('retê-la; eu “vou”')
+    expect(textoDasPartes(partes('Vem!E vai.(Fim) ao meio- dia, vendo- \\add o \\add* , diz - e fica', 'x'))).toBe('Vem! E vai. (Fim) ao meio-dia, vendo-o, diz - e fica')
   })
   it.each([
     ['marcador novo', cab + '\\c 1\n\\q1 texto'],

@@ -94,3 +94,11 @@
     background: var(--tela);
   }
 }
+@media (forced-colors: active) {
+  .salto button[aria-current]::after {
+    background: Highlight;
+  }
+  .livro[aria-current] {
+    border: 2px solid Highlight;
+  }
+}

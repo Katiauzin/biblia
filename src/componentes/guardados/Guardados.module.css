@@ -86,6 +86,7 @@
   font-size: 16px;
 }
 .ordem select {
+  field-sizing: content;
   min-height: 44px;
   padding: 0 4px;
   border: 0;
@@ -109,7 +110,13 @@
   padding: 32px var(--margem);
 }
 .vazio p {
+  max-width: 34em;
   margin: 6px 0 20px;
+}
+.convite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .pagina {
   display: grid;
@@ -132,6 +139,19 @@
 .pagina i:nth-child(n + 3):nth-child(-n + 5) {
   background: var(--texto);
   box-shadow: 0 0 0 6px var(--m);
+}
+
+/* em tela baixa, o desenho encurta para o botão aparecer inteiro */
+@media (max-height: 700px) {
+  .vazio {
+    padding-top: 24px;
+  }
+  .pagina {
+    margin-bottom: 20px;
+  }
+  .pagina i:nth-child(n + 6) {
+    display: none;
+  }
 }
 
 @media (min-width: 900px) {

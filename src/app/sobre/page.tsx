@@ -14,13 +14,13 @@ import css from './sobre.module.css'
 
 export const metadata: Metadata = { title: 'Sobre' }
 
-const { autores, correcoes, descricao, fonte, fonteAnterior, licenca, livros, nome, sigla, versao } = TRADUCAO
+const { autores, correcoes, descricao, fonte, fonteAnterior, licenca, livros, nome, sigla, site, versao } = TRADUCAO
 const TRAMA = ['var(--pau)', 'var(--claro)', 'var(--jenipapo)', 'var(--urucum)', 'var(--mate)']
 
 const TIPOS: { tipo: CorrecaoPublicada['tipo']; titulo: string; sobre: string }[] = [
   { tipo: 'revisao', titulo: 'Completados com a revisão anterior', sobre: 'Estavam cortados ou vazios. O versículo inteiro foi trocado pelo da revisão anterior da mesma tradução.' },
   { tipo: 'cortado', titulo: 'Incompletos nas duas revisões', sobre: 'Ficam como estão no original. Na leitura, um aviso mostra que falta o fim.' },
-  { tipo: 'nota', titulo: 'Notas que estavam no meio do texto', sobre: 'Cada nota do tradutor saiu do versículo e foi para o lugar das notas.' },
+  { tipo: 'nota', titulo: 'Notas que estavam no meio do texto', sobre: 'Uma nota do tradutor, um pedaço dela ou um sinal estava dentro do versículo. Agora a nota inteira fica no lugar das notas.' },
   { tipo: 'unido', titulo: 'Versículos juntos', sobre: 'O original traz dois versículos em um só. O texto não mudou, só o número.' },
 ]
 
@@ -56,6 +56,8 @@ export default async function Tela() {
           </dd>
           <dt>Autores</dt>
           <dd>{autores}</dd>
+          <dt>Site dos autores</dt>
+          <dd className={css.endereco}>{site}</dd>
           <dt>Licença</dt>
           <dd>
             <a href={licenca.url}>{licenca.nome}</a>
@@ -74,7 +76,7 @@ export default async function Tela() {
       <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="mudou">
         <h2 id="mudou">O que mudou no texto</h2>
         <p>
-          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. No resto, só acertamos espaços perto de pontuação e de pronomes com hífen. Erros de digitação da fonte aparecem como estão.
+          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. No resto, só acertamos os espaços perto de pontuação e de hífen. Erros de digitação da fonte aparecem como estão.
         </p>
         {TIPOS.map(({ tipo, titulo, sobre }) => {
           const daqui = correcoes.filter((c) => c.tipo === tipo).sort((a, b) => ordemLivro(a.ref.slice(0, 3)) - ordemLivro(b.ref.slice(0, 3)))
@@ -99,6 +101,8 @@ export default async function Tela() {
         <h2 id="sinais">Sinais na leitura</h2>
         <h3>Palavras em itálico</h3>
         <p>Foram acrescentadas pelos tradutores para a frase ficar clara em português. Não estão no texto antigo.</p>
+        <h3>Observação no fim das cartas</h3>
+        <p>No fim de 14 cartas, um trecho em letra menor diz de onde a carta foi escrita ou quem a levou. Ele não faz parte do versículo e não vai junto quando você copia, compartilha ou ouve.</p>
         <h3>Notas do tradutor</h3>
         <p>
           Um sinal no meio do versículo abre a nota. Ela pode trazer outra tradução possível ou uma explicação. Algumas notas citam siglas. Os tradutores usam essas siglas para indicar edições do texto antigo.

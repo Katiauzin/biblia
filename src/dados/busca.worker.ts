@@ -13,12 +13,12 @@ let preparo: Promise<void> | null = null
 let carregando = false
 let ultimo = 0
 
-async function carregar() {
+async function carregar(poupar: boolean) {
   carregando = true
   const tem = await livrosGuardados()
   // Primeiro os que já estão no aparelho: se a internet travar, eles já entraram.
   const fila = LIVROS.map((l) => l.id)
-    .filter((id) => !prontos.has(id))
+    .filter((id) => !prontos.has(id) && (tem.has(id) || !poupar))
     .sort((a, b) => Number(tem.has(b)) - Number(tem.has(a)))
   await Promise.all(
     Array.from({ length: 6 }, async () => {
@@ -40,15 +40,15 @@ async function carregar() {
 }
 
 /** Chamar de novo tenta só os livros que não vieram. */
-function preparar() {
-  if (!preparo || (!carregando && prontos.size < LIVROS.length)) preparo = carregar()
+function preparar(poupar: boolean) {
+  if (!preparo || (!carregando && prontos.size < LIVROS.length)) preparo = carregar(poupar)
   return preparo
 }
 
 linha.onmessage = async ({ data }) => {
-  if (data.tipo === 'preparar') return void preparar()
+  if (data.tipo === 'preparar') return void preparar(data.poupar)
   ultimo = data.id
-  if (!indice.length) await (preparo ?? preparar())
+  if (!indice.length) await (preparo ?? preparar(data.poupar))
   // Enquanto o índice ficava pronto, a pessoa pode ter digitado mais.
   if (data.id !== ultimo) return
   const antes = performance.now()

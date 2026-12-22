@@ -1,8 +1,9 @@
 'use client'
 import Link from 'next/link'
 import { Fragment, memo, useEffect, useMemo, useRef } from 'react'
-import { TOTAL_LIVROS } from '@/dados/biblia'
-import { prepararBusca, usePreparo, type Resposta } from '@/dados/busca'
+import { TOTAL_LIVROS, TRADUCAO } from '@/dados/biblia'
+import { devePerguntar, guardarEPreparar, prepararBusca, usePreparo, type Resposta } from '@/dados/busca'
+import { useSemInternet } from '@/dados/semInternet'
 import { cabeEm, destacar, termosDe, type Achado, type Onde } from '@/nucleo/busca'
 import { infoLivro, LIVROS, NOME_TESTAMENTO, type Testamento } from '@/nucleo/livros'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
@@ -15,6 +16,7 @@ import css from './Achados.module.css'
 const numero = (x: number) => x.toLocaleString('pt-BR')
 const versiculos = (x: number) => `${numero(x)} ${x === 1 ? 'versículo' : 'versículos'}`
 const semAspas = (s: string) => s.replace(/["“”„«»]/g, '').trim()
+const MEGAS = Math.ceil(TRADUCAO.livros.reduce((s, l) => s + l.bytes, 0) / 1e6)
 const nomeDe = (onde: Onde) => NOME_TESTAMENTO[onde as Testamento] ?? infoLivro(onde)?.nome ?? 'Toda a Bíblia'
 
 const Achado = memo(function Achado({ achado, termos }: { achado: Achado; termos: readonly string[] }) {
@@ -51,6 +53,14 @@ export function Achados({
   const emTudo = r ? Object.values(r.porLivro).reduce((a, b) => a + b, 0) : 0
   const fora = r ? TOTAL_LIVROS - r.livros : 0
 
+  const { estado, livros: guardados } = useSemInternet()
+  const guardando = estado === 'baixando' && !preparo.carregando
+  const perguntar = !guardando && devePerguntar()
+  // Os livros acabaram de chegar ao aparelho: entram nesta busca.
+  useEffect(() => {
+    if (estado === 'pronto') prepararBusca()
+  }, [estado])
+
   return (
     <div className={comCores} aria-busy={!pronta}>
       {emTudo > 0 && <Faixa resposta={r!} />}
@@ -60,13 +70,23 @@ export function Achados({
           {r && (r.total ? versiculos(r.total) : `Nenhum versículo${r.onde ? ` em ${nomeDe(r.onde)}` : ''} com “${semAspas(r.texto)}”`)}
         </p>
         {r && (emTudo > 0 || onde) && <Filtro porLivro={r.porLivro} onde={onde} aoMudar={aoMudarOnde} />}
+        {r && <Iguais resposta={r} />}
       </div>
       {fora > 0 && (
         <div className={css.fora}>
-          <p>{fora === 1 ? '1 livro ficou de fora porque ainda não está neste aparelho.' : `${fora} livros ficaram de fora porque ainda não estão neste aparelho.`}</p>
-          <Botao variante="contorno" disabled={preparo.carregando} onClick={prepararBusca}>
-            {preparo.carregando ? 'Tentando' : 'Tentar de novo'}
-          </Botao>
+          <p>
+            {fora === 1 ? '1 livro ficou de fora porque ainda não está neste aparelho.' : `${fora} livros ficaram de fora porque ainda não estão neste aparelho.`}
+            {perguntar && ` Guardar a Bíblia inteira usa até ${MEGAS} MB.`}
+          </p>
+          {perguntar ? (
+            <Botao variante="contorno" onClick={guardarEPreparar}>
+              Guardar agora
+            </Botao>
+          ) : (
+            <Botao variante="contorno" disabled={guardando || preparo.carregando} onClick={prepararBusca}>
+              {guardando ? `Guardando: ${guardados} de ${TOTAL_LIVROS}` : preparo.carregando ? 'Tentando' : 'Tentar de novo'}
+            </Botao>
+          )}
         </div>
       )}
       {r?.total ? (
@@ -75,12 +95,32 @@ export function Achados({
         <Vazio busca={r.texto} emTudo={emTudo} aoMudarOnde={aoMudarOnde} aoMudarTexto={aoMudarTexto} />
       ) : preparo.falhou ? (
         <Falha titulo="A busca não abriu" texto="Tente de novo. Se continuar assim, feche o app e abra outra vez." />
+      ) : resposta && guardando ? (
+        <Preparando titulo="Guardando a Bíblia no aparelho" livros={guardados} />
+      ) : resposta && perguntar ? (
+        <Falha
+          titulo="A Bíblia ainda não está neste aparelho"
+          texto={`Seu aparelho está economizando dados. Quer guardar a Bíblia inteira para buscar nela? São até ${MEGAS} MB.`}
+          botao="Guardar agora"
+          aoTocar={guardarEPreparar}
+        />
       ) : resposta && !preparo.carregando ? (
         <Falha titulo="A Bíblia ainda não está neste aparelho" texto="Conecte-se à internet para buscar pela primeira vez." />
       ) : (
-        <Preparando livros={preparo.livros} />
+        <Preparando titulo="Preparando a busca na Bíblia inteira" livros={preparo.livros} />
       )}
     </div>
+  )
+}
+
+/** Quantos têm mesmo a palavra: "fé" também acha "ferir", e o total sozinho enganaria. */
+function Iguais({ resposta: { texto, total, exatos } }: { resposta: Resposta }) {
+  if (!exatos || exatos === total) return null
+  const palavra = semAspas(texto)
+  return (
+    <p className={`sub ${css.iguais}`}>
+      {numero(exatos)} com {/\s/.test(palavra) ? 'as palavras iguais' : `a palavra “${palavra}”`}. {total - exatos === 1 ? 'O outro tem' : 'Os outros têm'} palavras que começam assim.
+    </p>
   )
 }
 
@@ -164,11 +204,11 @@ function Lista({ resposta, aoMostrarMais }: { resposta: Resposta; aoMostrarMais:
 }
 
 /** Só aparece se demorar: em geral os livros já estão no aparelho. */
-function Preparando({ livros }: { livros: number }) {
+function Preparando({ titulo, livros }: { titulo: string; livros: number }) {
   return (
     <div className={`${css.preparando} ${comCores}`}>
-      <p>Preparando a busca na Bíblia inteira</p>
-      <div role="progressbar" aria-label="Livros prontos para a busca" aria-valuenow={livros} aria-valuemin={0} aria-valuemax={TOTAL_LIVROS}>
+      <p>{titulo}</p>
+      <div role="progressbar" aria-label={titulo} aria-valuenow={livros} aria-valuemin={0} aria-valuemax={TOTAL_LIVROS}>
         <Tecido pesos={LIVROS.map(() => 1)} cores={(i) => (i < livros ? tinta(LIVROS[i].grupo) : 'var(--apagado)')} altura={24} vao={1} />
       </div>
       <p className="sub">
@@ -178,12 +218,12 @@ function Preparando({ livros }: { livros: number }) {
   )
 }
 
-function Falha({ titulo, texto }: { titulo: string; texto: string }) {
+function Falha({ titulo, texto, botao = 'Tentar de novo', aoTocar = prepararBusca }: { titulo: string; texto: string; botao?: string; aoTocar?: () => void }) {
   return (
     <div className={css.recado} role="alert">
       <h2>{titulo}</h2>
       <p>{texto}</p>
-      <Botao onClick={prepararBusca}>Tentar de novo</Botao>
+      <Botao onClick={aoTocar}>{botao}</Botao>
     </div>
   )
 }

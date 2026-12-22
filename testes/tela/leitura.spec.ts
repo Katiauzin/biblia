@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import type { Livro, Traducao } from '../../src/nucleo/tipos'
 import { versiculo } from './texto'
 
 const numero = (page: Page, v: number) => page.getByRole('button', { name: `Versículo ${v}`, exact: true })
@@ -28,6 +30,19 @@ const noBanco = (page: Page, tabela: string, chave: string) =>
       }),
     [tabela, chave],
   )
+
+/** O gesto de rolar, sem sair do lugar: o app passa a contar como leitura. */
+const encostar = (page: Page) => page.evaluate(() => void dispatchEvent(new WheelEvent('wheel')))
+/** O versículo que está no topo da área de leitura. */
+const noTopo = (page: Page) =>
+  page.evaluate(() => {
+    const topo = Math.max(0, document.querySelector('[data-cabecalho]')!.getBoundingClientRect().bottom)
+    return Number([...document.querySelectorAll<HTMLElement>('[data-v]')].find((e) => e.getBoundingClientRect().bottom > topo + 24)?.dataset.v)
+  })
+const comAjustes = (page: Page, ajustes: Record<string, unknown>) => page.addInitScript((a) => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', JSON.stringify(a)), ajustes)
+/** Os botões em que o texto não cabe. */
+const cortados = (page: Page) =>
+  page.getByRole('dialog').evaluate((d) => [...d.querySelectorAll('button, label span, [role="group"] > span')].filter((e) => e.scrollWidth > e.clientWidth && e.clientWidth > 0).map((e) => e.textContent))
 
 async function conferir(page: Page, onde: string) {
   const { violations } = await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()
@@ -73,6 +88,7 @@ test.describe('abrir no lugar certo', () => {
   test('sem capítulo no endereço, continua de onde parou no livro', async ({ page }) => {
     await abrir(page, '/ler?l=RUT', 'Rute 1')
     await abrir(page, '/ler?l=RUT&c=2&v=11', 'Rute 2')
+    await encostar(page)
     await expect.poll(() => noBanco(page, 'posicoes', 'RUT')).toMatchObject({ c: 2, v: 11 })
     await abrir(page, '/ler?l=RUT', 'Rute 2')
     await expect(page).toHaveURL(/l=RUT&c=2$/)
@@ -85,6 +101,58 @@ test.describe('abrir no lugar certo', () => {
     await expect.poll(() => page.evaluate(() => history.state?.verso)).toBeGreaterThan(80)
     await page.reload()
     await expect(verso(page, 90)).toBeInViewport({ timeout: 25_000 })
+  })
+
+  for (const [l, c, v, nome] of [
+    ['JHN', 6, 41, 'João 6'],
+    ['PSA', 119, 88, 'Salmo 119'],
+  ] as const)
+    test(`girar o celular em ${nome}:${v} não tira a pessoa do lugar`, async ({ page }) => {
+      await abrir(page, `/ler?l=${l}&c=${c}&v=${v}`, nome)
+      await encostar(page)
+      await expect.poll(() => noBanco(page, 'posicoes', l)).toMatchObject({ c, v })
+      for (const [width, height] of [
+        [844, 390],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height })
+        await page.waitForTimeout(1100)
+        expect(await noTopo(page)).toBe(v)
+        expect(await noBanco(page, 'posicoes', l)).toMatchObject({ c, v })
+      }
+    })
+
+  test('consultar um versículo não apaga onde a pessoa estava lendo no mesmo livro', async ({ page }) => {
+    await abrir(page, '/ler?l=ROM&c=8', 'Romanos 8')
+    await verso(page, 21).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await expect.poll(() => noBanco(page, 'posicoes', 'ROM')).toMatchObject({ c: 8, v: expect.any(Number) })
+    const antes = await noBanco(page, 'posicoes', 'ROM')
+    await abrir(page, '/ler?l=ROM&c=1&v=7', 'Romanos 1')
+    await page.waitForTimeout(1200)
+    await page.reload()
+    await expect(verso(page, 7)).toBeInViewport({ timeout: 25_000 })
+    await page.waitForTimeout(1200)
+    await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+    await expect(page).toHaveURL(/\/biblia/)
+    expect(await noBanco(page, 'posicoes', 'ROM')).toEqual(antes)
+    // Quem segue lendo dali muda de lugar.
+    await abrir(page, '/ler?l=ROM&c=1&v=7', 'Romanos 1')
+    await page.mouse.move(190, 400)
+    await page.mouse.wheel(0, 300)
+    await expect.poll(() => noBanco(page, 'posicoes', 'ROM')).toMatchObject({ c: 1 })
+  })
+
+  test('no texto corrido, reabrir várias vezes fica no mesmo versículo', async ({ page }) => {
+    await comAjustes(page, { corrido: true })
+    await abrir(page, '/ler?l=JHN&c=6&v=20', 'João 6')
+    for (let i = 0; i < 3; i++) {
+      await encostar(page)
+      await expect.poll(() => page.evaluate(() => history.state?.verso)).toBe(20)
+      expect(await noBanco(page, 'posicoes', 'JHN')).toMatchObject({ c: 6, v: 20 })
+      await page.reload()
+      await expect(verso(page, 20)).toBeInViewport({ timeout: 25_000 })
+      await page.waitForTimeout(1000)
+    }
   })
 })
 
@@ -143,32 +211,12 @@ test.describe('guardar', () => {
     await expect(verso(page, 1).getByText('Favorito')).toHaveCount(0)
   })
 
-  test('anotar, fechar sem querer, recarregar, apagar e desfazer', async ({ page }) => {
-    await abrir(page, '/ler?l=RUT&c=1', 'Rute 1')
-    await numero(page, 3).click()
-    await numero(page, 4).click()
-    await page.getByRole('button', { name: 'Anotar' }).click()
-    await expect(page.getByText('Você escolheu 2 versículos. A anotação fica no primeiro, Rute 1:3.')).toBeVisible()
-    await page.getByRole('textbox', { name: 'Anotação em Rute 1:3' }).fill('Ler de novo\ncom calma <b>hoje</b>')
-    await page.keyboard.press('Escape')
-    await expect(page.getByText('Anotação guardada.')).toBeVisible()
-
-    await page.reload()
-    const sinal = page.getByRole('button', { name: 'Sua anotação no versículo 3' })
-    await sinal.click({ timeout: 25_000 })
-    await expect(page.getByRole('textbox')).toHaveValue('Ler de novo\ncom calma <b>hoje</b>')
-    await page.getByRole('button', { name: 'Apagar' }).click()
-    await expect(sinal).toHaveCount(0)
-    await page.getByRole('button', { name: 'Desfazer' }).last().click()
-    await expect(sinal).toBeVisible()
-  })
-
   test('voltar no navegador com a anotação aberta não perde o texto', async ({ page }) => {
     await abrir(page, '/ler?l=RUT&c=1', 'Rute 1')
     await page.getByRole('link', { name: 'Próximo Rute 2' }).click()
     await expect(titulo(page, 'Rute 2')).toBeVisible()
     await numero(page, 1).click()
-    await page.getByRole('button', { name: 'Anotar' }).click()
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
     await page.getByRole('textbox').fill('quase perdi')
     await page.goBack()
     await expect(titulo(page, 'Rute 1')).toBeVisible()
@@ -184,6 +232,17 @@ test.describe('guardar', () => {
     expect(await noBanco(page, 'leituras', 'PSA.117')).toBeNull()
   })
 
+  test('capítulo que cabe na tela só conta como lido depois do tempo de ler', async ({ page }) => {
+    await abrir(page, '/ler?l=PSA&c=117', 'Salmo 117')
+    await page.waitForTimeout(2700)
+    expect(await noBanco(page, 'leituras', 'PSA.117')).toBeNull()
+    await expect(page.getByText('Capítulo lido')).toBeVisible()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await abrir(page, '/ler?l=PSA&c=23', 'Salmo 23')
+    await page.waitForTimeout(3000)
+    expect(await noBanco(page, 'leituras', 'PSA.23')).toBeNull()
+  })
+
   test('com os dados bloqueados, avisa uma vez e a leitura continua', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'indexedDB', { value: undefined })
@@ -193,10 +252,10 @@ test.describe('guardar', () => {
     await expect(aviso).toBeVisible()
     await page.getByRole('button', { name: 'Entendi' }).click()
     await numero(page, 2).click()
-    await page.getByRole('button', { name: 'Anotar' }).click()
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
     await page.getByRole('textbox').fill('não sumir')
     await page.getByRole('button', { name: 'Guardar' }).click()
-    await expect(page.getByText('Este aparelho não deixou guardar a anotação.')).toBeVisible()
+    await expect(page.getByText('Não deu para guardar a anotação.')).toBeVisible()
     await expect(page.getByRole('textbox')).toHaveValue('não sumir')
     await page.getByRole('button', { name: 'Fechar sem guardar' }).click()
     await page.getByRole('link', { name: 'Próximo João 4' }).click()
@@ -204,6 +263,289 @@ test.describe('guardar', () => {
     await expect(verso(page, 1)).toContainText(versiculo('JHN', 4, 1))
     await expect(aviso).toHaveCount(0)
   })
+})
+
+/** Anota direto no aparelho, na ordem dada, e recarrega. */
+async function anotarAntes(page: Page, notas: Record<string, string>) {
+  await page.evaluate(
+    (ns) =>
+      new Promise<void>((ok) => {
+        const abrir = indexedDB.open('graoagrao')
+        abrir.onsuccess = () => {
+          const t = abrir.result.transaction('notas', 'readwrite')
+          Object.entries(ns).forEach(([ref, texto], i) => t.objectStore('notas').put({ ref, texto, em: 1000 + i }))
+          t.oncomplete = () => {
+            abrir.result.close()
+            ok()
+          }
+        }
+      }),
+    notas,
+  )
+  await page.reload()
+  await expect(page.locator('[data-v]').first()).toBeVisible({ timeout: 25_000 })
+}
+
+test.describe('anotar', () => {
+  const sinal = (page: Page, trecho: string) => page.getByRole('button', { name: `Sua anotação em ${trecho}`, exact: true })
+  const campo = (page: Page) => page.getByRole('textbox')
+  const guardar = (page: Page) => page.getByRole('button', { name: 'Guardar', exact: true })
+  const secao = (page: Page, nome: string) => page.getByRole('region', { name: `Suas anotações em ${nome}` })
+  const anotarEm = async (page: Page, vs: number[]) => {
+    for (const v of vs) await numero(page, v).click()
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+  }
+
+  test('três versículos não seguidos: o sinal fica no último e abre a mesma anotação', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarEm(page, [6, 2, 4])
+    await expect(page.getByRole('dialog', { name: 'Anotação em João 3:2, 4, 6' })).toContainText(`${versiculo('JHN', 3, 2)} [...] ${versiculo('JHN', 3, 4)} [...] ${versiculo('JHN', 3, 6)}`)
+    await campo(page).fill('Ler de novo\ncom calma <b>hoje</b>')
+    await page.keyboard.press('Escape')
+    await expect(page.getByText('Anotação guardada.')).toBeVisible()
+    await page.reload()
+    await expect(verso(page, 6).getByRole('button', { name: 'Sua anotação em João 3:2, 4, 6' })).toBeVisible({ timeout: 25_000 })
+    await expect(page.getByRole('button', { name: /^Sua anotação/ })).toHaveCount(1)
+    // Escolher os mesmos versículos, em outra ordem, abre a que já existe.
+    await anotarEm(page, [4, 6, 2])
+    await expect(campo(page)).toHaveValue('Ler de novo\ncom calma <b>hoje</b>')
+    await page.keyboard.press('Escape')
+    // Um deles sozinho é outro trecho.
+    await anotarEm(page, [4])
+    await expect(page.getByRole('dialog', { name: 'Anotação em João 3:4' })).toBeVisible()
+    await expect(campo(page)).toHaveValue('')
+  })
+
+  test('apagar pelo sinal devolve o foco ao versículo, e dá para desfazer', async ({ page }) => {
+    await abrir(page, '/ler?l=RUT&c=1', 'Rute 1')
+    await anotarAntes(page, { 'RUT.1.3-4': 'fica' })
+    await sinal(page, 'Rute 1:3-4').click()
+    await page.getByRole('button', { name: 'Apagar' }).click()
+    await expect(sinal(page, 'Rute 1:3-4')).toHaveCount(0)
+    await expect(numero(page, 4)).toBeFocused()
+    await page.getByRole('button', { name: 'Desfazer' }).last().click()
+    await expect(sinal(page, 'Rute 1:3-4')).toBeVisible()
+    expect(await noBanco(page, 'notas', 'RUT.1.3-4')).toMatchObject({ texto: 'fica' })
+  })
+
+  test('apagar pelo teclado leva ao botão Desfazer', async ({ page }) => {
+    await abrir(page, '/ler?l=RUT&c=1', 'Rute 1')
+    await anotarAntes(page, { 'RUT.1.3-4': 'fica' })
+    await sinal(page, 'Rute 1:3-4').focus()
+    await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Apagar' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Desfazer' }).last()).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(sinal(page, 'Rute 1:3-4')).toBeVisible()
+    await expect(numero(page, 4)).toBeFocused()
+  })
+
+  test('guarda sozinha: um segundo depois da última letra já está no aparelho', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarEm(page, [16, 17, 18])
+    await campo(page).pressSequentially('sem tocar em Guardar')
+    await page.waitForTimeout(1000)
+    expect(await noBanco(page, 'notas', 'JHN.3.16-18')).toMatchObject({ texto: 'sem tocar em Guardar' })
+    await page.reload()
+    await sinal(page, 'João 3:16-18').click({ timeout: 25_000 })
+    await expect(campo(page)).toHaveValue('sem tocar em Guardar')
+  })
+
+  test('recarregar logo depois da última letra: o rascunho volta', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarEm(page, [16, 17, 18])
+    await campo(page).pressSequentially('no meio da fra')
+    await page.reload()
+    await expect(page.getByText('A anotação que você estava escrevendo foi guardada.')).toBeVisible({ timeout: 25_000 })
+    await sinal(page, 'João 3:16-18').click()
+    await expect(campo(page)).toHaveValue('no meio da fra')
+  })
+
+  test('limpar para reescrever e trocar de app não perde a antiga', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarAntes(page, { 'JHN.3.16': 'a antiga' })
+    await sinal(page, 'João 3:16').click()
+    await campo(page).fill('')
+    await page.waitForTimeout(700)
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await page.waitForTimeout(200)
+    expect(await noBanco(page, 'notas', 'JHN.3.16')).toMatchObject({ texto: 'a antiga' })
+    await page.reload()
+    await expect(sinal(page, 'João 3:16')).toBeVisible({ timeout: 25_000 })
+    await sinal(page, 'João 3:16').click()
+    await campo(page).fill('')
+    await campo(page).pressSequentially('a nova')
+    await guardar(page).click()
+    await expect.poll(() => noBanco(page, 'notas', 'JHN.3.16')).toMatchObject({ texto: 'a nova' })
+  })
+
+  test('o capítulo inteiro, pelo convite do fim', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await expect(page.getByRole('heading', { name: 'Suas anotações em João 3' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Ver todas as anotações' })).toHaveCount(0)
+    const convite = page.getByRole('button', { name: 'Anotar este capítulo' })
+    await convite.click()
+    await expect(page.getByRole('dialog', { name: 'Anotação em João 3', exact: true })).toBeVisible()
+    await campo(page).fill('Sobre o capítulo todo')
+    await guardar(page).click()
+    const s = secao(page, 'João 3')
+    await expect(s.getByRole('heading', { name: 'Suas anotações em João 3' })).toBeVisible()
+    await expect(s).toContainText('Capítulo inteiro')
+    await expect(s).toContainText('Sobre o capítulo todo')
+    await expect(convite).toHaveCount(0)
+    await expect(s.getByRole('link', { name: 'Ver todas as anotações' })).toHaveAttribute('href', '/guardados?ver=anotacoes')
+    // Não há sinal no texto, porque ela não é de um versículo.
+    await expect(page.getByRole('button', { name: /^Sua anotação/ })).toHaveCount(0)
+    expect(await noBanco(page, 'notas', 'JHN.3')).toMatchObject({ texto: 'Sobre o capítulo todo' })
+
+    await s.getByRole('button', { name: 'Editar anotação em João 3' }).click()
+    await campo(page).fill('')
+    await guardar(page).click()
+    await expect(convite).toBeFocused()
+  })
+
+  test('a lista do fim: ordem, ir ao trecho, editar e voltar com o foco', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarAntes(page, { 'JHN.3.18': 'quarta', 'JHN.3.16-18': 'terceira', 'JHN.3.3,5': 'segunda', 'JHN.3': 'primeira', 'JHN.4': 'de outro capítulo' })
+    const s = secao(page, 'João 3')
+    await expect(s.getByRole('heading', { level: 3 })).toHaveText(['Capítulo inteiro', 'João 3:3, 5', 'João 3:16-18', 'João 3:18'])
+    await expect(s.getByRole('listitem').locator('p')).toHaveText(['primeira', 'segunda', 'terceira', 'quarta'])
+    // As duas que terminam no 18 têm um sinal cada, sem um cobrir o outro.
+    const [a, b] = [verso(page, 18).getByRole('button', { name: 'Sua anotação em João 3:16-18' }), verso(page, 18).getByRole('button', { name: 'Sua anotação em João 3:18', exact: true })]
+    await a.click()
+    await expect(campo(page)).toHaveValue('terceira')
+    await page.keyboard.press('Escape')
+    await b.click()
+    await expect(campo(page)).toHaveValue('quarta')
+    await page.keyboard.press('Escape')
+
+    await s.getByRole('button', { name: 'Editar anotação em João 3:16-18' }).click()
+    await campo(page).fill('terceira, mudada')
+    await guardar(page).click()
+    await expect(s).toContainText('terceira, mudada')
+    await expect(s.getByRole('button', { name: 'Editar anotação em João 3:16-18' })).toBeFocused()
+
+    await s.getByRole('link', { name: 'João 3:16-18' }).click()
+    await expect(verso(page, 16)).toBeInViewport({ ratio: 1 })
+    await expect(numero(page, 16)).toBeFocused()
+    await expect(page).toHaveURL(/l=JHN&c=3$/)
+  })
+
+  test('muitas e longas não viram um paredão', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    const longa = 'Uma linha de cada vez, para lembrar depois. '.repeat(40).trim()
+    await anotarAntes(page, Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`JHN.3.${i + 1}`, i === 1 ? 'curta' : longa])))
+    const s = secao(page, 'João 3')
+    await expect(s.getByRole('listitem')).toHaveCount(5)
+    expect((await s.boundingBox())!.height).toBeLessThan(1400)
+    await expect(s.getByRole('button', { name: 'Ver mais da anotação em João 3:2' })).toHaveCount(0)
+    const p = s.getByRole('listitem').first().locator('p')
+    const antes = (await p.boundingBox())!.height
+    await s.getByRole('button', { name: 'Ver mais da anotação em João 3:1' }).click()
+    expect((await p.boundingBox())!.height).toBeGreaterThan(antes * 2)
+    await s.getByRole('button', { name: 'Ver menos da anotação em João 3:1' }).click()
+    expect((await p.boundingBox())!.height).toBe(antes)
+    await s.getByRole('button', { name: 'Ver mais 4 anotações' }).click()
+    await expect(s.getByRole('listitem')).toHaveCount(9)
+    await expect(s.getByRole('link', { name: 'João 3:6', exact: true })).toBeFocused()
+  })
+
+  test('o bloco de Marcos 5:18-19 é anotado inteiro, e a anotação antiga do 19 aparece nele', async ({ page }) => {
+    await abrir(page, '/ler?l=MRK&c=5&v=19', 'Marcos 5')
+    await page.getByRole('button', { name: 'Versículos 18 e 19' }).click()
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Anotação em Marcos 5:18-19' })).toContainText(versiculo('MRK', 5, 18))
+    await campo(page).fill('o bloco')
+    await guardar(page).click()
+    await expect(verso(page, 18).getByRole('button', { name: 'Sua anotação em Marcos 5:18-19' })).toBeVisible()
+    expect(await noBanco(page, 'notas', 'MRK.5.18-19')).toMatchObject({ texto: 'o bloco' })
+    await anotarAntes(page, { 'MRK.5.19': 'antiga' })
+    await verso(page, 18).getByRole('button', { name: 'Sua anotação em Marcos 5:19' }).click()
+    await expect(campo(page)).toHaveValue('antiga')
+  })
+
+  test('girar o celular no meio da escrita não perde nada', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
+    await anotarEm(page, [16, 17])
+    await campo(page).pressSequentially('antes de girar')
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(page.getByRole('dialog', { name: 'Anotação em João 3:16-17' })).toBeInViewport({ ratio: 1 })
+    await expect(campo(page)).toHaveValue('antes de girar')
+    await campo(page).pressSequentially(', e depois')
+    await guardar(page).click()
+    await expect(sinal(page, 'João 3:16-17')).toBeVisible()
+    expect(await noBanco(page, 'notas', 'JHN.3.16-17')).toMatchObject({ texto: 'antes de girar, e depois' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(verso(page, 16)).toBeInViewport()
+  })
+
+  test('girar o celular na lista do fim continua nela', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarAntes(page, { 'JHN.3.16-18': 'uma', 'JHN.3.18': 'outra' })
+    const s = secao(page, 'João 3')
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await expect(s.getByRole('heading', { level: 2 })).toBeInViewport()
+    for (const [width, height] of [
+      [844, 390],
+      [390, 844],
+    ]) {
+      await page.waitForTimeout(300)
+      await page.setViewportSize({ width, height })
+      await page.waitForTimeout(500)
+      await expect(s).toBeInViewport()
+    }
+  })
+
+  test('o aparelho que não guarda avisa, e o pedido de fechar não joga o texto fora', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'indexedDB', { value: undefined })
+    })
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await anotarEm(page, [2])
+    await campo(page).fill('não sumir')
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('alert').filter({ hasText: 'Não deu para guardar a anotação.' })).toBeVisible()
+      await expect(campo(page)).toHaveValue('não sumir')
+    }
+    // O segundo voltar do Android, sem toque no meio, fecha direto, sem perguntar ao app.
+    await page.getByRole('dialog').evaluate((d: HTMLDialogElement) => d.close())
+    await expect(campo(page)).toHaveValue('não sumir')
+  })
+})
+
+test('a observação do fim de uma carta aparece fora do versículo, da voz e da cópia', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const { versao } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
+  const carta = JSON.parse(readFileSync(`public/biblia/blivre/${versao}/PHM.json`, 'utf8')) as Livro
+  const partes = carta.capitulos[0].versos.at(-1)!.p
+  const observacao = partes.flatMap((p) => (typeof p === 'object' && 'o' in p ? [p.o] : []))[0]
+  const nota = partes.flatMap((p) => (typeof p === 'object' && 'n' in p ? [p.n] : [])).at(-1)!
+  expect(observacao.length).toBeGreaterThan(20)
+  await vozFalsa(page, [{ name: 'Brasil', lang: 'pt-BR', localService: true }])
+  await abrir(page, '/ler?l=PHM&c=1', 'Filemom 1')
+  const ultimo = page.locator('[data-v]').last()
+  const linha = ultimo.locator('xpath=following-sibling::*[1]')
+  await expect(linha).toHaveText(observacao)
+  await expect(ultimo).not.toContainText(observacao)
+  expect((await linha.boundingBox())!.y).toBeGreaterThanOrEqual((await ultimo.boundingBox())!.y + (await ultimo.boundingBox())!.height)
+  // A nota que fala da observação fica nela, e não no versículo.
+  await linha.getByRole('button', { name: 'Nota do versículo 25' }).click()
+  await expect(page.getByRole('dialog')).toContainText(nota)
+  await page.keyboard.press('Escape')
+  await ultimo.click()
+  await page.getByRole('button', { name: 'Copiar' }).click()
+  await expect(page.getByText('Versículo copiado.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain(observacao)
+  await ultimo.click()
+  await page.getByRole('button', { name: 'Ouvir' }).click()
+  await expect.poll(async () => (await falas(page)).length).toBe(1)
+  for (let i = 0; i < 8 && (await page.getByRole('region', { name: 'Leitura em voz alta' }).isVisible()); i++) await acabar(page)
+  expect((await falas(page)).map((f) => f.texto).join(' ')).not.toContain(observacao)
 })
 
 test('nota do tradutor abre em folha própria e o ajuste esconde os sinais', async ({ page }) => {
@@ -306,6 +648,52 @@ test.describe('mudar de capítulo', () => {
   })
 })
 
+test('o pedido de fechar do navegador, como o voltar do Android, fecha a folha e não sai do capítulo', async ({ page }) => {
+  await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+  // Sem o Esc do próprio app: sobra só o pedido que o navegador faz ao diálogo.
+  await page.evaluate(() => addEventListener('keydown', (e) => e.key === 'Escape' && e.stopImmediatePropagation(), true))
+  for (let i = 0; i < 2; i++) {
+    await numero(page, 2).click()
+    await numero(page, 3).click()
+    await expect(page.getByRole('dialog', { name: 'João 3:2-3' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(numero(page, 2)).toHaveAttribute('aria-pressed', 'false')
+    await page.getByRole('button', { name: 'Letra e tema' }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  await expect(titulo(page, 'João 3')).toBeVisible()
+})
+
+test('com zoom alto e em tela estreita, os botões das folhas aparecem inteiros', async ({ page }) => {
+  for (const [width, height] of [
+    [427, 267],
+    [320, 256],
+    [320, 640],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await numero(page, 2).click()
+    expect.soft(await cortados(page), `ações em ${width}x${height}`).toEqual([])
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Letra e tema' }).click()
+    const tamanho = page.getByText('Tamanho da letra')
+    expect.soft((await tamanho.boundingBox())!.height, `letra em ${width}x${height}`).toBeLessThan(50)
+  }
+})
+
+test('alto contraste do aparelho: só o marcado fica sublinhado, e as folhas têm borda', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+  await numero(page, 2).click()
+  await expect(page.getByRole('dialog')).not.toHaveCSS('border-top-width', '0px')
+  await page.getByRole('button', { name: 'Azul' }).click()
+  await expect(verso(page, 2)).toHaveCSS('text-decoration-line', 'underline')
+  await expect(verso(page, 3)).toHaveCSS('text-decoration-line', 'none')
+})
+
 test('letra, tema e texto corrido continuam depois de recarregar', async ({ page }) => {
   await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
   await page.getByRole('button', { name: 'Letra e tema' }).click()
@@ -339,6 +727,29 @@ test.describe('escolher', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(numero(page, 2)).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('andar pelo teclado no cabeçalho não tira o texto do lugar', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3&v=20', 'João 3')
+    await numero(page, 1).evaluate((e) => e.focus({ preventScroll: true }))
+    const y = await page.evaluate(() => scrollY)
+    for (const nome of ['Letra e tema', 'Ouvir']) {
+      await page.keyboard.press('Shift+Tab')
+      await expect(page.getByRole('button', { name: nome })).toBeFocused()
+      await page.waitForTimeout(150)
+      expect(await page.evaluate(() => scrollY)).toBe(y)
+    }
+  })
+
+  test('no toque, o contorno do teclado não aparece por cima do texto', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    for (const v of [2, 3]) {
+      await verso(page, v).tap({ position: { x: 150, y: 20 } })
+      await expect(numero(page, v)).toHaveAttribute('aria-pressed', 'true')
+      expect(await numero(page, v).evaluate((e) => e.matches(':focus-visible'))).toBe(false)
+    }
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.matches(':focus-visible'))).toBe(true)
   })
 
   test('o versículo escolhido não fica atrás da folha', async ({ page }) => {
@@ -442,6 +853,41 @@ test.describe('ouvir', () => {
     await expect(controles).toHaveCount(0)
   })
 
+  test('pelo teclado, Parar fica logo depois de Ouvir', async ({ page }) => {
+    await vozFalsa(page, [BR])
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await page.getByRole('button', { name: 'Ouvir' }).focus()
+    await page.keyboard.press('Enter')
+    const parar = page.getByRole('button', { name: 'Parar' })
+    await expect(parar).toBeVisible()
+    let passos = 0
+    while (!(await parar.evaluate((e) => e === document.activeElement)) && passos < 8) {
+      await page.keyboard.press('Tab')
+      passos++
+    }
+    expect(passos).toBeLessThan(6)
+  })
+
+  test('começar a ouvir perto do fim não marca como lido; ouvir até o fim marca', async ({ page }) => {
+    await vozFalsa(page, [BR])
+    const controles = page.getByRole('region', { name: 'Leitura em voz alta' })
+    await abrir(page, '/ler?l=JHN&c=3&v=36', 'João 3')
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    await expect(controles).toBeVisible()
+    await page.waitForTimeout(2600)
+    expect(await noBanco(page, 'leituras', 'JHN.3')).toBeNull()
+
+    await abrir(page, '/ler?l=JHN&c=3&v=20', 'João 3')
+    await numero(page, 34).click()
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    await expect(controles.getByRole('button', { name: 'Versículo 34' })).toBeVisible()
+    await page.waitForTimeout(2600)
+    expect(await noBanco(page, 'leituras', 'JHN.3')).toBeNull()
+    while (!(await controles.getByRole('button', { name: 'Versículo 36' }).isVisible())) await acabar(page)
+    while (await controles.isVisible()) await acabar(page)
+    await expect.poll(() => noBanco(page, 'leituras', 'JHN.3')).toMatchObject({ cap: 'JHN.3' })
+  })
+
   test('quem rola para outro lugar não é puxado de volta', async ({ page }) => {
     await vozFalsa(page, [BR])
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
@@ -502,6 +948,21 @@ test('livro que não chega: explica e tenta de novo', async ({ page }) => {
   await expect(verso(page, 1)).toBeVisible()
 })
 
+test('o erro antigo não volta depois que a internet volta', async ({ page }) => {
+  await page.route('**/biblia/blivre/**/REV.json', (r) => r.abort())
+  await abrir(page, '/ler?l=JUD&c=1', 'Judas 1')
+  const proximo = page.getByRole('link', { name: 'Próximo Apocalipse 1' })
+  await proximo.click()
+  await expect(titulo(page, 'Não deu para abrir Apocalipse')).toBeVisible()
+  await expect(page.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
+  await page.goBack()
+  await expect(proximo).toBeAttached()
+  await page.unroute('**/biblia/blivre/**/REV.json')
+  await proximo.click()
+  await expect(titulo(page, 'Apocalipse 1')).toBeVisible()
+  await expect(verso(page, 1)).toBeVisible()
+})
+
 test('sem internet e sem o livro no aparelho: explica e abre sozinho quando a internet volta', async ({ page, context }) => {
   await page.route('**/biblia/blivre/**/ROM.json', (r) => r.abort())
   await abrir(page, '/ler?l=ACT&c=28', 'Atos 28')
@@ -527,10 +988,17 @@ for (const tema of ['claro', 'escuro']) {
     await page.getByRole('button', { name: 'Favoritar' }).click()
     await numero(page, 1).click()
     await conferir(page, 'marcado e folha de ações')
-    await page.getByRole('button', { name: 'Anotar' }).click()
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
     await page.getByRole('textbox').fill('teste')
     await conferir(page, 'anotação')
     await page.getByRole('button', { name: 'Guardar' }).click()
+    await expect(page.getByRole('heading', { name: 'Suas anotações em Salmo 22' })).toBeVisible()
+    await anotarAntes(page, { 'PSA.22': 'o salmo', 'PSA.22.1-3,5': 'longa '.repeat(90), 'PSA.22.3': 'curta', 'PSA.22.8': 'mais', 'PSA.22.9': 'mais', 'PSA.22.10': 'mais', 'PSA.22.11': 'mais' })
+    await expect(page.getByRole('button', { name: 'Ver mais da anotação em Salmo 22:1-3, 5' })).toBeAttached()
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await conferir(page, 'suas anotações')
+    await page.getByRole('button', { name: /^Ver mais \d+ anotações/ }).click()
+    await conferir(page, 'todas as anotações')
     await page.getByRole('button', { name: 'Letra e tema' }).click()
     await conferir(page, 'letra e tema')
     await page.getByRole('switch', { name: 'Texto corrido' }).click()

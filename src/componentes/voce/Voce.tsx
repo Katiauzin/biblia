@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { lerGuardado } from '@/dados/backup'
 import { reabrir } from '@/dados/banco'
 import { TRADUCAO } from '@/dados/biblia'
-import type { Guardado, Leitura } from '@/nucleo/guardados'
+import type { Leitura } from '@/nucleo/guardados'
 import { totalCapitulos } from '@/nucleo/referencia'
 import type { Versiculo } from '@/nucleo/tipos'
 import { Botao } from '../Botao'
@@ -14,7 +14,7 @@ import { Icone } from '../Icone'
 import { Tecido } from '../Tecido'
 import { Ajustes } from './Ajustes'
 import { ApagarTudo, Backup } from './Backup'
-import { conta, listar } from './contas'
+import { conta, resumirGuardados } from './contas'
 import { SemInternet } from './SemInternet'
 import css from './voce.module.css'
 
@@ -25,6 +25,7 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
   const [vez, setVez] = useState(0)
   // Sem valor enquanto lê. Nulo se o aparelho não deixou ler.
   const dados = useLiveQuery(() => lerGuardado().catch(() => null), [vez])
+  const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length })
   return (
     <div className={css.voce}>
       <Lidos leituras={dados === null ? [] : dados?.leituras} />
@@ -44,7 +45,7 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
             </Botao>
           </section>
         ) : (
-          <Linha href="/guardados" titulo="Guardados" apoio={dados && (guardados(dados) || 'O que você marcar, favoritar ou anotar')} />
+          <Linha href={guardados?.href ?? '/guardados'} titulo="Guardados" apoio={guardados ? guardados.texto || 'O que você marcar, favoritar ou anotar' : undefined} />
         )}
         <Ajustes amostra={amostra} />
         <SemInternet />
@@ -56,8 +57,6 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
     </div>
   )
 }
-
-const guardados = (d: Guardado) => listar([conta(d.marcacoes.length, 'marcação', 'marcações'), conta(d.favoritos.length, 'favorito', 'favoritos'), conta(d.notas.length, 'anotação', 'anotações')])
 
 function Linha({ href, titulo, apoio }: { href: string; titulo: string; apoio?: string }) {
   return (

@@ -1,6 +1,6 @@
 import type { Capitulo, Parte, Versiculo } from './tipos'
 
-/** Só o que se lê em voz alta: sem notas nem citações de outros trechos. */
+/** Só o versículo: sem notas, sem citações de outros trechos e sem a observação que fecha algumas cartas. */
 export function textoDasPartes(p: Parte[]): string {
   let s = ''
   for (const x of p) {

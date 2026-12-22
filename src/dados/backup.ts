@@ -3,6 +3,7 @@ import { BackupInvalido, diferencas, inverter, juntar, lerBackup, montarBackup, 
 import type { Guardado } from '@/nucleo/guardados'
 import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
 import { banco } from './banco'
+import { tirarRascunhos } from './rascunho'
 
 /** Tudo o que a pessoa guardou, em um retrato só. */
 export const lerGuardado = () =>
@@ -107,8 +108,10 @@ export async function apagarTudo(): Promise<Desfazer> {
   const ultimo = lerUltimo()
   const desfazer = await trocar(() => NADA, PADRAO)
   anotarUltimo(null)
+  const devolver = tirarRascunhos()
   return async () => {
     await desfazer()
+    devolver()
     anotarUltimo(ultimo)
   }
 }

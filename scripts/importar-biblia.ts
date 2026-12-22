@@ -26,6 +26,18 @@ export interface Correcao {
   motivo: string
 }
 
+/** Cartas em que o último versículo traz junto uma observação sobre a própria carta: de onde foi escrita, quem a levou. */
+const COM_OBSERVACAO = new Set(
+  ['ROM.16.27', '1CO.16.24', '2CO.13.14', 'GAL.6.18', 'EPH.6.24', 'PHP.4.23', 'COL.4.18', '1TH.5.28', '2TH.3.18', '1TI.6.21', '2TI.4.22', 'TIT.3.15', 'PHM.1.25', 'HEB.13.25'],
+)
+/** Vem em itálico, menos em Colossenses, onde está entre parênteses. Depois dela só pode haver uma nota. */
+const OBSERVACAO = /(?:\\add ([^\\]+)\\add\*|(\([^()]+\)))(?=(?: \\f [^*]+\\f\*)?$)/
+
+function separarObservacao(ref: string, texto: string): string {
+  if (!OBSERVACAO.test(texto)) throw new Error(`${ref}: não achei a observação do fim da carta.`)
+  return texto.replace(OBSERVACAO, (_, italico, parenteses) => `\\obs ${italico ?? parenteses} \\obs*`)
+}
+
 const sha = (dados: string | Uint8Array) => createHash('sha256').update(dados).digest('hex')
 
 export function lerCorrecoes(): Correcao[] {
@@ -57,7 +69,7 @@ export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes()): Impo
     if (!bruto) throw new Error(`Falta o livro ${id} no original.`)
     const { capitulos, id: lido } = lerUsfm(bruto, (ref, texto) => {
       const c = porRef.get(ref)
-      if (!c) return { bruto: texto }
+      if (!c) return { bruto: COM_OBSERVACAO.has(ref) ? separarObservacao(ref, texto) : texto }
       if (c.de !== texto) throw new Error(`${ref}: o original não bate com a correção registrada.`)
       usadas.add(ref)
       const aviso = c.tipo === 'revisao' || c.tipo === 'cortado' ? c.tipo : undefined
@@ -84,7 +96,8 @@ export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes()): Impo
     sigla: 'BLIVRE',
     nome: 'Bíblia Livre',
     descricao: 'Edição Textus Receptus, atualizada a partir da tradução de 1819 de João Ferreira de Almeida',
-    autores: 'Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018',
+    autores: '© Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018',
+    site: 'http://sites.google.com/site/biblialivre/',
     licenca: { nome: 'Creative Commons Atribuição 3.0 Brasil', url: 'https://creativecommons.org/licenses/by/3.0/br/' },
     fonte: {
       nome: 'eBible.org, edição porbr2018',

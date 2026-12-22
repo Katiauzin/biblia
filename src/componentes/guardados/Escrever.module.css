@@ -1,0 +1,10 @@
+.como {
+  margin-bottom: 14px;
+  color: var(--texto2);
+}
+/* no mesmo lugar da folha de escrever, que vem em seguida */
+@media (min-width: 900px) {
+  dialog.folha {
+    left: var(--trilho);
+  }
+}

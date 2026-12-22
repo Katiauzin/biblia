@@ -1,0 +1,86 @@
+.dia {
+  color: var(--texto2);
+  font: 500 15px/1.3 var(--ui);
+}
+.texto {
+  padding-top: 4px;
+  font: 500 19px/1.5 var(--ui);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cortado {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 10;
+}
+.mais {
+  align-self: start;
+  min-height: 44px;
+  color: var(--link);
+  font: 600 16px/1.2 var(--ui);
+}
+/* o fio da beirada tem a cor do grupo do livro */
+.trecho {
+  order: 1;
+  position: relative;
+  margin-top: 14px;
+  padding: 10px 14px 12px;
+  border-left: 6px solid var(--cor);
+  background: var(--tela);
+}
+.trecho :is(h2, h3) {
+  font: 600 17px/1.3 var(--ui);
+}
+.trecho a {
+  color: var(--link);
+  text-decoration: none;
+}
+/* o trecho inteiro leva à leitura */
+.trecho a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.trecho a:focus-visible {
+  outline: 0;
+}
+.trecho a:focus-visible::after {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.trecho blockquote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: 4px;
+  color: var(--texto2);
+  font: 400 17px/1.45 var(--ler);
+}
+.trecho blockquote:empty {
+  min-height: 2.9em;
+}
+.acoes {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.acoes button {
+  min-width: 44px;
+  min-height: 48px;
+  color: var(--texto2);
+  font: 600 16px/1 var(--ui);
+}
+.acoes button:first-child {
+  color: var(--link);
+}
+@media (hover: hover) {
+  .trecho:hover a,
+  .acoes button:hover,
+  .mais:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

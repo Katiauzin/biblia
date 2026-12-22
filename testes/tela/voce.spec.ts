@@ -114,6 +114,18 @@ test('junta as anotações diferentes e desfaz', async ({ page }) => {
   expect(await noAparelho(page)).toMatchObject(MEUS)
 })
 
+test('anotação que não cabe junto com a daqui: diz que ela fica de fora e mostra o texto inteiro', async ({ page }) => {
+  const grande = 'b'.repeat(4990)
+  await abrir(page, { ...MEUS, notas: [{ ref: 'JHN.3.16-18', texto: 'a minha, daqui', em }, { ref: 'JHN.4', texto: 'a do capítulo', em }] })
+  await escolher(page, arquivo({ notas: ['JHN.3.16-18', 'JHN.4'].map((ref) => ({ ref, texto: grande, em })) }))
+  const f = folha(page, 'Trazer este backup?')
+  await expect(f.getByText('2 anotações não cabem junto com as daqui')).toBeVisible()
+  await expect(f.getByText('Tudo o que está neste backup já está no aparelho.')).toHaveCount(0)
+  await f.getByText('2 anotações não cabem junto com as daqui').click()
+  await expect(f.getByRole('heading', { level: 3 })).toHaveText(['João 3:16-18', 'João 4'])
+  await expect(f.getByText(grande)).toHaveCount(2)
+})
+
 test('arquivo que não serve não muda nada', async ({ page }) => {
   await abrir(page, MEUS)
   const antes = await noAparelho(page)
@@ -173,6 +185,11 @@ test('apagar tudo pede confirmação', async ({ page }) => {
   expect(Object.values(await noAparelho(page)).flat()).toEqual([])
 })
 
+test('só com anotações, a linha Guardados leva a elas', async ({ page }) => {
+  await abrir(page, { leituras: MEUS.leituras, notas: [{ ref: 'JHN.3', texto: 'a do capítulo', em }, { ref: 'JHN.3.16-18', texto: 'a do trecho', em }] })
+  await expect(page.getByRole('link', { name: 'Guardados 2 anotações' })).toHaveAttribute('href', '/guardados?ver=anotacoes')
+})
+
 test('sem nada guardado, avisa em vez de baixar um arquivo vazio', async ({ page }) => {
   await abrir(page)
   await page.getByRole('button', { name: 'Fazer backup' }).click()
@@ -189,7 +206,7 @@ test('ajustes valem na hora e depois de abrir de novo', async ({ page }) => {
   await page.getByLabel('Tamanho da letra').press('End')
   await page.getByRole('switch', { name: 'Texto corrido' }).click()
   await page.getByRole('switch', { name: 'Notas do tradutor' }).click()
-  await page.getByRole('radio', { name: 'Rápido' }).check()
+  await page.getByRole('radio', { name: 'Rápida' }).check()
   await page.getByRole('radio', { name: 'Reduzir' }).check()
   const conferir = async () => {
     await expect(html).toHaveAttribute('data-tema', 'escuro')
@@ -197,7 +214,7 @@ test('ajustes valem na hora e depois de abrir de novo', async ({ page }) => {
     await expect(amostra.getByRole('blockquote')).toHaveCSS('font-size', '34px')
     await expect(page.getByRole('switch', { name: 'Texto corrido' })).toBeChecked()
     await expect(page.getByRole('switch', { name: 'Notas do tradutor' })).not.toBeChecked()
-    await expect(page.getByRole('radio', { name: 'Rápido' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Rápida' })).toBeChecked()
   }
   await conferir()
   await page.reload()
@@ -208,6 +225,8 @@ test('download dos livros: diz a verdade quando a internet cai', async ({ page }
   await abrir(page)
   const secao = page.getByRole('region', { name: 'Usar sem internet' })
   await expect(secao.getByText('A internet parou no meio.')).toBeVisible({ timeout: 15_000 })
+  // Quem está em uma versão velha do app não resolve tentando de novo.
+  await expect(secao.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
   await expect(secao.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0 de 66 livros')
   await page.unroute('**/biblia/blivre/**')
   await secao.getByRole('button', { name: 'Tentar de novo' }).click()
@@ -234,18 +253,19 @@ test('se o aparelho não deixar ler os dados, explica e deixa tentar de novo', a
   await expect(aviso).toBeHidden()
 })
 
-test('Sobre mostra a licença, as fontes e as 15 correções', async ({ page }) => {
+test('Sobre mostra a licença, as fontes e todas as correções', async ({ page }) => {
   await page.goto('/sobre')
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible({ timeout: 25_000 })
   await expect(page.getByRole('link', { name: TRADUCAO.licenca.nome })).toHaveAttribute('href', TRADUCAO.licenca.url)
   await expect(page.getByRole('link', { name: TRADUCAO.fonte.nome })).toHaveAttribute('href', TRADUCAO.fonte.url)
   await expect(page.getByText(TRADUCAO.autores)).toBeVisible()
+  await expect(page.getByText(TRADUCAO.site)).toBeVisible()
   await expect(page.getByText(`Versão do texto: ${TRADUCAO.versao}`)).toBeVisible()
 
   const secao = page.getByRole('region', { name: 'O que mudou no texto' })
   for (const s of await secao.locator('summary').all()) await s.click()
-  expect(TRADUCAO.correcoes).toHaveLength(15)
-  await expect(secao.getByRole('heading', { level: 4 })).toHaveCount(15)
+  expect(TRADUCAO.correcoes.length).toBeGreaterThan(0)
+  await expect(secao.getByRole('heading', { level: 4 })).toHaveCount(TRADUCAO.correcoes.length)
   for (const c of TRADUCAO.correcoes) {
     const [l, cap, v] = c.ref.split('.')
     const item = secao.getByRole('listitem').filter({ has: page.locator(`a[href="/ler?l=${l}&c=${cap}&v=${v}"]`) })
@@ -271,3 +291,171 @@ for (const tema of ['light', 'dark'] as const)
     for (const s of await page.locator('summary').all()) await s.click()
     await conferir()
   })
+
+/** O que aparece em cima de cada elemento que recebe o foco, andando com o Tab. Devolve os que ficaram escondidos. */
+async function escondidosAoAndar(page: Page, tecla: 'Tab' | 'Shift+Tab', vezes: number) {
+  const ruins: string[] = []
+  for (let i = 0; i < vezes; i++) {
+    await page.keyboard.press(tecla)
+    const ruim = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement
+      if (!e || e === document.body) return null
+      // Um rádio escondido fica por cima da opção que o representa.
+      const r = e.getBoundingClientRect()
+      const x = Math.min(Math.max(r.left + Math.min(r.width / 2, 40), 1), innerWidth - 1)
+      const visiveis = [0.1, 0.5, 0.9].filter((p) => {
+        const la = document.elementFromPoint(x, r.top + r.height * p)
+        return la && (e.contains(la) || la.contains(e) || la.closest('label')?.contains(e))
+      })
+      return visiveis.length ? null : (e.getAttribute('aria-label') ?? e.textContent ?? e.tagName).slice(0, 40)
+    })
+    if (ruim) ruins.push(ruim)
+  }
+  return ruins
+}
+
+test.describe('com o teclado, o foco nunca fica atrás do que está preso na tela', () => {
+  for (const [rota, largura, altura] of [
+    ['/voce', 390, 844],
+    ['/voce', 640, 400],
+    ['/biblia?q=amor', 390, 844],
+  ] as const)
+    test(`${rota} em ${largura}x${altura}`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      if (rota === '/voce') await abrir(page, MEUS)
+      else {
+        await page.goto(rota)
+        await expect(page.getByRole('button', { name: 'Mostrar mais' })).toBeVisible({ timeout: 25_000 })
+      }
+      const paradas = await page.locator('a[href]:visible, button:visible, input:visible, select:visible').count()
+      expect(await escondidosAoAndar(page, 'Tab', paradas)).toEqual([])
+      expect(await escondidosAoAndar(page, 'Shift+Tab', paradas)).toEqual([])
+    })
+
+  test('na leitura, com a folha de ações aberta e voltando para cima', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/ler?l=JHN&c=3')
+    const seis = page.locator('[data-v="6"]').getByRole('button').first()
+    await seis.click({ timeout: 25_000 })
+    await expect(page.getByRole('button', { name: 'Anotar', exact: true })).toBeVisible()
+    await seis.focus()
+    expect(await escondidosAoAndar(page, 'Tab', 30)).toEqual([])
+    await page.keyboard.press('Escape')
+    expect(await escondidosAoAndar(page, 'Shift+Tab', 25)).toEqual([])
+  })
+})
+
+test.describe('em tela pequena', () => {
+  for (const largura of [320, 360, 390])
+    test(`${largura}: o nome das opções cabe inteiro, no centro, e a folha não rola para o lado`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: 640 })
+      await abrir(page, MEUS)
+      const folgas = await page.locator('fieldset label > span').evaluateAll((l) =>
+        l.map((s) => {
+          const texto = document.createRange()
+          texto.selectNodeContents(s)
+          const [t, b] = [texto.getBoundingClientRect(), s.getBoundingClientRect()]
+          return { nome: s.textContent, esquerda: t.left - b.left, direita: b.right - t.right }
+        }),
+      )
+      expect(folgas).toHaveLength(8)
+      for (const { nome, esquerda, direita } of folgas) {
+        expect(Math.min(esquerda, direita), nome!).toBeGreaterThan(1)
+        expect(Math.abs(esquerda - direita), nome!).toBeLessThan(1.5)
+      }
+      await escolher(page, arquivo(MEUS))
+      const f = folha(page, 'Trazer este backup?')
+      await expect(f).toBeVisible()
+      expect(await f.evaluate((d) => [...d.querySelectorAll('*')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.className))).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(largura)
+    })
+})
+
+test('no tema escuro, o aviso se destaca da página', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await abrir(page)
+  await page.getByRole('button', { name: 'Fazer backup' }).click()
+  const aviso = page.getByText('Ainda não há nada guardado para o backup.').locator('..')
+  const luz = (cor: string) => {
+    const [r, g, b] = cor.match(/\d+/g)!.map((n) => ((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))(Number(n) / 255))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const [a, p] = [await aviso.evaluate((e) => getComputedStyle(e).backgroundColor), await page.evaluate(() => getComputedStyle(document.body).backgroundColor)].map(luz)
+  expect((Math.max(a, p) + 0.05) / (Math.min(a, p) + 0.05)).toBeGreaterThan(1.4)
+})
+
+test('no alto contraste do aparelho, dá para ver o que está ligado e o que está escolhido', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await abrir(page, MEUS)
+  const fundo = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor)
+  const opcao = (nome: string) => page.locator('fieldset', { hasText: 'Tema' }).locator('label', { hasText: nome }).locator('span')
+  await page.getByRole('radio', { name: 'Escuro' }).check()
+  expect(await fundo(opcao('Escuro'))).not.toBe(await fundo(opcao('Claro')))
+  await expect(opcao('Claro')).not.toHaveCSS('border-top-width', '0px')
+  const chave = (nome: string) => page.getByRole('switch', { name: nome }).locator('[aria-hidden]')
+  await expect(page.getByRole('switch', { name: 'Notas do tradutor' })).toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Texto corrido' })).not.toBeChecked()
+  expect(await fundo(chave('Notas do tradutor'))).not.toBe(await fundo(chave('Texto corrido')))
+  await expect(chave('Texto corrido')).not.toHaveCSS('border-top-width', '0px')
+})
+
+test.describe('anotação que estava sendo escrita', () => {
+  const VOLTOU = 'A anotação que você estava escrevendo foi guardada.'
+  async function escrevendo(page: Page) {
+    await page.goto('/ler?l=JHN&c=3&v=16')
+    await page.locator('[data-v="16"]').getByRole('button').first().click({ timeout: 25_000 })
+    await page.getByRole('button', { name: 'Anotar', exact: true }).click()
+    const campo = page.getByRole('textbox', { name: 'Anotação em João 3:16' })
+    await expect(campo).toBeVisible()
+    return campo
+  }
+  const notas = async (page: Page) => ((await noAparelho(page)).notas as { ref: string; texto: string }[]).map((n) => [n.ref, n.texto])
+
+  test('outra aba não a toma enquanto a pessoa escreve, e a recupera se a primeira fechar de repente', async ({ page, context }) => {
+    // Sem o banco, só o rascunho protege o texto. É o que acontece entre uma letra e a gravação.
+    await page.addInitScript(() => {
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('cheio', 'QuotaExceededError')
+      }
+    })
+    const campo = await escrevendo(page)
+    await campo.pressSequentially('graça')
+    const outra = await context.newPage()
+    await outra.goto('/voce')
+    await expect(outra.getByText(/dos 1\.189 capítulos|aparece aqui/)).toBeVisible({ timeout: 25_000 })
+    await outra.waitForTimeout(500)
+    await expect(outra.getByText(VOLTOU)).toHaveCount(0)
+    expect(await notas(outra)).toEqual([])
+    await campo.pressSequentially(' e paz')
+    await page.close()
+    await expect(outra.getByText(VOLTOU)).toBeVisible()
+    expect(await notas(outra)).toEqual([['JHN.3.16', 'graça e paz']])
+    await outra.reload()
+    await expect(outra.getByText(/dos 1\.189 capítulos|aparece aqui/)).toBeVisible({ timeout: 25_000 })
+    await outra.waitForTimeout(500)
+    await expect(outra.getByText(VOLTOU)).toHaveCount(0)
+  })
+
+  test('se ela não cabe junto com a que já existe, o aviso deixa copiar, e nada se perde', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const grande = 'b'.repeat(4990)
+    await abrir(page, { ...MEUS, notas: [{ ref: 'JHN.3.16-18', texto: grande, em }] })
+    const chave = 'graoagrao.rascunho.outra.JHN.3.16-18'
+    await page.evaluate(
+      ([k, v]) => localStorage.setItem(k, v),
+      [chave, JSON.stringify({ ref: 'JHN.3.16-18', texto: 'o que eu escrevia agora', base: { texto: '', em: 0 } })],
+    )
+    await page.reload()
+    const aviso = page.getByText('O que você estava escrevendo em João 3:16-18 não cabe junto com a anotação que já está lá.')
+    await expect(aviso).toBeVisible()
+    // Quem não viu o aviso o encontra de novo.
+    await page.reload()
+    await expect(aviso).toBeVisible()
+    expect(await notas(page)).toEqual([['JHN.3.16-18', grande]])
+    await page.getByRole('button', { name: 'Copiar' }).click()
+    await expect(page.getByText('Texto copiado. Cole em um lugar seguro.')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('o que eu escrevia agora')
+    expect(await page.evaluate((k) => localStorage.getItem(k), chave)).toBeNull()
+  })
+})

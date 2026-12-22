@@ -1,0 +1,78 @@
+.topo {
+  display: grid;
+  gap: 10px;
+  padding: 20px var(--margem) 4px;
+}
+.total:not(:empty) {
+  padding: 4px var(--margem) 14px;
+  font: 700 18px/1.25 var(--ui);
+}
+.nada {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 0 var(--margem) 32px;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 18px var(--margem) 8px;
+  border-top: 1px solid var(--apagado);
+}
+/* o foco do teclado não para atrás do nome do livro nem do menu */
+.item :is(a, button) {
+  scroll-margin: calc(var(--topo-seguro) + 100px) 0 calc(var(--nav) + 16px);
+}
+.item mark {
+  background: var(--m-amarelo);
+  color: inherit;
+  box-shadow: 0 2px 0 var(--f-amarelo);
+}
+/* A cor do grupo do livro, a mesma da lista de livros, segue do nome dele até a beirada de cada trecho. */
+.livro {
+  --palha: color-mix(in srgb, var(--cor) 32%, var(--folha));
+}
+.livro + .livro {
+  margin-top: 20px;
+}
+.nome {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: calc(var(--topo-seguro) + 16px) var(--margem) 14px;
+  background: var(--folha);
+  /* o fio de baixo continua quando o nome fica preso no alto da tela */
+  box-shadow: 0 1px 0 var(--apagado);
+}
+.nome h2 {
+  font: 700 24px/1.1 var(--ui);
+}
+.nome > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .topo {
+    grid-template-columns: 1fr auto;
+    padding: 0 40px 4px 48px;
+  }
+  /* em tela larga, o campo e o botão dividem a linha */
+  .topo form {
+    order: -1;
+  }
+  .total:not(:empty),
+  .nada {
+    padding-inline: 48px 40px;
+  }
+  .nome {
+    padding-inline: 48px 40px;
+  }
+  .item {
+    padding: 22px 40px 10px 48px;
+  }
+}

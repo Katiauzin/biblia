@@ -46,6 +46,22 @@ describe('texto em pedaços para a voz', () => {
   })
 })
 
+describe('observação no fim das cartas', () => {
+  it('fecha o versículo: depois dela só vem a nota que fala dela', () => {
+    let quantas = 0
+    for (const { id } of TRADUCAO.livros)
+      for (const cap of livro(id).capitulos)
+        for (const x of cap.versos) {
+          const i = x.p.findIndex((p) => typeof p === 'object' && 'o' in p)
+          if (i < 0) continue
+          quantas++
+          expect(x).toBe(cap.versos.at(-1))
+          expect(x.p.slice(i + 1).every((p) => typeof p === 'object' && 'n' in p)).toBe(true)
+        }
+    expect(quantas).toBe(14)
+  })
+})
+
 const nova = (name: string, lang: string, localService: boolean) => ({ name, lang, localService }) as SpeechSynthesisVoice
 
 describe('escolha da voz', () => {

@@ -1,0 +1,76 @@
+.convite,
+.anotacoes {
+  padding: 28px var(--margem) calc(32px + var(--base-segura));
+  font: 400 17px/1.45 var(--ui);
+}
+.convite {
+  padding-block: 20px calc(20px + var(--base-segura));
+}
+.convite p {
+  color: var(--texto2);
+}
+.anotar,
+.ver,
+.outras {
+  min-height: 48px;
+  font-size: 17px;
+}
+.convite .anotar,
+.ver,
+.outras {
+  padding-inline: 0;
+  color: var(--link);
+}
+
+/* o mesmo fio que acompanha, no texto, os versículos anotados */
+.item {
+  position: relative;
+  margin-top: 14px;
+  padding-left: 16px;
+}
+.item::before {
+  content: '';
+  position: absolute;
+  inset: 12px auto 4px 0;
+  border-left: 2px solid var(--fio);
+}
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.topo a {
+  display: inline-block;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: underline 2px var(--borda);
+}
+.item p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.item button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--link);
+  font: 600 16px/1 var(--ui);
+}
+.topo button {
+  text-align: right;
+}
+.curto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.outras {
+  margin-top: 10px;
+}
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 18px;
+}

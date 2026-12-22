@@ -21,7 +21,7 @@ function dizer(s: Situacao): { texto: string; botao?: string } {
     case 'esperando':
       return { texto: `Seu aparelho está economizando dados. Guardar a Bíblia inteira usa cerca de ${TAMANHO}.`, botao: 'Guardar agora' }
     case 'sem-internet':
-      return { texto: 'A internet parou no meio. O que já chegou está guardado.', botao: 'Tentar de novo' }
+      return { texto: 'A internet parou no meio. O que já chegou está guardado. Se aparecer o aviso de nova versão, toque em Atualizar.', botao: 'Tentar de novo' }
     case 'sem-espaco':
       return { texto: 'Faltou espaço no aparelho. Libere um pouco e tente de novo.', botao: 'Tentar de novo' }
     case 'indisponivel':

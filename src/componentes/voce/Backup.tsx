@@ -4,7 +4,7 @@ import { PADRAO, useAjustes } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, mesmosAjustes, useUltimoBackup, type Desfazer } from '@/dados/backup'
 import { diferencas, juntar, NADA, quantos, type BackupLido, type Tabela } from '@/nucleo/backup'
 import type { Guardado } from '@/nucleo/guardados'
-import { formatar, lerCodigo } from '@/nucleo/referencia'
+import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
@@ -173,7 +173,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
         </tbody>
       </table>
       <div className={`sub ${css.notas}`}>
-        {!temNovidade && <p>Tudo o que está neste backup já está no aparelho.</p>}
+        {!temNovidade && !naoCouberam.length && <p>Tudo o que está neste backup já está no aparelho.</p>}
         {mudancas.some((m) => m.antes) && <p>Quando o mesmo item existe nos dois, fica o mais recente. Anotações diferentes ficam juntas, com os dois textos.</p>}
         {temNovidade && <p>{padrao ? 'Tema, letra e outros ajustes do backup também entram.' : 'Seus ajustes de tema e letra ficam como estão.'}</p>}
         {lido.ignorados > 0 && <p>{lido.ignorados === 1 ? '1 item estava com defeito e ficou de fora.' : `${lido.ignorados.toLocaleString('pt-BR')} itens estavam com defeito e ficaram de fora.`}</p>}
@@ -185,7 +185,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
           <p className="sub">Fica a que já está no aparelho. A do backup continua no arquivo, e você pode copiar o texto abaixo.</p>
           {naoCouberam.map((n) => (
             <div key={n.ref}>
-              <h3>{formatar(lerCodigo(n.ref)!)}</h3>
+              <h3>{nomeTrecho(lerTrecho(n.ref)!)}</h3>
               <p tabIndex={0} className={css.texto}>
                 {n.texto}
               </p>

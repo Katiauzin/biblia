@@ -2,10 +2,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { banco, ultimaPosicao } from '@/dados/banco'
-import { filtrarLivros } from '@/nucleo/busca'
 import { infoLivro } from '@/nucleo/livros'
-import { formatar, interpretar, totalCapitulos } from '@/nucleo/referencia'
+import { interpretar, sugerirLivros, totalCapitulos } from '@/nucleo/referencia'
 import { Botao } from './Botao'
+import { Atalhos, destinos } from './biblia/Atalhos'
 import { Campo } from './biblia/Campo'
 import { Capitulos } from './biblia/Capitulos'
 import { ListaLivros, LivrosAchados, type Lidos } from './biblia/ListaLivros'
@@ -15,6 +15,8 @@ export interface Passagem {
   l: string
   c: number
   v?: number
+  /** O último versículo, quando a pessoa digita um trecho. */
+  ate?: number
 }
 /** O que está aberto: um livro ou, com `c`, os versículos de um capítulo. */
 export interface Aberto {
@@ -43,16 +45,19 @@ function rolador(e: HTMLElement): Element {
 let queriaVersiculo = false
 
 /**
- * Livro, capítulo e, se a pessoa quiser, versículo. Usado em /biblia e na folha que abre pelo título da leitura.
+ * Livro, capítulo e, se a pessoa quiser, versículo. Usado em /biblia, na folha que abre pelo título da leitura e na anotação nova.
+ * `comVersiculoInicial` abre com a chave do versículo ligada. Sem ele, vale a última escolha da pessoa.
  * `tela` é só para /biblia, onde o que está aberto fica no endereço e o campo de cima já acha os livros.
  */
 export function EscolherPassagem({
   inicial,
   aoEscolher,
+  comVersiculoInicial,
   tela,
 }: {
   inicial?: { l: string; c?: number }
   aoEscolher: (p: Passagem) => void
+  comVersiculoInicial?: boolean
   tela?: { aberto: Aberto | null; aoAbrir: (a: Aberto | null) => void }
 }) {
   const raiz = useRef<HTMLDivElement>(null)
@@ -60,7 +65,7 @@ export function EscolherPassagem({
   const aberto = tela ? tela.aberto : meu
   const abrir = tela ? tela.aoAbrir : setMeu
   const [filtro, setFiltro] = useState('')
-  const [comVersiculo, setComVersiculo] = useState(queriaVersiculo)
+  const [comVersiculo, setComVersiculo] = useState(comVersiculoInicial ?? queriaVersiculo)
   const lidos = useLidos()
   // Em tela larga, a coluna dos capítulos nunca fica vazia: começa no último livro lido.
   const sugerido = useLiveQuery(async () => (tela ? ((await ultimaPosicao().catch(() => undefined))?.livro ?? 'GEN') : undefined), [Boolean(tela)])
@@ -107,14 +112,17 @@ export function EscolherPassagem({
   }, [chave])
 
   const abrirLivro = (l: string) => {
-    if (totalCapitulos(l) === 1) return aoEscolher({ l, c: 1 })
+    const soUm = totalCapitulos(l) === 1
+    if (soUm && !comVersiculo) return aoEscolher({ l, c: 1 })
     if (!aberto) rolagem.current = rolador(raiz.current!).scrollTop
-    abrir({ l })
+    abrir(soUm ? { l, c: 1 } : { l })
   }
 
-  const achados = filtro.trim() ? filtrarLivros(filtro) : null
-  const pedido = interpretar(filtro)
-  const direto = pedido?.tipo === 'ok' && pedido.c ? { l: pedido.l, c: pedido.c, v: pedido.v } : null
+  const procurado = filtro.trim()
+  const achados = procurado ? sugerirLivros(procurado) : null
+  const pedido = interpretar(procurado)
+  const [direto] = destinos(pedido)
+  const referencia = direto || pedido?.tipo === 'fora'
   const enviarFiltro = () => {
     if (direto) aoEscolher(direto)
     else if (achados?.length) abrirLivro(achados[0].id)
@@ -136,21 +144,23 @@ export function EscolherPassagem({
               <Campo rotulo="Achar um livro pelo nome" exemplo="Nome do livro" valor={filtro} aoMudar={setFiltro} tecla="go" />
             </form>
           )}
-          {direto ? (
-            <Botao variante="ler" cheio onClick={() => aoEscolher(direto)}>
-              Ir para {formatar(direto)}
-            </Botao>
-          ) : !achados ? (
+          {!tela && (
+            <Atalhos
+              pedido={pedido}
+              recado={achados?.length === 0 && !referencia ? `Nenhum livro começa com “${procurado}”.` : undefined}
+              fala={achados?.length ? `${achados.length} ${achados.length === 1 ? 'livro' : 'livros'}` : undefined}
+              aoLer={aoEscolher}
+              aoAbrirLivro={abrirLivro}
+            />
+          )}
+          {referencia ? null : !achados ? (
             <ListaLivros {...lista} />
           ) : achados.length ? (
             <LivrosAchados livros={achados} {...lista} />
           ) : (
-            <div className={css.vazio}>
-              <p>Nenhum livro começa com “{filtro.trim()}”.</p>
-              <Botao variante="suave" onClick={() => setFiltro('')}>
-                Ver os 66 livros
-              </Botao>
-            </div>
+            <Botao variante="suave" onClick={() => setFiltro('')}>
+              Ver os 66 livros
+            </Botao>
           )}
         </div>
         {livro && (
@@ -161,8 +171,11 @@ export function EscolherPassagem({
               atual={inicial?.l === livro.id ? inicial.c : undefined}
               lidos={lidos.get(livro.id)}
               comVersiculo={comVersiculo}
-              aoMudarComVersiculo={(v) => setComVersiculo((queriaVersiculo = v))}
-              aoVoltar={() => abrir(aberto?.c ? { l: livro.id } : null)}
+              aoMudarComVersiculo={(v) => {
+                setComVersiculo(v)
+                if (comVersiculoInicial === undefined) queriaVersiculo = v
+              }}
+              aoVoltar={() => abrir(aberto?.c && totalCapitulos(livro.id) > 1 ? { l: livro.id } : null)}
               aoCapitulo={(c) => (comVersiculo ? abrir({ l: livro.id, c }) : aoEscolher({ l: livro.id, c }))}
               aoLer={(c, v) => aoEscolher({ l: livro.id, c, v })}
             />

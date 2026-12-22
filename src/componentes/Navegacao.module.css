@@ -64,3 +64,11 @@
     margin: 0 auto 18px;
   }
 }
+@media (forced-colors: active) {
+  .nav {
+    outline: 1px solid;
+  }
+  .nav a[aria-current='page']::before {
+    forced-color-adjust: none;
+  }
+}

@@ -94,6 +94,8 @@ describe('versículos do dia', () => {
     ['PSA.23.99', 'não existe'],
     ['JHN.8.7', 'bloqueado'],
     ['MRK.16.20', 'bloqueado'],
+    ['ACT.15.34', 'bloqueado'],
+    ['LUK.9.56', 'bloqueado'],
     ['ACT.2.38', 'tem aviso'],
     ['MRK.5.19', 'vem unido a outro'],
     ['PSA.23.1', 'curto'],

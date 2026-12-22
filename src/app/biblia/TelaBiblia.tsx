@@ -56,6 +56,15 @@ export function TelaBiblia() {
     setTexto(real)
   }, [params])
 
+  // O livro aberto pela busca chega com o foco no nome dele, como o que é tocado na lista.
+  const pelaBusca = useRef(false)
+  const livroAberto = !texto && aberto?.l
+  useEffect(() => {
+    if (!livroAberto || !pelaBusca.current) return
+    pelaBusca.current = false
+    document.querySelector<HTMLElement>('[data-titulo]')?.focus({ preventScroll: true })
+  }, [livroAberto])
+
   const ler = (p: Passagem) => {
     gravar()
     marcar({ escolhido: p })
@@ -94,6 +103,7 @@ export function TelaBiblia() {
             aoSair={() => gravar()}
             aoAbrirLivro={(l) => {
               gravar()
+              pelaBusca.current = true
               irPara({ l }, true)
             }}
             aoLer={ler}

@@ -39,7 +39,7 @@ export function Capitulos({
     <div className={`${css.painel} ${comCores}`} style={estiloDoGrupo(livro)} onKeyDown={andarComSetas}>
       <div className={css.topo}>
         <span className={c ? undefined : css.soEstreito}>
-          <BotaoIcone rotulo={c ? 'Voltar aos capítulos' : 'Voltar aos livros'} nome="volta" className={css.volta} onClick={aoVoltar} />
+          <BotaoIcone rotulo={c && caps.length > 1 ? 'Voltar aos capítulos' : 'Voltar aos livros'} nome="volta" className={css.volta} onClick={aoVoltar} />
         </span>
         <h2 tabIndex={-1} data-titulo>
           {c ? `${livro.singular} ${c}` : livro.nome}
@@ -51,11 +51,11 @@ export function Capitulos({
       <Tecido pesos={caps} cores={(i) => (c ? (c === i + 1 ? 'var(--cor)' : 'var(--palha)') : lidos?.has(i + 1) ? 'var(--cor)' : 'var(--palha)')} altura={24} vao={n > 60 && !c ? 1 : 2} />
       {c ? (
         <Botao variante="ler" cheio className={css.inteiro} onClick={() => aoLer(c)}>
-          Ler o capítulo inteiro
+          O capítulo inteiro
         </Botao>
       ) : (
         <>
-          <p className={`sub ${css.apoio}`}>{lidos ? 'Os coloridos você já leu.' : 'Toque em um capítulo para ler.'}</p>
+          <p className={`sub ${css.apoio}`}>{lidos ? 'Os coloridos, com um fio embaixo, você já leu.' : 'Toque em um capítulo.'}</p>
           <Chave rotulo="Escolher também o versículo" ligada={comVersiculo} aoMudar={aoMudarComVersiculo} />
         </>
       )}

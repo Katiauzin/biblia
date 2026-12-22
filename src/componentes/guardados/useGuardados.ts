@@ -1,46 +1,65 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useReducer, useState } from 'react'
 import { carregarLivro } from '@/dados/biblia'
-import { banco, CORES, naOrdem, type Cor } from '@/dados/banco'
-import { lerCodigo } from '@/nucleo/referencia'
-import { acharVerso } from '@/nucleo/texto'
-import type { Livro, Ref, Versiculo } from '@/nucleo/tipos'
+import { banco, CORES, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
+import { codigo, lerCodigo } from '@/nucleo/referencia'
+import type { Capitulo, Livro, Ref } from '@/nucleo/tipos'
+import { compararTrechos, lerTrecho } from '@/nucleo/trecho'
 
 export const LISTAS = ['marcacoes', 'favoritos', 'notas'] as const
 export type Lista = (typeof LISTAS)[number]
 
+/** Um versículo marcado ou favorito. */
 export interface Guardado {
   ref: string
   onde: Ref
   cor?: Cor
-  nota?: string
+  /** O que a pessoa anotou nele: primeiro só nele, depois em trechos maiores de que ele faz parte. */
+  notas: readonly NotaDoCapitulo[]
 }
-export type Guardados = Record<Lista, Guardado[]>
+export interface Guardados {
+  marcacoes: Guardado[]
+  favoritos: Guardado[]
+  notas: NotaDoCapitulo[]
+}
+
+const NENHUMA: readonly NotaDoCapitulo[] = []
 
 /** Fica entre uma visita e outra: ao voltar da leitura, a lista já aparece inteira e no mesmo ponto da rolagem. */
 let ultimo: Guardados | undefined
 
+/** Um código estragado fica de fora sem derrubar o resto. O que não mudou continua sendo o mesmo objeto, para não redesenhar centenas de itens a cada toque. */
 async function ler(): Promise<Guardados | 'erro'> {
   try {
-    // A mais recente primeiro.
-    const [marcacoes, favoritos, notas] = await Promise.all([
-      banco.marcacoes.orderBy('em').reverse().toArray(),
-      banco.favoritos.orderBy('em').reverse().toArray(),
-      banco.notas.orderBy('em').reverse().toArray(),
-    ])
-    const cores = new Map(marcacoes.filter((m) => CORES.includes(m.cor)).map((m) => [m.ref, m.cor]))
-    const textos = new Map(notas.map((n) => [n.ref, n.texto]))
-    const antes = new Map(ultimo && LISTAS.flatMap((l) => ultimo![l]).map((i) => [i.ref, i]))
-    const montar = (l: { ref: string }[]): Guardado[] =>
-      l.flatMap(({ ref }) => {
-        const [cor, nota, velho] = [cores.get(ref), textos.get(ref), antes.get(ref)]
-        // O que não mudou continua sendo o mesmo objeto, para não redesenhar centenas de itens a cada toque.
-        if (velho && velho.cor === cor && velho.nota === nota) return [velho]
-        // Um código estragado fica de fora sem derrubar o resto.
-        const onde = lerCodigo(ref)
-        return onde ? [{ ref, onde, cor, nota }] : []
+    const [marcacoes, favoritos, anotadas] = await Promise.all([banco.marcacoes.toArray(), banco.favoritos.toArray(), banco.notas.toArray()])
+
+    const lidas = new Map(ultimo?.notas.map((n) => [n.ref, n]))
+    const notas = anotadas
+      .flatMap((n) => {
+        const velha = lidas.get(n.ref)
+        if (velha && velha.em === n.em && velha.texto === n.texto) return [velha]
+        const trecho = lerTrecho(n.ref)
+        return trecho ? [{ ...n, trecho }] : []
       })
-    return (ultimo = { marcacoes: montar(marcacoes), favoritos: montar(favoritos), notas: montar(notas) })
+      .sort((a, b) => b.em - a.em || compararTrechos(a.trecho, b.trecho))
+    const doVerso = new Map<string, NotaDoCapitulo[]>()
+    for (const n of [...notas].sort((a, b) => a.trecho.vs.length - b.trecho.vs.length))
+      for (const v of n.trecho.vs) {
+        const ref = codigo({ ...n.trecho, v })
+        doVerso.set(ref, [...(doVerso.get(ref) ?? []), n])
+      }
+
+    const cores = new Map(marcacoes.filter((m) => CORES.includes(m.cor)).map((m) => [m.ref, m.cor]))
+    const antes = new Map(ultimo && [...ultimo.marcacoes, ...ultimo.favoritos].map((i) => [i.ref, i]))
+    const montar = (l: { ref: string; em: number }[]): Guardado[] =>
+      // A mais recente primeiro. Os que foram guardados no mesmo toque têm a mesma hora: seguem a ordem de leitura.
+      l.sort((a, b) => b.em - a.em || naOrdem(a, b)).flatMap(({ ref }) => {
+        const [cor, notas, velho] = [cores.get(ref), doVerso.get(ref) ?? NENHUMA, antes.get(ref)]
+        if (velho && velho.cor === cor && velho.notas.length === notas.length && velho.notas.every((n, i) => n === notas[i])) return [velho]
+        const onde = lerCodigo(ref)
+        return onde ? [{ ref, onde, cor, notas }] : []
+      })
+    return (ultimo = { marcacoes: montar(marcacoes), favoritos: montar(favoritos), notas })
   } catch {
     return 'erro'
   }
@@ -48,16 +67,18 @@ async function ler(): Promise<Guardados | 'erro'> {
 
 export const useGuardados = (vez: number) => useLiveQuery(ler, [vez], ultimo)
 
-export const ordenar = (l: Guardado[], naBiblia: boolean) => (naBiblia ? [...l].sort(naOrdem) : l)
-
 const abertos = new Map<string, Livro>()
+export const capituloAberto = (l: string, c: number): Capitulo | undefined => abertos.get(l)?.capitulos[c - 1]
 
-/** Abre os livros que a lista pede. `pronto` avisa que os primeiros já chegaram, para o texto não empurrar a tela. */
-export function useVersos(itens: Guardado[]) {
+/**
+ * Abre os livros dos itens da lista, na ordem em que aparecem. A cada livro que abre, `falhas` é outra, e a tela se redesenha.
+ * `pronto` avisa que os primeiros já chegaram, para o texto não empurrar a tela.
+ */
+export function useLivros(dosItens: readonly string[]) {
   const [falhas, setFalhas] = useState<ReadonlySet<string>>(new Set())
   const [vez, tentar] = useReducer((n: number) => n + 1, 0)
   const [demorou, setDemorou] = useState(false)
-  const livros = [...new Set(itens.map((i) => i.onde.l))].join()
+  const livros = [...new Set(dosItens)].join()
 
   useEffect(() => {
     let vivo = true
@@ -81,12 +102,8 @@ export function useVersos(itens: Guardado[]) {
   }, [livros, vez])
 
   return {
-    pronto: demorou || itens.slice(0, 6).every(({ onde: { l } }) => abertos.has(l) || falhas.has(l)),
+    pronto: demorou || dosItens.slice(0, 6).every((l) => abertos.has(l) || falhas.has(l)),
     falhas,
     tentar,
-    versoDe({ onde }: Guardado): Versiculo | undefined {
-      const cap = abertos.get(onde.l)?.capitulos[onde.c - 1]
-      return cap && acharVerso(cap, onde.v)
-    },
   }
 }

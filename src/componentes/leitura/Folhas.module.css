@@ -155,8 +155,24 @@ dialog.anotacao {
   font-weight: 600;
 }
 
+/* o trecho em que a pessoa está anotando, em duas linhas */
+.citado {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--texto2);
+  font: 400 17px/1.45 var(--ler);
+}
+
+@media (max-width: 340px) {
+  .botoes button {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
 /* tela deitada e baixa: tudo em uma linha, para sobrar texto */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 560px) {
   .letra {
     display: grid;
     grid-template-columns: 3fr 2fr;
@@ -185,13 +201,14 @@ dialog.anotacao {
     gap: 6px;
     font-size: 15px;
   }
-}
-/* o trecho em que a pessoa está anotando, em duas linhas */
-.citado {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--texto2);
-  font: 400 17px/1.45 var(--ler);
+  .citado {
+    -webkit-line-clamp: 1;
+  }
+  .campo {
+    height: 100px;
+    min-height: 0;
+  }
+  .dupla > * {
+    min-height: 48px;
+  }
 }

@@ -68,6 +68,16 @@ async function deAntes(id: string): Promise<Livro | null> {
   return null
 }
 
+/** Sinal fraco ou wi-fi que pede senha: o pedido sai e a resposta nunca vem. Menor que o prazo da busca, faria ela esperar livro por livro. */
+const PRAZO = 15_000
+
+/** Para de esperar, mas não corta o download: em uma internet lenta, ele termina por trás e fica guardado. */
+function comPrazo(id: string, pedido: Promise<Livro>): Promise<Livro> {
+  let t: ReturnType<typeof setTimeout>
+  const fim = new Promise<never>((_, nao) => (t = setTimeout(() => nao(new LivroIndisponivel(id)), PRAZO)))
+  return Promise.race([pedido, fim]).finally(() => clearTimeout(t))
+}
+
 const memoria = new Map<string, Promise<Livro>>()
 
 async function buscar(id: string): Promise<Livro> {
@@ -80,10 +90,11 @@ async function buscar(id: string): Promise<Livro> {
   }
   try {
     // Sem espaço para guardar? Ler continua funcionando.
-    return await daRede(id, cache).catch((e) => {
+    const pedido = daRede(id, cache).catch((e) => {
       if (e instanceof LivroIndisponivel || !cache) throw e
       return daRede(id, null)
     })
+    return await comPrazo(id, pedido)
   } catch (e) {
     const antigo = await deAntes(id)
     if (antigo) return antigo

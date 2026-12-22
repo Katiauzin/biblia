@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { BotaoIcone } from './Botao'
 import css from './Folha.module.css'
 
+const abrir = (d: HTMLDialogElement, modal: boolean) => (modal ? d.showModal() : d.show())
+
 /**
  * Painel que sobe da base da tela.
  * `modal` (padrão) escurece o fundo e prende o foco. Sem modal, a pessoa continua mexendo no texto.
@@ -31,10 +33,7 @@ export function Folha({
   useEffect(() => {
     const d = ref.current!
     const antes = document.activeElement as HTMLElement | null
-    if (!d.open) {
-      if (modal) d.showModal()
-      else d.show()
-    }
+    if (!d.open) abrir(d, modal)
     d.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !modal && !document.querySelector('dialog:modal')) fechar.current()
@@ -52,8 +51,17 @@ export function Folha({
       ref={ref}
       className={`${css.folha} ${modal ? '' : css.solta} ${className}`}
       aria-labelledby={id}
+      // Sem isto, a folha solta não recebe o pedido de fechar do navegador, e o voltar do Android sai da tela.
+      closedby="closerequest"
       onCancel={(e) => {
         e.preventDefault()
+        aoFechar()
+      }}
+      onClose={(e) => {
+        // No segundo voltar sem um toque no meio, o navegador fecha sem perguntar. Quem decide é a tela, que pode ter texto por guardar.
+        const d = e.currentTarget
+        if (d.open || !d.isConnected) return
+        abrir(d, modal)
         aoFechar()
       }}
       onClick={(e) => {

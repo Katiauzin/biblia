@@ -146,6 +146,12 @@ describe('destacar', () => {
   it('uma letra solta só marca a palavra igual', () => {
     expect(marcados('A árvore e a casa', 'a casa')).toEqual(['A', 'a', 'casa'])
   })
+  it('entre várias palavras, "de" e "em" só marcam a palavra igual', () => {
+    expect(marcados('O amor de Deus deu, depois dele, a Davi', 'amor de deus')).toEqual(['amor', 'de', 'Deus'])
+    expect(marcados('Em Emaús, a paz', 'paz em')).toEqual(['Em', 'paz'])
+    // sozinha, a palavra curta continua valendo pelo começo
+    expect(marcados('A fé fez a ferida', 'fé')).toEqual(['fé', 'fez', 'ferida'])
+  })
   it('devolve sempre o texto inteiro', () => {
     const termos = termosDe('o "de deus" sen terra')
     for (const e of indice) {

@@ -103,6 +103,19 @@ test.describe('versículo do dia', () => {
     await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
   })
 
+  test('com uma internet que não responde, não espera para sempre', async ({ page }) => {
+    await page.clock.install({ time: NOVE_DA_MANHA })
+    await page.route('**/biblia/blivre/**', () => {})
+    const pedido = page.waitForRequest(`**/${HOJE.l}.json`)
+    await page.goto('/')
+    await pedido
+    await page.clock.runFor(16_000)
+    await expect(dia(page).getByText('Não deu para abrir o versículo de hoje.')).toBeVisible({ timeout: 25_000 })
+    await page.unroute('**/biblia/blivre/**')
+    await dia(page).getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
+  })
+
   test('favoritar guarda e desmarca', async ({ page }) => {
     await abrir(page)
     const botao = dia(page).getByRole('button', { name: 'Favoritar' })
@@ -191,6 +204,29 @@ test.describe('continuar lendo', () => {
   })
 })
 
+test.describe('guardados', () => {
+  const linha = (page: Page) => page.getByRole('link', { name: 'Guardados' })
+
+  test('só com anotações, leva a elas, e conta as de trecho e as de capítulo', async ({ page }) => {
+    await comDados(page, {
+      notas: ['JHN.3', 'JHN.3.16', 'JHN.3.16-18,20', 'XXX.1'].map((ref, em) => ({ ref, texto: 'uma ideia', em })),
+    })
+    await expect(linha(page)).toContainText('3 anotações')
+    await linha(page).click()
+    await expect(page).toHaveURL(/\/guardados\?ver=anotacoes$/)
+    await expect(page.getByRole('link', { name: /Anotações/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  test('abre a primeira lista que tem algo', async ({ page }) => {
+    await abrir(page)
+    await expect(linha(page)).toHaveAttribute('href', '/guardados')
+    await semear(page, { favoritos: [{ ref: 'JHN.3.16', em: 1 }], notas: [{ ref: 'JHN.3', texto: 'uma ideia', em: 1 }] })
+    await abrir(page)
+    await expect(linha(page)).toContainText('1 favorito e 1 anotação')
+    await expect(linha(page)).toHaveAttribute('href', '/guardados?ver=favoritos')
+  })
+})
+
 test.describe('convite para instalar', () => {
   const convite = (page: Page) => page.getByRole('region', { name: 'Instale o Grão a Grão' })
 
@@ -259,6 +295,8 @@ test.describe('uso sem internet', () => {
     cair = true
     soltar()
     await expect(linha(page)).toContainText(/A internet parou .* 3\d de 66 livros/)
+    // Quem está em uma versão velha do app não resolve tentando de novo.
+    await expect(linha(page)).toContainText('Se aparecer o aviso de nova versão, toque em Atualizar.')
     cair = false
     await linha(page).getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(linha(page)).toHaveCount(0, { timeout: 15_000 })

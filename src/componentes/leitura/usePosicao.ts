@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { guardarPosicao } from '@/dados/banco'
-import { areaLivre } from './rolagem'
+import { areaLivre, elementoDoVerso, irAoVerso } from './rolagem'
 
 /** Só escreve no histórico se a página ainda for a deste capítulo. */
 export function anotarNoHistorico(l: string, c: number, verso: number) {
@@ -17,25 +17,47 @@ export const versoDoHistorico = (): number | undefined => {
   return typeof v === 'number' ? v : undefined
 }
 
+/** Versículo do topo e a distância dele até o cabeçalho. `fim` é a distância do fim dele, para quem já passou do texto. */
+interface Topo {
+  v: number
+  dy: number
+  fim: number
+}
+
+/** Teclas que rolam a página. */
+const ROLA = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/
+
 /**
  * Acompanha a rolagem: o versículo do topo e quantos já passaram pela tela.
  * Guarda a posição quando a rolagem para e quando a pessoa sai, nunca a cada pixel.
+ * `consulta` é a tela aberta em um versículo pedido, como o achado na busca: o lugar da leitura só muda se a pessoa rolar ou ouvir.
  */
-export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | null>) {
+export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | null>, consulta: boolean, ouvindo: boolean) {
   const [vistos, setVistos] = useState(0)
-  /** `dy` é a distância entre o versículo do topo e o cabeçalho. */
-  const topo = useRef({ v: 1, dy: 0 })
+  const topo = useRef<Topo>({ v: 1, dy: 0, fim: 1 })
+  const lendo = useRef(!consulta)
+
+  /** Depois que as linhas mudam de largura, devolve a pessoa ao que ela estava vendo. */
+  const voltarAoLugar = useCallback(() => {
+    const { v, dy, fim } = topo.current
+    // Duas vezes: com a tela deitada, o cabeçalho só sai do caminho depois da primeira rolagem.
+    for (let i = 0; i < 2; i++) {
+      if (fim <= 0) irAoVerso(v, false, 1, fim)
+      else irAoVerso(v, false, 0, Math.max(dy, 40 - (elementoDoVerso(v)?.offsetHeight ?? 0)))
+    }
+  }, [])
 
   useEffect(() => {
     let quadro = 0
     let espera: ReturnType<typeof setTimeout> | undefined
     let guardado = 0
     let mediu = false
+    let largura = innerWidth
 
     const guardar = () => {
       clearTimeout(espera)
       const { v } = topo.current
-      if (!mediu || v === guardado) return
+      if (!mediu || !lendo.current || v === guardado) return
       guardado = v
       void guardarPosicao(l, c, v)
       anotarNoHistorico(l, c, v)
@@ -45,26 +67,35 @@ export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | 
       // O quadro pode chegar depois que o capítulo já saiu da tela.
       if (!texto.current) return
       const area = areaLivre()
-      const versos = [...texto.current.querySelectorAll<HTMLElement>('[data-v]')]
-      let passou = 0
-      let primeiro: { v: number; dy: number } | undefined
-      for (const [i, e] of versos.entries()) {
-        const r = e.getBoundingClientRect()
-        // Uma linha escondida pela metade ainda não conta como versículo do topo.
-        if (!primeiro && r.bottom > area.topo + Math.min(24, r.height / 2)) {
-          primeiro = { v: Number(e.dataset.v), dy: r.top - area.topo }
-          passou = i + 1
-        }
-        if (r.bottom <= area.base) passou = i + 1
-      }
-      if (primeiro) topo.current = primeiro
+      const caixas = [...texto.current.querySelectorAll<HTMLElement>('[data-v]')].map((e) => ({ v: Number(e.dataset.v), r: e.getBoundingClientRect() }))
+      // Uma linha escondida pela metade ainda não conta como versículo do topo.
+      let i = caixas.findIndex(({ r }) => r.bottom > area.topo + Math.min(24, r.height / 2))
+      if (i < 0) i = caixas.length - 1
+      // No texto corrido, o versículo que começa na linha em que o anterior termina é o que a pessoa vê no topo.
+      const seguinte = caixas[i + 1]?.r
+      if (seguinte && caixas[i].r.top < area.topo && seguinte.top >= area.topo && seguinte.top < caixas[i].r.bottom - 4) i++
+      const { v, r } = caixas[i]
+      topo.current = { v, dy: r.top - area.topo, fim: r.bottom - area.topo }
       mediu = true
-      setVistos(passou)
+      setVistos(Math.max(i, caixas.findLastIndex(({ r }) => r.bottom <= area.base)) + 1)
+      agendar()
+    }
+    const agendar = () => {
       clearTimeout(espera)
       espera = setTimeout(guardar, 800)
     }
     const rolou = () => {
       quadro ||= requestAnimationFrame(medir)
+    }
+    const redimensionou = () => {
+      if (mediu && innerWidth !== largura) voltarAoLugar()
+      largura = innerWidth
+      rolou()
+    }
+    const mexeu = (e: Event) => {
+      if (lendo.current || (e instanceof KeyboardEvent && !ROLA.test(e.key))) return
+      lendo.current = true
+      agendar()
     }
     const saiu = () => document.visibilityState === 'hidden' && guardar()
 
@@ -72,7 +103,10 @@ export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | 
     const tamanho = new ResizeObserver(rolou)
     tamanho.observe(texto.current!)
     addEventListener('scroll', rolou, { passive: true })
-    addEventListener('resize', rolou)
+    addEventListener('wheel', mexeu, { passive: true })
+    addEventListener('touchmove', mexeu, { passive: true })
+    addEventListener('keydown', mexeu)
+    addEventListener('resize', redimensionou)
     addEventListener('pagehide', guardar)
     document.addEventListener('visibilitychange', saiu)
     return () => {
@@ -80,11 +114,18 @@ export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | 
       cancelAnimationFrame(quadro)
       tamanho.disconnect()
       removeEventListener('scroll', rolou)
-      removeEventListener('resize', rolou)
+      removeEventListener('wheel', mexeu)
+      removeEventListener('touchmove', mexeu)
+      removeEventListener('keydown', mexeu)
+      removeEventListener('resize', redimensionou)
       removeEventListener('pagehide', guardar)
       document.removeEventListener('visibilitychange', saiu)
     }
-  }, [l, c, texto])
+  }, [l, c, texto, voltarAoLugar])
 
-  return { vistos, topo }
+  useEffect(() => {
+    if (ouvindo) lendo.current = true
+  }, [ouvindo])
+
+  return { vistos, topo, voltarAoLugar }
 }

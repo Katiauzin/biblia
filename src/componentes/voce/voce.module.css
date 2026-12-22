@@ -26,6 +26,8 @@
 .livros {
   height: 64px;
   margin-top: 14px;
+  /* no alto contraste, a cor das listras é a informação */
+  forced-color-adjust: none;
 }
 .livros > * {
   height: 100% !important;

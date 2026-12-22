@@ -1,19 +1,16 @@
 'use client'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { useBusca } from '@/dados/busca'
-import { filtrarLivros, podeBuscar, type Onde } from '@/nucleo/busca'
-import { infoLivro } from '@/nucleo/livros'
-import { formatar, interpretar, totalCapitulos } from '@/nucleo/referencia'
+import { podeBuscar, type Onde } from '@/nucleo/busca'
+import { interpretar, sugerirLivros, totalCapitulos } from '@/nucleo/referencia'
 import { Botao } from '../Botao'
 import type { Passagem } from '../EscolherPassagem'
 import { Achados } from './Achados'
+import { Atalhos, destinos } from './Atalhos'
 import { lerMarca, marcar } from './endereco'
 import css from './Resultados.module.css'
 
 const POR_VEZ = 30
-
-/** Primeiro o livro que o texto diz; depois outros cujo nome começa igual. */
-const sugerir = (texto: string, certos: string[]) => [...new Set([...certos, ...filtrarLivros(texto).map((l) => l.id)])].slice(0, 4)
 
 export interface AcoesDaBusca {
   enviar: () => void
@@ -73,48 +70,34 @@ export function Resultados({
     }
   }, [quantos])
 
-  const livros = referencia ? [] : sugerir(texto, pedido?.tipo === 'ok' ? [pedido.l, ...pedido.outros] : [])
+  const livros = referencia ? [] : sugerirLivros(texto).slice(0, 4)
   const abrirLivro = (l: string) => (totalCapitulos(l) === 1 ? aoLer({ l, c: 1 }) : aoAbrirLivro(l))
-  const irPara = pedido?.tipo === 'ok' && pedido.c ? [pedido.l, ...pedido.outros].map((l) => ({ l, c: pedido.c!, v: pedido.v })) : []
+  const [direto] = destinos(pedido)
 
   useImperativeHandle(acoes, () => ({
     enviar() {
-      if (irPara.length) return aoLer(irPara[0])
-      // "Judas" é livro e palavra. Quando a palavra existe no texto, a tecla só fecha o teclado.
-      if (livros.length && (!busca || (pronta && !resposta.exatos))) return abrirLivro(livros[0])
+      if (direto) return aoLer(direto)
+      // A tecla sempre fecha o teclado, que cobriria os capítulos ou os versículos.
       ;(document.activeElement as HTMLElement | null)?.blur()
+      // "Judas" é livro e palavra. Quando a palavra existe no texto, fica a lista de versículos.
+      if (livros.length && (!busca || (pronta && !resposta.exatos))) abrirLivro(livros[0].id)
     },
   }))
 
   return (
     <div onClickCapture={(e) => (e.target as HTMLElement).closest('a') && aoSair()}>
-      {irPara.length > 0 && (
-        <div className={css.atalhos}>
-          {irPara.map((p, i) => (
-            <Botao key={p.l} variante={i ? 'suave' : 'ler'} cheio onClick={() => aoLer(p)}>
-              Ir para {formatar(p)}
-            </Botao>
-          ))}
-        </div>
-      )}
-      {pedido?.tipo === 'fora' && (
-        <div className={css.recado}>
-          <p>{pedido.mensagem}</p>
-          <Botao variante="ler" cheio onClick={() => (pedido.c ? aoLer({ l: pedido.l, c: pedido.c }) : abrirLivro(pedido.l))}>
-            Ir para {formatar({ l: pedido.l, c: pedido.c })}
-          </Botao>
-        </div>
-      )}
+      {/* Na busca por palavra não há recado: quem fala é o total. */}
+      <Atalhos pedido={pedido} recado={busca || referencia ? undefined : 'Digite pelo menos duas letras.'} aoLer={aoLer} aoAbrirLivro={abrirLivro} />
       {livros.length > 0 && (
         <div className={css.livros}>
           {livros.map((l, i) => (
-            <Botao key={l} variante={i || !pedido ? 'suave' : 'ler'} onClick={() => abrirLivro(l)}>
-              Ir para {infoLivro(l)!.nome}
+            <Botao key={l.id} variante={i || !pedido ? 'suave' : 'ler'} onClick={() => abrirLivro(l.id)}>
+              Ir para {l.nome}
             </Botao>
           ))}
         </div>
       )}
-      {busca ? (
+      {busca && (
         <Achados
           onde={onde}
           resposta={resposta}
@@ -123,8 +106,6 @@ export function Resultados({
           aoMudarOnde={aoMudarOnde}
           aoMudarTexto={aoMudarTexto}
         />
-      ) : (
-        !referencia && <p className={`sub ${css.recado}`}>Digite pelo menos duas letras.</p>
       )}
     </div>
   )

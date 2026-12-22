@@ -1,7 +1,13 @@
 /* A coluna acompanha o tamanho da letra: cerca de 65 caracteres por linha. */
 .leitura {
   --coluna: calc(31 * var(--letra) + 2 * var(--margem));
+  /* o que é anotação da pessoa: mais discreto que o sinal, que se toca */
+  --fio: color-mix(in srgb, var(--link) 62%, var(--folha));
   padding-bottom: var(--coberto, 0px);
+}
+/* um aviso aberto não esconde os últimos botões: dá para rolar um pouco mais */
+:root:has([data-aviso]) .leitura {
+  padding-bottom: calc(max(var(--nav), var(--coberto, 0px)) + 100px);
 }
 .coluna {
   max-width: var(--coluna);
@@ -18,6 +24,12 @@
 }
 .cabecalho .coluna {
   padding-inline: var(--margem);
+}
+/* base.css reserva este espaço para o foco não parar atrás do cabeçalho. Os botões dele já estão à vista e não puxam a página. */
+@media (min-height: 481px) {
+  .cabecalho :is(a, button) {
+    scroll-margin-top: calc(-1 * var(--cabecalho) - var(--topo-seguro));
+  }
 }
 .barra {
   display: flex;
@@ -68,9 +80,6 @@
 }
 
 /* fim do capítulo */
-.fim {
-  padding: 0 0 var(--base-segura);
-}
 .lido {
   display: flex;
   align-items: center;
@@ -239,5 +248,11 @@
   .faixa {
     height: 18px;
     margin-top: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .voz,
+  .vizinhos a {
+    border: 1px solid;
   }
 }

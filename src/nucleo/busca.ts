@@ -18,7 +18,8 @@ export interface Entrada extends Achado {
 /** Onde buscar: tudo (''), 'AT', 'NT' ou o código de um livro. */
 export type Onde = string
 
-const limpar = (s: string) => ` ${normalizar(s).replace(/[^a-z0-9]+/g, ' ').trim()} `
+/** Minúsculas, sem acento nem pontuação, com um espaço em volta de cada palavra. */
+export const limpar = (s: string) => ` ${normalizar(s).replace(/[^a-z0-9]+/g, ' ').trim()} `
 
 export const montarIndice = (livro: Livro): Entrada[] =>
   livro.capitulos.flatMap((cap, i) =>
@@ -96,8 +97,8 @@ export function destacar(original: string, termos: readonly string[]): Pedaco[] 
   })
   const marcas: [number, number][] = []
   for (const termo of termos) {
-    // Uma letra solta casa com tudo que começa por ela, mas só vale destacar a palavra igual.
-    const t = termo.length === 2 ? `${termo} ` : termo
+    // Uma letra solta casa com tudo que começa por ela, mas só vale destacar a palavra igual. Entre outras palavras, "de" também.
+    const t = termo.length === 2 || (termo.length === 3 && termos.length > 1) ? `${termo} ` : termo
     for (let i = limpo.indexOf(t); i >= 0; i = limpo.indexOf(t, i + 1)) {
       const fim = i + t.trimEnd().length
       const dentro = palavras.filter((p) => p.noLimpo > i && p.noLimpo < fim)

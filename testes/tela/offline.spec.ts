@@ -45,7 +45,7 @@ test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho
   // a busca usa um arquivo à parte, que também precisa estar guardado
   await page.goto(`${site}/biblia?q=videira+verdadeira`)
   await expect(page.getByRole('list', { name: 'Versículos achados' })).toContainText('João 15:1')
-  for (const rota of ['/guardados', '/voce', '/sobre']) {
+  for (const rota of ['/guardados', '/guardados?ver=anotacoes', '/voce', '/sobre']) {
     await page.goto(site + rota)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
@@ -77,4 +77,26 @@ test('versão nova avisa, espera a pessoa e só troca com o toque', async ({ pag
   await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null)).toBeNull()
   await desligar(servidor)
+})
+
+test('na primeira visita, sem abrir a página de novo, Atualizar também traz a versão nova', async ({ page }) => {
+  const porta = 4303
+  let cargas = 0
+  page.on('load', () => cargas++)
+  let servidor = await ligar(porta)
+  await page.goto(`http://localhost:${porta}`)
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true)
+  // A primeira instalação não mexe na página.
+  expect(cargas).toBe(1)
+
+  await desligar(servidor)
+  servidor = await ligar(porta, 'versao-2')
+  // Quem deixou o app aberto volta para ele.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('Nova versão disponível')).toBeVisible({ timeout: 15_000 })
+  expect(cargas).toBe(1)
+  await page.getByRole('button', { name: 'Atualizar' }).click()
+  await expect.poll(() => cargas).toBe(2)
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
+  await expect(page.getByText('Nova versão disponível')).toHaveCount(0)
 })

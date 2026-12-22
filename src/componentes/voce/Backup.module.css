@@ -19,9 +19,6 @@
   font-weight: 500;
   text-align: left;
 }
-.tabela tbody th {
-  white-space: nowrap;
-}
 .tabela thead th {
   padding: 0 0 6px 8px;
   color: var(--texto2);
@@ -42,6 +39,9 @@
   display: grid;
   gap: 8px;
   margin: 0 0 16px;
+}
+.notas:empty {
+  display: none;
 }
 .sobra {
   margin: 0 0 16px;

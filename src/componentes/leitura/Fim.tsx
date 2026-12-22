@@ -8,24 +8,31 @@ import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import type { Passagem } from '@/componentes/EscolherPassagem'
 import css from './Leitura.module.css'
 
-/** Fim do capítulo: sinal de lido, capítulo seguinte e anterior. */
-export function Fim({ l, c, jaLido, doMeio, aoIr }: { l: string; c: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
+/** Letras por segundo de quem lê depressa. */
+const RITMO = 40
+
+/** Fim do capítulo: sinal de lido, capítulo seguinte e anterior. `letras` é o tamanho do capítulo. */
+export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: number; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
   const [lido, setLido] = useState(jaLido)
   const fim = useRef<HTMLDivElement>(null)
   /** Quem usou o botão decide: o app não marca mais sozinho nesta visita. */
   const decidiu = useRef(jaLido)
+  /** Quem abriu direto em um versículo do fim só conta como quem leu depois de rolar a tela ou de ouvir até o fim. */
+  const conta = useRef(!doMeio)
+  /** Quando o capítulo inteiro cabe na tela, o fim já aparece ao abrir: a hora em que dá para ter lido. */
+  const pronto = useRef<number>(undefined)
   const { antes, depois } = vizinhos(l, c)
   const outroLivro = depois && depois.l !== l ? depois.l : null
 
   useEffect(() => {
     if (decidiu.current) return
     let espera: ReturnType<typeof setTimeout>
-    // Quem abriu direto em um versículo do fim só conta como quem leu depois de rolar a tela.
-    let conta = !doMeio
+    const abriu = Date.now()
+    if (!doMeio) conta.current = true
     let aqui = false
     const contar = () => {
       clearTimeout(espera)
-      if (aqui && conta) espera = setTimeout(marcar, 2000)
+      if (aqui && conta.current) espera = setTimeout(marcar, Math.max(2000, pronto.current! - Date.now()))
     }
     const marcar = async () => {
       if (decidiu.current || document.visibilityState === 'hidden') return
@@ -33,12 +40,13 @@ export function Fim({ l, c, jaLido, doMeio, aoIr }: { l: string; c: number; jaLi
       if (await marcarLido(l, c)) setLido(true)
     }
     const mexeu = () => {
-      if (conta) return
-      conta = true
+      if (conta.current) return
+      conta.current = true
       contar()
     }
     const vigia = new IntersectionObserver(([e]) => {
       aqui = e.isIntersecting
+      pronto.current ??= aqui ? abriu + (letras / RITMO) * 1000 : 0
       contar()
     })
     vigia.observe(fim.current!)
@@ -52,7 +60,7 @@ export function Fim({ l, c, jaLido, doMeio, aoIr }: { l: string; c: number; jaLi
       removeEventListener('touchmove', mexeu)
       removeEventListener('keydown', mexeu)
     }
-  }, [l, c, doMeio])
+  }, [l, c, letras, doMeio])
 
   // O livro seguinte já fica pronto para a troca não esperar.
   useEffect(() => {
@@ -79,7 +87,7 @@ export function Fim({ l, c, jaLido, doMeio, aoIr }: { l: string; c: number; jaLi
   )
 
   return (
-    <div className={css.fim}>
+    <div>
       <div ref={fim} />
       <div className={css.lido}>
         <span role="status">

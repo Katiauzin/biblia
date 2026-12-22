@@ -1,51 +1,33 @@
 'use client'
 import Link from 'next/link'
-import { memo, type MouseEvent } from 'react'
-import { apagar, NOME_COR } from '@/dados/banco'
+import { memo } from 'react'
+import { NOME_COR } from '@/dados/banco'
 import { referenciaDe } from '@/nucleo/citacao'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
 import type { Versiculo } from '@/nucleo/tipos'
-import { avisar } from '../Avisos'
+import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
 import { BotaoIcone } from '../Botao'
 import { Icone } from '../Icone'
 import { TextoDoVerso } from '../inicio/TextoDoVerso'
 import css from './Item.module.css'
-import type { Guardado, Lista } from './useGuardados'
-
-const APAGAR: Record<Lista, { rotulo: (ref: string) => string; feito: string }> = {
-  marcacoes: { rotulo: (r) => `Apagar marcação de ${r}`, feito: 'Marcação apagada' },
-  favoritos: { rotulo: (r) => `Tirar ${r} dos favoritos`, feito: 'Tirado dos favoritos' },
-  notas: { rotulo: (r) => `Apagar anotação de ${r}`, feito: 'Anotação apagada' },
-}
+import { tirar } from './tirar'
+import type { Guardado } from './useGuardados'
 
 interface Props {
   item: Guardado
-  lista: Lista
+  lista: 'marcacoes' | 'favoritos'
   verso?: Versiculo
   /** O livro não abriu. */
   falhou: boolean
-  aoEditar: (item: Guardado) => void
+  aoEditar: (t: Trecho) => void
 }
 
+/** Um versículo marcado ou favorito, com o que a pessoa anotou nele. */
 export const Item = memo(function Item({ item, lista, verso, falhou, aoEditar }: Props) {
   const { l, c } = item.onde
   const ref = verso ? referenciaDe(l, c, [verso]) : formatar(item.onde)
-
-  async function tirar(e: MouseEvent<HTMLButtonElement>) {
-    // Quem usa o teclado continua no item vizinho, e não volta para o começo da página.
-    const li = e.currentTarget.closest('li')!
-    const vizinho = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector('a') ?? document.querySelector<HTMLElement>('h1')
-    const desfazer = await apagar(lista, item.ref)
-    if (!desfazer) return void avisar('Não deu para apagar. Tente de novo.')
-    vizinho?.focus({ preventScroll: true })
-    avisar(APAGAR[lista].feito, {
-      rotulo: 'Desfazer',
-      fazer: () => void desfazer().then((deu) => deu || avisar('Não deu para desfazer.')),
-    })
-  }
-
   return (
-    <li className={css.item} style={item.cor && { borderColor: `var(--f-${item.cor})` }}>
+    <li className={css.item} data-item={item.ref} style={item.cor && { borderColor: `var(--f-${item.cor})` }}>
       <div className={css.topo}>
         <h2>
           <Link href={enderecoLeitura(item.onde)}>{ref}</Link>
@@ -55,29 +37,35 @@ export const Item = memo(function Item({ item, lista, verso, falhou, aoEditar }:
             {NOME_COR[item.cor]}
           </span>
         )}
-        <BotaoIcone className={css.apaga} rotulo={APAGAR[lista].rotulo(ref)} nome="apaga" onClick={tirar} />
+        <BotaoIcone
+          className={css.apaga}
+          rotulo={lista === 'marcacoes' ? `Apagar marcação de ${ref}` : `Tirar ${ref} dos favoritos`}
+          nome="apaga"
+          onClick={(e) => void tirar(e, lista, item.ref)}
+        />
       </div>
       {falhou ? (
         <p className="sub">Este texto ainda não está no aparelho.</p>
       ) : (
         <blockquote className={css.texto}>{verso && <TextoDoVerso verso={verso} />}</blockquote>
       )}
-      {item.nota && (
-        <div className={css.nota}>
-          <Icone nome="nota" tamanho={20} />
-          <div>
-            <p>
-              <span className="so">Anotação: </span>
-              {item.nota}
-            </p>
-            {verso && (
-              <button type="button" aria-label={`Editar anotação em ${ref}`} onClick={() => aoEditar(item)}>
+      {item.notas.map((n) => {
+        const trecho = nomeTrecho(n.trecho)
+        // Anotação de um trecho maior: diz qual é e fica curta, porque se repete nos outros versículos dele.
+        const maior = n.trecho.vs.length > 1 && trecho !== ref
+        return (
+          <div key={n.ref} className={css.nota}>
+            <Icone nome="nota" tamanho={20} />
+            <div>
+              {maior ? <h3>Anotação em {trecho}</h3> : <span className="so">Anotação: </span>}
+              <p className={maior ? css.curta : undefined}>{n.texto}</p>
+              <button type="button" aria-label={`Editar anotação em ${trecho}`} onClick={() => aoEditar(n.trecho)}>
                 Editar
               </button>
-            )}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })}
     </li>
   )
 })

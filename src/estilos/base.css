@@ -18,6 +18,8 @@
   --margem: 24px;
   --nav: 74px;
   --mola: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* o cabeçalho preso da leitura */
+  --cabecalho: 116px;
   --base-segura: env(safe-area-inset-bottom, 0px);
   --topo-seguro: env(safe-area-inset-top, 0px);
 
@@ -87,6 +89,14 @@ html {
   background: var(--folha);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* quem anda com o teclado vê o item com foco, e não a barra que está por cima dele */
+  scroll-padding-bottom: calc(max(var(--nav) + var(--base-segura), var(--coberto, 0px)) + 12px);
+}
+/* na leitura, o cabeçalho fica preso no topo. Em tela baixa, ele rola junto. */
+@media (min-height: 481px) {
+  html:has([data-cabecalho]) {
+    scroll-padding-top: calc(var(--cabecalho) + var(--topo-seguro));
+  }
 }
 
 body {

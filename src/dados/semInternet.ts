@@ -35,7 +35,8 @@ export const useSemInternet = () =>
 /** Verdade só quando tudo está no aparelho: o app e os 66 livros. */
 export const tudoPronto = (s: SemInternet) => s.app && s.estado === 'pronto' && s.livros === s.total
 
-const economia = () => {
+/** A pessoa pediu ao aparelho para gastar menos internet. */
+export const economia = () => {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
   return Boolean(c?.saveData)
 }

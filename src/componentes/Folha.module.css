@@ -41,6 +41,11 @@
   overscroll-behavior: contain;
   padding: 6px var(--margem) calc(24px + var(--base-segura));
 }
+@media (forced-colors: active) {
+  .folha {
+    border: 1px solid;
+  }
+}
 /* aberta ao lado do texto: precisa de contorno, porque não há fundo escurecido */
 .solta {
   box-shadow: 0 0 0 1px var(--apagado);

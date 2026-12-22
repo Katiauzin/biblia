@@ -1,5 +1,6 @@
 import { infoLivro, ordemLivro } from './livros'
 import { formatar, totalVersiculos, trechos } from './referencia'
+import { textoDe } from './texto'
 import type { Capitulo, Versiculo } from './tipos'
 
 /** A parte da Bíblia em que a pessoa anotou: versículos de um capítulo, seguidos ou não. Sem versículos, é o capítulo inteiro. */
@@ -44,6 +45,12 @@ const toca = (x: Versiculo, vs: readonly number[]) => vs.some((v) => v >= x.v &&
 
 /** Os versículos do trecho, para mostrar o texto. No capítulo inteiro, nenhum. */
 export const versosDoTrecho = (cap: Capitulo, { vs }: Trecho) => cap.versos.filter((x) => toca(x, vs))
+
+/** O texto do trecho. Entre versículos que não são seguidos, [...] mostra que falta algo no meio. */
+export function textoDoTrecho(cap: Capitulo, trecho: Trecho) {
+  const vs = versosDoTrecho(cap, trecho)
+  return vs.map((x, i) => (i && cap.versos[cap.versos.indexOf(x) - 1] !== vs[i - 1] ? '[...] ' : '') + textoDe(x)).join(' ')
+}
 
 /** O versículo em que o sinal da anotação aparece: o último do trecho. No capítulo inteiro, nenhum. */
 export const ondeTermina = (cap: Capitulo, t: Trecho): number | undefined => versosDoTrecho(cap, t).at(-1)?.v

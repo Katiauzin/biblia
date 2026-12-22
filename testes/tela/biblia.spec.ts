@@ -28,11 +28,30 @@ const conta = (inicio: string) => palavras.filter((x) => x.w.some((w) => w.start
 const total = (n: number) => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'versículo' : 'versículos'}`
 
 const campo = (p: Page) => p.getByRole('searchbox', { name: 'Buscar na Bíblia' })
-const estado = (p: Page) => p.locator('main').getByRole('status')
+/** O total da busca por palavra. O outro aviso, que vem antes dele, fala das referências. */
+const estado = (p: Page) => p.locator('main').getByRole('status').last()
+const aviso = (p: Page) => p.locator('main').getByRole('status').first()
 const achados = (p: Page) => p.getByRole('list', { name: 'Versículos achados' }).getByRole('link')
 const livro = (p: Page, nome: string) => p.getByRole('button', { name: new RegExp(`^${nome} \\d+ capítulo`) })
 const capitulo = (p: Page, n: number) => p.getByRole('button', { name: new RegExp(`^Capítulo ${n}( lido)?$`) })
 const naTela = (p: Page, l: ReturnType<typeof livro>) => expect(l).toBeInViewport()
+
+/** Põe linhas direto no banco do aparelho, como se fossem de outro dia. */
+async function semear(page: Page, linhas: Record<string, object[]>) {
+  await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === 'graoagrao' && d.version! >= 10))).toBe(true)
+  await page.evaluate(
+    (linhas) =>
+      new Promise<void>((ok) => {
+        const q = indexedDB.open('graoagrao')
+        q.onsuccess = () => {
+          const t = q.result.transaction(Object.keys(linhas), 'readwrite')
+          for (const [tabela, todas] of Object.entries(linhas)) for (const x of todas) t.objectStore(tabela).put(x)
+          t.oncomplete = () => (q.result.close(), ok())
+        }
+      }),
+    linhas,
+  )
+}
 
 test.setTimeout(90_000)
 
@@ -126,23 +145,15 @@ test.describe('navegar', () => {
   test('capítulos lidos aparecem preenchidos', async ({ page }) => {
     await page.goto('/biblia')
     await expect(livro(page, 'João')).toBeVisible()
-    await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === 'graoagrao' && d.version! >= 10))).toBe(true)
-    await page.evaluate(
-      () =>
-        new Promise<void>((ok) => {
-          const q = indexedDB.open('graoagrao')
-          q.onsuccess = () => {
-            const t = q.result.transaction('leituras', 'readwrite')
-            for (const c of [1, 2, 15]) t.objectStore('leituras').put({ cap: `JHN.${c}`, em: 1 })
-            t.oncomplete = () => (q.result.close(), ok())
-          }
-        }),
-    )
+    await semear(page, { leituras: [1, 2, 15].map((c) => ({ cap: `JHN.${c}`, em: 1 })) })
     await page.reload()
     await page.getByRole('button', { name: 'João 21 capítulos, 3 lidos', exact: true }).click()
     await expect(page.getByRole('button', { name: /^Capítulo \d+ lido$/ })).toHaveText([/1/, /2/, /15/])
     const cor = (n: number) => capitulo(page, n).evaluate((e) => getComputedStyle(e).backgroundColor)
     expect(await cor(1)).not.toBe(await cor(3))
+    // quem não distingue a cor vê o fio
+    const fio = (n: number) => capitulo(page, n).evaluate((e) => getComputedStyle(e).borderBottomWidth)
+    expect([await fio(1), await fio(3)]).toEqual(['4px', '0px'])
   })
 
   test('tudo pelo teclado', async ({ page }) => {
@@ -189,10 +200,111 @@ test.describe('navegar', () => {
     await expect(folha).toBeHidden()
   })
 
-  test('leva aos Guardados', async ({ page }) => {
+  test('na folha da leitura, entende o texto como a tela Bíblia', async ({ page }) => {
+    await page.goto('/ler?l=MRK&c=1')
+    await page.getByRole('heading', { level: 1 }).getByRole('button').click()
+    const folha = page.getByRole('dialog')
+    const filtro = folha.getByRole('searchbox')
+    const fala = folha.getByRole('status')
+    await folha.getByRole('button', { name: 'Voltar aos livros' }).click()
+    // o primeiro da lista é o que a tecla abre
+    for (const [digitado, nome] of [
+      ['jó', 'Jó'],
+      ['jo', 'João'],
+      ['II Reis', '2 Reis'],
+    ]) {
+      await filtro.fill(digitado)
+      await expect(folha.locator('[data-l]').first()).toHaveText(new RegExp(`^${nome}\\d`))
+      await filtro.press('Enter')
+      await expect(folha.getByRole('heading', { name: nome, exact: true })).toBeFocused()
+      await folha.getByRole('button', { name: 'Voltar aos livros' }).click()
+    }
+    await filtro.fill('zzz')
+    await expect(fala).toHaveText('Nenhum livro começa com “zzz”.')
+    await filtro.fill('joao 99')
+    await expect(folha.getByText('João tem 21 capítulos.')).toBeVisible()
+    await expect(folha.getByText('Nenhum livro')).toHaveCount(0)
+    await folha.getByRole('button', { name: 'Ir para João', exact: true }).click()
+    await expect(capitulo(page, 21)).toBeVisible()
+    await folha.getByRole('button', { name: 'Voltar aos livros' }).click()
+    await filtro.fill('corintios 13')
+    await expect(fala).toHaveText('Ir para 1 Coríntios 13 ou 2 Coríntios 13')
+    await folha.getByRole('button', { name: 'Ir para 2 Coríntios 13' }).click()
+    await expect(page).toHaveURL(/l=2CO&c=13$/)
+  })
+
+  test('livro de um capítulo só também deixa escolher o versículo', async ({ page }) => {
+    await page.goto('/biblia?l=JHN')
+    await page.getByRole('switch', { name: 'Escolher também o versículo' }).click()
+    await page.getByRole('button', { name: 'Voltar aos livros' }).click()
+    await livro(page, 'Judas').click()
+    await expect(page.getByRole('heading', { name: 'Judas 1', exact: true })).toBeFocused()
+    await page.getByRole('button', { name: 'Voltar aos livros' }).click()
+    await expect(livro(page, 'Judas')).toBeFocused()
+    await livro(page, 'Judas').click()
+    await page.getByRole('button', { name: 'Versículo 5', exact: true }).click()
+    await expect(page).toHaveURL(/\/ler\?l=JUD&c=1&v=5$/)
+  })
+
+  test('cada grupo de livros é uma lista com nome', async ({ page }) => {
     await page.goto('/biblia')
-    await page.locator('main').getByRole('link', { name: 'Guardados' }).click()
+    for (const g of new Set(LIVROS.map((l) => l.grupo))) await expect(page.getByRole('list', { name: g, exact: true })).toHaveCount(1)
+  })
+
+  test('leva às Anotações e aos Guardados, com as quantidades', async ({ page, context }) => {
+    const caminhos = page.getByRole('navigation', { name: 'O que você guardou' }).getByRole('link')
+    await page.goto('/biblia')
+    await expect(caminhos).toHaveText(['Anotações ', 'Guardados '])
+    await expect(livro(page, 'Gênesis')).toBeVisible()
+    const semNada = await livro(page, 'Gênesis').boundingBox()
+    await semear(page, {
+      notas: Array.from({ length: 128 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'x', em: i })),
+      marcacoes: [1, 2, 3].map((v) => ({ ref: `GEN.1.${v}`, cor: 'verde', em: v })),
+      favoritos: [1, 2].map((v) => ({ ref: `GEN.2.${v}`, em: v })),
+    })
+    await page.reload()
+    await expect(caminhos).toHaveText(['Anotações 128', 'Guardados 5'])
+    // os números não empurram nada
+    expect(await livro(page, 'Gênesis').boundingBox()).toEqual(semNada)
+    const ladoALado = async (width: number) => {
+      await page.setViewportSize({ width, height: 640 })
+      const [a, b] = [(await caminhos.nth(0).boundingBox())!, (await caminhos.nth(1).boundingBox())!]
+      expect(a.y, `lado a lado em ${width}`).toBe(b.y)
+      expect(Math.min(a.height, b.height)).toBeGreaterThanOrEqual(44)
+      expect(b.x + b.width).toBeLessThanOrEqual(width - 24)
+      await naTela(page, livro(page, 'Levítico'))
+    }
+    for (const width of [320, 360, 390, 1280]) await ladoALado(width)
+    // o que muda em outra aba aparece aqui
+    const outra = await context.newPage()
+    await outra.goto('/ler?l=JHN&c=3')
+    await outra.getByText(versiculo('JHN', 3, 16)).click()
+    await outra.getByRole('button', { name: 'Favoritar' }).click()
+    await expect(caminhos.nth(1)).toHaveText('Guardados 6')
+    await outra.close()
+
+    // quem guardou muito
+    await semear(page, { marcacoes: Array.from({ length: 1200 }, (_, i) => ({ ref: `PSA.${1 + (i % 150)}.${1 + Math.floor(i / 150)}`, cor: 'azul', em: i })) })
+    await page.reload()
+    await expect(caminhos.nth(1)).toHaveText('Guardados 1.206')
+    for (const width of [360, 390, 1280]) await ladoALado(width)
+
+    await caminhos.nth(0).click()
+    await expect(page).toHaveURL(/\/guardados\?ver=anotacoes$/)
+    await page.goBack()
+    await caminhos.nth(1).click()
     await expect(page).toHaveURL(/\/guardados$/)
+  })
+
+  test('sem acesso ao que está guardado, os dois caminhos continuam lá', async ({ page }) => {
+    const erros: string[] = []
+    page.on('pageerror', (e) => erros.push(String(e)))
+    await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }))
+    await page.goto('/biblia')
+    await expect(page.locator('main').getByRole('link', { name: 'Guardados', exact: true })).toBeVisible()
+    await page.locator('main').getByRole('link', { name: 'Anotações', exact: true }).click()
+    await expect(page).toHaveURL(/ver=anotacoes$/)
+    expect(erros).toEqual([])
   })
 })
 
@@ -250,6 +362,57 @@ test.describe('buscar', () => {
     await expect(page).toHaveURL(/\/ler\?l=JHN&c=3&v=16$/)
     await page.goBack()
     await expect(campo(page)).toHaveValue('Jo 3.16')
+  })
+
+  test('referência em outros jeitos de escrever e de falar', async ({ page }) => {
+    await page.goto('/biblia')
+    for (const [digitado, ...botoes] of [
+      ['corintios 13', '1 Coríntios 13', '2 Coríntios 13'],
+      ['timoteo 3:16', '1 Timóteo 3:16', '2 Timóteo 3:16'],
+      ['João capítulo 3', 'João 3'],
+      ['João 3 versículo 16', 'João 3:16'],
+      ['Mateus 5 a 7', 'Mateus 5'],
+      ['Salmo 23.', 'Salmo 23'],
+      ['João 3:', 'João 3'],
+    ]) {
+      await campo(page).fill(digitado)
+      await expect(page.locator('main').getByRole('button', { name: /^Ir para/ })).toHaveText(botoes.map((b) => `Ir para ${b}`))
+      await expect(page.getByText('Nenhum versículo')).toHaveCount(0)
+    }
+  })
+
+  test('o leitor de tela ouve a resposta, uma vez só', async ({ page }) => {
+    await page.goto('/biblia')
+    await campo(page).fill('a')
+    await expect(aviso(page)).toHaveText('Digite pelo menos duas letras.')
+    await campo(page).fill('joão 99')
+    await expect(aviso(page)).toHaveText('João tem 21 capítulos.')
+    await campo(page).fill('jo 3')
+    await expect(aviso(page)).toHaveText('Ir para João 3 ou Jó 3')
+    await campo(page).fill('amor')
+    await expect(estado(page)).toHaveText(total(conta('amor').length))
+    await expect(aviso(page)).toHaveText('')
+  })
+
+  test('a tecla de buscar abre o livro e fecha o teclado', async ({ page }) => {
+    await page.goto('/biblia')
+    await campo(page).fill('genesis')
+    await expect(estado(page)).toHaveText(/^Nenhum versículo/)
+    await campo(page).press('Enter')
+    await expect(page).toHaveURL(/\/biblia\?l=GEN$/)
+    await expect(page.getByRole('heading', { name: 'Gênesis', exact: true })).toBeFocused()
+  })
+
+  test('diz quantos têm a palavra igual e quantos só começam assim', async ({ page }) => {
+    const iguais = palavras.filter(({ w }) => w.includes('fe')).length
+    expect(iguais).toBeLessThan(conta('fe').length)
+    await page.goto('/biblia?q=fé')
+    await expect(estado(page)).toHaveText(total(conta('fe').length))
+    await expect(page.getByText(`${iguais} com a palavra “fé”. Os outros têm palavras que começam assim.`)).toBeVisible()
+    // quando todos são iguais, o total já diz tudo
+    await campo(page).fill('"reino de Deus"')
+    await expect(estado(page)).not.toHaveText(total(conta('fe').length))
+    await expect(page.getByText('começam assim')).toHaveCount(0)
   })
 
   test('Marcos 5:19 abre o bloco unido, que aparece uma vez só na busca', async ({ page }) => {
@@ -386,6 +549,60 @@ test.describe('buscar', () => {
     await page.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(estado(page)).toHaveText(total(conta('luz').length))
   })
+})
+
+test.describe('em economia de dados', () => {
+  test.beforeEach(({ page }) => page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } })))
+  /** Livros pedidos à internet. */
+  const contarPedidos = (page: Page) => {
+    const livros = new Set<string>()
+    page.context().on('request', (r) => {
+      const id = /\/([A-Z0-9]{3})\.json$/.exec(r.url())?.[1]
+      if (id) livros.add(id)
+    })
+    return livros
+  }
+
+  test('buscar não baixa a Bíblia sem perguntar', async ({ page }) => {
+    const pedidos = contarPedidos(page)
+    await page.goto('/biblia')
+    await campo(page).tap()
+    await campo(page).fill('luz')
+    await expect(page.getByRole('heading', { name: 'A Bíblia ainda não está neste aparelho' })).toBeVisible()
+    await expect(page.getByText(/Seu aparelho está economizando dados.*São até \d MB\./)).toBeVisible()
+    await page.waitForTimeout(2500)
+    expect([...pedidos]).toEqual([])
+    await page.getByRole('button', { name: 'Guardar agora' }).click()
+    await expect(estado(page)).toHaveText(total(conta('luz').length), { timeout: 30_000 })
+    expect(pedidos.size).toBe(66)
+  })
+
+  test('busca no que já está no aparelho e oferece o resto', async ({ page }) => {
+    await page.goto('/ler?l=JHN&c=1')
+    await expect(page.locator('main')).toContainText(versiculo('JHN', 1, 1))
+    const pedidos = contarPedidos(page)
+    await page.goto('/biblia?q=luz')
+    await expect(estado(page)).toHaveText(total(conta('luz').filter((x) => x.l === 'JHN').length))
+    await expect(page.getByText(/^65 livros ficaram de fora .* usa até \d MB\.$/)).toBeVisible()
+    expect([...pedidos]).toEqual([])
+    await page.getByRole('button', { name: 'Guardar agora' }).click()
+    await expect(estado(page)).toHaveText(total(conta('luz').length), { timeout: 30_000 })
+    await expect(page.getByText('ficaram de fora')).toBeHidden()
+  })
+})
+
+test('no alto contraste do aparelho, o campo e os capítulos continuam visíveis', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/biblia')
+  await semear(page, { leituras: [{ cap: 'JHN.1', em: 1 }] })
+  const caixa = campo(page).locator('..')
+  await expect(caixa).toHaveCSS('border-top-width', '1px')
+  await expect(caixa).toHaveCSS('outline-style', 'none')
+  await campo(page).focus()
+  await expect(caixa).toHaveCSS('outline-style', 'solid')
+  await page.goto('/biblia?l=JHN')
+  await expect(capitulo(page, 1)).toHaveCSS('border-bottom-width', '4px')
+  await expect(capitulo(page, 2)).toHaveCSS('border-bottom-width', '1px')
 })
 
 for (const tema of ['claro', 'escuro'] as const) {

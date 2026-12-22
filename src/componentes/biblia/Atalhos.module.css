@@ -1,0 +1,9 @@
+.atalhos {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  padding: 4px 0 20px;
+}
+.atalhos p:not(:last-child) {
+  margin-bottom: 6px;
+}

@@ -3,8 +3,10 @@ import { useEffect } from 'react'
 import { vigiarAjustes } from '@/dados/ajustes'
 // O navegador oferece a instalação uma vez só: a escuta precisa existir em qualquer tela.
 import '@/dados/instalacao'
-import { recuperarRascunho } from '@/dados/rascunho'
+import { copiar } from '@/dados/compartilhar'
+import { recuperarRascunhos } from '@/dados/rascunho'
 import { appGuardado, iniciarDownload } from '@/dados/semInternet'
+import { nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from './Avisos'
 
 /** Cuida do que roda por trás: ajustes, app sem internet, livros e versão nova. Não desenha nada. */
@@ -12,7 +14,19 @@ export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
 
   // A anotação que estava sendo escrita quando a página fechou de repente.
-  useEffect(() => void recuperarRascunho().then((havia) => havia && avisar('A anotação que você estava escrevendo foi guardada.')), [])
+  useEffect(() => {
+    void recuperarRascunhos(({ trecho, sobra, esquecer }) => {
+      if (!sobra) return avisar('A anotação que você estava escrevendo foi guardada.')
+      avisar(`O que você estava escrevendo em ${nomeTrecho(trecho)} não cabe junto com a anotação que já está lá. Copie para não perder.`, {
+        rotulo: 'Copiar',
+        fazer: async () => {
+          const deu = await copiar(sobra)
+          if (deu) esquecer()
+          avisar(deu ? 'Texto copiado. Cole em um lugar seguro.' : 'Não deu para copiar. O texto continua guardado, e este aviso volta depois.')
+        },
+      })
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     let vivo = true
@@ -37,10 +51,12 @@ export function Guardiao() {
         .catch(() => {})
       // Ativo quer dizer que todos os arquivos do app já foram guardados.
       void sw.ready.then(() => vivo && appGuardado())
-      const tinha = Boolean(sw.controller)
+      let tinha = Boolean(sw.controller)
       let trocou = false
       sw.addEventListener('controllerchange', () => {
-        if (!tinha || trocou) return
+        if (trocou) return
+        // Na primeira visita, a primeira troca é só a instalação.
+        if (!tinha) return void (tinha = true)
         trocou = true
         location.reload()
       })

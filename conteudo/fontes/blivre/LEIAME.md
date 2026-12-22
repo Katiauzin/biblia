@@ -2,7 +2,8 @@
 
 **Bíblia Livre, edição Textus Receptus** (`porbr2018`)
 
-- Autores: Diego Santos, Mario Sérgio e Marco Teles. Fevereiro de 2018.
+- Autores: © Diego Santos, Mario Sérgio e Marco Teles. Fevereiro de 2018.
+- Site dos autores, que a edição pede para citar: http://sites.google.com/site/biblialivre/
 - Licença: Creative Commons Atribuição 3.0 Brasil, https://creativecommons.org/licenses/by/3.0/br/
 - Página: https://ebible.org/details.php?id=porbr2018
 - Arquivo: `porbr2018_usfm.zip`, baixado em 22/12/2026 de https://ebible.org/Scriptures/porbr2018_usfm.zip

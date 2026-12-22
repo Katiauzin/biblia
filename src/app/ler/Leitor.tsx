@@ -70,6 +70,8 @@ function Livro({ l, c, v, aviso }: { l: string; c?: number; v?: number; aviso?: 
     return () => {
       vivo = false
       clearTimeout(espera)
+      // Quem sai e volta encontra o livro, não o erro de antes.
+      setFalhou(undefined)
     }
   }, [chave, l, c, v, aviso])
 
@@ -94,7 +96,7 @@ function NaoAbriu({ l, aoTentar }: { l: string; aoTentar: () => void }) {
     <Problema
       l={l}
       titulo={semInternet ? `${nome} ainda não está neste aparelho` : `Não deu para abrir ${nome}`}
-      texto={semInternet ? 'Você está sem internet. Quando ela voltar, o livro abre e fica guardado para ler a qualquer hora.' : 'A internet pode ter falhado no caminho. O que você marcou e anotou continua guardado.'}
+      texto={semInternet ? 'Você está sem internet. Quando ela voltar, o livro abre e fica guardado para ler a qualquer hora.' : 'A internet pode ter falhado no caminho. Se aparecer o aviso de nova versão, toque em Atualizar. O que você marcou e anotou continua guardado.'}
       acao="Escolher outro livro"
       aoTentar={aoTentar}
     />

@@ -1,5 +1,6 @@
 import blivre from '@/conteudo/blivre.json'
-import { infoLivro, LIVROS } from './livros'
+import { filtrarLivros } from './busca'
+import { infoLivro, LIVROS, type InfoLivro } from './livros'
 import { normalizar } from './texto'
 import type { Ref, Traducao } from './tipos'
 
@@ -69,21 +70,40 @@ function acharLivro(bruto: string): string[] {
   const exato = NOMES.get(k)
   if (exato) return k === 'jo' ? ['JHN', 'JOB'] : [exato]
   if (k.replace(/^\d/, '').length < 3) return []
-  return LIVROS.filter((l) => chave(l.nome).startsWith(k)).map((l) => l.id)
+  const comeco = LIVROS.filter((l) => chave(l.nome).startsWith(k))
+  // "coríntios 13", sem dizer qual: valem os dois.
+  return (comeco.length ? comeco : LIVROS.filter((l) => chave(l.nome).replace(/^\d/, '').startsWith(k))).map((l) => l.id)
 }
+
+/** Deixa em um jeito só o que se diz ou se digita: "João, capítulo 3, versículo 16." vira "João 3:16". */
+const arrumar = (texto: string) =>
+  texto
+    .normalize('NFC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/,? ?cap(?:[íi]tulos?|\.)? ?(?=\d)/gi, ' ')
+    .replace(/(\d),? ?v(?:ers[íi]culos?|ers?\.?|s?\.?) ?(?=\d)/gi, '$1:')
+    // o que ainda está sendo digitado: "João 3:", "Mateus 5 a", "João 3 v"
+    .replace(/(\d) (?:at?é?|e|v[a-zí]*)\.?$/i, '$1')
+    .replace(/^ | ?[ :.,;–—-]+$/g, '')
 
 /** Entende o que a pessoa digitou. Devolve null quando não parece uma referência. */
 export function interpretar(texto: string): Pedido | null {
-  const t = texto.normalize('NFC').trim().replace(/\s+/g, ' ')
-  const m = /^((?:[1-3]|i{1,3}(?=\s))?\s?[ªºao]?\s?[^\d:]*?[^\d\s:.,][^\d:,]*?)[\s.,]*(?:(\d{1,3})(?:\s*(?:[:.,]|\s|v|vers?\.?)\s*(\d{1,3})(?:\s*(?:-|–|—|a|até)\s*(\d{1,3}))?.*)?)?$/i.exec(t)
+  // Depois do capítulo vem o versículo ou, como em "Mateus 5 a 7", outro capítulo: aí vale o primeiro.
+  const m =
+    /^((?:[1-3]|i{1,3}(?=\s))?\s?[ªºao]?\s?[^\d:]*?[^\d\s:.,][^\d:,]*?)[\s.,]*(?:(\d{1,3})(?:\s*[:.,\s]\s*(\d{1,3})(?:\s*(?:-|–|—|a|até)\s*(\d{1,3}))?.*|\s*(?:-|–|—|a|e|até)\s*\d{1,3}.*)?)?$/i.exec(
+      arrumar(texto),
+    )
   if (!m) return null
   const achados = acharLivro(m[1])
   if (!achados.length) return null
   let c = m[2] ? Number(m[2]) : undefined
-  // "jo 30" só pode ser Jó: João vai até o 21.
-  const l = achados.find((x) => c !== undefined && c <= totalCapitulos(x)) ?? achados[0]
-  const outros = achados.filter((x) => x !== l)
   let v = m[3] ? Number(m[3]) : undefined
+  const temCapitulo = (x: string) => c !== undefined && c <= totalCapitulos(x)
+  const temTudo = (x: string) => temCapitulo(x) && (!v || v <= totalVersiculos(x, c!))
+  // "jo 30" só pode ser Jó: João vai até o 21. "timóteo 3:17" só pode ser o segundo.
+  const l = achados.find(temTudo) ?? achados.find(temCapitulo) ?? achados[0]
+  const outros = achados.filter((x) => x !== l)
   let ate = m[4] ? Number(m[4]) : undefined
   // "san" sozinho pode ser uma palavra. Só vale como livro se for o nome todo ou se tiver número.
   if (c === undefined) return achados.length === 1 || chave(m[1]) === 'jo' ? { tipo: 'ok', l, outros } : null
@@ -97,7 +117,14 @@ export function interpretar(texto: string): Pedido | null {
   const total = totalVersiculos(l, c)
   if (v !== undefined && (v < 1 || v > total)) return { tipo: 'fora', l, c, mensagem: `${singular} ${c} tem ${total} versículos.` }
   if (ate !== undefined) ate = v !== undefined && ate > v ? Math.min(ate, total) : undefined
-  return { tipo: 'ok', l, c, v, ate, outros: outros.filter((x) => c! <= totalCapitulos(x) && (!v || v <= totalVersiculos(x, c!))) }
+  return { tipo: 'ok', l, c, v, ate, outros: outros.filter(temTudo) }
+}
+
+/** Primeiro o livro que o texto diz ("jó" é Jó, "II Reis" é 2 Reis); depois os outros cujo nome começa igual. */
+export function sugerirLivros(texto: string): InfoLivro[] {
+  const p = interpretar(texto)
+  const certos = p?.tipo === 'ok' ? [p.l, ...p.outros].map((l) => infoLivro(l)!) : []
+  return [...new Set([...certos, ...filtrarLivros(texto)])]
 }
 
 export const enderecoLeitura = (r: { l: string; c?: number; v?: number }) =>

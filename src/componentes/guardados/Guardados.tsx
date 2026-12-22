@@ -1,45 +1,59 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useMemo, useReducer, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useCallback, useMemo, useReducer, useState } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { CORES, NOME_COR, reabrir, ultimaPosicao } from '@/dados/banco'
+import { CORES, naOrdem, NOME_COR, reabrir, ultimaPosicao, type Cor } from '@/dados/banco'
 import { enderecoLeitura } from '@/nucleo/referencia'
-import { textoDe } from '@/nucleo/texto'
-import { trechoDe } from '@/nucleo/trecho'
+import { acharVerso } from '@/nucleo/texto'
+import { codigoTrecho, type Trecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
-import { Anotacao } from '../leitura/Anotacao'
 import { Tecido } from '../Tecido'
+import { Caderno } from './Caderno'
+import { endereco, VER, type Recorte } from './endereco'
+import { Escrever, type Alvo } from './Escrever'
 import css from './Guardados.module.css'
 import { Item } from './Item'
-import { LISTAS, ordenar, useGuardados, useVersos, type Guardado, type Guardados as Dados, type Lista } from './useGuardados'
+import { Faltam, Ordem } from './Partes'
+import { capituloAberto, LISTAS, useGuardados, useLivros, type Guardado, type Guardados as Dados, type Lista } from './useGuardados'
 
 const NOME: Record<Lista, string> = { marcacoes: 'Marcações', favoritos: 'Favoritos', notas: 'Anotações' }
-/** Como cada lista aparece no endereço. */
-const VER: Record<Lista, string> = { marcacoes: 'marcacoes', favoritos: 'favoritos', notas: 'anotacoes' }
-
-type Recorte = { lista: Lista; cor?: string; ordem?: string }
-function endereco({ lista, cor, ordem }: Recorte) {
-  const q = new URLSearchParams({ ver: VER[lista] })
-  if (cor) q.set('cor', cor)
-  if (ordem) q.set('ordem', ordem)
-  return `/guardados?${q}`
-}
 
 export function Guardados() {
   const q = useSearchParams()
   const [vez, tentar] = useReducer((n: number) => n + 1, 0)
-  const dados = useGuardados(vez)
+  const lidos = useGuardados(vez)
+  const dados = lidos === 'erro' ? undefined : lidos
   const lista = LISTAS.find((l) => VER[l] === q.get('ver')) ?? 'marcacoes'
   const cor = lista === 'marcacoes' ? CORES.find((c) => c === q.get('cor')) : undefined
   const ordem = q.get('ordem') === 'biblia' ? 'biblia' : undefined
+  const [alvo, setAlvo] = useState<Alvo>()
+  const [nova, setNova] = useState<string>()
+
+  const editar = useCallback((trecho: Trecho) => setAlvo({ trecho }), [])
+  const comecar = async () => {
+    const p = await ultimaPosicao().catch(() => undefined)
+    setNova(undefined)
+    setAlvo({ inicial: p && { l: p.livro, c: p.c } })
+  }
+  const escolher = (trecho: Trecho) => {
+    setAlvo((a) => a && { ...a, trecho })
+    // A busca sai do endereço, e do campo, para não esconder a anotação que está nascendo.
+    history.replaceState(null, '', endereco({ lista, ordem }))
+  }
+  const fechar = () => {
+    if (alvo?.trecho && 'inicial' in alvo) setNova(codigoTrecho(alvo.trecho))
+    setAlvo(undefined)
+    // O botão que abriu a folha pode ter saído da tela, junto com a anotação apagada ou com o convite da lista vazia.
+    requestAnimationFrame(() => document.activeElement === document.body && document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }))
+  }
 
   return (
     <div className={css.guardados}>
-      <Cabecalho dados={dados === 'erro' ? undefined : dados} lista={lista} ordem={ordem} />
-      <div className={css.corpo} aria-busy={!dados}>
-        {dados === 'erro' ? (
+      <Cabecalho dados={dados} lista={lista} ordem={ordem} />
+      <div className={css.corpo} aria-busy={!lidos}>
+        {lidos === 'erro' && (
           <section className={css.recado}>
             <h2>Não deu para abrir seus guardados</h2>
             <p>Este navegador não deixou ler o que está no aparelho. Isso acontece em algumas abas privadas. A leitura continua funcionando.</p>
@@ -52,10 +66,17 @@ export function Guardados() {
               Tentar de novo
             </Botao>
           </section>
-        ) : (
-          dados && <Itens key={lista} todos={dados[lista]} recorte={{ lista, cor, ordem }} />
         )}
+        {dados &&
+          (!dados[lista].length ? (
+            <Vazio lista={lista} aoNova={comecar} />
+          ) : lista === 'notas' ? (
+            <Caderno notas={dados.notas} ordem={ordem} nova={nova} aoMostrar={() => setNova(undefined)} aoNova={comecar} aoEditar={editar} />
+          ) : (
+            <Itens key={lista} todos={dados[lista]} recorte={{ lista, cor, ordem }} aoEditar={editar} />
+          ))}
       </div>
+      {alvo && <Escrever alvo={alvo} notas={dados?.notas ?? []} aoEscolher={escolher} aoFechar={fechar} />}
     </div>
   )
 }
@@ -68,7 +89,7 @@ export const Abrindo = () => (
 )
 
 function Cabecalho({ dados, lista, ordem }: { dados?: Dados; lista?: Lista; ordem?: string }) {
-  const comAlgo = new Set(dados && LISTAS.flatMap((l) => dados[l].map((i) => i.onde.l)))
+  const comAlgo = new Set(dados && [...dados.marcacoes, ...dados.favoritos].map((i) => i.onde.l).concat(dados.notas.map((n) => n.trecho.l)))
   return (
     <header className={css.topo}>
       <h1 tabIndex={-1}>Guardados</h1>
@@ -89,14 +110,18 @@ function Cabecalho({ dados, lista, ordem }: { dados?: Dados; lista?: Lista; orde
   )
 }
 
-function Itens({ todos, recorte }: { todos: Guardado[]; recorte: Recorte }) {
+/** As marcações ou os favoritos. */
+function Itens({ todos, recorte, aoEditar }: { todos: Guardado[]; recorte: Recorte & { lista: 'marcacoes' | 'favoritos'; cor?: Cor }; aoEditar: (t: Trecho) => void }) {
   const { lista, cor, ordem } = recorte
-  const router = useRouter()
-  const itens = useMemo(() => ordenar(cor ? todos.filter((i) => i.cor === cor) : todos, ordem === 'biblia'), [todos, cor, ordem])
-  const { pronto, falhas, tentar, versoDe } = useVersos(itens)
-  const [editando, setEditando] = useState<Guardado>()
-  const bloco = editando && versoDe(editando)
-  if (!todos.length) return <Vazio lista={lista} />
+  const itens = useMemo(() => {
+    const l = cor ? todos.filter((i) => i.cor === cor) : todos
+    return ordem ? [...l].sort(naOrdem) : l
+  }, [todos, cor, ordem])
+  const { pronto, falhas, tentar } = useLivros(itens.map((i) => i.onde.l))
+  const versoDe = ({ onde }: Guardado) => {
+    const cap = capituloAberto(onde.l, onde.c)
+    return cap && acharVerso(cap, onde.v)
+  }
 
   const cores = CORES.map((c) => ({ c, n: todos.filter((i) => i.cor === c).length })).filter(({ c, n }) => n || c === cor)
   return (
@@ -121,25 +146,12 @@ function Itens({ todos, recorte }: { todos: Guardado[]; recorte: Recorte }) {
             </ul>
           </nav>
         )}
-        <label className={css.ordem}>
-          <span>Ordem</span>
-          <select value={ordem ?? ''} onChange={(e) => router.replace(endereco({ lista, cor, ordem: e.target.value }), { scroll: false })}>
-            <option value="">Mais recentes</option>
-            <option value="biblia">Ordem da Bíblia</option>
-          </select>
-        </label>
+        <Ordem {...recorte} />
       </div>
-      {falhas.size > 0 && (
+      {falhas.size > 0 && <Faltam aoTentar={tentar} />}
+      {!itens.length && cor && (
         <div className={css.recado}>
-          <p>Alguns livros ainda não estão no aparelho, e a internet não respondeu. O que você guardou continua aqui.</p>
-          <Botao variante="contorno" onClick={tentar}>
-            Tentar de novo
-          </Botao>
-        </div>
-      )}
-      {!itens.length && (
-        <div className={css.recado}>
-          <p>Nenhuma marcação em {NOME_COR[cor as keyof typeof NOME_COR].toLowerCase()}.</p>
+          <p>Nenhuma marcação em {NOME_COR[cor].toLowerCase()}.</p>
           <Botao variante="contorno" href={endereco({ lista, ordem })}>
             Ver todas
           </Botao>
@@ -147,12 +159,9 @@ function Itens({ todos, recorte }: { todos: Guardado[]; recorte: Recorte }) {
       )}
       <ul className={css.itens} style={pronto ? undefined : { visibility: 'hidden' }}>
         {itens.map((i) => (
-          <Item key={i.ref} item={i} lista={lista} verso={versoDe(i)} falhou={falhas.has(i.onde.l)} aoEditar={setEditando} />
+          <Item key={i.ref} item={i} lista={lista} verso={versoDe(i)} falhou={falhas.has(i.onde.l)} aoEditar={aoEditar} />
         ))}
       </ul>
-      {editando && bloco && (
-        <Anotacao trecho={trechoDe(editando.onde.l, editando.onde.c, [bloco])} atual={{ texto: editando.nota ?? '', em: 0 }} citacao={textoDe(bloco)} aoFechar={() => setEditando(undefined)} />
-      )}
     </>
   )
 }
@@ -160,11 +169,12 @@ function Itens({ todos, recorte }: { todos: Guardado[]; recorte: Recorte }) {
 const COMO: Record<Lista, { titulo: string; texto: string }> = {
   marcacoes: { titulo: 'Suas marcações ficam aqui', texto: 'Na leitura, toque em um versículo e escolha uma cor.' },
   favoritos: { titulo: 'Seus favoritos ficam aqui', texto: 'Na leitura, toque em um versículo e depois em Favoritar.' },
-  notas: { titulo: 'Suas anotações ficam aqui', texto: 'Na leitura, toque em um versículo e depois em Anotar.' },
+  notas: { titulo: 'Suas anotações ficam aqui', texto: 'Escolha um trecho e escreva o que quiser lembrar. Durante a leitura, toque em um versículo, ou em vários, e depois em Anotar.' },
 }
 
-function Vazio({ lista }: { lista: Lista }) {
+function Vazio({ lista, aoNova }: { lista: Lista; aoNova: () => void }) {
   const posicao = useLiveQuery(() => ultimaPosicao().catch(() => undefined), [])
+  const nota = lista === 'notas'
   return (
     <section className={css.vazio}>
       {/* Desenho de uma página, com um versículo tocado. */}
@@ -175,9 +185,16 @@ function Vazio({ lista }: { lista: Lista }) {
       </div>
       <h2>{COMO[lista].titulo}</h2>
       <p>{COMO[lista].texto}</p>
-      <Botao variante="ler" href={enderecoLeitura(posicao ? { l: posicao.livro, c: posicao.c, v: posicao.v } : { l: 'MRK' })}>
-        Ler na Bíblia
-      </Botao>
+      <div className={css.convite}>
+        {nota && (
+          <Botao icone="mais" onClick={aoNova}>
+            Nova anotação
+          </Botao>
+        )}
+        <Botao variante={nota ? 'contorno' : 'ler'} href={enderecoLeitura(posicao ? { l: posicao.livro, c: posicao.c, v: posicao.v } : { l: 'MRK' })}>
+          Ler na Bíblia
+        </Botao>
+      </div>
     </section>
   )
 }

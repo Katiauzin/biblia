@@ -1,9 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { TOTAL_LIVROS } from './biblia'
+import { economia, iniciarDownload } from './semInternet'
 import { podeBuscar, type Onde, type Resultado } from '@/nucleo/busca'
 
-/** Mensagens entre a tela e o trabalhador da busca. */
-export type ParaBusca = { tipo: 'preparar' } | { tipo: 'buscar'; id: number; texto: string; onde: Onde; ate: number }
+/** Mensagens entre a tela e o trabalhador da busca. Com `poupar`, só entram os livros que já estão no aparelho. */
+export type ParaBusca = ({ tipo: 'preparar' } | { tipo: 'buscar'; id: number; texto: string; onde: Onde; ate: number }) & { poupar: boolean }
 type DoTrabalhador = { tipo: 'resposta'; id: number; livros: number; ms: number } & Resultado
 export type DaBusca = { tipo: 'andamento'; livros: number } | { tipo: 'preparada'; livros: number } | DoTrabalhador
 
@@ -40,6 +41,10 @@ export const usePreparo = () =>
     () => preparo,
   )
 
+let pediu = false
+/** Em economia de dados, o app não baixa a Bíblia sem perguntar. Verdade até a pessoa pedir. */
+export const devePerguntar = () => !pediu && economia()
+
 let trabalhador: Worker | null = null
 let pedidos = 0
 let esperando: { id: number; responder: (r: DoTrabalhador) => void } | null = null
@@ -72,7 +77,15 @@ function abrir(): Worker | null {
 export function prepararBusca() {
   if (preparo.livros === TOTAL_LIVROS) return
   mudar({ carregando: true, falhou: false })
-  abrir()?.postMessage({ tipo: 'preparar' } satisfies ParaBusca)
+  abrir()?.postMessage({ tipo: 'preparar', poupar: devePerguntar() } satisfies ParaBusca)
+}
+
+/** A pessoa pediu os livros que faltam: guarda no aparelho e depois busca neles. */
+export async function guardarEPreparar() {
+  await iniciarDownload(true)
+  // Se o navegador não deixa guardar, os livros vêm só para esta busca.
+  pediu = true
+  prepararBusca()
 }
 
 /** Última resposta, para a tela já abrir com ela quando a pessoa volta da leitura. */
@@ -92,7 +105,7 @@ export function useBusca(texto: string, onde: Onde, ate: number): Resposta | nul
         setResposta(ultima)
       },
     }
-    abrir()?.postMessage({ tipo: 'buscar', id, texto, onde, ate } satisfies ParaBusca)
+    abrir()?.postMessage({ tipo: 'buscar', id, texto, onde, ate, poupar: devePerguntar() } satisfies ParaBusca)
     return () => {
       if (esperando?.id === id) esperando = null
     }

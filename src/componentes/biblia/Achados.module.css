@@ -13,6 +13,9 @@
 .total {
   font: 700 18px/1.25 var(--ui);
 }
+.iguais {
+  flex-basis: 100%;
+}
 .filtro {
   position: relative;
   display: flex;
@@ -132,4 +135,9 @@
   font: 600 18px/1.3 var(--ui);
   /* rápido, nem aparece */
   animation: surge 0.2s 0.35s both;
+}
+@media (forced-colors: active) {
+  .filtro {
+    border: 1px solid;
+  }
 }

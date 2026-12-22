@@ -1,8 +1,10 @@
-import { Fragment, memo, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { Fragment, memo, useMemo, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { Icone } from '@/componentes/Icone'
-import { NOME_COR, type Cor, type DoCapitulo } from '@/dados/banco'
+import { NOME_COR, type Cor, type DoCapitulo, type NotaDoCapitulo } from '@/dados/banco'
+import { trechos } from '@/nucleo/referencia'
 import { numeroDe } from '@/nucleo/texto'
-import type { Parte, Versiculo } from '@/nucleo/tipos'
+import type { Capitulo, Parte, Versiculo } from '@/nucleo/tipos'
+import { nomeTrecho, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
 import css from './Texto.module.css'
 
 type AbrirNota = (v: number, parte: number) => void
@@ -15,11 +17,36 @@ export function noBloco<T>(x: Versiculo, ler: (v: number) => T | undefined): T |
   }
 }
 
-/** Texto com palavras do tradutor em itálico, citações e sinais de nota. Os sinais não entram no texto copiado. */
-export function Partes({ p, v = 0, notas, numero, aoAbrirNota }: { p: Parte[]; v?: number; notas: boolean; numero?: ReactNode; aoAbrirNota: AbrirNota }) {
+/** O que as anotações da pessoa põem em um versículo. */
+interface Anotado {
+  /** As que terminam aqui: cada uma ganha um sinal. */
+  terminam: NotaDoCapitulo[]
+  /** O mesmo trecho segue no versículo de baixo, e o fio não se interrompe. */
+  segue: boolean
+}
+function anotadosEm(cap: Capitulo, notas: readonly NotaDoCapitulo[]) {
+  const mapa = new Map<number, Anotado>()
+  for (const n of notas) {
+    const vs = versosDoTrecho(cap, n.trecho)
+    vs.forEach((x, i) => {
+      const a = mapa.get(x.v) ?? { terminam: [], segue: false }
+      if (i === vs.length - 1) a.terminam.push(n)
+      else a.segue ||= cap.versos[cap.versos.indexOf(x) + 1] === vs[i + 1]
+      mapa.set(x.v, a)
+    })
+  }
+  return mapa
+}
+
+/**
+ * Texto com palavras do tradutor em itálico, citações e sinais de nota. Os sinais não entram no texto copiado.
+ * `desde` é a posição da primeira parte no versículo, quando `p` é só um pedaço dele.
+ */
+export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p: Parte[]; v?: number; desde?: number; notas: boolean; numero?: ReactNode; aoAbrirNota: AbrirNota }) {
   const saida: ReactNode[] = []
   p.forEach((x, i) => {
     if (typeof x === 'string') saida.push(x)
+    else if ('o' in x) saida.push(x.o)
     else if ('a' in x) saida.push(<i key={i}>{x.a}</i>)
     else if ('r' in x)
       saida.push(
@@ -29,7 +56,7 @@ export function Partes({ p, v = 0, notas, numero, aoAbrirNota }: { p: Parte[]; v
         </span>,
       )
     else if (notas) {
-      const sinal = <button key={i} type="button" className={css.sinal} aria-label={v ? `Nota do versículo ${v}` : 'Nota do título'} onClick={() => aoAbrirNota(v, i)} />
+      const sinal = <button key={i} type="button" className={css.sinal} aria-label={v ? `Nota do versículo ${v}` : 'Nota do título'} onClick={() => aoAbrirNota(v, desde + i)} />
       const antes = saida.at(-1)
       if (typeof antes !== 'string') return void saida.push(sinal)
       // A última palavra e o sinal andam juntos: o sinal nunca começa uma linha.
@@ -74,11 +101,11 @@ const Verso = memo(function Verso({
   notas: boolean
   cor?: Cor
   favorito: boolean
-  anotado: boolean
+  anotado?: Anotado
   escolhido: boolean
   realce: boolean
   aoAbrirNota: AbrirNota
-  aoAbrirAnotacao: (v: number) => void
+  aoAbrirAnotacao: (trecho: Trecho) => void
 }) {
   const Caixa = corrido ? 'span' : 'p'
   const n = numeroDe(x)
@@ -87,24 +114,42 @@ const Verso = memo(function Verso({
       {n}
     </button>
   )
-  return (
-    <Caixa data-v={x.v} data-cor={cor} className={`${css.verso} ${cor ? css.marcado : ''} ${escolhido ? css.escolhido : ''} ${realce ? css.realce : ''}`}>
+  // Observação antiga sobre a carta, no fim de algumas, com a nota dela. Não é do versículo: fica fora da marcação e da cópia.
+  const obs = x.p.findIndex((p) => typeof p === 'object' && 'o' in p)
+  const comNotas = notas || Boolean(x.aviso)
+  const caixa = (
+    <Caixa
+      data-v={x.v}
+      data-cor={cor}
+      className={`${css.verso} ${cor ? css.marcado : ''} ${escolhido ? css.escolhido : ''} ${realce ? css.realce : ''} ${anotado ? css.comFio : ''} ${anotado?.segue ? css.segue : ''}`}
+    >
       {!corrido && numero}
-      <Partes p={x.p} v={x.v} notas={notas || Boolean(x.aviso)} numero={corrido && numero} aoAbrirNota={aoAbrirNota} />
+      <Partes p={obs < 0 ? x.p : x.p.slice(0, obs)} v={x.v} notas={comNotas} numero={corrido && numero} aoAbrirNota={aoAbrirNota} />
       {cor && <span className={`so ${css.aparte}`}> (marcado de {NOME_COR[cor].toLowerCase()})</span>}
-      {(favorito || anotado) && ' '}
+      {(favorito || Boolean(anotado?.terminam.length)) && ' '}
       {favorito && (
         <span className={css.favorito}>
           <Icone nome="favorito" tamanho={16} cheio />
           <span className="so">Favorito</span>
         </span>
       )}
-      {anotado && (
-        <button type="button" className={css.anotado} aria-label={`Sua anotação no versículo ${n}`} onClick={() => aoAbrirAnotacao(x.v)}>
+      {anotado?.terminam.map(({ ref, trecho }) => (
+        <button key={ref} type="button" className={css.anotado} aria-label={`Sua anotação em ${nomeTrecho(trecho)}`} onClick={() => aoAbrirAnotacao(trecho)}>
           <Icone nome="nota" tamanho={17} />
+          {/* Com mais de um versículo, o sinal diz quais são. */}
+          {trechos([...trecho.vs]) !== n && <span>{trechos([...trecho.vs])}</span>}
         </button>
-      )}
+      ))}
     </Caixa>
+  )
+  if (obs < 0) return caixa
+  return (
+    <>
+      {caixa}
+      <span className={css.observacao}>
+        <Partes p={x.p.slice(obs)} v={x.v} desde={obs} notas={comNotas} aoAbrirNota={aoAbrirNota} />
+      </span>
+    </>
   )
 })
 
@@ -114,7 +159,7 @@ const Verso = memo(function Verso({
  */
 export function Texto({
   ref,
-  versos,
+  cap,
   dados,
   corrido,
   notas,
@@ -127,18 +172,19 @@ export function Texto({
   folha,
 }: {
   ref: Ref<HTMLDivElement>
-  versos: Versiculo[]
+  cap: Capitulo
   dados: DoCapitulo
   corrido: boolean
   notas: boolean
   escolhidos: readonly number[]
-  realce: number | null
+  realce: readonly number[]
   aoTocar: (v: number) => void
   aoAbrirNota: AbrirNota
-  aoAbrirAnotacao: (v: number) => void
+  aoAbrirAnotacao: (trecho: Trecho) => void
   ancora: number | null
   folha: ReactNode
 }) {
+  const anotados = useMemo(() => anotadosEm(cap, dados.notas), [cap, dados.notas])
   const tocou = (e: MouseEvent) => {
     const alvo = e.target as HTMLElement
     const numero = alvo.closest('[data-numero]')
@@ -147,12 +193,13 @@ export function Texto({
     if (!numero && !(getSelection()?.isCollapsed ?? true)) return
     const verso = alvo.closest<HTMLElement>('[data-v]')
     if (!verso) return
-    verso.querySelector<HTMLElement>('[data-numero]')?.focus({ preventScroll: true })
+    // O contorno do foco é para quem usa o teclado. No toque, o tracejado já mostra o que foi escolhido.
+    verso.querySelector<HTMLElement>('[data-numero]')?.focus({ preventScroll: true, focusVisible: e.detail === 0 })
     aoTocar(Number(verso.dataset.v))
   }
   return (
     <div ref={ref} className={`${css.texto} ${corrido ? css.corrido : css.linhas}`} onClick={tocou}>
-      {versos.map((x) => (
+      {cap.versos.map((x) => (
         <Fragment key={x.v}>
           <Verso
             x={x}
@@ -160,9 +207,9 @@ export function Texto({
             notas={notas}
             cor={noBloco(x, (v) => dados.marcas.get(v))}
             favorito={Boolean(noBloco(x, (v) => dados.favoritos.has(v)))}
-            anotado={dados.notas.some((n) => n.trecho.vs.at(-1)! >= x.v && n.trecho.vs.at(-1)! <= (x.ate ?? x.v))}
+            anotado={anotados.get(x.v)}
             escolhido={escolhidos.includes(x.v)}
-            realce={realce === x.v}
+            realce={realce.includes(x.v)}
             aoAbrirNota={aoAbrirNota}
             aoAbrirAnotacao={aoAbrirAnotacao}
           />{' '}

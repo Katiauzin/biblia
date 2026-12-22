@@ -1,7 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { useSyncExternalStore } from 'react'
-import { ordemLivro } from '@/nucleo/livros'
-import { codigo, lerCodigo } from '@/nucleo/referencia'
+import { codigo } from '@/nucleo/referencia'
 import type { Ref } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
 import { juntarTextos, NOTA_MAX, type Cor, type Favorito, type Leitura, type Marcacao, type Nota, type Posicao } from '@/nucleo/guardados'
@@ -33,6 +32,7 @@ export const reabrir = () => banco.close({ disableAutoOpen: false })
 
 let falhou = false
 const ouvintes = new Set<() => void>()
+export const naoGuarda = () => falhou
 /** Verdade quando o navegador não deixa guardar nada, como em algumas abas privadas. */
 export const useNaoGuarda = () =>
   useSyncExternalStore(
@@ -40,7 +40,7 @@ export const useNaoGuarda = () =>
       ouvintes.add(f)
       return () => ouvintes.delete(f)
     },
-    () => falhou,
+    naoGuarda,
     () => false,
   )
 
@@ -87,20 +87,19 @@ export const SEM_NOTA: NotaAtual = { texto: '', em: 0 }
 /**
  * Guarda a anotação de um trecho e devolve como ela ficou. Texto vazio apaga. Nulo se não deu para guardar.
  * `base` é a anotação que a pessoa estava vendo: se ela mudou em outra aba nesse meio-tempo, as duas são juntadas.
+ * Quando não cabem juntas, nada muda e a resposta é nula: cortar seria perder.
  */
 export async function anotar(trecho: Trecho, texto: string, base?: NotaAtual): Promise<NotaAtual | null> {
   const ref = codigoTrecho(trecho)
-  let ficou = SEM_NOTA
+  const meu = texto.trim()
+  let ficou: NotaAtual | null = SEM_NOTA
   const deu = await gravar(() =>
     banco.transaction('rw', banco.notas, async () => {
       const la = await banco.notas.get(ref)
-      let novo = texto.trim().slice(0, NOTA_MAX)
-      if (base && la && la.em !== base.em && la.texto !== base.texto) {
-        const juntas = juntarTextos(la.texto, novo)
-        if (juntas === null) throw new Error('As duas anotações não cabem juntas')
-        novo = juntas
-      }
+      const novo = base && la && la.texto !== base.texto ? juntarTextos(la.texto, meu) : meu
+      if (novo === null || novo.length > NOTA_MAX) return void (ficou = null)
       if (!novo) return banco.notas.delete(ref)
+      if (novo === la?.texto) return void (ficou = { texto: novo, em: la.em })
       ficou = { texto: novo, em: Date.now() }
       return banco.notas.put({ ref, ...ficou })
     }),
@@ -122,7 +121,13 @@ type Tabela = 'marcacoes' | 'favoritos' | 'notas'
 export async function apagar(tabela: Tabela, ref: string): Promise<(() => Promise<boolean>) | null> {
   const antes = await banco[tabela].get(ref).catch(() => undefined)
   if (!antes || !(await gravar(() => banco[tabela].delete(ref)))) return null
-  return () => gravar(() => banco.table(tabela).put(antes))
+  return async () => {
+    const la = await banco[tabela].get(ref).catch(() => undefined)
+    if (!la) return gravar(() => banco.table(tabela).put(antes))
+    // Entre apagar e desfazer, a pessoa guardou outra coisa aqui. A anotação nova fica junto com a que volta.
+    const trecho = tabela === 'notas' && lerTrecho(ref)
+    return !trecho || Boolean(await anotar(trecho, (antes as Nota).texto, SEM_NOTA))
+  }
 }
 
 export interface DoCapitulo {
@@ -166,10 +171,10 @@ export async function capitulosLidos(l: string): Promise<Set<number>> {
   return new Set((await banco.leituras.where('cap').startsWith(p).toArray()).map((x) => Number(x.cap.slice(p.length))))
 }
 
-/** Compara dois códigos na ordem da Bíblia. */
+/** Compara dois códigos, de versículo ou de trecho, na ordem da Bíblia. */
 export function naOrdem(a: { ref: string }, b: { ref: string }): number {
-  const x = lerCodigo(a.ref)
-  const y = lerCodigo(b.ref)
+  const x = lerTrecho(a.ref)
+  const y = lerTrecho(b.ref)
   if (!x || !y) return x ? -1 : y ? 1 : 0
-  return ordemLivro(x.l) - ordemLivro(y.l) || x.c - y.c || x.v - y.v
+  return compararTrechos(x, y)
 }
