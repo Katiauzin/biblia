@@ -5,17 +5,18 @@ import { LIVROS } from '@/nucleo/livros'
 import { acharVerso, numeroDe, textoDasPartes, textoDe } from '@/nucleo/texto'
 import type { Livro, Parte } from '@/nucleo/tipos'
 import bloqueios from '../../conteudo/bloqueios.json'
-import { abrirFonte, importar, lerCorrecoes, RAIZ } from '../../scripts/importar-biblia'
+import { abrirFonte, importar, lerCorrecoes, lerDigitacao, RAIZ } from '../../scripts/importar-biblia'
 import { lerUsfm, partes } from '../../scripts/usfm'
 
 const { livros, arquivos, ficha } = importar()
+const consertados = new Set(lerDigitacao().map((d) => d.ref))
 const verso = (ref: string) => {
   const [l, c, v] = ref.split('.')
   return acharVerso(livros.find((x) => x.id === l)!.capitulos[Number(c) - 1], Number(v))!
 }
 const notas = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'n' in x ? [x.n] : []))
 const observacao = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'o' in x ? [x.o] : []))
-const palavras = (s: string) => s.match(/\p{L}+/gu) ?? []
+const palavras = (s: string): string[] => s.match(/\p{L}+/gu) ?? []
 const bloqueado = (ref: string) => {
   const [l, c, v] = ref.split('.')
   return bloqueios.some((b) => {
@@ -75,11 +76,12 @@ describe('texto importado', () => {
     expect(ruins).toEqual([])
   })
 
-  it('só mexe em espaços: as letras são as mesmas do original, fora das correções', () => {
+  it('só mexe em espaços: as letras são as mesmas do original, fora das correções e dos consertos de digitação', () => {
     const corrigidas = new Set(lerCorrecoes().map((c) => c.ref))
     const fonte = abrirFonte()
     const so = (s: string) => s.replace(/\s/g, '')
     const ruins: string[] = []
+    const { livros } = importar(fonte, undefined, [])
     for (const l of livros) {
       let c = 0
       for (const linha of fonte.get(l.id)!.split(/\r?\n/)) {
@@ -89,7 +91,7 @@ describe('texto importado', () => {
         const ref = `${l.id}.${c}.${m[1]}`
         if (corrigidas.has(ref)) continue
         const cru = m[2].replace(/\\(f|rq) .*?\\\1\*/g, '').replace(/\\add\*?/g, '')
-        const { p } = verso(ref)
+        const { p } = acharVerso(l.capitulos[c - 1], Number(m[1]))!
         if (so(cru) !== so(textoDasPartes(p) + observacao(p).join(''))) ruins.push(ref)
       }
     }
@@ -141,6 +143,30 @@ describe('correções', () => {
   it('a lista publicada mostra antes e depois', () => {
     expect(ficha.correcoes).toHaveLength(24)
     for (const c of ficha.correcoes) expect(c.motivo.length).toBeGreaterThan(20)
+  })
+})
+
+describe('erros de digitação do original', () => {
+  const sem = importar(undefined, undefined, []).livros
+  const textos = (ls: Livro[]) => new Map(ls.flatMap((l) => l.capitulos.flatMap((c, i) => c.versos.map((v) => [`${l.id}.${i + 1}.${v.v}`, textoDe(v)] as const))))
+  it('só os versículos da lista mudam', () => {
+    const [antes, depois] = [textos(sem), textos(livros)]
+    expect([...antes].filter(([ref, t]) => depois.get(ref) !== t).map(([ref]) => ref).sort()).toEqual([...consertados].sort())
+  })
+  it('cada conserto é curto e nunca troca o versículo', () => {
+    for (const { ref, de, para } of lerDigitacao()) {
+      expect(Math.abs(palavras(de).length - palavras(para).length), ref).toBeLessThanOrEqual(4)
+      expect(de.length, ref).toBeLessThanOrEqual(80)
+    }
+  })
+  it('troca só o pedaço, mesmo em palavra acrescentada, e para se ele não aparecer uma vez só', () => {
+    const um = (de: string, para: string) => importar(undefined, undefined, [{ ref: 'GEN.1.1', de, para }]).livros[0].capitulos[0].versos[0]
+    const original = textoDe(sem[0].capitulos[0].versos[0])
+    const palavra = palavras(original)[0]!
+    expect(textoDe(um(palavra, 'XX'))).toBe(original.replace(palavra, 'XX'))
+    expect(() => um('não está aqui', 'x')).toThrow(/uma vez só/)
+    expect(() => um('e', 'x')).toThrow(/uma vez só/)
+    expect(() => importar(undefined, undefined, [{ ref: 'GEN.1.999', de: 'a', para: 'b' }])).toThrow(/sem versículo/)
   })
 })
 

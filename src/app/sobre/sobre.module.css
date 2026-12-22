@@ -123,6 +123,31 @@
   color: var(--texto2);
   font-size: 15px;
 }
+.digitacao {
+  padding-bottom: 14px;
+}
+.digitacao li {
+  padding: 8px 0;
+}
+.digitacao li + li {
+  border-top: 1px solid var(--apagado);
+}
+.digitacao a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.digitacao :is(del, ins) {
+  font: 400 18px/1.5 var(--ler);
+  text-decoration: none;
+}
+.digitacao del {
+  color: var(--texto2);
+}
+.digitacao ins {
+  font-weight: 640;
+}
 .verso {
   font: 400 18px/1.5 var(--ler);
 }

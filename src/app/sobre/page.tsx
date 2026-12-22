@@ -9,6 +9,7 @@ import { TRADUCAO } from '@/dados/biblia'
 import { ordemLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
 import type { CorrecaoPublicada } from '@/nucleo/tipos'
+import digitacao from '../../../conteudo/digitacao-blivre.json'
 import pacote from '../../../package.json'
 import css from './sobre.module.css'
 
@@ -76,7 +77,7 @@ export default async function Tela() {
       <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="mudou">
         <h2 id="mudou">O que mudou no texto</h2>
         <p>
-          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. No resto, só acertamos os espaços perto de pontuação e de hífen. Erros de digitação da fonte aparecem como estão.
+          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. Também consertamos erros claros de digitação, sem trocar nenhuma palavra por outra. No resto, só acertamos os espaços perto de pontuação e de hífen.
         </p>
         {TIPOS.map(({ tipo, titulo, sobre }) => {
           const daqui = correcoes.filter((c) => c.tipo === tipo).sort((a, b) => ordemLivro(a.ref.slice(0, 3)) - ordemLivro(b.ref.slice(0, 3)))
@@ -95,6 +96,23 @@ export default async function Tela() {
             </details>
           )
         })}
+        <details className={css.grupo}>
+          <summary>
+            <h3>Erros de digitação</h3>
+            <span>{digitacao.length}</span>
+          </summary>
+          <p className="sub">Letra trocada, palavra repetida ou espaço fora do lugar. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
+          <ul className={css.digitacao}>
+            {(digitacao as { ref: string; de: string; para: string }[]).map((d, i) => (
+              <li key={i}>
+                <Link href={enderecoLeitura(lerCodigo(d.ref)!)}>{formatar(lerCodigo(d.ref)!)}</Link>
+                <span>
+                  Estava <del>{d.de.trim()}</del>, ficou <ins>{d.para.trim()}</ins>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
       <section className={css.bloco} aria-labelledby="sinais">

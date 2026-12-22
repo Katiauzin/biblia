@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { strFromU8, unzipSync } from 'fflate'
 import { LIVROS } from '../src/nucleo/livros'
 import { textoDasPartes } from '../src/nucleo/texto'
-import type { CorrecaoPublicada, FichaLivro, Livro, Traducao } from '../src/nucleo/tipos'
+import type { CorrecaoPublicada, FichaLivro, Livro, Parte, Traducao } from '../src/nucleo/tipos'
 import { lerUsfm, partes } from './usfm'
 
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -44,6 +44,26 @@ export function lerCorrecoes(): Correcao[] {
   return JSON.parse(readFileSync(join(RAIZ, 'conteudo/correcoes-blivre.json'), 'utf8'))
 }
 
+/** Erro de digitação do original: `de` é um pedaço do texto como o app o mostrava, e aparece uma vez só no versículo. */
+export interface Digitacao {
+  ref: string
+  de: string
+  para: string
+}
+
+export function lerDigitacao(): Digitacao[] {
+  return JSON.parse(readFileSync(join(RAIZ, 'conteudo/digitacao-blivre.json'), 'utf8'))
+}
+
+const vezes = (s: string, pedaco: string) => s.split(pedaco).length - 1
+
+/** Troca o pedaço dentro do texto ou da palavra acrescentada. Nota e citação ficam como estão. */
+function consertar(p: Parte[], { ref, de, para }: Digitacao): Parte[] {
+  const texto = (x: Parte) => (typeof x === 'string' ? x : 'a' in x ? x.a : '')
+  if (!de || de === para || p.reduce((n, x) => n + vezes(texto(x), de), 0) !== 1) throw new Error(`${ref}: “${de}” não aparece uma vez só no texto.`)
+  return p.map((x) => (!texto(x).includes(de) ? x : typeof x === 'string' ? x.replace(de, () => para) : { a: texto(x).replace(de, () => para) }))
+}
+
 export function abrirFonte(): Map<string, string> {
   const zip = readFileSync(join(RAIZ, 'conteudo/fontes/blivre', ARQUIVO))
   if (sha(zip) !== SHA256) throw new Error('O arquivo original mudou: SHA-256 diferente do registrado.')
@@ -61,7 +81,7 @@ export interface Importacao {
   ficha: Traducao
 }
 
-export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes()): Importacao {
+export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes(), digitacao = lerDigitacao()): Importacao {
   const porRef = new Map(correcoes.map((c) => [c.ref, c]))
   const usadas = new Set<string>()
   const livros: Livro[] = LIVROS.map(({ id }) => {
@@ -80,6 +100,13 @@ export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes()): Impo
   })
   const sobra = correcoes.filter((c) => !usadas.has(c.ref))
   if (sobra.length) throw new Error(`Correções sem versículo: ${sobra.map((c) => c.ref).join(', ')}`)
+
+  for (const d of digitacao) {
+    const [l, c, v] = d.ref.split('.')
+    const verso = livros.find((x) => x.id === l)?.capitulos[Number(c) - 1]?.versos.find((x) => x.v === Number(v))
+    if (!verso) throw new Error(`${d.ref}: conserto de digitação sem versículo.`)
+    verso.p = consertar(verso.p, d)
+  }
 
   const arquivos = new Map(livros.map((l) => [l.id, JSON.stringify(l)]))
   const fichas: FichaLivro[] = livros.map((l) => ({
