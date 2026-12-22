@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Avisos } from '@/componentes/Avisos'
 import { Guardiao } from '@/componentes/Guardiao'
 import { PARTIDA } from '@/nucleo/ajustes'
+import { RECARGA } from '@/nucleo/recarga'
 import '@/estilos/base.css'
 
 const ui = localFont({
@@ -47,7 +48,7 @@ export default function Raiz({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" className={`${ui.variable} ${ler.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PARTIDA }} />
+        <script dangerouslySetInnerHTML={{ __html: `${PARTIDA};${RECARGA}` }} />
       </head>
       <body>
         {children}

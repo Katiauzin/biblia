@@ -32,7 +32,7 @@ createServer((req, res) => {
   arquivo ??= join(pasta, '404.html')
   res.writeHead(achou ? 200 : 404, {
     'Content-Type': TIPOS[extname(arquivo)] ?? 'application/octet-stream',
-    'Cache-Control': caminho.startsWith('/_next/static') || caminho.startsWith('/biblia/blivre') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
   })
   if (selo && caminho === '/sw.js') return res.end(`${readFileSync(arquivo)}\n// ${selo}`)
   if (outra && arquivo.endsWith('.txt')) return res.end(readFileSync(arquivo, 'utf8').replace(/"b":"[^"]*"/, '"b":"outra"'))
