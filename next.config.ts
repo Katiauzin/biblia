@@ -4,6 +4,7 @@ const config: NextConfig = {
   output: 'export',
   reactStrictMode: true,
   poweredByHeader: false,
+  agentRules: false,
   images: { unoptimized: true },
 }
 
