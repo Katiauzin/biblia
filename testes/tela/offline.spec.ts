@@ -1,20 +1,8 @@
-import { type ChildProcess, spawn } from 'node:child_process'
 import { expect, test } from '@playwright/test'
+import { desligar, ligar } from './servidor'
 import { versiculo } from './texto'
 
 test.use({ serviceWorkers: 'allow' })
-
-/** Servidor só deste teste, para poder desligar de verdade. */
-async function ligar(porta: number): Promise<ChildProcess> {
-  const p = spawn('node', ['scripts/servir.mjs', String(porta)], { stdio: ['ignore', 'pipe', 'inherit'] })
-  await new Promise<void>((ok) => p.stdout!.once('data', () => ok()))
-  return p
-}
-const desligar = (p: ChildProcess) =>
-  new Promise<void>((ok) => {
-    p.once('exit', () => ok())
-    p.kill()
-  })
 
 test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho', async ({ page }) => {
   const porta = 4301
@@ -58,4 +46,27 @@ test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   expect(erros).toEqual([])
+})
+
+test('versão nova avisa, espera a pessoa e só troca com o toque', async ({ page }) => {
+  const porta = 4302
+  const site = `http://localhost:${porta}`
+  let servidor = await ligar(porta)
+  await page.goto(site)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  await expect(page.getByText('Nova versão disponível')).toHaveCount(0)
+
+  await desligar(servidor)
+  servidor = await ligar(porta, 'versao-2')
+  let recargas = 0
+  page.on('load', () => recargas++)
+  await page.reload()
+  await expect(page.getByText('Nova versão disponível')).toBeVisible({ timeout: 15_000 })
+  expect(recargas).toBe(1)
+  await page.getByRole('button', { name: 'Atualizar' }).click()
+  await expect.poll(() => recargas).toBe(2)
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting ?? null)).toBeNull()
+  await desligar(servidor)
 })

@@ -1,5 +1,5 @@
 /** Serve a pasta out como a Vercel: endereços sem .html. Uso: npm run servir [porta] */
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 
@@ -17,16 +17,21 @@ const TIPOS = {
   '.webmanifest': 'application/manifest+json',
 }
 
+/** Nos testes, imita uma versão nova do app: muda o sw.js sem montar tudo de novo. */
+const selo = process.env.SELO
+
 createServer((req, res) => {
   const caminho = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')
+  if (caminho.endsWith('.html')) return res.writeHead(308, { Location: caminho.replace(/(index)?\.html$/, '') || '/' }).end()
   const base = join(pasta, caminho)
   const eArquivo = (p) => existsSync(p) && statSync(p).isFile()
-  let arquivo = [base, `${base}.html`, join(base, 'index.html')].find(eArquivo)
+  let arquivo = [base, `${base}.html`, join(base, 'index.html')].find((p) => eArquivo(p) && p !== join(pasta, '404.html'))
   const achou = Boolean(arquivo)
   arquivo ??= join(pasta, '404.html')
   res.writeHead(achou ? 200 : 404, {
     'Content-Type': TIPOS[extname(arquivo)] ?? 'application/octet-stream',
     'Cache-Control': caminho.startsWith('/_next/static') || caminho.startsWith('/biblia/blivre') ? 'public, max-age=31536000, immutable' : 'no-cache',
   })
+  if (selo && caminho === '/sw.js') return res.end(`${readFileSync(arquivo)}\n// ${selo}`)
   createReadStream(arquivo).pipe(res)
 }).listen(porta, () => console.log(`http://localhost:${porta}`))

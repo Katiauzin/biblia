@@ -24,8 +24,12 @@ const { count, size, warnings } = await injectManifest({
   globDirectory: out,
   globPatterns: ['**/*.{html,js,css,txt,woff2,png,svg,webmanifest,json}'],
   // Os livros têm cache próprio, com andamento na tela.
-  globIgnores: ['biblia/**', 'sw.js', 'sw-base.js', '**/*.map', 'robots.txt'],
-  dontCacheBustURLsMatching: /^_next\/static\//,
+  globIgnores: ['biblia/*/*/**', 'sw.js', 'sw-base.js', '**/*.map', 'robots.txt', '404.html', '_not-found*', '_not-found/**'],
+  // Endereços como a pessoa os abre: /ler, não /ler.html, que na Vercel é redirecionado.
+  manifestTransforms: [
+    (lista) => ({ manifest: lista.map((e) => ({ ...e, url: '/' + e.url.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') })) }),
+  ],
+  dontCacheBustURLsMatching: /_next\/static\//,
   maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
 })
 rmSync(temporario)
