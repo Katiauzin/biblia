@@ -59,6 +59,52 @@ export interface TemaDaGrade {
   palavras: { texto: string; ref: string }[]
 }
 
+/** Verdadeiro ou falso. */
+export interface Afirmacao {
+  id: string
+  nivel: Nivel
+  texto: string
+  verdade: boolean
+  /** O que o texto conta. Na falsa, diz como foi. */
+  explicacao: string
+  ref: string
+  /** Pedaço do texto, letra por letra, que decide. */
+  evidencia: string
+}
+
+/** Quem disse?: a fala vai da palavra `de` até a `ate`, contando do zero, em um versículo só. */
+export interface Fala {
+  id: string
+  nivel: Nivel
+  ref: string
+  de: number
+  ate: number
+  quem: string
+  outros: [string, string, string]
+  /** Uma frase sobre o momento da fala. */
+  contexto: string
+}
+
+/** Palavra do dia: 5 letras, como está no versículo. */
+export interface PalavraDoDia {
+  palavra: string
+  ref: string
+}
+
+/** Cruzadinha: a palavra e a pista. */
+export interface Pista {
+  palavra: string
+  pista: string
+  ref: string
+}
+
+/** Grupos de quatro: 16 nomes, 4 grupos, uma solução só. */
+export interface Quadro {
+  id: string
+  nivel: Nivel
+  grupos: { nome: string; itens: [string, string, string, string]; /** Cada item aparece em pelo menos uma. */ refs: string[]; explicacao: string }[]
+}
+
 export const PONTOS_DICA = [10, 8, 6, 4, 2] as const
 
 /** As palavras de um versículo, com a pontuação que vem grudada. */

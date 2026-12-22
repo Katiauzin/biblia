@@ -19,11 +19,14 @@
     "testar:tela": "playwright test",
     "perguntas": "tsx scripts/conferir-perguntas.ts",
     "jogos": "tsx scripts/conferir-jogos.ts",
+    "trilha": "tsx scripts/conferir-trilha.ts",
+    "salas": "tsx scripts/montar-salas.ts",
     "conferir": "npm run tipos && npm run lint && npm run testar"
   },
   "dependencies": {
     "@fontsource-variable/andada-pro": "^5.3.1",
     "@fontsource-variable/gabarito": "^5.3.1",
+    "@vercel/blob": "^3.0.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "next": "^16.5.3",

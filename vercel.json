@@ -5,6 +5,10 @@
   "outputDirectory": "out",
   "cleanUrls": true,
   "trailingSlash": false,
+  "regions": ["gru1"],
+  "functions": {
+    "api/sala.ts": { "maxDuration": 15 }
+  },
   "headers": [
     {
       "source": "/(.*)",
