@@ -268,7 +268,17 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
 
 let salas: Promise<ReturnType<typeof criarSalas>> | undefined
 /** Na Vercel, sem o lugar de guardar ligado ao projeto, a sala não pode fingir que funciona. */
+const medir = (c: Cofre): Cofre => {
+  const eu = randomUUID().slice(0, 4)
+  const com = async <T>(nome: string, f: () => Promise<T>) => {
+    const t = Date.now()
+    const r = await f()
+    console.log(JSON.stringify({ eu, nome, ms: Date.now() - t, ok: r !== null, fim: Date.now() }))
+    return r
+  }
+  return { ler: (x) => com('ler', () => c.ler(x)), gravar: (s, m) => com('gravar', () => c.gravar(s, m)) }
+}
 const abrir = () =>
-  (salas ??= (process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN ? naVercel() : Promise.resolve(naMemoria())).then((c) => criarSalas(c)))
+  (salas ??= (process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN ? naVercel() : Promise.resolve(naMemoria())).then((c) => criarSalas(process.env.VERCEL_ENV === 'preview' ? medir(c) : c)))
 export const GET = async (r: Request) => (await abrir()).GET(r)
 export const POST = async (r: Request) => (await abrir()).POST(r)
