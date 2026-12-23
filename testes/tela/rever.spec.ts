@@ -56,8 +56,8 @@ const naLista = async (page: Page, item: string) => (await noBanco<Revisao>(page
 const contado = async (page: Page) => [(await noBanco<{ dia: number }>(page, 'dias')).map((d) => d.dia), (await noBanco<{ jogo: string; modo?: string }>(page, 'partidas')).filter((p) => p.jogo === 'missao').map((p) => p.modo)]
 
 /** Abre a tela com estes itens na lista do aparelho. */
-async function abrir(page: Page, itens: readonly Revisao[]) {
-  await page.clock.setFixedTime(AGORA)
+async function abrir(page: Page, itens: readonly Revisao[], quando = AGORA) {
+  await page.clock.setFixedTime(quando)
   await page.goto('/sobre')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
   await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === 'graoagrao' && d.version))).toBe(true)
@@ -226,6 +226,91 @@ test('no máximo cinco por dia, e o que saiu do app não aparece', async ({ page
   await page.goto('/rever')
   // O sexto espera outro dia.
   await expect(h1(page, 'Nada para rever hoje')).toBeVisible({ timeout: 25_000 })
+})
+
+/** Com o aparelho sem espaço, nenhuma gravação passa. */
+const semEspaco = (page: Page, sim: boolean) =>
+  page.evaluate((sim) => {
+    const w = window as unknown as { cheio?: boolean }
+    if (w.cheio === undefined)
+      for (const f of ['put', 'add'] as const) {
+        const antes = IDBObjectStore.prototype[f]
+        IDBObjectStore.prototype[f] = function (...x) {
+          if (w.cheio) throw new DOMException('cheio', 'QuotaExceededError')
+          return antes.apply(this, x)
+        }
+      }
+    w.cheio = sim
+  }, sim)
+const NAO_GUARDOU = 'Este aparelho não deixou guardar.'
+const VALEU = 'Já valeu como o jogo do dia.'
+
+test('se o aparelho não deixa guardar, a tela avisa e não diz que valeu', async ({ page }) => {
+  const itens = CINCO.slice(0, 2)
+  await abrir(page, itens)
+  await comecar(page)
+  await semEspaco(page, true)
+  await tocarEm(page, comoPasso.quiz)
+  await expect(resposta(page)).toContainText(NAO_GUARDOU)
+  await expect(resposta(page)).not.toContainText('Volta ')
+  await expect(resposta(page).getByRole('button', { name: 'Tirar da lista' })).toHaveCount(0)
+  await seguir(page)
+  await tocarEm(page, comoPasso.vf, false)
+  await expect(resposta(page)).toContainText(NAO_GUARDOU)
+  await resposta(page).getByRole('button', { name: 'Terminar' }).click({ delay: 450 })
+  await expect(h1(page, 'Costura reforçada')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Este aparelho não deixou guardar o dia de hoje.' })).toBeVisible()
+  await expect(page.getByText(VALEU)).toHaveCount(0)
+  expect(await contado(page)).toEqual([[], []])
+  expect((await noBanco<Revisao>(page, 'rever')).map((x) => x.vence)).toEqual(itens.map((x) => x.vence))
+
+  // Recarregar guarda de novo, agora com espaço: o aviso sai, e as duas respostas entram.
+  await page.reload()
+  await expect(page.getByText(VALEU)).toBeVisible({ timeout: 25_000 })
+  await expect(page.getByText(NAO_GUARDOU.slice(0, -1))).toHaveCount(0)
+  expect(await naLista(page, itens[0].item)).toMatchObject({ passo: 2, vence: HOJE + 7 })
+  expect(await naLista(page, itens[1].item)).toMatchObject({ passo: 0, vence: HOJE + 1 })
+  expect(await contado(page)).toEqual([[HOJE], ['jogar']])
+})
+
+test('quando o aparelho volta a guardar, o que faltou vai junto com a resposta seguinte', async ({ page }) => {
+  await abrir(page, CINCO.slice(0, 2))
+  await comecar(page)
+  await semEspaco(page, true)
+  await tocarEm(page, comoPasso.quiz)
+  await expect(resposta(page)).toContainText(NAO_GUARDOU)
+  await semEspaco(page, false)
+  await seguir(page)
+  await tocarEm(page, comoPasso.vf, false)
+  await expect(resposta(page)).toContainText('Volta amanhã.')
+  await expect.poll(() => naLista(page, CINCO[0].item)).toMatchObject({ passo: 2, vence: HOJE + 7 })
+  // Tirar da lista também pode falhar: a tela não diz que saiu.
+  await semEspaco(page, true)
+  await respiro(page)
+  await resposta(page).getByRole('button', { name: 'Tirar da lista' }).click()
+  await expect(resposta(page)).toContainText(NAO_GUARDOU)
+  await expect(resposta(page)).not.toContainText('Saiu da lista.')
+})
+
+test('aberta de um dia para o outro, a tela mostra a lista do dia novo', async ({ page }) => {
+  /** O app volta do segundo plano nesta hora. */
+  const voltar = async (quando: string) => {
+    await page.clock.setFixedTime(new Date(quando))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  }
+  await abrir(page, [r(`vf/${VF.id}`, { vence: HOJE + 1 }), r(`quiz/${QUIZ.id}`, { vence: HOJE + 2 })], new Date('2026-12-24T23:55:00-03:00'))
+  await expect(h1(page, 'Nada para rever hoje')).toBeVisible({ timeout: 25_000 })
+  await voltar('2026-12-25T07:00:00-03:00')
+  await comecar(page)
+  await tocarEm(page, comoPasso.vf)
+  await seguir(page)
+  await expect(h1(page, 'Costura reforçada')).toBeVisible()
+  // No mesmo dia, o fim continua na tela. No dia seguinte, ele já não é o de hoje.
+  await voltar('2026-12-25T21:00:00-03:00')
+  await expect(h1(page, 'Costura reforçada')).toBeVisible()
+  await voltar('2026-12-26T07:00:00-03:00')
+  await expect(h1(page, ABERTURA)).toBeVisible()
+  await expect(page.getByText('Hoje é um só.')).toBeVisible()
 })
 
 /** Do que aparece só com as primeiras letras até levantar o pano: a pessoa lembrou de tudo. */

@@ -268,6 +268,33 @@ test('se a rede cair, a escolha aparece na hora, a tela avisa e a resposta chega
   await expect(ana.getByText('Sem internet')).toHaveCount(0)
 })
 
+test('a resposta que não chegou a tempo não aparece como acerto na lista do fim', async ({ page }) => {
+  test.setTimeout(120_000)
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana', config: { quantas: 5, segundos: 15 } })
+  const { codigo } = sala
+  await entrarPeloConvite(page, codigo, 'Bia')
+  await tocar(page, 'Começar sem esperar')
+  for (let i = 0; i < 5; i++) {
+    const { certa } = await daVez(page, codigo, i)
+    // Na segunda pergunta, a internet dela cai até o tempo acabar.
+    if (i === 1) await page.route('**/api/sala', (r) => r.abort())
+    await respiro(page)
+    await peca(page, certa).click()
+    await semTela(page.request, 'responder', { ...eu, partida: 1, i, alternativa: 0 })
+    if (i === 1) {
+      await expect(resposta(page)).toContainText('Sua resposta não chegou a tempo.', { timeout: 25_000 })
+      await expect(peca(page, certa)).toHaveText(`${certa}Resposta`)
+      await page.unroute('**/api/sala')
+    }
+    await passarSemTela(page.request, eu, i)
+  }
+  await expect(page.getByText('Você acertou 4 de 5.')).toBeVisible({ timeout: 15_000 })
+  const itens = page.locator('section', { has: page.getByRole('heading', { name: 'O que caiu nesta partida' }) }).getByRole('listitem')
+  await expect(itens).toHaveCount(5)
+  for (let i = 0; i < 5; i++) await expect(itens.nth(i)).toContainText(i === 1 ? 'Sua resposta não chegou a tempo.' : 'Você acertou.')
+  await expect(itens.nth(1)).not.toContainText('Você acertou')
+})
+
 test('recarregar, ou o celular fechar a página, traz de volta a mesma pessoa à mesma sala', async ({ browser }) => {
   test.setTimeout(90_000)
   const ana = await aparelho(browser)

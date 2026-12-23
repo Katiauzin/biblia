@@ -1,4 +1,4 @@
-import { cortes } from '@/nucleo/decor'
+import { cortes, partes } from '@/nucleo/decor'
 import type { Fio } from '@/nucleo/fio'
 import { palavrasDe } from '@/nucleo/jogos'
 
@@ -32,6 +32,9 @@ export function partesDe(texto: string): Parte[] {
   const pontas = [0, ...cortes(texto), palavras.length]
   return pontas.slice(1).map((ate, i) => ({ de: pontas[i], ate: ate - 1 }))
 }
+
+/** A frase em que está a palavra `i`. É o que leva quem toca uma vez só e segue: uma palavra solta, como "o", não diz nada. */
+export const fraseDe = (texto: string, i: number): Parte => partes(texto).find((p) => i <= p.ate)!
 
 /** A data de um dia corrido, no calendário da pessoa. */
 export function dataDo(dia: number) {

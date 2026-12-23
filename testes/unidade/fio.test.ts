@@ -34,6 +34,13 @@ describe('o Fio do dia', () => {
       expect(p.length).toBeLessThanOrEqual(60)
     }
   })
+  // A pessoa vê uma por dia: "O que ela pede?" sem a de antes não diz de quem fala.
+  it('cada pergunta vale sozinha: diz de que fala e não aponta para outra', () => {
+    for (const p of Object.values(perguntas).flat()) {
+      expect(p).toMatch(/\b(aqui|trecho)\b/)
+      expect(p).not.toMatch(/\b(ela|ele|dela|dele|nela|nele)s?\b|\b(d|n)?(isso|isto|esse|essa)\b/i)
+    }
+  })
   it('a parte escolhida perde a pontuação solta das pontas; sem escolha, fica o versículo', () => {
     const texto = 'O SENHOR é meu pastor, “nada me faltará.”'
     expect(parteEscolhida(texto, { de: 3, ate: 4 })).toBe('meu pastor')
@@ -41,6 +48,13 @@ describe('o Fio do dia', () => {
     expect(parteEscolhida(texto, {})).toBe(texto)
     // A escolha feita em outra versão, mais longa, não corta o texto no lugar errado.
     expect(parteEscolhida(texto, { de: 3, ate: 40 })).toBe(texto)
+  })
+  it('aspas que ficariam sem par na parte escolhida também saem', () => {
+    const texto = 'E disse: “Tenham bom ânimo, porque eu venci o mundo”.'
+    expect(parteEscolhida(texto, { de: 5, ate: 9 })).toBe('porque eu venci o mundo.')
+    expect(parteEscolhida(texto, { de: 2, ate: 9 })).toBe('Tenham bom ânimo, porque eu venci o mundo.')
+    expect(parteEscolhida(texto, { de: 0, ate: 4 })).toBe('E disse: Tenham bom ânimo')
+    expect(parteEscolhida(texto, { de: 0, ate: 9 })).toBe(texto)
   })
   it('entre dois aparelhos, vale o que foi mais longe; no mesmo passo, o mais recente', () => {
     expect(fioQueFica(fio({ passo: 'pronto', em: 1 }), fio({ passo: 'pensar', em: 9 })).passo).toBe('pronto')

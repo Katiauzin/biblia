@@ -48,8 +48,9 @@ export function fioDoDia(d: Date, passagens: readonly Passagem[], perguntas: Per
 export function parteEscolhida(texto: string, f: Pick<Fio, 'de' | 'ate'>): string {
   const palavras = palavrasDe(texto)
   if (f.de === undefined || f.ate === undefined || f.ate >= palavras.length) return texto
-  const parte = palavras.slice(f.de, f.ate + 1).join(' ')
-  return parte.replace(/^[“‘"'(]+|[,;:”’"')]+$/gu, '')
+  const parte = palavras.slice(f.de, f.ate + 1).join(' ').replace(/^[“‘"'(]+|[,;:”’"')]+$/gu, '')
+  // A aspa que ficou sem o seu par também sai, como em "venci o mundo”.".
+  return parte.includes('“') === parte.includes('”') ? parte : parte.replace(/[“”]/g, '')
 }
 
 /** Entre dois registros do mesmo dia, o que foi mais longe. No mesmo passo, o mais recente. */

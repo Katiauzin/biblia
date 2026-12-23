@@ -1,12 +1,14 @@
 'use client'
-import type { Ref } from 'react'
+import { useEffect, type Ref } from 'react'
 import { useConsulta } from '@/dados/consulta'
 import { existe } from '@/dados/itensDeRever'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { lerDeHoje } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
+import { diaCorrido } from '@/nucleo/calendario'
 import { Botao } from '../Botao'
 import { zerar } from '../decor/Moldura'
+import { useAgora } from '../inicio/useAgora'
 import { useUmToqueSo } from '../ordem/gestos'
 import { useTitulo } from '../ordem/useTitulo'
 import { Costura, linhas } from './Costura'
@@ -18,15 +20,25 @@ import { Vez } from './Vez'
 
 export function Rever() {
   const [p, mudar, esquecer] = useNaAba<Partida | null>('graoagrao.rever', () => null, (x): x is Partida => confere(x))
-  const lista = useConsulta(() => lerDeHoje(existe), [], [])
+  const agora = useAgora()
+  const hoje = agora && diaCorrido(agora)
+  const lista = useConsulta(async () => (hoje === null ? undefined : lerDeHoje(existe, hoje)), [hoje], [])
   const h1 = useTitulo()
   useUmToqueSo()
+  const noAparelho = (x: Partida) =>
+    void guardar(x).then((guardou) => {
+      if (guardou !== (x.guardou ?? true)) mudar((y) => y && { ...y, guardou })
+    })
   // Recarregar logo depois da resposta corta a gravação no meio: guarda de novo, e conta uma vez só.
-  useAoAbrir(p, (x) => x && void guardar(x))
+  useAoAbrir(p, (x) => x && noAparelho(x))
+  // O app pode passar a noite aberto nesta tela.
+  useEffect(() => {
+    if (agora && p && !confere(p)) mudar(null)
+  }, [agora, p, mudar])
 
   if (p === undefined || (!p && !lista)) return <Tela>{null}</Tela>
   if (p && p.atual === p.pontos.length) return <Fim p={p} esquecer={esquecer} h1={h1} />
-  if (p) return <Vez key={p.pontos[p.atual].r.item} p={p} mudar={mudar} h1={h1} />
+  if (p) return <Vez key={p.pontos[p.atual].r.item} p={p} mudar={mudar} guardar={noAparelho} h1={h1} />
   if (!lista!.length) return <Nada h1={h1} />
   return (
     <Tela>

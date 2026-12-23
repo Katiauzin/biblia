@@ -38,8 +38,9 @@ export function Rodada({ sala, eu, minha, envio, antes, rede, recado, aoSair }: 
   useEffect(() => {
     if (i === 0) som('comeca')
   }, [i])
-  // Só na hora da resposta: antes disso, o acerto ainda é segredo.
-  const resultado = revelada && jogo && minha !== undefined ? (minha === r.alternativas[revelada.certa] ? 'certo' : 'quase') : undefined
+  // Só na hora da resposta: antes disso, o acerto ainda é segredo. Vale a que chegou à sala, e não o toque: a atrasada não conta, mesmo certa.
+  const dei = revelada?.respostas[eu]
+  const resultado = jogo && dei !== undefined ? (dei === revelada!.certa ? 'certo' : 'quase') : undefined
   useEffect(() => {
     if (resultado) som(resultado)
   }, [resultado])
@@ -69,7 +70,7 @@ export function Rodada({ sala, eu, minha, envio, antes, rede, recado, aoSair }: 
               // Depois da resposta, ficam só a certa e a que a pessoa escolheu.
               if (revelada && !certa && !escolhida) return null
               const estado: EstadoDaPeca = certa ? 'certa' : revelada ? 'errada' : minha === undefined && jogo && !acabou ? 'livre' : escolhida ? 'livre' : 'fora'
-              const selo = certa ? (escolhida ? 'Certo' : 'Resposta') : revelada ? 'Não foi essa' : escolhida ? 'Sua resposta' : undefined
+              const selo = certa ? (escolhida && dei !== undefined ? 'Certo' : 'Resposta') : revelada ? 'Não foi essa' : escolhida ? 'Sua resposta' : undefined
               return (
                 <Peca key={a} estado={estado} selo={selo} tecla={n + 1} className={`${css.peca} ${escolhida && !revelada ? css.minha : ''}`} aria-disabled={estado !== 'livre' || escolhida} onClick={() => escolher(n)}>
                   {a}

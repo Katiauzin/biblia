@@ -255,6 +255,17 @@ describe('a partida de rever', () => {
     expect(await guardar(tirar(p, true))).toBe(false)
     deEspaco()
   })
+  it('enquanto a pessoa responde, a partida vale em todo passo de todo tipo de exercício', () => {
+    // A tela confere a partida a cada mudança: uma recusa no meio jogaria fora a resposta.
+    const um = new Map(TODOS.map((item) => [exercicioDe(item)!.t, item]))
+    expect(um.size).toBe(6)
+    for (const [t, item] of um) {
+      const p = nova([r(item)], agora, comSemente(7))
+      const [x] = p.pontos
+      const passos = t === 'pares' ? [mexer(p, { errou: true }), mexer(p, { ligados: [1] }), responder(mexer(p, { ligados: [1] }), true, { ligados: x.ordem })] : t === 'ordem' ? [mexer(p, { ordem: x.ordem.toReversed() }), responder(p, false)] : opcoesDo(exercicioDe(item)!, x).map((escolhida) => responder(p, true, { escolhida }))
+      for (const y of [p, ...passos, seguir(passos.at(-1)!), { ...passos.at(-1)!, guardou: false }]) expect(confere(y, agora), t).toBe(true)
+    }
+  })
   it('a aba só devolve o que ainda serve', () => {
     const deVolta = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown
     for (const n of [0, 2, 4]) expect(confere(deVolta(feita(n)), agora), String(n)).toBe(true)

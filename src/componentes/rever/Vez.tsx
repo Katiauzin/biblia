@@ -2,7 +2,6 @@
 import { BASE } from '@/nucleo/versoes'
 import { useEffect, useRef, type ReactNode, type Ref } from 'react'
 import { deCorDe, exercicioDe, licaoDe } from '@/dados/itensDeRever'
-import { porDeVolta, tirarDaLista } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
 import { referenciaDe } from '@/nucleo/citacao'
 import { daParte } from '@/nucleo/decor'
@@ -19,7 +18,7 @@ import { mostrarRetorno } from '../quem/toques'
 import { DoTipo } from '../trilha/Exercicio'
 import { cor, temaDaCor, temaDe } from '../trilha/tema'
 import { useCapitulos } from '../trilha/useCapitulos'
-import { chaveDoPasso, guardar, mexer, pular, responder, seguir, soDeCor, tirar, type Partida } from './partida'
+import { chaveDoPasso, mexer, pular, responder, seguir, soDeCor, tirar, type Partida } from './partida'
 import css from './rever.module.css'
 import { trechoDoItem, versoDoItem } from './versos'
 
@@ -36,6 +35,7 @@ const voltaEm = (dias: number) => (!dias ? 'Este já ficou.' : dias === 1 ? 'Vol
 interface DaVez {
   p: Partida
   mudar: (f: (p: Partida | null) => Partida | null) => void
+  guardar: (p: Partida) => void
   h1: Ref<HTMLHeadingElement>
 }
 
@@ -43,8 +43,9 @@ interface DaVez {
 export const Vez = (v: DaVez) => (exercicioDe(v.p.pontos[v.p.atual].r.item) ? <DeJogo {...v} /> : <DeCor {...v} />)
 
 /** O que todo item tem: o alto da tela, a resposta e o que vem depois dela. */
-function useVez({ p, mudar }: DaVez) {
+function useVez({ p, mudar, guardar }: DaVez) {
   const x = p.pontos[p.atual]
+  const guardou = p.guardou !== false
   const { item } = x.r
   const { certa } = x.vez
   const endereco = useEnderecoDoTrecho()
@@ -52,15 +53,11 @@ function useVez({ p, mudar }: DaVez) {
   const mudarEsta = (f: (p: Partida) => Partida) => mudar((y) => y && f(y))
   const passar = (nova: Partida) => {
     mudar(() => nova)
-    void guardar(nova)
+    guardar(nova)
   }
   const adiante = () => {
     if (ultimo) som('fim')
     mudarEsta(seguir)
-  }
-  const tirarEsta = (fora: boolean) => {
-    mudarEsta((y) => tirar(y, fora))
-    void (fora ? tirarDaLista : porDeVolta)(item)
   }
   return {
     x,
@@ -73,7 +70,7 @@ function useVez({ p, mudar }: DaVez) {
       som(sim ? 'certo' : 'quase')
       passar(responder(p, sim, vez))
     },
-    pular: p.pontos.length > 1 ? () => passar(pular(p)) : undefined,
+    semTexto: { guardou, pular: p.pontos.length > 1 ? () => passar(pular(p)) : undefined },
     barra: (
       <Barra sair="/" rotulo="Voltar ao Início" passos={naBarra(p)}>
         {p.pontos.length > 1 && `${p.atual + 1} de ${p.pontos.length}`}
@@ -90,10 +87,10 @@ function useVez({ p, mudar }: DaVez) {
         }
         depois={
           <div className={css.volta}>
-            <p role="status">{x.fora ? 'Saiu da lista.' : voltaEm(x.volta!)}</p>
+            <p role="status">{!guardou ? 'Este aparelho não deixou guardar.' : x.fora ? 'Saiu da lista.' : voltaEm(x.volta!)}</p>
             {/* O que passou por todas as voltas já saiu sozinho. */}
-            {x.volta! > 0 && (
-              <button type="button" onClick={() => tirarEsta(!x.fora)}>
+            {guardou && x.volta! > 0 && (
+              <button type="button" onClick={() => passar(tirar(p, !x.fora))}>
                 {x.fora ? 'Pôr de volta' : 'Tirar da lista'}
               </button>
             )}
@@ -107,7 +104,7 @@ function useVez({ p, mudar }: DaVez) {
 }
 
 /** Enquanto o versículo não abre, ou quando o livro dele não está no aparelho. */
-function SemTexto({ h1, erro, tentar, pular }: { h1: DaVez['h1']; erro: boolean; tentar: () => void; pular?: () => void }) {
+function SemTexto({ h1, erro, tentar, guardou, pular }: { h1: DaVez['h1']; erro: boolean; tentar: () => void; guardou: boolean; pular?: () => void }) {
   return (
     <div className={css.dentro}>
       <h1 ref={h1} tabIndex={-1}>
@@ -115,7 +112,7 @@ function SemTexto({ h1, erro, tentar, pular }: { h1: DaVez['h1']; erro: boolean;
       </h1>
       {erro && (
         <>
-          <p role="alert">O livro dele ainda não está neste aparelho, e a internet não respondeu. O que você já reviu está guardado.</p>
+          <p role="alert">O livro dele ainda não está neste aparelho, e a internet não respondeu.{guardou && ' O que você já reviu está guardado.'}</p>
           <Botao variante="claro" cheio onClick={tentar}>
             Tentar de novo
           </Botao>
@@ -132,7 +129,7 @@ function SemTexto({ h1, erro, tentar, pular }: { h1: DaVez['h1']; erro: boolean;
 
 /** Uma pergunta de um jogo ou de uma lição. */
 function DeJogo(v: DaVez) {
-  const { x, item, certa, mudarEsta, adiante, dar, pular, barra, retorno } = useVez(v)
+  const { x, item, certa, mudarEsta, adiante, dar, semTexto, barra, retorno } = useVez(v)
   const e = exercicioDe(item)!
   const trecho = trechoDoItem(item)
   const { de, erro, tentar } = useCapitulos([trecho])
@@ -153,7 +150,7 @@ function DeJogo(v: DaVez) {
       </Campo>
     </div>
   )
-  if (!de && (e.t === 'lacuna' || e.t === 'disse')) return tela(<SemTexto {...{ h1: v.h1, erro, tentar, pular }} />, null)
+  if (!de && (e.t === 'lacuna' || e.t === 'disse')) return tela(<SemTexto {...{ h1: v.h1, erro, tentar, ...semTexto }} />, null)
 
   // Em completar e quem disse, o versículo já está na tela.
   const verso = certa === false && de && 'evidencia' in e ? versoDoItem(de(trecho), x.r).texto : ''
@@ -184,7 +181,7 @@ function DeJogo(v: DaVez) {
 
 /** Um versículo guardado de cor: primeiro com as letras e, se ele veio, com o pano por cima. */
 function DeCor(v: DaVez) {
-  const { x, item, certa, mudarEsta, dar, pular, barra, retorno } = useVez(v)
+  const { x, item, certa, mudarEsta, dar, semTexto, barra, retorno } = useVez(v)
   const onde = deCorDe(item)!
   const { versao = BASE, ...parte } = x.r.decor ?? {}
   const { cap, erro, tentar } = useCapitulo(onde.l, onde.c, versao)
@@ -199,7 +196,7 @@ function DeCor(v: DaVez) {
       <div className={css.tela}>
         <Campo cor="jenipapo">
           {barra}
-          <SemTexto {...{ h1: v.h1, tentar, pular }} erro={erro || Boolean(cap)} />
+          <SemTexto {...{ h1: v.h1, tentar, ...semTexto }} erro={erro || Boolean(cap)} />
         </Campo>
       </div>
     )

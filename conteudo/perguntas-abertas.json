@@ -1,7 +1,7 @@
 {
-  "historia": ["Quem aparece aqui, e o que cada pessoa faz?", "O que muda do começo para o fim?", "Que detalhe você não tinha notado?"],
-  "oracao": ["O que sente a pessoa que fala aqui?", "O que ela pede, agradece ou lembra?", "Que imagem ela usa para dizer isso?"],
-  "ensino": ["O que este trecho pede, e a quem?", "Que motivo o próprio texto dá?", "Como você contaria isto com as suas palavras?"],
-  "sabedoria": ["Que palavra é a chave deste trecho?", "Onde você já viu isto acontecer?"],
+  "historia": ["Quem aparece aqui, e o que cada pessoa faz?", "O que muda do começo para o fim deste trecho?", "Que detalhe deste trecho você não tinha notado?"],
+  "oracao": ["O que sente a pessoa que fala aqui?", "O que a pessoa que fala aqui pede, agradece ou lembra?", "Que imagem este trecho traz à sua mente?"],
+  "ensino": ["O que este trecho diz, e a quem?", "Que pergunta você faria sobre este trecho?", "Como você contaria este trecho com as suas palavras?"],
+  "sabedoria": ["Que palavra é a chave deste trecho para você?", "Que situação da vida este trecho faz lembrar?"],
   "qualquer": ["O que este trecho conta sobre Deus? E sobre as pessoas?"]
 }

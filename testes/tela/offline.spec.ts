@@ -193,6 +193,67 @@ test('texto corrigido da Bíblia: o de antes vale até o novo chegar inteiro, e 
   await expect(page.locator('[data-v="16"]')).toHaveAttribute('data-cor', 'amarelo')
 })
 
+test('quem tinha a Bíblia inteira em uma versão que saiu do app só troca de app quando a nova está inteira no aparelho', async ({ page }) => {
+  test.setTimeout(90_000)
+  const porta = 4308
+  const site = `http://localhost:${porta}`
+  let servidor = await ligar(porta)
+  const SAIU = 'biblia-blivre-antiga'
+  const livros = () =>
+    page.evaluate(async () => {
+      const s: Record<string, number> = {}
+      for (const n of await caches.keys()) if (n.startsWith('biblia-')) s[n] = (await (await caches.open(n)).keys()).length
+      return s
+    })
+  /** O navegador procura uma versão nova do app e a instala. Diz se ela ficou pronta, à espera da pessoa. */
+  const procurar = () =>
+    page.evaluate(async () => {
+      const r = (await navigator.serviceWorker.getRegistration())!
+      await r.update()
+      const novo = r.installing
+      if (novo) await new Promise((ok) => novo.addEventListener('statechange', ok))
+      return Boolean(r.waiting)
+    })
+  await page.goto(site)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
+  await expect.poll(async () => Object.values(await livros()), { timeout: 30_000 }).toEqual([66])
+  const [NOVA] = Object.keys(await livros())
+  // O aparelho como era antes: a Bíblia inteira, mas na versão que saiu.
+  await page.evaluate(async ([NOVA, SAIU]) => {
+    const [nova, velha] = [await caches.open(NOVA), await caches.open(SAIU)]
+    for (const k of await nova.keys()) await velha.put(`/biblia/blivre/antiga/${k.url.split('/').at(-1)}`, (await nova.match(k))!)
+    await caches.delete(NOVA)
+  }, [NOVA, SAIU])
+  await (await page.context().newCDPSession(page)).send('Network.clearBrowserCache')
+
+  // A internet cai depois de 12 livros: o app novo não fica pronto, e nada sai do aparelho, nem ao abrir de novo.
+  await desligar(servidor)
+  servidor = await ligar(porta, 'versao-2', '', '12')
+  expect(await procurar()).toBe(false)
+  expect(await livros()).toEqual({ [SAIU]: 66, [NOVA]: 12 })
+  await desligar(servidor)
+  await page.reload()
+  const troca = page.getByText('Agora o app usa a Nova Bíblia Viva.')
+  await expect(troca).toBeVisible()
+  await page.getByRole('button', { name: 'Entendi' }).click()
+  await page.waitForTimeout(3000)
+  await expect(page.getByText('Nova versão disponível')).toHaveCount(0)
+  expect(await livros()).toEqual({ [SAIU]: 66, [NOVA]: 12 })
+
+  // Com a internet de volta, ele segue de onde parou. Quando avisa, a Bíblia já está aqui, e atualizar não precisa mais de internet.
+  servidor = await ligar(porta, 'versao-2', '', '54')
+  expect(await procurar()).toBe(true)
+  expect(await livros()).toEqual({ [SAIU]: 66, [NOVA]: 66 })
+  await desligar(servidor)
+  const abriu = page.waitForEvent('load')
+  await page.getByRole('button', { name: 'Atualizar' }).click()
+  await abriu
+  await page.goto(`${site}/ler?l=JHN&c=3&v=16`)
+  await expect(page.locator('[data-v="16"]')).toContainText(versiculo('JHN', 3, 16))
+  await expect.poll(livros).toEqual({ [NOVA]: 66 })
+  await expect(troca).toHaveCount(0)
+})
+
 test('com o servidor desligado, a versão que a pessoa escolheu também abre, busca e compara', async ({ page }) => {
   test.setTimeout(120_000)
   const porta = 4307

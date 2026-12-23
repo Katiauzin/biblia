@@ -90,8 +90,8 @@ async function baixar(versao: IdVersao, pedido: boolean, sinal: AbortSignal) {
 
 /** Ao abrir o app e quando a internet volta: primeiro a versão principal, depois a que a pessoa escolheu para ler. */
 export async function baixarSozinho() {
-  await apagarAposentadas()
   await iniciarDownload()
+  await apagarAposentadas()
   const { versao } = lerAjustes()
   // Uma versão que a pessoa já tinha no aparelho também recebe o texto novo, mesmo sem ser a que ela usa agora.
   for (const { id } of EXTRAS) if (id === versao || (await temTextoAnterior(id))) await iniciarDownload(false, id)

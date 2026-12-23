@@ -23,7 +23,7 @@ export const Versoes = () => (
   <section id="versoes" className={`${css.bloco} ${css.versoes}`} aria-labelledby="texto">
     <VerSecao nome="versoes" />
     <h2 id="texto">Texto bíblico</h2>
-    <p>As duas versões estão completas, com os 66 livros. Os jogos, a Trilha e o versículo do dia usam a Nova Bíblia Viva. Na leitura, você troca de versão na etiqueta que fica em cima do texto.</p>
+    <p>As duas versões estão completas, com os 66 livros. Os jogos, a Trilha e o versículo do dia usam a Nova Bíblia Viva. Até dezembro de 2026, o app usava outra tradução. Na leitura, você troca de versão na etiqueta que fica em cima do texto.</p>
 
     <Versao id="onbv" ajustes={daOnbv as AjusteDaVersao[]} mais={['Acertamos erros claros de digitação, como um hífen que faltava. Cada um está nesta lista.']}>
       <div className={css.aviso}>

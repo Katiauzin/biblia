@@ -69,7 +69,7 @@ const noAparelho = (page: Page) =>
 const escolher = (page: Page, conteudo: string | Buffer, nome = 'grao-a-grao-2026-12-20.json') =>
   page.getByLabel('Arquivo de backup').setInputFiles({ name: nome, mimeType: 'application/json', buffer: Buffer.from(conteudo) })
 
-const arquivo = (dados: Dados, ajustes = {}) =>
+const arquivo = (dados: Dados, ajustes: object = { versao: DA_BASE.id }) =>
   JSON.stringify({ formato: 1, app: 'grao-a-grao', criadoEm: '2026-12-21T17:30:00.000Z', dados: { marcacoes: [], favoritos: [], notas: [], posicoes: [], leituras: [], ajustes, ...dados } })
 
 const folha = (page: Page, titulo: string) => page.getByRole('dialog', { name: titulo })
@@ -267,6 +267,73 @@ test('lições e missões ficam guardadas junto das partidas, e o backup conta c
   await expect(f).toBeHidden()
   await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
   await expect(folha(page, 'Apagar tudo?')).toContainText('2 lições, 1 partida, 3 missões do dia')
+})
+
+test('versículos de cor, o que volta para rever e os dias de ler, pensar e orar contam antes de sair e antes de entrar', async ({ page }) => {
+  const dia = Math.floor(em / 86_400_000)
+  const treino = { feito: 4, versao: DA_BASE.id }
+  const rever: Dados['rever'] = [
+    { item: 'decor/PSA.23.1', passo: 0, vence: dia + 1, em, decor: treino },
+    // Começou a guardar e ainda não volta para rever: também é um versículo de cor.
+    { item: 'decor/PRO.3.5', passo: 0, vence: dia + 1, em, fora: true, decor: { ...treino, feito: 2 } },
+    // Duas partes do mesmo versículo contam um só.
+    { item: 'decor/PRO.3.5/0-5', passo: 0, vence: dia + 1, em, fora: true, decor: { ...treino, feito: 1, de: 0, ate: 5 } },
+    { item: 'quiz/reis-001', passo: 0, vence: dia + 1, em },
+    // Já saiu da lista.
+    { item: 'quiz/reis-002', passo: 5, vence: dia, em, fora: true },
+  ]
+  const fios: Dados['fios'] = [{ dia, ref: 'LUK.12.34', passo: 'pronto', em }]
+  await abrir(page, { ...MEUS, rever, fios })
+  const TUDO = '2 marcações, 1 favorito, 1 anotação, 2 versículos de cor, 2 capítulos lidos, 1 lugar onde você parou, 1 item para rever e 1 dia com “Ler, pensar e orar”.'
+  await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+  await expect(folha(page, 'Apagar tudo?')).toContainText(`Some deste aparelho: ${TUDO}`)
+  await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+
+  // O backup traz mais um versículo de cor, mais dois itens para rever e a notícia de que um dos daqui já saiu da lista.
+  const novos: Dados['rever'] = [
+    { item: 'decor/JHN.11.35', passo: 0, vence: dia + 1, em, decor: treino },
+    { item: 'quiz/reis-003', passo: 0, vence: dia + 1, em },
+    { item: 'quiz/reis-004', passo: 0, vence: dia + 1, em },
+    { item: 'quiz/reis-001', passo: 5, vence: dia, em: em + 1, fora: true },
+  ]
+  await escolher(page, arquivo({ rever: novos }))
+  const f = folha(page, 'Trazer este backup?')
+  await expect(linhaDaTabela(f, 'Versículos de cor')).toHaveText(['1', '1', '0'])
+  await expect(linhaDaTabela(f, 'Para rever')).toHaveText(['2', '2', '1'])
+  await expect(f.getByRole('row', { name: 'Ler, pensar e orar' })).toHaveCount(0)
+  await f.getByRole('button', { name: 'Substituir tudo' }).click()
+  await expect(folha(page, 'Substituir tudo?')).toContainText(`Sai deste aparelho: ${TUDO}`)
+  await expect(folha(page, 'Substituir tudo?')).toContainText('Entra só o que está no backup: 1 versículo de cor e 2 itens para rever.')
+  await folha(page, 'Substituir tudo?').getByRole('button', { name: 'Voltar' }).click()
+  await page.keyboard.press('Escape')
+
+  await escolher(page, arquivo({ fios: [{ ...fios[0], dia: dia - 1 }] }))
+  await expect(linhaDaTabela(f, 'Ler, pensar e orar')).toHaveText(['1', '1', '0'])
+  await expect(f.getByRole('row', { name: 'Para rever' })).toHaveCount(0)
+})
+
+test('quem traz um backup do tempo da outra versão fica sabendo que o texto mudou, uma vez só', async ({ page }) => {
+  const troca = page.getByText('Agora o app usa a Nova Bíblia Viva. Suas marcações e anotações continuam nos mesmos versículos.')
+  await abrir(page)
+  const trazer = async (ajustes: object, favorito: string) => {
+    await escolher(page, arquivo({ ...MEUS, favoritos: [{ ref: favorito, em }] }, ajustes))
+    const f = folha(page, 'Trazer este backup?')
+    await f.getByRole('button', { name: /^Trazer|^Juntar/ }).click()
+    await expect(f).toBeHidden()
+    // O Desfazer vem primeiro.
+    await expect(page.getByRole('button', { name: 'Desfazer' })).toBeVisible()
+  }
+  await trazer({ versao: DA_BASE.id }, 'GEN.1.1')
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toHaveCount(0, { timeout: 15_000 })
+  await expect(troca).toHaveCount(0)
+  await trazer({ versao: 'blivre' }, 'GEN.1.2')
+  await expect(troca).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Entendi' }).click()
+  await expect(troca).toHaveCount(0)
+  // Um arquivo ainda mais antigo nem dizia a versão.
+  await trazer({}, 'GEN.1.3')
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toHaveCount(0, { timeout: 15_000 })
+  await expect(troca).toHaveCount(0)
 })
 
 test('só com itens de jogo já vistos: a frase do que sai não fica pela metade', async ({ page }) => {

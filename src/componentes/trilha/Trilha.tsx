@@ -283,15 +283,17 @@ const Faixa = ({ id, titulo, apoio, fios }: { id: string; titulo: string; apoio:
 )
 
 const semCalma = () => document.documentElement.dataset.calmo !== 'true'
-/** Põe a lição de agora a um terço da tela, com a última faixa feita à vista. */
+/** Mostra a parte desde o nome até a lição de agora. Quando não cabe, põe a lição a um terço da tela, com a última faixa feita à vista. */
 function irAte(e: HTMLElement | null, suave = false) {
   if (!e) return
   const { top, bottom } = e.getBoundingClientRect()
   const alto = document.querySelector('[data-topo]')!.getBoundingClientRect().height
+  const nome = e.closest('section')!.getBoundingClientRect().top
+  const cabe = alto + bottom - nome <= innerHeight - 90
+  // Se tudo isso já está na tela, nada se mexe.
+  if ((cabe ? nome : top) >= alto && bottom <= innerHeight - 90) return
   const sobra = innerHeight - (bottom - top)
-  // Se ela já está inteira na tela, nada se mexe.
-  if (top >= alto && bottom <= innerHeight - 90) return
-  scrollBy({ top: top - Math.max(alto + 12, sobra / 2.6), behavior: suave && semCalma() ? 'smooth' : 'instant' })
+  scrollBy({ top: cabe ? nome - alto : top - Math.max(alto + 12, sobra / 2.6), behavior: suave && semCalma() ? 'smooth' : 'instant' })
 }
 
 /**

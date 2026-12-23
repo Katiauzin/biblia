@@ -8,6 +8,7 @@ import { soNaMemoria } from './naAba'
 import { anunciarNivel, nivelAnunciado } from './nivel'
 import { guardarMedalhas, medalhasGuardadas } from './progresso'
 import { baixarSozinho } from './semInternet'
+import { faltaContarDaTroca } from './versaoQueSaiu'
 
 const retrato = () =>
   banco.transaction('r', banco.tables, async () => Object.fromEntries(await Promise.all(TABELAS.map(async (t) => [t, await banco.table(t).toArray()]))) as Guardado)
@@ -124,6 +125,11 @@ async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes 
 
 /** Os ajustes do backup só entram ao substituir, ou quando a pessoa ainda não mudou os deste aparelho. */
 export async function importar(b: BackupLido, modo: 'juntar' | 'substituir'): Promise<Desfazer | null> {
+  const desfazer = await trazer(b, modo)
+  if (b.daQueSaiu) faltaContarDaTroca()
+  return desfazer
+}
+async function trazer(b: BackupLido, modo: 'juntar' | 'substituir'): Promise<Desfazer | null> {
   if (modo === 'juntar') return trocar((atual) => juntar(atual, b.guardado).guardado, mesmosAjustes(lerAjustes(), PADRAO) ? b.ajustes : null, [...medalhasGuardadas(), ...(b.medalhas ?? [])])
   const desfazer = await trocar(() => b.guardado, b.ajustes, b.medalhas ?? [])
   if (!desfazer) return null
@@ -135,7 +141,7 @@ export async function importar(b: BackupLido, modo: 'juntar' | 'substituir'): Pr
  * O que não é da pessoa e fica: os avisos já vistos e o adiamento da instalação.
  * Os ajustes, as medalhas, a data do último backup e a hora em que tudo foi apagado têm o próprio jeito de mudar.
  */
-const FICAM = ['pronto', 'convite', 'ajustes', 'medalhas', 'ultimoBackup', 'apagou'].map((x) => `graoagrao.${x}`)
+const FICAM = ['pronto', 'convite', 'versaoQueSaiu', 'ajustes', 'medalhas', 'ultimoBackup', 'apagou'].map((x) => `graoagrao.${x}`)
 
 /** Tira do aparelho e desta aba o que as telas guardam fora do banco: rascunhos, modo grupo e jogos pela metade. Devolve como trazer de volta, ou nulo se não havia nada. */
 export function tirarDasTelas(): (() => void) | null {

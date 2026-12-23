@@ -74,6 +74,40 @@ test('com lições feitas: os fios ganhos, e a tela abre perto da lição de ago
   await expect(page).toHaveURL(new RegExp(`/licao\\?l=${V.licoes[1].id}$`))
 })
 
+for (const [width, height] of [
+  [390, 844],
+  [390, 664],
+  [320, 568],
+  [844, 390],
+])
+  test(`em ${width}x${height}, o nome da parte nunca fica pela metade embaixo da barra do alto`, async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize({ width, height })
+    // A primeira lição de uma parte, com a de antes inteira, e as do meio, com faixas já feitas entre o nome e ela.
+    for (const [n, feitas] of [
+      [1, 0],
+      [4, 0],
+      [8, 0],
+      [8, 1],
+      [8, 2],
+    ]) {
+      await page.goto('/sobre')
+      await deixarFeitas(page, [...UNIDADES.slice(0, n).flatMap((u) => u.licoes), ...UNIDADES[n].licoes.slice(0, feitas)].map((l) => [l.id, 9] as const))
+      await abrir(page)
+      const qual = `parte ${n + 1}, com ${feitas} feitas`
+      await expect(retalho(page), qual).toContainText(UNIDADES[n].licoes[feitas].titulo)
+      const barra = await page.locator('[data-topo]').evaluate((e) => e.getBoundingClientRect().bottom)
+      const nomeDaParte = await faixa(page, UNIDADES[n].titulo)
+        .locator('span')
+        .first()
+        .evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect)
+      expect(nomeDaParte.top >= barra || nomeDaParte.bottom <= barra, `${qual}: de ${nomeDaParte.top} a ${nomeDaParte.bottom}, barra em ${barra}`).toBe(true)
+      // Em um celular comum, na primeira lição da parte, o nome e o botão aparecem juntos.
+      if (!feitas && height > 800) expect(nomeDaParte.top, qual).toBeGreaterThanOrEqual(barra)
+      await expect(retalho(page).getByRole('link', { name: 'Começar' }), qual).toBeInViewport({ ratio: 1 })
+    }
+  })
+
 test('quem vai longe tem como voltar à próxima', async ({ page }) => {
   await abrir(page)
   const volta = page.getByRole('button', { name: `Próxima: ${U.licoes[0].titulo}` })

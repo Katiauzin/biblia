@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apagarAposentadas, apagarVersao, baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
+import { apagarAposentadas, apagarVersao, baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO, trazerAntesDeAssumir } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
 import { tirarDasTelas } from '@/dados/backup'
 import { emAndamento } from '@/componentes/inicio/retomar'
 import { guardarRascunho, largarRascunho, recuperarRascunhos } from '@/dados/rascunho'
+import { faltaContarDaTroca, precisaContarDaTroca, viuATroca } from '@/dados/versaoQueSaiu'
 import { acharVerso, textoDe } from '@/nucleo/texto'
 import type { FichaExtra } from '@/nucleo/tipos'
 import { BASE, EXTRAS, IDS_VERSOES, infoVersao, type IdExtra, type IdVersao } from '@/nucleo/versoes'
@@ -175,10 +176,14 @@ describe('várias versões da Bíblia', () => {
     await expect(carregarLivro('RUT', OUTRA)).rejects.toBeInstanceOf(LivroIndisponivel)
     for (const v of IDS_VERSOES.filter((v) => v !== OUTRA)) expect((await carregarLivro('RUT', v)).id).toBe('RUT')
   })
-  it('uma versão que saiu do app não ocupa espaço, e as que existem ficam, também com o texto de antes', async () => {
+  it('uma versão que saiu do app só sai do aparelho com a principal inteira nele, e as que existem ficam, também com o texto de antes', async () => {
     for (const v of IDS_VERSOES) await carregarLivro('RUT', v)
     const ficam = [...guardados.keys(), lugar('velha'), lugar('velha', OUTRA), 'app-v3', 'letras']
     for (const nome of [...ficam, 'biblia-blivre-0123456789', 'biblia-blivre-velha']) if (!guardados.has(nome)) guardados.set(nome, new CacheFalso())
+    const todos = [...guardados.keys()]
+    await apagarAposentadas()
+    expect([...guardados.keys()]).toEqual(todos)
+    for (const l of TRADUCAO.livros) await carregarLivro(l.id)
     await apagarAposentadas()
     expect([...guardados.keys()].sort()).toEqual(ficam.sort())
     esquecer()
@@ -202,6 +207,105 @@ describe('várias versões da Bíblia', () => {
     const soma = (bytes: number[]) => Math.round(bytes.reduce((n, b) => n + b, 0) / 1e5) / 10
     expect(infoVersao(BASE).megas).toBe(soma(TRADUCAO.livros.map((l) => l.bytes)))
     for (const { id, megas } of EXTRAS) expect(megas, id).toBe(soma(Object.values(FICHAS[id].bytes)))
+  })
+})
+
+describe('troca da versão principal', () => {
+  const VELHA = 'biblia-blivre-9b93a8a00a'
+  const pedidos = () => vi.mocked(fetch).mock.calls.length
+  /** O aparelho com tantos livros de uma versão que saiu do app. */
+  function comAntiga(quantos: number) {
+    const c = new CacheFalso()
+    for (const l of TRADUCAO.livros.slice(0, quantos)) c.m.set(`/biblia/blivre/9b93a8a00a/${l.id}.json`, new Response('{}'))
+    guardados.set(VELHA, c)
+  }
+
+  it('quem tinha a Bíblia inteira recebe a principal inteira antes, e a de antes fica para o app antigo', async () => {
+    comAntiga(66)
+    await trazerAntesDeAssumir()
+    expect((await livrosGuardados()).size).toBe(66)
+    expect(guardados.get(VELHA)!.m.size).toBe(66)
+    rede = async () => Promise.reject(new TypeError('sem rede'))
+    expect((await carregarCapitulo('JHN', 3)).versos).toHaveLength(36)
+    // O app novo, já aberto, não baixa de novo.
+    vi.mocked(fetch).mockClear()
+    expect(await baixarTudo(() => {})).toBe('pronto')
+    expect(pedidos()).toBe(0)
+  })
+  it('a internet cai no meio: falha, nada sai do aparelho, e depois só vem o que falta', async () => {
+    comAntiga(66)
+    let n = 0
+    rede = async (u) => (++n > 20 ? Promise.reject(new TypeError('caiu')) : new Response(arquivo(u)))
+    await expect(trazerAntesDeAssumir()).rejects.toThrow('sem-internet')
+    expect((await livrosGuardados()).size).toBe(20)
+    expect(guardados.get(VELHA)!.m.size).toBe(66)
+    n = -100
+    vi.mocked(fetch).mockClear()
+    await trazerAntesDeAssumir()
+    expect(pedidos()).toBe(46)
+    expect((await livrosGuardados()).size).toBe(66)
+  })
+  it('um livro cortado ou uma página de erro também não deixam o app novo assumir', async () => {
+    comAntiga(66)
+    rede = async (u) => new Response(u.endsWith('/REV.json') ? arquivo(u).subarray(0, 5000) : arquivo(u))
+    await expect(trazerAntesDeAssumir()).rejects.toThrow()
+  })
+  it('quem é novo, quem só tinha uma parte e quem já tem o texto anterior da principal não esperam por nenhum livro', async () => {
+    await trazerAntesDeAssumir()
+    comAntiga(65)
+    await trazerAntesDeAssumir()
+    comAntiga(66)
+    const anterior = new CacheFalso()
+    for (const l of TRADUCAO.livros) anterior.m.set(`/biblia/${BASE}/velha/${l.id}.json`, new Response(arquivo(`/biblia/${BASE}/${TRADUCAO.versao}/${l.id}.json`)))
+    guardados.set(lugar('velha'), anterior)
+    await trazerAntesDeAssumir()
+    expect(pedidos()).toBe(0)
+  })
+
+  describe('o aviso', () => {
+    let armario: Map<string, string>
+    const ajustes = (x: object) => armario.set('graoagrao.ajustes', JSON.stringify(x))
+    beforeEach(() => {
+      armario = new Map()
+      vi.stubGlobal('localStorage', { getItem: (k: string) => armario.get(k) ?? null, setItem: (k: string, v: string) => armario.set(k, v) })
+    })
+
+    it('quem é novo, ou já lia em uma versão que ficou, não recebe', async () => {
+      expect(await precisaContarDaTroca()).toBe(false)
+      ajustes({ tema: 'escuro' })
+      expect(await precisaContarDaTroca()).toBe(false)
+      comAntiga(66)
+      for (const versao of IDS_VERSOES) {
+        ajustes({ versao })
+        expect(await precisaContarDaTroca(), versao).toBe(false)
+      }
+    })
+    it('quem lia na que saiu recebe até fechar, mesmo depois de os ajustes mudarem e os livros dela saírem', async () => {
+      ajustes({ versao: 'blivre' })
+      expect(await precisaContarDaTroca()).toBe(true)
+      ajustes({ versao: BASE })
+      expect(await precisaContarDaTroca()).toBe(true)
+      viuATroca()
+      ajustes({ versao: 'blivre' })
+      expect(await precisaContarDaTroca()).toBe(false)
+      faltaContarDaTroca()
+      expect(await precisaContarDaTroca()).toBe(false)
+    })
+    it('quem nunca mexeu nos ajustes é reconhecido pelos livros que estão no aparelho', async () => {
+      comAntiga(3)
+      expect(await precisaContarDaTroca()).toBe(true)
+      guardados.delete(VELHA)
+      expect(await precisaContarDaTroca()).toBe(true)
+    })
+    it('com o aparelho recusando tudo, não quebra nem avisa', async () => {
+      const nao = () => {
+        throw new DOMException('', 'SecurityError')
+      }
+      vi.stubGlobal('localStorage', { getItem: nao, setItem: nao })
+      vi.stubGlobal('caches', { keys: () => Promise.reject(new DOMException('', 'SecurityError')) })
+      viuATroca()
+      expect(await precisaContarDaTroca()).toBe(false)
+    })
   })
 })
 

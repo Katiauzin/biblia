@@ -8,8 +8,11 @@ import { emJogo } from './jogar/lista'
 interface Aviso {
   id: number
   texto: string
-  /** `focar`: quem apagou pelo teclado vai direto ao botão, porque o aviso fica longe, no fim da página. */
-  acao?: { rotulo: string; fazer: () => void; focar?: boolean }
+  /**
+   * `focar`: quem apagou pelo teclado vai direto ao botão, porque o aviso fica longe, no fim da página.
+   * `soFecha`: o botão é o próprio jeito de fechar. Não há outro ao lado, e a tecla Esc vale como ele.
+   */
+  acao?: { rotulo: string; fazer: () => void; focar?: boolean; soFecha?: boolean }
   /** Fica até a pessoa agir ou fechar. */
   fixo?: boolean
 }
@@ -23,6 +26,12 @@ const mudou = () => ouvintes.forEach((f) => f())
 export function fecharAviso(id: number) {
   if (passageiro?.id === id) passageiro = null
   fixados = fixados.filter((a) => a.id !== id)
+  mudou()
+}
+
+/** Quem segue para outro passo na mesma tela já deixou para trás o que o aviso oferecia. Os fixos ficam. */
+export function fecharPassageiro() {
+  passageiro = null
   mudou()
 }
 
@@ -96,7 +105,10 @@ function Aberto({ id, texto, acao, fixo }: Aviso) {
         if (de && !e.currentTarget.contains(de)) antes.current = de
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') fecharAviso(id)
+        if (e.key === 'Escape') {
+          if (acao?.soFecha) acao.fazer()
+          fecharAviso(id)
+        }
         // Quem foi trazido para cá segue de onde estava, e não do fim da página.
         else if (e.key === 'Tab' && focar && antes.current?.isConnected) antes.current.focus()
         else return
@@ -116,7 +128,7 @@ function Aberto({ id, texto, acao, fixo }: Aviso) {
           {acao.rotulo}
         </button>
       )}
-      {fixo && (
+      {fixo && !acao?.soFecha && (
         <button type="button" className={css.fecha} aria-label="Fechar aviso" onClick={() => fecharAviso(id)}>
           <Icone nome="fecha" tamanho={20} />
         </button>

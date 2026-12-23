@@ -6,6 +6,7 @@ import { useNaAba } from '@/dados/naAba'
 import { diaCorrido } from '@/nucleo/calendario'
 import { PASSOS, type Fio, type Passo } from '@/nucleo/fio'
 import { IDS_VERSOES } from '@/nucleo/versoes'
+import { fecharPassageiro } from '../Avisos'
 import { useAgora } from '../inicio/useAgora'
 import { continua, dataDo, type Parte } from './regras'
 
@@ -59,7 +60,11 @@ export function useAndar() {
     fio: fio ?? undefined,
     guardou,
     /** Abrir a tela e voltar a ler não é começar: o aparelho só sabe de quem seguiu adiante. */
-    ir: (passo: Passo, parte: Partial<Fio> = {}) => guardar({ ...parte, passo }, passo !== 'ler'),
+    ir: (passo: Passo, parte: Partial<Fio> = {}) => {
+      // O "Desfazer" da anotação ficaria por cima dos botões do passo seguinte.
+      fecharPassageiro()
+      guardar({ ...parte, passo }, passo !== 'ler')
+    },
     escolher: (p: (Parte & Pick<Fio, 'versao'>) | undefined) => guardar({ de: p?.de, ate: p?.ate, versao: p?.versao }),
   }
 }

@@ -73,7 +73,7 @@ export function Completar({ chave, texto, referencia, barra, h1, feito, retorno,
       embaixo={
         retorno ?? (
           <Painel acoes={<VerVersiculo texto={texto} referencia={referencia} />}>
-            {erros >= 2 ? 'A palavra deste espaço está com uma borda.' : erros ? 'Ainda não é essa. Tente outra.' : 'Toque na palavra que entra no espaço marcado.'}
+            {erros >= 2 ? `A palavra é “${palavras[vez]}”. Ela está com uma borda.` : erros ? 'Ainda não é essa. Tente outra.' : 'Toque na palavra que entra no espaço marcado.'}
           </Painel>
         )
       }

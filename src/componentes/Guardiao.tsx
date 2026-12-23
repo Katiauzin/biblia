@@ -12,6 +12,7 @@ import { prepararSons } from '@/dados/som'
 import { nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from './Avisos'
 import { Novidades } from './progresso/Novidades'
+import { contarDaTroca } from './versoes/contarDaTroca'
 
 /** Fora do app por este tempo, voltar é abri-lo de novo. */
 const OUTRA_ABERTURA = 60 * 60_000
@@ -37,6 +38,8 @@ export function Guardiao() {
       })
     }).catch(() => {})
   }, [])
+
+  useEffect(() => void contarDaTroca(), [])
 
   // Sem espaço, o aparelho apaga o que os sites guardaram. Pede para as anotações e os livros ficarem de fora disso.
   // Só no app instalado, onde o navegador responde sozinho, sem uma pergunta que a pessoa não entenderia.

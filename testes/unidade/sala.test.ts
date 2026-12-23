@@ -118,6 +118,19 @@ describe('a sala', () => {
     expect(v.revisao).toHaveLength(5)
     expect(v.revisao!.every((x) => x.explicacao && x.ref)).toBe(true)
   })
+  it('no fim, diz quem respondeu a tempo cada pergunta', async () => {
+    const { s, codigo, a, b, partida } = await jogando()
+    await s.pedir('responder', { ...a, partida, i: 0, alternativa: 0 })
+    // A de Beto só chega com a resposta já na tela: não vale, e o fim não pode dizer que valeu.
+    hora += PASSA - PAUSA
+    expect((await s.pedir('responder', { ...b, partida, i: 0, alternativa: 0 })).recusa).toBe('fora-da-hora')
+    hora += PAUSA
+    for (const e of [a, b]) await s.pedir('responder', { ...e, partida, i: 1, alternativa: 0 })
+    hora += 5 * PASSA
+    const v = await s.olhar(codigo)
+    expect(v.momento.fase).toBe('fim')
+    expect(v.revisao!.map((x) => x.responderam)).toEqual([[a.id], [a.id, b.id], [], [], []])
+  })
   it('quem deixou passar duas perguntas segura a próxima só até a metade do tempo', async () => {
     const { s, codigo, a, b, partida } = await jogando()
     for (const i of [0, 1]) {

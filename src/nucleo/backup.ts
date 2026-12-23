@@ -1,4 +1,4 @@
-import { limparAjustes, type Ajustes } from './ajustes'
+import { liaNaQueSaiu, limparAjustes, type Ajustes } from './ajustes'
 import { diaCorrido } from './calendario'
 import { fioQueFica, PASSOS, type Passo } from './fio'
 import { ATIVIDADES, CORES, juntarTextos, NOTA_MAX, type Atividade, type Cor, type Guardado, type Leitura, type LidoNoPlano, type Nota } from './guardados'
@@ -79,6 +79,8 @@ export interface BackupLido {
   ajustes: Ajustes
   /** Sem valor em um arquivo antigo, que não as trazia. */
   medalhas?: string[]
+  /** Feito quando a pessoa lia em uma versão que saiu do app. O arquivo que não diz a versão é do tempo em que só havia aquela. */
+  daQueSaiu: boolean
   /** Itens com defeito, que ficaram de fora. */
   ignorados: number
   /** Itens bons com data impossível. Ela é acertada ou, quando diz qual é o item, fica como está. */
@@ -241,14 +243,14 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
       const vence = inteiro(r.vence, COMECO / DIA, Math.ceil(teto / DIA) + INTERVALOS.at(-1)!) ? r.vence : doDia(em)
       const decor = x && inteiro(x.feito, 0, 4) && typeof x.versao === 'string' && { feito: x.feito, versao: x.versao as IdVersao, ...palavras(x) }
       if (r.item.startsWith('decor/') && !decor) return null
-      return naVersaoDoApp({ item: r.item, passo: r.passo, vence, em, ...(decor && { decor }), ...(r.fora === true && { fora: true as const }) })
+      return naVersaoDoApp({ item: r.item, passo: r.passo, vence, em, ...(diaPossivel(r.visto) && { visto: r.visto }), ...(decor && { decor }), ...(r.fora === true && { fora: true as const }) })
     }),
   }
   // Um item repetido no arquivo segue as mesmas regras de juntar.
   const { guardado, naoCouberam } = juntar(NADA, lido)
   if (!quantos(guardado)) throw new BackupInvalido('Este backup não traz nada que dê para guardar.')
   const medalhas = Array.isArray(d.medalhas) ? MEDALHAS.map((m) => m.id).filter((id) => (d.medalhas as unknown[]).includes(id)) : undefined
-  return { criadoEm, guardado, ajustes: limparAjustes(d.ajustes), medalhas, ignorados: ignorados + naoCouberam.length, datasAcertadas }
+  return { criadoEm, guardado, ajustes: limparAjustes(d.ajustes), medalhas, daQueSaiu: liaNaQueSaiu(d.ajustes) ?? true, ignorados: ignorados + naoCouberam.length, datasAcertadas }
 }
 
 function unir<T>(chave: (x: T) => string, a: T[], b: T[], regra: (a: T, b: T) => T): T[] {

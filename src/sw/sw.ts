@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { type PrecacheEntry, Serwist, type SerwistGlobalConfig } from 'serwist'
+import { trazerAntesDeAssumir } from '@/dados/biblia'
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -9,7 +10,7 @@ declare global {
 declare const self: ServiceWorkerGlobalScope
 
 /**
- * Guarda o app (telas, código, letras, ícones). Os livros ficam por conta de src/dados/biblia.ts.
+ * Guarda o app (telas, código, letras, ícones). Os livros ficam por conta de src/dados/biblia.ts, menos na troca da versão principal (no fim daqui).
  * O `skipWaiting` só acontece quando a pessoa toca em "Atualizar".
  */
 const serwist = new Serwist({
@@ -36,3 +37,6 @@ const serwist = new Serwist({
 })
 
 serwist.addEventListeners()
+
+// Se a internet cair no meio, a instalação falha, o app antigo segue inteiro e o navegador tenta de novo depois, de onde parou.
+self.addEventListener('install', (e) => e.waitUntil(trazerAntesDeAssumir()))

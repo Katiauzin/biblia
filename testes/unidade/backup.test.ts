@@ -8,6 +8,7 @@ import { pontosDe } from '@/dados/progresso'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Guardado } from '@/nucleo/guardados'
+import { deHoje } from '@/nucleo/rever'
 import { BASE, EXTRAS } from '@/nucleo/versoes'
 
 const AGORA = Date.parse('2026-12-22T15:00:00Z')
@@ -38,7 +39,7 @@ const cheio: Guardado = {
   lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: ontem }],
   fios: [{ dia: HOJE - 1, ref: 'JHN.15.9', passo: 'pensar', versao: OUTRA, de: 2, ate: 5, em: ontem }],
   rever: [
-    { item: 'quiz/reis-001', passo: 1, vence: HOJE + 3, em: ontem },
+    { item: 'quiz/reis-001', passo: 1, vence: HOJE + 3, em: ontem, visto: HOJE - 1 },
     { item: 'decor/JHN.3.16', passo: 0, vence: HOJE, em: ontem, decor: { feito: 4, versao: BASE, de: 0, ate: 14 } },
     { item: 'vf/criacao-01', passo: 5, vence: HOJE - 1, em: ontem, fora: true },
   ],
@@ -67,7 +68,7 @@ describe('fazer', () => {
     const b = backup()
     expect(Object.keys(b)).toEqual(['formato', 'app', 'criadoEm', 'dados'])
     expect(Object.keys(b.dados).sort()).toEqual(['ajustes', 'dias', 'favoritos', 'fios', 'leituras', 'lidosNoPlano', 'marcacoes', 'notas', 'partidas', 'planos', 'posicoes', 'respostas', 'rever', 'vistos'])
-    expect(ler(JSON.stringify(b))).toEqual({ criadoEm: AGORA, guardado: cheio, ajustes: { ...PADRAO, tema: 'escuro' }, ignorados: 0, datasAcertadas: 0 })
+    expect(ler(JSON.stringify(b))).toEqual({ criadoEm: AGORA, guardado: cheio, ajustes: { ...PADRAO, tema: 'escuro' }, daQueSaiu: false, ignorados: 0, datasAcertadas: 0 })
   })
   it('usa a data do aparelho no nome', () => {
     expect(nomeDoArquivo(new Date(2026, 0, 5, 23, 59))).toBe('grao-a-grao-2026-01-05.json')
@@ -184,7 +185,8 @@ describe('item com defeito fica de fora e é contado', () => {
         Object.assign(b.dados.rever[1].decor!, { versao: 'blivre' })
       }),
     )
-    expect(r).toMatchObject({ ignorados: 0, datasAcertadas: 0, ajustes: { ...PADRAO, tema: 'escuro', versao: BASE } })
+    expect(r).toMatchObject({ ignorados: 0, datasAcertadas: 0, daQueSaiu: true, ajustes: { ...PADRAO, tema: 'escuro', versao: BASE } })
+    expect(ler(arquivo(() => {})).daQueSaiu).toBe(false)
     const { fios, rever, ...resto } = r.guardado
     const { fios: osFios, rever: osRever, ...oResto } = cheio
     // As marcas, os favoritos, as anotações e os lugares de leitura continuam nos mesmos versículos.
@@ -221,7 +223,8 @@ describe('jogos e planos', () => {
   it('um arquivo feito pela versão publicada em dezembro de 2026 entra inteiro', () => {
     const texto = '{"formato":1,"app":"grao-a-grao","criadoEm":"2026-12-22T15:00:00.000Z","dados":{"marcacoes":[{"ref":"JHN.3.16","cor":"verde","em":1797865200000}],"favoritos":[{"ref":"JHN.3.16","em":1797865200000}],"notas":[{"ref":"ROM.8.28-30","texto":"uma \\"ideia\\"\\n\\ne outra","em":1797865200000}],"posicoes":[{"livro":"JHN","c":15,"v":9,"em":1797865200000}],"leituras":[{"cap":"JHN.3","em":1797865200000}],"respostas":[{"id":"reis-001","em":1797865200000,"tema":"reis","nivel":"facil","certa":true}],"partidas":[{"jogo":"quiz","em":1797865200000,"dia":20808,"modo":"dia","pontos":60,"certas":4,"total":5},{"jogo":"quem","em":1797865200000,"dia":20808,"pontos":18,"certas":2,"total":3,"poucasDicas":1}],"vistos":[{"item":"quem/davi","em":1797865200000}],"dias":[{"dia":20808,"em":1797865200000}],"planos":[{"id":"salmos30","inicio":20805,"fim":20834,"depois":["PSA.3"],"em":1797865200000}],"lidosNoPlano":[{"plano":"salmos30","t":"PSA.1","em":1767225600000},{"plano":"salmos30","t":"PSA.2","em":1797865200000}],"ajustes":{"tema":"escuro","letra":20,"corrido":false,"notas":true,"animacoes":"auto","voz":1},"medalhas":["primeiro-fio"]}}'
     const r = ler(texto)
-    expect(r).toMatchObject({ criadoEm: AGORA, medalhas: ['primeiro-fio'], ignorados: 0, datasAcertadas: 0 })
+    // Naquele tempo os ajustes não diziam a versão: só havia a que saiu.
+    expect(r).toMatchObject({ criadoEm: AGORA, medalhas: ['primeiro-fio'], daQueSaiu: true, ignorados: 0, datasAcertadas: 0 })
     const { ajustes, medalhas, ...dados } = JSON.parse(texto).dados
     // O Fio do dia e o que volta para rever vieram depois: faltam no arquivo e ficam vazios.
     expect(r.guardado).toEqual({ ...dados, fios: [], rever: [] })
@@ -247,6 +250,15 @@ describe('jogos e planos', () => {
     expect(r.guardado.fios).toEqual([{ dia: HOJE, ref: 'JHN.3.16', passo: 'orar', em: ontem }])
     expect(r.guardado.rever).toEqual([{ item: 'quiz/reis-001', passo: 2, vence: HOJE - 1, em: ontem }])
     expect(r.ignorados).toBe(5)
+  })
+  it('o que a pessoa já reviu hoje vai no backup: no outro aparelho, os cinco do dia não recomeçam', () => {
+    const itens = Array.from({ length: 7 }, (_, i) => ({ item: `quiz/reis-00${i + 1}`, passo: 0, vence: i < 5 ? HOJE + 3 : HOJE, em: AGORA - 9000 + i, ...(i < 5 && { visto: HOJE }) }))
+    const la = ler(JSON.stringify(backup(so({ rever: itens })))).guardado.rever
+    expect(la).toEqual(itens)
+    expect(deHoje(la, HOJE)).toEqual([])
+    expect(deHoje(la, HOJE + 1)).toHaveLength(2)
+    // Um dia que não existe não conta como visto, e não tira o item.
+    for (const visto of [HOJE + 400, -1, 1.5, '20810', null]) expect(ler(arquivo((b) => (b.dados.rever = [{ ...itens[5], visto }] as never))).guardado.rever).toEqual([itens[5]])
   })
   it('lista dos jogos estragada recusa o arquivo', () => {
     expect(motivo(arquivo((b) => Object.assign(b.dados, { partidas: {} })))).toContain('incompleto')
@@ -699,6 +711,17 @@ describe('no aparelho', () => {
     await importar(lido(), 'juntar')
     expect(lerAjustes()).toMatchObject({ tema: 'claro', letra: 26 })
   })
+  it('um backup do tempo da versão que saiu deixa o aviso da troca à espera, a não ser que a pessoa já o tenha fechado', async () => {
+    const saiu = () => localStorage.getItem('graoagrao.versaoQueSaiu')
+    await importar(lido(), 'juntar')
+    expect(saiu()).toBeNull()
+    const antigo = ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'blivre' })))
+    await importar(antigo, 'juntar')
+    expect(saiu()).toBe('falta')
+    localStorage.setItem('graoagrao.versaoQueSaiu', 'viu')
+    await importar(antigo, 'substituir')
+    expect(saiu()).toBe('viu')
+  })
   it('apaga tudo, e desfaz', async () => {
     await importar(lido(), 'substituir')
     // Uma anotação que não chegou a ser guardada também é da pessoa: sem isto, ela voltaria ao abrir o app de novo.
@@ -723,7 +746,7 @@ describe('no aparelho', () => {
   })
   it('apagar tudo leva os nomes do grupo e os jogos pela metade, e desfazer traz de volta o que a pessoa não refez', async () => {
     vi.stubGlobal('sessionStorage', memoria())
-    const da = { pronto: '1', convite: '5' }
+    const da = { pronto: '1', convite: '5', versaoQueSaiu: 'viu' }
     for (const [k, v] of Object.entries(da)) localStorage.setItem(`graoagrao.${k}`, v)
     localStorage.setItem('de-outro-app', 'x')
     localStorage.setItem('graoagrao.grupo', '{"nomes":["Joana"]}')
@@ -731,7 +754,7 @@ describe('no aparelho', () => {
     sessionStorage.setItem('graoagrao.plano', '2')
     soNaMemoria.set('graoagrao.grupo', 'sem espaço')
     const desfazer = await apagarTudo()
-    expect(['grupo', 'pronto', 'convite'].map((k) => localStorage.getItem(`graoagrao.${k}`))).toEqual([null, '1', '5'])
+    expect(['grupo', 'pronto', 'convite', 'versaoQueSaiu'].map((k) => localStorage.getItem(`graoagrao.${k}`))).toEqual([null, '1', '5', 'viu'])
     expect(localStorage.getItem('de-outro-app')).toBe('x')
     expect([sessionStorage.length, soNaMemoria.size]).toEqual([0, 0])
     sessionStorage.setItem('graoagrao.quiz', 'nova')

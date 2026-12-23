@@ -7,7 +7,7 @@ import { enderecoLeitura, formatar, lerCodigo } from '../../src/nucleo/referenci
 import { limpar } from '../../src/nucleo/busca'
 import { textoDe } from '../../src/nucleo/texto'
 import type { AjusteDaVersao } from '../../src/nucleo/tipos'
-import { BASE, EXTRAS, infoVersao, tamanhoDa, VERSOES, type IdExtra, type IdVersao } from '../../src/nucleo/versoes'
+import { BASE, EXTRAS, infoVersao, tamanhoDa, VERSOES, type IdVersao } from '../../src/nucleo/versoes'
 import { DA_BASE, lerLivro, livrosDa, oVersiculo, versiculo } from './texto'
 
 /** A outra versão, que só vai para o aparelho quando a pessoa pede. */
@@ -410,8 +410,59 @@ test('quem lia em uma versão que saiu do app passa para a principal, e ela sai 
   await expect(etiqueta(page, BASE)).toBeVisible()
   await expect(verso(page, 16)).toContainText(versiculo('JHN', 3, 16))
   await expect(verso(page, 16)).toHaveCSS('font-size', '26px')
-  await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain('biblia-blivre-9b93a8a00a')
+  // Só depois que a principal está inteira no aparelho.
+  await expect.poll(() => page.evaluate(() => caches.keys()), { timeout: 60_000 }).not.toContain('biblia-blivre-9b93a8a00a')
+  expect(await guardados(page, BASE)).toBe(66)
   expect(await page.evaluate(() => caches.keys())).toContain('graoagrao-outro')
+})
+
+test.describe('o aviso de que o texto mudou', () => {
+  const troca = (page: Page) => aviso(page).filter({ hasText: 'Agora o app usa a Nova Bíblia Viva. Suas marcações e anotações continuam nos mesmos versículos.' })
+
+  test('aparece para quem lia na versão que saiu, nunca em cima de um jogo, e não volta depois de fechado', async ({ page }) => {
+    await comAjustes(page, { versao: 'blivre' })
+    for (const jogo of ['/quiz', '/sala']) {
+      await page.goto(jogo)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
+      await page.waitForTimeout(1500)
+      await expect(troca(page), jogo).toHaveCount(0)
+    }
+    // Fechar o app sem ter visto não gasta o aviso.
+    await page.goto('/')
+    await expect(troca(page)).toBeVisible({ timeout: 25_000 })
+    await expect(troca(page).getByRole('button')).toHaveText(['Entendi'])
+    await troca(page).getByRole('button', { name: 'Entendi' }).click()
+    await expect(troca(page)).toHaveCount(0)
+    for (const tela of ['/', '/ler?l=JHN&c=3']) {
+      await page.goto(tela)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
+      await page.waitForTimeout(1500)
+      await expect(troca(page), tela).toHaveCount(0)
+    }
+  })
+
+  test('pelo teclado, Esc também fecha de vez', async ({ page }) => {
+    await comAjustes(page, { versao: 'blivre' })
+    await page.goto('/sobre')
+    await troca(page).getByRole('button', { name: 'Entendi' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(troca(page)).toHaveCount(0)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForTimeout(1500)
+    await expect(troca(page)).toHaveCount(0)
+  })
+
+  test('não aparece para quem é novo nem para quem já lia em uma versão que ficou', async ({ page }) => {
+    for (const versao of [undefined, ...VERSOES.map((v) => v.id)]) {
+      await page.goto('/sobre')
+      if (versao) await page.evaluate((versao) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ versao })), versao)
+      await page.goto('/')
+      await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible({ timeout: 25_000 })
+      await page.waitForTimeout(1500)
+      await expect(troca(page), String(versao)).toHaveCount(0)
+    }
+  })
 })
 
 test('Sobre abre em Texto bíblico e lista o que mudou em cada versão', async ({ page }) => {
@@ -420,6 +471,7 @@ test('Sobre abre em Texto bíblico e lista o que mudou em cada versão', async (
   const secao = page.getByRole('region', { name: 'Texto bíblico' })
   await expect(secao.getByRole('heading', { name: 'Texto bíblico' })).toBeInViewport({ timeout: 25_000 })
   await expect(secao.getByRole('heading', { level: 3 })).toHaveText(VERSOES.map((v) => v.nome))
+  await expect(secao.getByText('Até dezembro de 2026, o app usava outra tradução.')).toBeVisible()
   for (const v of VERSOES) {
     const daVersao = secao.getByRole('article').filter({ has: page.getByRole('heading', { name: v.nome, exact: true }) })
     await expect(daVersao.locator('details')).not.toHaveAttribute('open')

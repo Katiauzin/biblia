@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { fraseDe } from '../../src/componentes/fio/regras'
 import { fioDoDia, type Passagem } from '../../src/nucleo/fio'
 import { palavrasDe } from '../../src/nucleo/jogos'
 import { lerCodigo } from '../../src/nucleo/referencia'
@@ -182,6 +183,47 @@ test('só com o teclado, do Início ao fim', async ({ page }) => {
   await expect(cartao(page).getByText('Feito hoje')).toBeVisible()
 })
 
+test('um toque só leva a frase inteira. Quem quer uma palavra só toca nela duas vezes', async ({ page }) => {
+  await abrirFio(page)
+  await seguir(page, 'pensar')
+  const total = palavrasDe(HOJE.texto()).length
+  await palavra(page, 1).click()
+  await expect(page.getByText('Agora, onde termina?')).toBeVisible()
+  await expect(page.locator('mark')).toHaveText(pedaco(HOJE.texto(), 1, 1))
+  // O que fica guardado já faz sentido, mesmo que a pessoa saia agora.
+  const { de, ate } = fraseDe(HOJE.texto(), 1)
+  expect(ate - de).toBeGreaterThan(3)
+  await expect.poll(async () => (await guardado(page, 'fios')).map((f) => [f.de, f.ate])).toEqual([[de, ate]])
+  await respiro(page)
+  await botao(page, 'Continuar').click()
+  await expect(page.getByRole('blockquote')).toHaveText(levada(HOJE.texto(), de, ate))
+  await respiro(page)
+  await botao(page, 'Pensar, voltar a este passo').click()
+  await expect(page.locator('mark')).toHaveText(pedaco(HOJE.texto(), de, ate))
+
+  await respiro(page)
+  await palavra(page, total - 1).click()
+  await respiro(page)
+  await palavra(page, total - 1).click()
+  await expect(botao(page, 'Escolher de novo')).toBeVisible()
+  await respiro(page)
+  await botao(page, 'Continuar').click()
+  await expect(page.getByRole('blockquote')).toHaveText(levada(HOJE.texto(), total - 1, total - 1))
+})
+
+test('"Escolher de novo" pelo teclado leva o foco para o pedido, com as partes logo depois', async ({ page }) => {
+  await abrirFio(page)
+  await seguir(page, 'pensar')
+  await palavra(page, 1).click()
+  await palavra(page, 3).click()
+  await botao(page, 'Escolher de novo').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('mark')).toHaveCount(0)
+  await expect(h1(page, /^Toque onde começa/)).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('radio', { name: 'O versículo inteiro' })).toBeFocused()
+})
+
 test('sair no meio e voltar continua de onde parou, com a parte escolhida', async ({ page }) => {
   await abrirFio(page)
   await seguir(page, 'pensar')
@@ -295,6 +337,32 @@ test('escrever guarda uma anotação da passagem', async ({ page }) => {
   await expect(page.getByRole('region', { name: HOJE.pergunta }).getByText('Uma ideia minha')).toBeVisible()
   await expect(botao(page, 'Mudar o que escrevi')).toBeVisible()
   expect((await guardado(page, 'notas')).map(({ texto }) => texto)).toEqual(['Uma ideia minha'])
+})
+
+test('o Desfazer da anotação fica enquanto a pessoa está em Pensar e não cobre os passos seguintes', async ({ page }) => {
+  const escrever = async (texto: string) => {
+    await botao(page, /^(Escrever|Mudar o que escrevi)$/).click()
+    await page.getByRole('dialog').getByRole('textbox').fill(texto)
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click()
+    await expect(desfazer).toBeVisible()
+  }
+  const desfazer = botao(page, 'Desfazer')
+  await abrirFio(page)
+  await seguir(page, 'pensar')
+  await escrever('Uma ideia minha')
+  await desfazer.click()
+  await expect.poll(() => guardado(page, 'notas')).toEqual([])
+  await escrever('Outra ideia')
+  await respiro(page)
+  await botao(page, 'Continuar').click()
+  await expect(h1(page, 'Um momento para orar')).toBeVisible()
+  // Sem demora: sozinho, o aviso some em 8 segundos, e o teste passaria à toa.
+  await expect(page.locator('[data-aviso]')).toHaveCount(0, { timeout: 1000 })
+  await respiro(page)
+  await botao(page, 'Terminar').click()
+  await expect(h1(page, 'Leve esta frase com você')).toBeVisible()
+  await expect(page.locator('[data-aviso]')).toHaveCount(0)
+  expect((await guardado(page, 'notas')).map(({ texto }) => texto)).toEqual(['Outra ideia'])
 })
 
 test('abrir o capítulo e voltar', async ({ page }) => {

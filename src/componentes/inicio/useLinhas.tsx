@@ -64,23 +64,24 @@ const COMO: Record<Jogo, string> = {
 const DE_LER = tinta('anil', 'acafrao')
 const noLugar = (r: Retomada) => `Continuar ${r.l === 'PSA' ? 'no' : 'em'} ${formatar({ l: r.l, c: r.c })}`
 
-function doPlano(a: Andamento, h: Hoje, [parou]: Retomada[]): Omit<Linha, 'id' | 'nome'> {
+// Com a leitura do dia já feita, a linha diz o que vem depois. Só o nome do capítulo, ao lado de "Feito", diria que ele foi lido.
+function doPlano(a: Andamento, h: Hoje, [parou]: Retomada[], feita: boolean): Omit<Linha, 'id' | 'nome'> {
   const [t] = h.faltam
   const outra = parou && !h.trechos.some((x) => x === `${parou.l}.${parou.c}` || x.startsWith(`${parou.l}.${parou.c}.`))
   return {
-    onde: `${nomeDoTrecho(t)}, do seu plano`,
+    onde: `${feita ? 'Próximo: ' : ''}${nomeDoTrecho(t)}, do seu plano`,
     href: enderecoDoTrecho(t),
     aoIr: () => usarPlano(a.plano.id),
     aberta: { titulo: quais(h.faltam), frase: `Do seu plano: dia ${h.dia} de ${a.plano.dias.length}`, botao: `Ler ${nomeDoTrecho(t)}`, cores: DE_LER, faixa: <Faixa plano={a.plano} lidos={a.lidos} faltam={h.faltam} />, tambem: outra ? [parou] : [] },
   }
 }
 
-function deOndeParou([r, ...outros]: Retomada[]): Omit<Linha, 'id' | 'nome'> {
-  if (!r) return { onde: 'Escolha um livro para começar', href: '/biblia', aberta: { titulo: 'Ler a Bíblia', frase: 'Escolha um livro para começar', botao: 'Ver os livros', cores: DE_LER } }
+function deOndeParou([r, ...outros]: Retomada[], feita: boolean): Omit<Linha, 'id' | 'nome'> {
+  if (!r) return { onde: feita ? 'Escolher um livro' : 'Escolha um livro para começar', href: '/biblia', aberta: { titulo: 'Ler a Bíblia', frase: 'Escolha um livro para começar', botao: 'Ver os livros', cores: DE_LER } }
   if (r.lido?.l === r.l && r.lido.c === r.c)
-    return { onde: 'Escolha outro livro', href: '/biblia', aberta: { titulo: `Você terminou ${formatar({ l: r.l })}`, frase: 'Que livro vem agora?', botao: 'Escolher outro livro', cores: DE_LER, tambem: outros } }
+    return { onde: feita ? 'Escolher outro livro' : 'Escolha outro livro', href: '/biblia', aberta: { titulo: `Você terminou ${formatar({ l: r.l })}`, frase: 'Que livro vem agora?', botao: 'Escolher outro livro', cores: DE_LER, tambem: outros } }
   return {
-    onde: noLugar(r),
+    onde: feita && r.lido ? `Próximo: ${formatar({ l: r.l, c: r.c })}` : noLugar(r),
     href: enderecoLeitura(r),
     aberta: { titulo: noLugar(r), frase: r.lido ? `${formatar(r.lido)} já está lido` : `Você parou no versículo ${r.v}`, botao: 'Continuar lendo', cores: DE_LER, faixa: <Mapa r={r} />, tambem: outros },
   }
@@ -140,9 +141,10 @@ export function useLinhas(hoje: Date | null, feitas: readonly Missao[] = []): Li
   if (dia === null || !planos || !parou || !licao || rever === undefined) return undefined
 
   const plano = planos.ativos.map((a) => ({ a, h: hojeNoPlano(a, dia) })).find((x) => x.h.faltam.length)
-  const ler = plano ? doPlano(plano.a, plano.h, parou) : deOndeParou(parou)
+  const lida = feitas.includes('ler')
+  const ler = plano ? doPlano(plano.a, plano.h, parou, lida) : deOndeParou(parou, lida)
   return [
-    { id: 'ler', nome: 'Ler', ...ler, ...(feitas.includes('ler') && { feita: 'Feito' }) },
+    { id: 'ler', nome: 'Ler', ...ler, ...(lida && { feita: 'Feito' }) },
     licao,
     jogar(dia, feitas.includes('jogar')),
     ...(rever ? [{ id: 'rever' as const, nome: 'Rever', onde: rever === 1 ? '1 coisa que você já viu' : `${rever} coisas que você já viu`, href: '/rever' }] : []),

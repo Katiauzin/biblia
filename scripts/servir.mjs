@@ -23,6 +23,8 @@ const TIPOS = {
 const selo = process.env.SELO
 /** Imita as telas de outra publicação: o Next vê que não são da mesma e recarrega a página inteira. */
 const outra = process.env.OUTRA
+/** Imita a internet que cai depois de tantos livros da Bíblia. */
+let livros = Number(process.env.LIVROS || Infinity)
 
 /** A mesma sala online da Vercel, com as salas guardadas na memória. */
 let salas
@@ -45,6 +47,7 @@ createServer((req, res) => {
   if (req.url.split('?')[0] === '/api/sala') return void api(req, res)
   const caminho = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')
   if (caminho.endsWith('.html')) return res.writeHead(308, { Location: caminho.replace(/(index)?\.html$/, '') || '/' }).end()
+  if (/^\/biblia\/.+\.json$/.test(caminho) && --livros < 0) return void req.socket.destroy()
   const base = join(pasta, caminho)
   const eArquivo = (p) => existsSync(p) && statSync(p).isFile()
   let arquivo = [base, `${base}.html`, join(base, 'index.html')].find((p) => eArquivo(p) && p !== join(pasta, '404.html'))

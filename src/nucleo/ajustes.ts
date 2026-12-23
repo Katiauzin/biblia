@@ -62,5 +62,11 @@ export function limparAjustes(x: unknown): Ajustes {
   }
 }
 
+/** Os ajustes são de quem lia em uma versão que saiu do app. Sem valor quando não dizem a versão: são de antes de haver escolha. */
+export function liaNaQueSaiu(x: unknown): boolean | undefined {
+  const versao = typeof x === 'object' && x ? (x as { versao?: unknown }).versao : undefined
+  return typeof versao === 'string' ? !IDS_VERSOES.includes(versao as IdVersao) : undefined
+}
+
 /** Roda no <head>, antes da primeira pintura, para o tema não piscar. */
 export const PARTIDA = `(function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(CHAVE_AJUSTES)})||'{}')}catch(e){a={}}a=a||{};var h=document.documentElement,q=function(x){return matchMedia(x).matches},e=a.tema==='escuro'||(a.tema!=='claro'&&q('(prefers-color-scheme: dark)'));h.dataset.tema=e?'escuro':'claro';h.dataset.calmo=String(a.animacoes==='reduzir'||q('(prefers-reduced-motion: reduce)'));var n=Number(a.letra);if(n>=${LETRA_MIN}&&n<=${LETRA_MAX})h.style.setProperty('--letra',n+'px')})()`

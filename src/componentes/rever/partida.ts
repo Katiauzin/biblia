@@ -1,6 +1,6 @@
 import { DE_UMA_VEZ } from '@/dados/jogo'
 import { deCorDe, exercicioDe } from '@/dados/itensDeRever'
-import { contarRevisao, revisto, tirarDaLista } from '@/dados/rever'
+import { contarRevisao, porDeVolta, revisto, tirarDaLista } from '@/dados/rever'
 import type { Acaso } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
 import { depois, type Revisao } from '@/nucleo/rever'
@@ -17,7 +17,7 @@ export interface Ponto extends Sorteio {
   volta?: number
   /** Em um versículo guardado de cor, o passo com as primeiras letras já foi: falta o do pano. */
   semLetras?: boolean
-  /** A pessoa tirou da lista. */
+  /** A pessoa tirou da lista. Falso: tirou e pôs de volta. */
   fora?: boolean
 }
 export interface Partida {
@@ -25,6 +25,8 @@ export interface Partida {
   pontos: Ponto[]
   /** O da vez. Depois do último, o fim. */
   atual: number
+  /** Falso quando o aparelho não deixou guardar as respostas. */
+  guardou?: boolean
 }
 
 export const nova = (lista: readonly Revisao[], agora = new Date(), acaso: Acaso = Math.random): Partida => ({
@@ -69,13 +71,17 @@ export function confere(x: unknown, agora = new Date()): x is Partida {
   })
 }
 
-/** Guarda a última resposta e, com todas dadas, o dia e a missão. */
-export async function guardar(p: Partida) {
-  const x = p.pontos.findLast((y) => y.vez.certa !== undefined)
-  if (!x) return
-  await revisto(x.r.item, x.vez.certa!, new Date(x.em!))
-  if (x.fora) await tirarDaLista(x.r.item)
-  if (acabou(p)) await contarRevisao(new Date(x.em!))
+/** Guarda a última resposta, com as de antes se faltou guardar alguma, e, com todas dadas, o dia e a missão. Devolve false se o aparelho não deixou. */
+export async function guardar(p: Partida): Promise<boolean> {
+  const dadas = p.pontos.filter((x) => x.vez.certa !== undefined)
+  if (!dadas.length) return true
+  const deu: boolean[] = []
+  for (const { r, vez, em, fora } of p.guardou === false ? dadas : dadas.slice(-1)) {
+    deu.push(await revisto(r.item, vez.certa!, new Date(em!)))
+    if (fora !== undefined) deu.push(await (fora ? tirarDaLista : porDeVolta)(r.item))
+  }
+  if (acabou(p)) deu.push(await contarRevisao(new Date(dadas.at(-1)!.em!)))
+  return deu.every(Boolean)
 }
 
 /** Onde a aba guarda o que a pessoa já fez em um passo do Guardar de cor. */

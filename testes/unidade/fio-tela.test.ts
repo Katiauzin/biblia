@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { continua, dataDo, partesDe, tocar } from '@/componentes/fio/regras'
+import { continua, dataDo, fraseDe, partesDe, tocar } from '@/componentes/fio/regras'
 import { PASSAGENS } from '@/dados/fioDoDia'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Fio } from '@/nucleo/fio'
@@ -20,6 +20,31 @@ describe('escolher a parte com o dedo', () => {
     const so = tocar(tocar(undefined, 3), 3)
     expect(so).toEqual({ de: 3, ate: 3 })
     expect(tocar(so, 7)).toEqual({ de: 7, ate: 7, aberta: true })
+  })
+})
+
+describe('quem toca uma vez só e segue', () => {
+  const frase = (t: string, i: number) => {
+    const { de, ate } = fraseDe(t, i)
+    return palavrasDe(t).slice(de, ate + 1).join(' ')
+  }
+  it('leva a frase em que tocou, e não a palavra', () => {
+    const texto = 'O caminho de Deus é perfeito; a palavra do Senhor é verdadeira. Ele protege todos os que nele se refugiam.'
+    expect(frase(texto, 2)).toBe('O caminho de Deus é perfeito;')
+    expect(frase(texto, 6)).toBe('a palavra do Senhor é verdadeira.')
+    expect(frase(texto, 17)).toBe('Ele protege todos os que nele se refugiam.')
+    expect(frase('Pois, onde estiver o seu tesouro, ali estará também o seu coração.', 3)).toBe('Pois, onde estiver o seu tesouro, ali estará também o seu coração.')
+  })
+  it.each(PASSAGENS.map((p) => p.ref))('toda palavra de %s cai em uma frase de quatro palavras ou mais', (ref) => {
+    const [l, c, v] = ref.split('.')
+    for (const id of IDS_VERSOES) {
+      const t = versiculo(l, Number(c), Number(v), id)
+      palavrasDe(t).forEach((_, i) => {
+        const { de, ate } = fraseDe(t, i)
+        expect(i >= de && i <= ate).toBe(true)
+        expect(ate - de, frase(t, i)).toBeGreaterThanOrEqual(3)
+      })
+    }
   })
 })
 

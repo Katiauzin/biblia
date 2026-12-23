@@ -240,7 +240,7 @@ test.describe('continuar lendo', () => {
     await expect(page.getByText('Capítulo lido')).toBeVisible()
     await abrir(page)
     // A leitura cumpriu a missão de hoje: a linha fica pronta, e a lição é a próxima.
-    await expect(paraHoje(page).getByRole('link', { name: /^Ler Continuar em João 16.*Feito/ })).toHaveAttribute('href', '/ler?l=JHN&c=16')
+    await expect(paraHoje(page).getByRole('link', { name: /^Ler Próximo: João 16.*Feito/ })).toHaveAttribute('href', '/ler?l=JHN&c=16')
     await expect(paraHoje(page).getByRole('link', { name: 'Começar a lição' })).toBeVisible()
   })
 
@@ -285,6 +285,26 @@ test.describe('para hoje', () => {
     await semear(page, { partidas: [missao('licao', 1)] })
     await abrir(page)
     await expect(aberta(page).getByRole('link')).toHaveText('Jogar')
+  })
+
+  test('com a leitura do dia feita, a linha diz o que vem depois, e não que aquele capítulo foi lido', async ({ page }) => {
+    const ler = linhas(page).nth(0)
+    // Quem só fez o Fio do dia ainda não começou livro nenhum.
+    await comDados(page, { partidas: [missao('ler')] })
+    await expect(ler).toHaveText('Ler Escolher um livroFeito')
+    // Com um plano, o próximo é o dele, e nada dele foi lido.
+    await semear(page, { planos: [{ id: 'salmos30', inicio: hoje, depois: [], em }] })
+    await abrir(page)
+    await expect(ler).toHaveText('Ler Próximo: Salmo 1, do seu planoFeito')
+    await expect(ler.getByRole('link')).toHaveAttribute('href', /^\/ler\?l=PSA&c=1&de=planos/)
+    await semear(page, { lidosNoPlano: [{ plano: 'salmos30', t: 'PSA.1', em }] })
+    await abrir(page)
+    await expect(ler).toHaveText('Ler Próximo: Salmo 2, do seu planoFeito')
+  })
+
+  test('terminado o último livro, a linha feita convida a escolher outro', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'REV', c: 22, v: 21, em }], leituras: [{ cap: 'REV.22', em }], partidas: [missao('ler')] })
+    await expect(linhas(page).nth(0)).toHaveText('Ler Escolher outro livroFeito')
   })
 
   test('com as três, o dia está costurado, "Quero mais" leva a Jogar e amanhã começa de novo', async ({ page }) => {
@@ -365,7 +385,7 @@ test.describe('para hoje', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const notas = Array.from({ length: 10 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
     await comDados(page, { ...POSICAO, ...REVER, notas })
-    await expect(page.getByRole('button', { name: 'Guardar uma cópia' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Fazer backup' })).toBeEnabled()
     const vistos: string[] = []
     await page.locator('main').locator('a[href], button').filter({ visible: true }).first().focus()
     for (let i = 0; i < 40 && vistos.at(-1) !== 'Agora não'; i++) {
@@ -379,7 +399,7 @@ test.describe('para hoje', () => {
       vistos.push(nome)
       await page.keyboard.press('Tab')
     }
-    const ordem = ['Ler, pensar e orar', 'Continuar lendo', 'Lição', 'Jogar', 'Rever', 'Sequência|Sua semana|Vamos|Que bom', 'Planos de leitura', 'Guardados', 'Guardar uma cópia', 'Agora não'].map((n) => vistos.findIndex((v) => new RegExp(`^(${n})`).test(v)))
+    const ordem = ['Ler, pensar e orar', 'Continuar lendo', 'Lição', 'Jogar', 'Rever', 'Sequência|Sua semana|Vamos|Que bom', 'Planos de leitura', 'Guardados', 'Fazer backup', 'Agora não'].map((n) => vistos.findIndex((v) => new RegExp(`^(${n})`).test(v)))
     expect(ordem).not.toContain(-1)
     expect(ordem).toEqual([...ordem].sort((a, b) => a - b))
   })
@@ -413,7 +433,7 @@ test.describe('para hoje', () => {
       await conferir('primeira visita')
       const notas = Array.from({ length: 10 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
       await comDados(page, { posicoes: [{ livro: '1TH', c: 4, v: 7, em }, { livro: 'LAM', c: 3, v: 2, em: em - 1 }, { livro: 'ECC', c: 3, v: 2, em: em - 2 }], ...REVER, notas })
-      await expect(page.getByRole('region', { name: /Quer guardar uma cópia/ })).toBeVisible()
+      await expect(page.getByRole('region', { name: /Quer fazer um backup/ })).toBeVisible()
       await conferir('por fazer')
       await semear(page, { partidas: TRES })
       await abrir(page)
@@ -442,10 +462,10 @@ test.describe('para hoje', () => {
   })
 })
 
-test.describe('lembrar de guardar uma cópia', () => {
+test.describe('lembrar de fazer um backup', () => {
   const em = +NOVE_DA_MANHA - 3_600_000
   const notas = (n: number) => Array.from({ length: n }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
-  const cartao = (page: Page) => page.getByRole('region', { name: 'Seu pano está grande. Quer guardar uma cópia?' })
+  const cartao = (page: Page) => page.getByRole('region', { name: 'Seu pano está grande. Quer fazer um backup?' })
 
   test('só com 10 anotações ou 30 dias, e fica no fim da tela', async ({ page }) => {
     await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em }], notas: notas(9) })
@@ -455,6 +475,9 @@ test.describe('lembrar de guardar uma cópia', () => {
     await comDados(page, { notas: notas(10) })
     await expect(cartao(page)).toBeVisible()
     expect(await page.locator('main section').last().getAttribute('aria-labelledby')).toBe('copia')
+    // A mesma palavra de Ajustes, e o caminho para trazer de volta.
+    await expect(cartao(page)).toContainText('Para trazer de volta, vá em Você, toque em Ajustes e escolha “Trazer de um backup”.')
+    await expect(cartao(page)).not.toContainText('cópia')
   })
 
   test('com 30 dias também, e "Agora não" some por 30 dias', async ({ page }) => {
@@ -474,11 +497,11 @@ test.describe('lembrar de guardar uma cópia', () => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
     await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em }], notas: notas(12) })
     const baixou = page.waitForEvent('download')
-    await cartao(page).getByRole('button', { name: 'Guardar uma cópia' }).click()
+    await cartao(page).getByRole('button', { name: 'Fazer backup' }).click()
     const arquivo = await baixou
     expect(arquivo.suggestedFilename()).toMatch(/^grao-a-grao/)
     expect(JSON.stringify(JSON.parse(readFileSync(await arquivo.path(), 'utf8')))).toContain('uma ideia')
-    await expect(page.getByText(/^Cópia guardada/)).toBeVisible()
+    await expect(page.getByText(/^Backup baixado/)).toBeVisible()
     await expect(cartao(page)).toHaveCount(0)
 
     const depois = new Date('2027-02-25T09:00:00-03:00')
@@ -738,7 +761,7 @@ for (const tema of ['light', 'dark'] as const) {
     await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 2 }, { livro: 'PSA', c: 23, v: 2, em: 1 }], notas })
     await convidar(page)
     await expect(page.getByRole('button', { name: 'Instalar' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Guardar uma cópia' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Fazer backup' })).toBeEnabled()
     await conferir('por fazer')
     // Cada missão feita abre a próxima, com outro pano.
     for (const [i, modo] of ['ler', 'licao', 'jogar'].entries()) {

@@ -217,8 +217,8 @@ export interface Visao {
   anteriores?: Resumo[]
   /** Por quem os outros não esperam. Se a pessoa está com o app aberto, o aparelho avisa a sala. */
   longe?: string[]
-  /** No fim, tudo o que passou, para rever e ler. */
-  revisao?: (Pick<Rodada, 'tipo' | 'pergunta' | 'texto' | 'explicacao' | 'ref'> & { resposta: string })[]
+  /** No fim, tudo o que passou, para rever e ler. `responderam` é quem respondeu a tempo, e falta se o servidor ainda é o da versão anterior. */
+  revisao?: (Pick<Rodada, 'tipo' | 'pergunta' | 'texto' | 'explicacao' | 'ref'> & { resposta: string; responderam?: string[] })[]
   /** A hora do servidor. O aparelho acerta o relógio por ela. */
   agora: number
 }
@@ -248,7 +248,7 @@ export function ver(s: Sala, agora: number): Visao {
     jogam: s.jogadores.filter((j) => (m.fase === 'fim' ? j.desde <= m.i || respondeu(j) : j.desde <= m.i && j.saiu === undefined)).map((j) => j.id),
     responderam: daqui.map((j) => j.id),
     ...(r && m.fase === 'resposta' && { revelada: { certa: r.certa, explicacao: r.explicacao, ref: r.ref, respostas: Object.fromEntries(daqui.map((j) => [j.id, j.respostas[m.i][0]])) } }),
-    ...(m.fase === 'fim' && { revisao: s.rodadas.map((x) => ({ tipo: x.tipo, pergunta: x.pergunta, resposta: x.alternativas[x.certa], ...(x.texto && { texto: x.texto }), explicacao: x.explicacao, ref: x.ref })) }),
+    ...(m.fase === 'fim' && { revisao: s.rodadas.map((x, i) => ({ tipo: x.tipo, pergunta: x.pergunta, resposta: x.alternativas[x.certa], ...(x.texto && { texto: x.texto }), explicacao: x.explicacao, ref: x.ref, responderam: s.jogadores.filter((j) => j.respostas[i]).map((j) => j.id) })) }),
     agora,
   }
 }

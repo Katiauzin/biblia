@@ -98,12 +98,15 @@ export function Fim({ sala, eu, respostas, guardou, rede, recado, config, aoSair
         <ol>
           {sala.revisao!.map((x, i) => {
             const [antes, depois] = x.texto?.split('____') ?? []
+            const dei = respostas[i]
+            // O aparelho lembra o toque, mas só o servidor sabe se a resposta chegou a tempo.
+            const tarde = x.responderam && !x.responderam.includes(eu)
             return (
               <li key={i}>
                 <p>{x.pergunta}</p>
                 {x.texto && <p className={css.texto}>{depois === undefined ? `“${x.texto}”` : `${antes}${x.resposta}${depois}`}</p>}
                 <p className={css.resposta}>
-                  Resposta: <b>{x.resposta}</b>. {respostas[i] !== undefined && (respostas[i] === x.resposta ? 'Você acertou.' : `Você escolheu ${respostas[i]}.`)}
+                  Resposta: <b>{x.resposta}</b>. {dei !== undefined && (tarde ? 'Sua resposta não chegou a tempo.' : dei === x.resposta ? 'Você acertou.' : `Você escolheu ${dei}.`)}
                 </p>
                 <p className={css.explicacao}>{x.explicacao}</p>
                 <Botao variante="contorno" href={endereco(x.ref)} className={css.ler}>

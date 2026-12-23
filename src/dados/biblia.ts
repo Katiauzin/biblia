@@ -96,10 +96,12 @@ async function deAntes(f: Fonte, id: string): Promise<Livro | null> {
 /** O livro do texto anterior, sem ir à internet. Nulo se não estiver no aparelho. */
 export const livroDeAntes = async (id: string, versao: IdVersao) => deAntes(await fonteDe(versao), id)
 
+const inteira = async (nome: string) => (await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS
+
 /** A Bíblia inteira de uma versão anterior do texto ainda está no aparelho, e continua valendo até a nova chegar inteira. */
 export async function temTextoAnterior(versao: IdVersao = BASE): Promise<boolean> {
   try {
-    for (const nome of temCache() ? await versoesAntigas(await fonteDe(versao)) : []) if ((await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS) return true
+    for (const nome of temCache() ? await versoesAntigas(await fonteDe(versao)) : []) if (await inteira(nome)) return true
   } catch {}
   return false
 }
@@ -180,12 +182,10 @@ export async function livrosGuardados(versao: IdVersao = BASE): Promise<Set<stri
 export type FimDoDownload = 'pronto' | 'sem-internet' | 'sem-espaco' | 'indisponivel' | 'parado'
 
 /** Guarda os livros que faltam. Pode parar e continuar depois: só baixa o que falta. */
-export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal, versao: IdVersao = BASE): Promise<FimDoDownload> {
-  const f = await fonteDe(versao).catch(() => null)
-  if (!f) return 'sem-internet'
+async function baixarOsQueFaltam(f: Fonte, aoAndar: (prontos: number) => void, sinal?: AbortSignal): Promise<FimDoDownload> {
   const cache = await abrirCache(f)
   if (!cache) return 'indisponivel'
-  const tem = await livrosGuardados(versao)
+  const tem = await livrosGuardados(f.id)
   aoAndar(tem.size)
   const faltam = TRADUCAO.livros.map((l) => l.id).filter((id) => !tem.has(id))
   let fim: FimDoDownload = 'pronto'
@@ -205,6 +205,14 @@ export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: Abo
       }
     }),
   )
+  return fim
+}
+
+/** Guarda a versão inteira. Só então o texto anterior dela sai do aparelho. */
+export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal, versao: IdVersao = BASE): Promise<FimDoDownload> {
+  const f = await fonteDe(versao).catch(() => null)
+  if (!f) return 'sem-internet'
+  const fim = await baixarOsQueFaltam(f, aoAndar, sinal)
   if (fim === 'pronto') for (const nome of await versoesAntigas(f)) await caches.delete(nome)
   return fim
 }
@@ -220,11 +228,36 @@ export async function apagarVersao(versao: IdExtra): Promise<boolean> {
   }
 }
 
-/** Uma versão que saiu do app não fica ocupando espaço no aparelho de quem já a tinha. */
+/** Os lugares das versões que saíram do app. */
+const aposentadas = async () => (temCache() ? await caches.keys() : []).filter((nome) => nome.startsWith('biblia-') && !IDS_VERSOES.some((id) => nome.startsWith(prefixo(id))))
+
+/** O aparelho guardou livros de uma versão que saiu do app. */
+export const temAposentada = () =>
+  aposentadas().then(
+    (nomes) => nomes.length > 0,
+    () => false,
+  )
+
+/**
+ * Para o app novo, antes de assumir. Quem tinha a Bíblia inteira em uma versão que saiu recebe primeiro a principal inteira, e só
+ * por isso ele espera: sem ela, falha. As cópias de antes ficam, porque o app antigo lê nelas até a pessoa atualizar.
+ */
+export async function trazerAntesDeAssumir(): Promise<void> {
+  // Com o texto anterior da principal, o app novo já abre sem internet, e troca os livros depois.
+  if (await temTextoAnterior()) return
+  for (const nome of await aposentadas()) {
+    if (!(await inteira(nome))) continue
+    const fim = await baixarOsQueFaltam(PRINCIPAL, () => {})
+    if (fim !== 'pronto') throw new Error(`A Bíblia não chegou inteira: ${fim}`)
+    return
+  }
+}
+
+/** Uma versão que saiu do app não fica ocupando espaço no aparelho. Mas só sai quando a principal já está nele, inteira. */
 export async function apagarAposentadas(): Promise<void> {
-  if (!temCache()) return
+  if ((await livrosGuardados()).size < TOTAL_LIVROS) return
   try {
-    for (const nome of await caches.keys()) if (nome.startsWith('biblia-') && !IDS_VERSOES.some((id) => nome.startsWith(prefixo(id)))) await caches.delete(nome)
+    for (const nome of await aposentadas()) await caches.delete(nome)
   } catch {}
 }
 

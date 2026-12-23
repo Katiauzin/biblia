@@ -2,13 +2,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PADRAO, useAjustes } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, mesmosAjustes, useUltimoBackup, type Desfazer } from '@/dados/backup'
+import { quantosDeCor } from '@/dados/rever'
 import { diferencas, juntar, NADA, quantos, type BackupLido, type Tabela } from '@/nucleo/backup'
 import type { Guardado, Partida } from '@/nucleo/guardados'
 import { TODAS } from '@/nucleo/missoes'
+import type { Revisao } from '@/nucleo/rever'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
+import { contarDaTroca } from '../versoes/contarDaTroca'
 import { voltarAtras } from '../voltarAtras'
 import css from './Backup.module.css'
 import { conta, dataEHora, listar } from './contas'
@@ -24,17 +27,26 @@ const DAS_PARTIDAS = {
   jogo: (p: Partida) => p.jogo !== 'licao' && p.jogo !== 'missao',
 }
 
+/** Os versículos de cor moram junto do que volta para rever. O que já saiu dessa lista fica guardado, mas não é mais nada para a pessoa. */
+const DO_REVER = {
+  decor: (r: Revisao) => Boolean(r.decor),
+  resto: (r: Revisao) => !r.decor && !r.fora,
+}
+
 const resumir = (d: Guardado) =>
   listar([
     conta(d.marcacoes.length, 'marcação', 'marcações'),
     conta(d.favoritos.length, 'favorito', 'favoritos'),
     conta(d.notas.length, 'anotação', 'anotações'),
+    conta(quantosDeCor(d.rever), 'versículo de cor', 'versículos de cor'),
     conta(d.leituras.length, 'capítulo lido', 'capítulos lidos'),
     conta(d.posicoes.length, 'lugar onde você parou', 'lugares onde você parou'),
     conta(d.respostas.length, 'resposta no quiz', 'respostas no quiz'),
     conta(d.partidas.filter(DAS_PARTIDAS.licao).length, 'lição', 'lições'),
     conta(d.partidas.filter(DAS_PARTIDAS.jogo).length, 'partida', 'partidas'),
     conta(d.partidas.filter(DAS_PARTIDAS.missao).length, 'missão do dia', 'missões do dia'),
+    conta(d.rever.filter(DO_REVER.resto).length, 'item para rever', 'itens para rever'),
+    conta(d.fios.length, 'dia com “Ler, pensar e orar”', 'dias com “Ler, pensar e orar”'),
     conta(d.dias.length, 'dia com leitura, lição ou jogo', 'dias com leitura, lição ou jogo'),
     conta(d.planos.length, 'plano de leitura', 'planos de leitura'),
     conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
@@ -139,7 +151,7 @@ function FazerBackup({ dados }: { dados: Dados }) {
   )
 }
 
-type Linha = [tabela: Tabela, nome: string, so?: (p: Partida) => boolean]
+type Linha = [tabela: Tabela, nome: string, so?: (r: never) => boolean]
 const LINHAS: Linha[] = [
   ['marcacoes', 'Marcações'],
   ['favoritos', 'Favoritos'],
@@ -147,12 +159,15 @@ const LINHAS: Linha[] = [
   ['leituras', 'Capítulos lidos'],
   ['posicoes', 'Onde você parou'],
 ]
-/** Só aparecem quando o backup traz alguma. */
-const LINHAS_DOS_JOGOS: Linha[] = [
+/** Só aparecem quando o backup traz alguma coisa nelas. */
+const LINHAS_QUE_PODEM_FALTAR: Linha[] = [
+  ['rever', 'Versículos de cor', DO_REVER.decor],
   ['respostas', 'Respostas no quiz'],
   ['partidas', 'Lições', DAS_PARTIDAS.licao],
   ['partidas', 'Partidas', DAS_PARTIDAS.jogo],
   ['partidas', 'Missões do dia', DAS_PARTIDAS.missao],
+  ['rever', 'Para rever', DO_REVER.resto],
+  ['fios', 'Ler, pensar e orar'],
   ['dias', 'Dias com leitura, lição ou jogo'],
   ['planos', 'Planos de leitura'],
   ['lidosNoPlano', 'Leituras nos planos'],
@@ -165,13 +180,20 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
   const padrao = mesmosAjustes(useAjustes(), PADRAO)
   const { guardado, naoCouberam } = juntar(dados, lido.guardado)
   const mudancas = diferencas(dados, guardado)
-  const linhas = [...LINHAS, ...LINHAS_DOS_JOGOS].map(([t, nome, so]) => {
-    const daqui = mudancas.filter((m) => m.tabela === t && (!so || so((m.depois ?? m.antes) as Partida)))
-    return { nome, sempre: LINHAS.some(([x]) => x === t), tem: so ? lido.guardado.partidas.filter(so).length : lido.guardado[t].length, novos: daqui.filter((m) => !m.antes).length, mudam: daqui.filter((m) => m.antes).length }
+  const linhas = [...LINHAS, ...LINHAS_QUE_PODEM_FALTAR].map(([t, nome, so = () => true]) => {
+    // Um item que sai da lista de rever também é uma mudança nela.
+    const daqui = mudancas.filter((m) => m.tabela === t && [m.antes, m.depois].some((r) => r && so(r as never)))
+    // Duas partes do mesmo versículo contam um versículo só, como no resto do app.
+    const soma = (rs: unknown[]) => (so === DO_REVER.decor ? quantosDeCor(rs as Revisao[]) : rs.length)
+    const [novas, outras] = [daqui.filter((m) => !m.antes), daqui.filter((m) => m.antes)]
+    return { nome, sempre: LINHAS.some(([x]) => x === t), tem: soma((lido.guardado[t] as never[]).filter(so)), novos: soma(novas.map((m) => m.depois)), mudam: soma(outras.map((m) => m.antes)) }
   })
   const temNovidade = mudancas.length > 0 || (padrao && !mesmosAjustes(lido.ajustes, PADRAO))
 
-  const trazer = (modo: 'juntar' | 'substituir') => gravar(() => importar(lido, modo), modo === 'juntar' ? 'Backup juntado ao que estava aqui' : 'Tudo substituído pelo backup')
+  async function trazer(modo: 'juntar' | 'substituir') {
+    await gravar(() => importar(lido, modo), modo === 'juntar' ? 'Backup juntado ao que estava aqui' : 'Tudo substituído pelo backup')
+    await contarDaTroca()
+  }
 
   if (trocar)
     return (
@@ -207,7 +229,7 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
         </thead>
         <tbody>
           {linhas
-            .filter((l) => l.sempre || l.tem)
+            .filter((l) => l.sempre || l.tem || l.mudam)
             .map((l) => (
               <tr key={l.nome}>
                 <th scope="row">{l.nome}</th>

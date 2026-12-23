@@ -10,17 +10,23 @@ import css from './Fio.module.css'
 import { Base } from './Ler'
 import { Palavras } from './Palavras'
 import { tamanho, type DoPasso } from './passo'
-import type { Escolha, Parte } from './regras'
+import { fraseDe, type Escolha, type Parte } from './regras'
 
 /** Escolher uma parte do versículo e olhar para ela com uma pergunta. Nada disto é preciso para seguir. */
 export function Pensar({ hoje, verso, parte, h1, topo, escolher, seguir }: DoPasso & { escolher: (p: Parte | undefined) => void; seguir: () => void }) {
   const texto = textoDe(verso)
-  /** Só enquanto falta a segunda ponta. */
-  const [aberta, setAberta] = useState(false)
-  const escolha: Escolha | undefined = parte && { ...parte, aberta }
+  /** Só enquanto falta a segunda ponta. Ela existe só nesta tela: o que se guarda já é a frase inteira, para quem parar no primeiro toque. */
+  const [ponta, setPonta] = useState<Escolha>()
+  const escolha: Escolha | undefined = parte && (ponta ?? parte)
+  const aberta = escolha?.aberta
   const mudar = (e: Escolha | undefined) => {
-    setAberta(Boolean(e?.aberta))
-    escolher(e && { de: e.de, ate: e.ate })
+    setPonta(e?.aberta ? e : undefined)
+    escolher(e?.aberta ? fraseDe(texto, e.de) : e)
+  }
+  const recomecar = () => {
+    mudar(undefined)
+    // O botão some. O foco vai para o pedido, e o Tab seguinte cai nas partes.
+    document.getElementById('escolher')!.focus({ preventScroll: true })
   }
 
   const trecho = lerTrecho(hoje.trecho)!
@@ -43,7 +49,7 @@ export function Pensar({ hoje, verso, parte, h1, topo, escolher, seguir }: DoPas
               <span>Agora, onde termina?</span>
             ) : (
               escolha && (
-                <button type="button" onClick={() => mudar(undefined)}>
+                <button type="button" onClick={recomecar}>
                   Escolher de novo
                 </button>
               )
