@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     name: 'Grão a Grão: Bíblia',
     short_name: 'Grão a Grão',
-    description: 'Leia, busque e marque a Bíblia inteira, com ou sem internet.',
+    description: 'Leia a Bíblia inteira, faça lições curtas e jogue, com ou sem internet.',
     lang: 'pt-BR',
     dir: 'ltr',
     start_url: '/',
@@ -22,6 +22,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icones/livro-mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
+      { name: 'Trilha', url: '/trilha' },
+      { name: 'Jogar', url: '/jogar' },
       { name: 'Buscar na Bíblia', url: '/biblia' },
       { name: 'Guardados', url: '/guardados' },
     ],
