@@ -79,7 +79,7 @@ export function Sala() {
     }
   }
   return (
-    <div {...umToque} className={css.palco}>
+    <div {...umToque} className={css.palco} data-sem-avisos={noMeio || undefined}>
       {tela()}
       {noMeio && sala && saindo === sala.partida && (
         <Folha titulo="Sair da partida?" aoFechar={() => setSaindo(undefined)}>

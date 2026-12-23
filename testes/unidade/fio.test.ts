@@ -57,6 +57,10 @@ describe('as 90 passagens', () => {
     expect(erros('JHN.3.16', 'JHN.4.1-6')).toContain('fora do capítulo do versículo')
     expect(erros('JHN.3.16', 'JHN.3.16-17')).toContain('tem menos de 3 ou mais de 12 versículos')
     expect(erros('JHN.8.9', 'JHN.8.7-11')).toContain('toca em trecho bloqueado')
+    // Corrigido por inteiro: pode estar no meio da leitura, e nunca é o versículo do dia.
+    expect(erros('PSA.4.8', 'PSA.4.1-8')).toEqual([])
+    expect(erros('PSA.4.3', 'PSA.4.1-8')).toEqual(['toca em trecho bloqueado'])
+    expect(erros('MRK.12.37', 'MRK.12.35-37')).toContain('toca em trecho bloqueado')
     expect(erros('PHP.1.4', 'PHP.1.4-6')).toContain('começa no meio de uma frase')
     expect(erros('PHP.1.4', 'PHP.1.3-5')).toEqual([])
     expect(erros('ISA.55.10', 'ISA.55.8-10')).toContain('o último versículo não termina a frase')

@@ -37,7 +37,8 @@ export function Novidades() {
     const olhar = async () => {
       // Uma aba escondida não gasta o aviso, e uma folha aberta ficaria por cima dele.
       if (document.visibilityState === 'hidden') return
-      if (document.querySelector('dialog:modal')) return marcar()
+      // Na partida com amigos ninguém para o relógio: os pontos da partida anterior podem chegar no meio de uma pergunta.
+      if (document.querySelector('dialog:modal, [data-sem-avisos]')) return marcar()
       const [feitos, dados] = await Promise.all([lerFeitos(), lerDosPontos()])
       const [nivel, medalhas] = [nivelNovo(pontosDe(dados)), medalhasNovas(feitos)]
       if (!nivel && !medalhas.length) return

@@ -6,7 +6,6 @@ export type Missao = (typeof MISSOES)[number]
 export const PONTOS_DA_MISSAO = 15
 /** A mais, para quem faz as três no mesmo dia. */
 export const PONTOS_DAS_TRES = 30
-export const NOME_DA_MISSAO: Record<Missao, string> = { ler: 'Leia um capítulo ou faça o Fio do dia', licao: 'Faça uma lição da Trilha', jogar: 'Termine um jogo' }
 
 /** O modo do prêmio de quem fez as três. */
 export const TODAS = 'todas'

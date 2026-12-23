@@ -466,6 +466,9 @@ test('quem não estava olhando no fim não perde os pontos quando outra partida 
   await expect(recado).toBeVisible({ timeout: 10_000 })
   const guardada = [expect.objectContaining({ pontos: 25, certas: 5, total: 5, em: comecou })]
   await expect.poll(() => partidas(page)).toEqual(guardada)
+  // Os pontos deram medalha, e o aviso dela espera a partida acabar: ele cobriria o relógio e o botão de sair.
+  await page.waitForTimeout(1500)
+  await expect(page.getByText('Medalha nova')).toHaveCount(0)
   // Recarregar na partida nova não guarda outra vez nem repete o recado.
   await page.reload()
   await expect(page.getByText('Pergunta 1 de 5')).toBeVisible({ timeout: 15_000 })

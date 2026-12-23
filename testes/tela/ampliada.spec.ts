@@ -63,6 +63,9 @@ async function abrir(page: Page, rota: string, pronta: string, dados?: typeof ME
       r.result.close()
       localStorage.removeItem('graoagrao.medalhas')
     }, dados)
+    // A tela Você ainda pode anotar as medalhas depois disso. Fora do app, ninguém mais anota.
+    await page.goto('/manifest.webmanifest')
+    await page.evaluate(() => localStorage.removeItem('graoagrao.medalhas'))
   }
   await page.goto(rota)
   await expect(page.getByText(pronta).first()).toBeVisible({ timeout: 25_000 })

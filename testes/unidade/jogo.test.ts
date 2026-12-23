@@ -257,7 +257,7 @@ describe('quem já usava o app', () => {
     velho.close()
 
     await banco.open()
-    expect(banco.verno).toBe(2)
+    expect(banco.verno).toBe(3)
     expect(await banco.notas.toArray()).toEqual([{ ref: 'JHN.3', texto: 'minha', em: a }])
     expect(await banco.marcacoes.count()).toBe(1)
     expect(await banco.leituras.count()).toBe(3)

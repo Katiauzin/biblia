@@ -72,5 +72,6 @@
   {"ref": "PSA.143.7", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
   {"ref": "JER.14.10", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
   {"ref": "JER.52.11", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
-  {"ref": "JHN.14.8", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]}
+  {"ref": "JHN.14.8", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "1CO.13.10", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]}
 ]

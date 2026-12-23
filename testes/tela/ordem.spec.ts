@@ -390,7 +390,7 @@ test.describe('versículo embaralhado', () => {
     expect((await tabela(page, 'vistos')).map((v) => v.item).sort()).toEqual(IDS.map((id) => `embaralhado/${id}`).sort())
     await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
     await expect(page).toHaveURL(/\/jogar$/)
-    await page.getByRole('link', { name: 'Versículo embaralhado' }).click()
+    await page.getByRole('region', { name: 'Versículos' }).getByRole('link', { name: 'Versículo embaralhado' }).click()
     await expect(page.getByText('0 pontos')).toBeVisible()
   })
 
@@ -579,7 +579,7 @@ for (const [rota, jogo, chave, p] of [
   test(`${rota}: com o voltar do aparelho no resultado, o jogo abre outra partida`, async ({ page }) => {
     await comPartida(page, chave, p)
     await page.goto('/jogar')
-    const abrir = page.getByRole('link', { name: jogo })
+    const abrir = page.getByRole('link', { name: jogo }).last() // o da lista: depois de jogar, há outro em Jogar de novo
     await abrir.click({ timeout: 25_000 })
     await expect(page.getByRole('link', { name: 'Escolher outro jogo' })).toBeVisible({ timeout: 25_000 })
     const antes = await page.getByRole('heading', { level: 1 }).textContent()
@@ -596,7 +596,7 @@ for (const [rota, jogo, chave, p] of [
     test(`${rota}: acabou, e a pessoa volta antes de ver o resultado: na próxima, outra partida`, async ({ page }) => {
       await comPartida(page, chave, { ...p, resultado: false, ...(chave === 'embaralhado' && { fim: false }) })
       await page.goto('/jogar')
-      const abrir = page.getByRole('link', { name: jogo })
+      const abrir = page.getByRole('link', { name: jogo }).last() // o da lista: depois de jogar, há outro em Jogar de novo
       await abrir.click({ timeout: 25_000 })
       await expect(page.getByRole('button', { name: 'Ver resultado' })).toBeVisible({ timeout: 25_000 })
       await page.goBack()
@@ -629,7 +629,7 @@ for (const [jogo, chave, p, acabar, acabou, outra] of [
     await bancoLento(page)
     await comPartida(page, chave, p)
     await page.goto('/jogar')
-    const abrir = page.getByRole('link', { name: jogo })
+    const abrir = page.getByRole('link', { name: jogo }).last() // o da lista: depois de jogar, há outro em Jogar de novo
     await abrir.click({ timeout: 25_000 })
     await page.getByRole('button', { name: acabar }).click({ timeout: 25_000 })
     await expect(page.getByRole('button', { name: acabou })).toBeVisible()

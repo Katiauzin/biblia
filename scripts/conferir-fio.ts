@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import bloqueios from '../conteudo/bloqueios.json'
+import correcoes from '../conteudo/correcoes-blivre.json'
 import dias from '../conteudo/versiculos-do-dia.json'
 import blivre from '../src/conteudo/blivre.json'
 import { TIPOS, type Passagem } from '../src/nucleo/fio'
@@ -20,6 +21,9 @@ const livro = (l: string) => {
 }
 const capitulo = (l: string, c: number) => livro(l).capitulos[c - 1]
 
+/** Já estão certos: a nota foi para o lugar dela, ou a palavra foi corrigida. Não viram pergunta, mas podem ser lidos no meio da passagem. */
+const LEGIVEIS = new Set(correcoes.filter((c) => c.tipo === 'nota' || c.tipo === 'sentido').map((c) => c.ref))
+
 export function falhasDaPassagem(p: Passagem): { erros: string[]; texto: string } {
   const [ref, t] = [lerCodigo(p.ref), lerTrecho(p.trecho)]
   if (!ref || !t) return { erros: ['código que não existe'], texto: '' }
@@ -34,7 +38,7 @@ export function falhasDaPassagem(p: Passagem): { erros: string[]; texto: string 
     ['os versículos não são seguidos', n !== t.vs.length],
     ['tem menos de 3 ou mais de 12 versículos', n < 3 || n > 12],
     ['tipo desconhecido', !TIPOS.includes(p.tipo)],
-    ['toca em trecho bloqueado', bloqueios.some((b) => { const de = lerCodigo(b.ref)!; return de.l === t.l && de.c === t.c && t.vs.some((v) => v >= de.v && v <= (b.ate ?? de.v)) })],
+    ['toca em trecho bloqueado', bloqueios.some((b) => { if (LEGIVEIS.has(b.ref) && b.ref !== p.ref) return false; const de = lerCodigo(b.ref)!; return de.l === t.l && de.c === t.c && t.vs.some((v) => v >= de.v && v <= (b.ate ?? de.v)) })],
     ['começa no meio de uma frase', !/^[“‘(]*\p{Lu}/u.test(textos[0] ?? '')],
     ['o versículo anterior não terminou a frase', !!antes && !/[.!?:][”’)]*$/.test(textoDe(antes))],
     ['o último versículo não termina a frase', !/[.!?][”’)]*( \(Selá\))?$/.test(textos.at(-1) ?? '')],

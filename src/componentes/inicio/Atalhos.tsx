@@ -10,10 +10,11 @@ import { resumirGuardados } from '../voce/contas'
 import css from './Inicio.module.css'
 
 /** Só o que as listas vão mostrar: um código estragado não conta. */
-const SEM_GUARDADOS = { marcacoes: 0, favoritos: 0, notas: 0 }
+const SEM_GUARDADOS = { marcacoes: 0, favoritos: 0, notas: 0, decor: 0 }
 async function contarGuardados() {
   const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => t.toCollection().primaryKeys())).catch(() => [[], [], []])
-  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length }
+  const r = await banco.rever.toArray().catch(() => [])
+  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length, decor: r.filter((x) => x.decor).length }
 }
 
 /** Planos e Guardados, lado a lado. Na primeira visita, só depois que a pessoa guarda alguma coisa. */

@@ -24,7 +24,7 @@ const CAPITULOS = LIVROS.reduce((n, l) => n + l.versiculos.length, 0)
 /** O que a pessoa já fez: nível, leitura, dias, acertos e medalhas. O que se ajusta fica em /ajustes. */
 export function Voce() {
   const { dados, tentar } = useGuardado()
-  const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length })
+  const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length, decor: dados.rever.filter((x) => x.decor).length })
   useEnderecoAntigo()
   return (
     <div className={css.voce}>

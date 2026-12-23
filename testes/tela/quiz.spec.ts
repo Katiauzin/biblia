@@ -149,7 +149,7 @@ test.describe('partida', () => {
 
     // Quem sai do resultado e volta ao quiz escolhe outra partida.
     await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
-    await page.getByRole('link', { name: 'Quiz', exact: true }).click()
+    await page.getByRole('region', { name: 'Perguntas' }).getByRole('link', { name: 'Quiz', exact: true }).click()
     await expect(titulo(page)).toHaveText('Como você quer jogar?')
   })
 
