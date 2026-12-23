@@ -187,6 +187,23 @@ describe('a sala', () => {
     hora += 18_000
     expect((await s.olhar(codigo)).momento).toMatchObject({ fase: 'pergunta', i: 2 })
   })
+  it('quem não respondeu nada na anterior e avisa que voltou é esperado como todos', async () => {
+    const { s, codigo, a, b, partida } = await jogando()
+    for (let i = 0; i < 5; i++) {
+      await s.pedir('responder', { ...a, partida, i, alternativa: 0 })
+      await passar(s, codigo)
+    }
+    const { sala } = await s.pedir('comecar', a)
+    expect(sala.longe).toEqual([b.id])
+    // O aparelho manda só quem ela é. O nome e o tecido ficam como estavam.
+    const v = await s.pedir('entrar', b)
+    expect(v.sala.longe).toBeUndefined()
+    expect(v.sala.placar.map((x) => [x.nome, x.pano])).toEqual(sala.placar.map((x) => [x.nome, x.pano]))
+    hora += CONTAGEM + 1000
+    await s.pedir('responder', { ...a, partida: 2, i: 0, alternativa: 0 })
+    hora += 18_000
+    expect((await s.olhar(codigo)).momento.fase).toBe('pergunta')
+  })
   it('quem chama a próxima partida e quem chegou no fim da anterior são esperados como todos', async () => {
     const { s, codigo, a, b, partida } = await jogando()
     for (let i = 0; i < 4; i++) {
@@ -391,13 +408,41 @@ describe('a sala', () => {
     }
     const fim = await s.olhar(codigo)
     expect(fim.momento.fase).toBe('fim')
-    expect(fim.anterior).toBeUndefined()
+    expect(fim.anteriores).toBeUndefined()
     await s.pedir('comecar', c)
-    const { anterior } = await s.olhar(codigo)
+    const { anteriores } = await s.olhar(codigo)
     // A mesma hora que o aparelho usaria se tivesse visto o fim: é ela que impede de contar duas vezes.
-    expect(anterior).toEqual({ partida, comecou: fim.comecou, total: 5, certas: { [a.id]: 3, [b.id]: 0 } })
+    const primeira = { partida, comecou: fim.comecou, total: 5 }
+    expect(anteriores).toEqual([{ ...primeira, certas: { [a.id]: 3, [b.id]: 0 } }])
     // Quem saiu e volta depois recebe o resumo também.
-    expect((await s.pedir('entrar', { ...a, nome: 'Ana' })).sala.anterior!.certas[a.id]).toBe(3)
+    expect((await s.pedir('entrar', { ...a, nome: 'Ana' })).sala.anteriores![0].certas[a.id]).toBe(3)
+
+    // Outra partida, só com Beto e Cida. De Beto fica a última; a de Ana, que ainda não voltou a jogar, continua guardada.
+    await s.pedir('sair', a)
+    hora += CONTAGEM + 1000
+    for (const e of [b, c]) await s.pedir('responder', { ...e, partida: 2, i: 0, alternativa: 0 })
+    while ((await s.olhar(codigo)).momento.fase !== 'fim') hora += 1000
+    const { comecou } = await s.olhar(codigo)
+    await s.pedir('comecar', c)
+    expect((await s.olhar(codigo)).anteriores).toEqual([
+      { ...primeira, certas: { [a.id]: 3 } },
+      { partida: 2, comecou, total: 5, certas: { [b.id]: expect.any(Number) as number, [c.id]: expect.any(Number) as number } },
+    ])
+  })
+  it('a sala guarda poucos resumos, por mais partidas que tenha', async () => {
+    const { s, codigo, a, b } = await jogando({ quantas: 5, segundos: 15 })
+    let quem = b
+    for (let partida = 1; partida < 15; partida++) {
+      await s.pedir('responder', { ...quem, partida, i: 0, alternativa: 0 })
+      while ((await s.olhar(codigo)).momento.fase !== 'fim') hora += 1000
+      await s.pedir('sair', quem)
+      quem = { codigo, ...(await s.pedir('entrar', { codigo, nome: 'Mais um' })).eu }
+      await s.pedir('comecar', a)
+      hora += CONTAGEM + 1000
+    }
+    const { anteriores } = await s.olhar(codigo)
+    expect(anteriores!.length).toBeLessThanOrEqual(8)
+    expect(anteriores!.at(-1)!.partida).toBe(14)
   })
   it('uma partida recebe até 16 pessoas, contando quem jogou e saiu, e quem já é da sala sempre volta', async () => {
     const { s, codigo, a, b, partida } = await jogando()
@@ -485,6 +530,24 @@ describe('o limite de cada endereço da internet', () => {
     // Tudo de uma vez também não passa: conta antes de procurar.
     const juntas = await Promise.all(Array.from({ length: 500 }, (_, k) => s.buscar(codigoDe(20_000 + k), 'casa')))
     expect(juntas.filter((r) => r.recusa === 'nao-existe').length).toBeLessThanOrEqual(100)
+  })
+  it('um servidor que acabou de ligar recebe todo mundo ao mesmo tempo, sem recusar nem contar como código errado', async () => {
+    hora += 10_000_000
+    const cofre = naMemoria()
+    const quente = servidor(cofre)
+    const criar = async () => (await quente.pedir('criar', { nome: 'Ana' })).sala.codigo
+    const codigos = await Promise.all(Array.from({ length: 38 }, criar))
+    let leituras = 0
+    const frio = servidor({ ...cofre, ler: async (c) => (leituras++, await new Promise((ok) => setTimeout(ok, 20)), cofre.ler(c)) })
+    const recusas = await Promise.all(Array.from({ length: 300 }, async (_, k) => (await frio.buscar(codigos[k % 38], 'igreja')).recusa))
+    expect(recusas.filter(Boolean)).toEqual([])
+    // Oito pessoas da mesma sala custam uma leitura.
+    expect(leituras).toBe(38)
+    // Ninguém errou nada: ainda cabem os 60 erros do minuto. Depois deles, nem uma sala que este servidor não conhece.
+    const nova = await criar()
+    for (let k = 0; k < 60; k++) expect((await frio.buscar(codigoDe(k * 7 + 1), 'igreja')).recusa).toBe('nao-existe')
+    for (let k = 0; k < 100; k++) expect((await frio.buscar(nova, 'igreja')).recusa).toBe('devagar')
+    expect((await frio.buscar(codigos[3], 'igreja')).recusa).toBeUndefined()
   })
   it('cria no máximo dez salas por minuto', async () => {
     hora += 10_000_000

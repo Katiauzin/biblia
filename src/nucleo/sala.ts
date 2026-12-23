@@ -62,17 +62,17 @@ export interface Jogador {
   desde: number
   /** Por rodada: a alternativa e a hora em que chegou. */
   respostas: Record<number, [alternativa: number, em: number]>
-  /** Não respondeu nada na partida anterior. Até responder de novo, os outros não esperam por ela. */
+  /** Não respondeu nada na partida anterior. Até responder ou o aparelho dizer que ela voltou, os outros não esperam por ela. */
   longe?: true
 }
 
-/** O que cada um fez em uma partida que já acabou, para o aparelho de quem não viu o fim. */
+/** O que as pessoas fizeram em uma partida que já acabou, para o aparelho de quem não viu o fim. */
 export interface Resumo {
   partida: number
   /** A mesma hora que a partida teve enquanto corria: é a marca dela no aparelho, e guardar duas vezes não conta duas. */
   comecou: number
   total: number
-  /** Só de quem respondeu alguma. */
+  /** Só de quem respondeu alguma e não respondeu a nenhuma partida depois desta. */
   certas: Record<string, number>
 }
 
@@ -97,7 +97,8 @@ export interface Sala {
   seguiu: Record<number, number>
   /** O que já apareceu nesta sala, para não repetir. */
   usadas: string[]
-  anterior?: Resumo
+  /** As partidas que já acabaram. De cada pessoa fica só a última: quem não viu o fim de uma ainda não respondeu a outra. */
+  anteriores?: Resumo[]
 }
 
 export type Fase = 'espera' | 'contagem' | 'pergunta' | 'resposta' | 'fim'
@@ -212,8 +213,10 @@ export interface Visao {
   /** Quem já respondeu a rodada que está no ar. */
   responderam: string[]
   revelada?: Pick<Rodada, 'certa' | 'explicacao' | 'ref'> & { respostas: Record<string, number> }
-  /** A partida antes desta, para quem respondeu e não estava olhando quando ela acabou. */
-  anterior?: Resumo
+  /** As partidas antes desta, para quem respondeu e não estava olhando quando acabou. */
+  anteriores?: Resumo[]
+  /** Por quem os outros não esperam. Se a pessoa está com o app aberto, o aparelho avisa a sala. */
+  longe?: string[]
   /** No fim, tudo o que passou, para rever e ler. */
   revisao?: (Pick<Rodada, 'tipo' | 'pergunta' | 'texto' | 'explicacao' | 'ref'> & { resposta: string })[]
   /** A hora do servidor. O aparelho acerta o relógio por ela. */
@@ -226,6 +229,7 @@ export function ver(s: Sala, agora: number): Visao {
   const m = momento(s, agora)
   const r = m.fase === 'pergunta' || m.fase === 'resposta' ? s.rodadas[m.i] : undefined
   const daqui = r ? s.jogadores.filter((j) => j.respostas[m.i]) : []
+  const longe = s.jogadores.filter((j) => j.longe && !respondeu(j)).map((j) => j.id)
   return {
     v: s.v,
     codigo: s.codigo,
@@ -235,7 +239,8 @@ export function ver(s: Sala, agora: number): Visao {
     partida: s.partida,
     total: s.rodadas.length,
     ...(s.comeca !== undefined && { comecou: s.comeca }),
-    ...(s.anterior && { anterior: s.anterior }),
+    ...(s.anteriores && { anteriores: s.anteriores }),
+    ...(longe.length && { longe }),
     momento: { ...m, ate: finito(m.ate) },
     placar: m.fase === 'espera' ? s.jogadores.map((j) => ({ id: j.id, nome: j.nome, pano: j.pano, pontos: 0, certas: 0, saiu: j.saiu !== undefined })) : placar(s, m.fase === 'fim' ? s.rodadas.length : m.fase === 'resposta' ? m.i + 1 : m.i),
     ...(r && { rodada: { ...(m.fase === 'resposta' && { id: r.id }), tipo: r.tipo, pergunta: r.pergunta, ...(r.texto && { texto: r.texto }), ...(r.dicas && { dicas: r.dicas }), alternativas: r.alternativas } }),

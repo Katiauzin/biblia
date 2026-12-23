@@ -146,6 +146,29 @@ describe('a partida de quem não estava olhando no fim', () => {
     expect(await partidas()).toEqual([expect.objectContaining({ em: comecou, total: 5 })])
   })
 
+  it('e quando a pessoa fica fora por mais de uma partida', async () => {
+    const ana = await comAna()
+    const caio = { codigo: ana.codigo, ...(await outra('entrar', { codigo: ana.codigo, nome: 'Caio' })).eu }
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 1500)
+    const { comecou } = app.estado().sala!
+    app.responder(0)
+    await passa(100)
+    esconder(true)
+    // Ana e Caio jogam outras duas partidas enquanto ela atende o telefone.
+    for (const partida of [2, 3]) {
+      await passa(5 * (15_000 + FOLGA + PAUSA))
+      await outra('comecar', ana)
+      await passa(CONTAGEM + 100)
+      for (const e of [ana, caio]) await outra('responder', { ...e, partida, i: 0, alternativa: 0 })
+    }
+    esconder(false)
+    await passa(100)
+    expect(app.estado().sala!.partida).toBe(3)
+    expect(await partidas()).toEqual([expect.objectContaining({ em: comecou, total: 5 })])
+    expect(app.estado().passada).toMatchObject({ guardou: true })
+  })
+
   it('quem viu o fim não guarda de novo nem recebe recado, mesmo reabrindo o app na partida seguinte', async () => {
     const ana = await comAna()
     const { comecou } = await jogar(ana)
@@ -173,6 +196,58 @@ describe('a partida de quem não estava olhando no fim', () => {
     expect(app.estado().sala!.partida).toBe(2)
     expect(await partidas()).toEqual([])
     expect(app.estado().passada).toBeUndefined()
+  })
+})
+
+describe('quem não respondeu nada na partida anterior', () => {
+  /** Ana joga a primeira partida sozinha, e Bia está com o celular guardado. */
+  async function semBia() {
+    const ana = await comAna()
+    esconder(true)
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 5 * (15_000 + FOLGA + PAUSA) + 500)
+    return ana
+  }
+  /** Ana responde em 1 segundo. */
+  async function anaResponde(ana: { codigo: string }, i: number) {
+    await passa(1000)
+    return (await outra('responder', { ...ana, partida: 2, i, alternativa: 0 })).sala.momento.fase
+  }
+  it('mas já voltou para o app tem o tempo dela quando outra começa', async () => {
+    const ana = await semBia()
+    esconder(false)
+    await passa(3000)
+    expect(app.estado().sala!.momento.fase).toBe('fim')
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 100)
+    expect(await anaResponde(ana, 0)).toBe('pergunta')
+    await passa(8000)
+    app.responder(0)
+    await passa(100)
+    expect(app.estado().envio).toMatchObject({ i: 0, como: 'valeu' })
+    expect(app.estado().lugar!.nome).toBe('Bia')
+    expect(app.estado().sala!.placar.map((x) => x.nome)).toEqual(['Ana', 'Bia'])
+  })
+  it('e voltou no meio da outra também', async () => {
+    const ana = await semBia()
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 100)
+    expect(await anaResponde(ana, 0)).toBe('resposta')
+    esconder(false)
+    await passa(PAUSA + 200)
+    expect(await anaResponde(ana, 1)).toBe('pergunta')
+  })
+  it('e deixou a tela acesa em cima da mesa não segura os outros, até tocar nela', async () => {
+    const ana = await comAna()
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 5 * (15_000 + FOLGA + PAUSA) + MINUTO)
+    expect(app.estado().sala!.momento.fase).toBe('fim')
+    await outra('comecar', ana)
+    await passa(CONTAGEM + 1200)
+    expect(await anaResponde(ana, 0)).toBe('resposta')
+    dispatchEvent(new Event('pointerdown'))
+    await passa(PAUSA + 200)
+    expect(await anaResponde(ana, 1)).toBe('pergunta')
   })
 })
 

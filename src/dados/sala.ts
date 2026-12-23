@@ -151,6 +151,8 @@ let sumida = 0
 let deSaida = false
 /** A última vez em que a sala mudou ou a pessoa mexeu na tela. */
 let mexida = 0
+/** A última vez em que a pessoa abriu o app ou mexeu na tela. */
+let tocou = -Infinity
 /** A tela está esquecida, e o aparelho olha menos. */
 let devagar = false
 
@@ -201,14 +203,14 @@ function acordar() {
 }
 /** A pessoa está aqui: o ritmo volta ao normal, e a sala aparece como está agora. */
 export function continuar() {
-  mexida = performance.now()
+  mexida = tocou = performance.now()
   if (estado.parada) mudar({ parada: undefined })
   acordar()
 }
 /** Um toque ou uma tecla. Com o aviso de sala parada na tela, quem acorda é o aviso: sem ele, o mesmo toque cairia no que está atrás. */
 function mexeu() {
   if (estado.parada) return
-  mexida = performance.now()
+  mexida = tocou = performance.now()
   if (devagar) acordar()
 }
 const MEXER = ['pointerdown', 'keydown', 'wheel'] as const
@@ -247,6 +249,7 @@ function receber(sala: Visao) {
   // A página fechou antes de a resposta chegar ao servidor.
   if (fase === 'pergunta' && lugar.respostas[i] !== undefined && !sala.responderam.includes(l.id) && !(estado.envio?.i === i && estado.envio.partida === sala.partida))
     void enviarResposta(sala, i, sala.rodada!.alternativas.indexOf(lugar.respostas[i]))
+  if (sala.longe?.includes(l.id) && performance.now() - tocou < PERTO) void voltei(l, marca)
   const { rodada } = sala
   // O que já caiu aqui não volta logo nos outros jogos. No quiz, isso é a resposta guardada, que a sala não tem.
   if (fase === 'resposta' && rodada?.id && rodada.tipo !== 'quiz' && !vistas.has(rodada.id)) {
@@ -268,14 +271,27 @@ const guardar = (marca: string, certas: number, total: number, comecou: number) 
 /** Quanto tempo o recado da partida anterior fica, no mínimo. Os pontos podem dar uma medalha, e o aviso dela cobre o alto da tela por 7 segundos. */
 const RECADO = 10_000
 /** A pessoa respondeu a uma partida, não viu o fim e outra já começou: os pontos vêm no resumo que a sala guarda. */
-function recuperar(l: Lugar, { codigo, anterior }: Visao) {
-  if (!anterior || anterior.partida !== l.partida || l.guardada || !Object.keys(l.respostas).length) return
-  const marca = `${codigo}/${anterior.partida}`
-  if (guardadas.has(marca)) return
+function recuperar(l: Lugar, { codigo, anteriores }: Visao) {
+  const resumo = anteriores?.find((x) => x.partida === l.partida)
+  const certas = resumo?.certas[l.id]
+  const marca = `${codigo}/${l.partida}`
+  if (!resumo || certas === undefined || l.guardada || guardadas.has(marca)) return
   guardadas.add(marca)
-  const { total, comecou } = anterior
-  const certas = anterior.certas[l.id] ?? 0
+  const { total, comecou } = resumo
   void guardar(marca, certas, total, comecou).then((guardou) => mudar({ passada: { certas, total, guardou, em: performance.now() } }))
+}
+
+/** Quem mexeu no app há menos tempo do que isto está aqui. */
+const PERTO = 2 * 60_000
+const avisadas = new Set<string>()
+/** Ela não respondeu nada na partida anterior, e os outros não esperam por ela. Mas ela já voltou: a sala precisa saber, uma vez por partida. */
+async function voltei(l: Lugar, marca: string) {
+  if (avisadas.has(marca)) return
+  avisadas.add(marca)
+  const r = await insistir('entrar', eu(l))
+  if (r?.sala) receber(r.sala)
+  // A internet falhou. A próxima olhada na sala tenta de novo.
+  else if (!r) avisadas.delete(marca)
 }
 
 let voltando = false

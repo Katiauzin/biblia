@@ -419,6 +419,30 @@ test('quem sai e volta na última pergunta continua no placar do fim', async ({ 
   await expect.poll(() => partidas(page)).toEqual([expect.objectContaining({ pontos: 22, certas: 4, total: 5 })])
 })
 
+test('a pergunta de sair que ficou aberta no fim não volta sozinha na partida seguinte', async ({ page }) => {
+  test.setTimeout(90_000)
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana', config: { quantas: 5, segundos: 15 } })
+  await entrarPeloConvite(page, sala.codigo, 'Bia')
+  await tocar(page, 'Começar sem esperar')
+  const folha = page.getByRole('dialog', { name: 'Sair da partida?' })
+  for (let i = 0; i < 5; i++) {
+    await daVez(page, sala.codigo, i)
+    await respiro(page)
+    await pecas(page).first().click()
+    await semTela(page.request, 'responder', { ...eu, partida: 1, i, alternativa: 0 })
+    if (i === 4) {
+      await tocar(page, 'Sair da sala')
+      await expect(folha).toBeVisible()
+    }
+    await passarSemTela(page.request, eu, i)
+  }
+  await expect(page.getByRole('button', { name: 'Jogar de novo' })).toBeVisible({ timeout: 15_000 })
+  await expect(folha).toHaveCount(0)
+  await semTela(page.request, 'comecar', eu)
+  await expect(page.getByText('Pergunta 1 de 5')).toBeVisible({ timeout: 15_000 })
+  await expect(folha).toHaveCount(0)
+})
+
 test('quem não estava olhando no fim não perde os pontos quando outra partida começa', async ({ page }) => {
   test.setTimeout(90_000)
   const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana', config: { quantas: 5, segundos: 15 } })

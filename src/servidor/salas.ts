@@ -41,6 +41,8 @@ export function sortear({ tipo, nivel, quantas }: Config, usadas: readonly strin
 }
 
 const TENTATIVAS = 12
+/** De quantas partidas a sala guarda o resumo. */
+const RESUMOS = 8
 /** Por quanto tempo uma sala lida há pouco serve a quem só olha. */
 const FRESCA = 600
 /**
@@ -177,8 +179,8 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
           // Quem saiu para corrigir o nome, ou trocou de tecido, volta como quer aparecer agora.
           const nome = semRepetir(limparNome(p.nome) || antes.nome, s.jogadores.filter((x) => x !== antes))
           const pano = lerPano(p.pano) ?? antes.pano
-          if (antes.saiu === undefined && nome === antes.nome && pano === antes.pano) return false
-          Object.assign(antes, { nome, pano })
+          if (antes.saiu === undefined && !antes.longe && nome === antes.nome && pano === antes.pano) return false
+          Object.assign(antes, { nome, pano, longe: undefined })
           if (antes.saiu !== undefined && (m.fase === 'pergunta' || m.fase === 'resposta')) antes.desde = Math.max(antes.desde, m.i + 1)
           delete antes.saiu
           return passarSala(s)
@@ -205,7 +207,9 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         if (fase === 'fim') {
           const certas = placar(s, perguntas).map((l) => [l.id, l.certas] as const)
           const jogaram = new Set(s.jogadores.filter(respondeu).map((x) => x.id))
-          s.anterior = { partida: s.partida, comecou: s.comeca!, total: perguntas, certas: Object.fromEntries(certas.filter(([id]) => jogaram.has(id))) }
+          const antes = (s.anteriores ?? []).map((a) => ({ ...a, certas: Object.fromEntries(Object.entries(a.certas).filter(([id]) => !jogaram.has(id))) }))
+          const esta = { partida: s.partida, comecou: s.comeca!, total: perguntas, certas: Object.fromEntries(certas.filter(([id]) => jogaram.has(id))) }
+          s.anteriores = [...antes, esta].filter((a) => Object.keys(a.certas).length).slice(-RESUMOS)
         }
         s.rodadas = sortear(s.config, s.usadas)
         s.usadas = [...new Set([...s.usadas, ...s.rodadas.map((r) => r.id)])].slice(-300)
@@ -282,24 +286,34 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     return u
   }
   function gastar(u: Uso | undefined, o: keyof typeof POR_MINUTO, peso = 1) {
-    if (u && (u[o] += peso) > POR_MINUTO[o]) throw new Nao('devagar', 429)
+    if (!u) return
+    if (u[o] + peso > POR_MINUTO[o]) throw new Nao('devagar', 429)
+    u[o] += peso
   }
+  const procuras = new Map<string, Promise<unknown>>()
   /**
    * Quem já errou muitos códigos só alcança as salas que este servidor conhece: quem está jogando no mesmo wi-fi não percebe.
    * O erro conta antes de procurar e é devolvido se a sala existe, para mil pedidos ao mesmo tempo não passarem juntos.
+   * Várias pessoas atrás da mesma sala esperam pela mesma leitura: um servidor que acabou de ligar recebe todo mundo de uma vez.
    */
-  async function procurando<T>(u: Uso | undefined, codigo: string, f: () => Promise<T>): Promise<T> {
-    if (!u || lidas.has(codigo)) return f()
-    gastar(u, 'errados')
-    let existe = true
-    try {
-      return await f()
-    } catch (e) {
-      existe = !(e instanceof Nao && e.recusa === 'nao-existe')
-      throw e
-    } finally {
-      if (existe) u.errados--
+  async function conhecer(u: Uso | undefined, codigo: string): Promise<void> {
+    if (!u || lidas.has(codigo)) return
+    let procura = procuras.get(codigo)
+    if (!procura) {
+      gastar(u, 'errados')
+      procura = ler(codigo)
+        .then(
+          () => u.errados--,
+          (e: unknown) => {
+            // O lugar de guardar falhou: a pessoa não errou nada.
+            if (!(e instanceof Nao)) u.errados--
+            throw e
+          },
+        )
+        .finally(() => procuras.delete(codigo))
+      procuras.set(codigo, procura)
     }
+    await procura
   }
 
   const json = (x: object, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -319,7 +333,8 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         const uso = usoDe(r)
         gastar(uso, 'pedidos')
         const codigo = pedirCodigo({ codigo: new URL(r.url, 'http://x').searchParams.get('c') })
-        const { sala } = await procurando(uso, codigo, () => ler(codigo, FRESCA))
+        await conhecer(uso, codigo)
+        const { sala } = await ler(codigo, FRESCA)
         return { sala: ver(sala, relogio()) }
       }),
     POST: (r: Request) =>
@@ -336,8 +351,8 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         if (!acao) throw new Nao('pedido-errado')
         const uso = usoDe(r)
         gastar(uso, 'pedidos', 5)
-        if (p.acao !== 'criar') return procurando(uso, pedirCodigo(p), () => acao(p))
-        gastar(uso, 'criadas')
+        if (p.acao === 'criar') gastar(uso, 'criadas')
+        else await conhecer(uso, pedirCodigo(p))
         return acao(p)
       }),
   }

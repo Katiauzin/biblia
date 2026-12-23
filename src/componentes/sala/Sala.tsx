@@ -38,12 +38,13 @@ function useTelaAcesa(partida: boolean) {
 /** Jogar com amigos pela internet. O servidor diz em que ponto a sala está, e a tela mostra. */
 export function Sala() {
   const { pronta, lugar, sala, rede, convite, outra, saiuPor, envio, antes, config, guardou, passada, parada } = useSala()
-  const [saindo, setSaindo] = useState(false)
+  /** A partida em que a pessoa tocou em sair. A pergunta não volta sozinha na partida seguinte. */
+  const [saindo, setSaindo] = useState<number>()
   const umToque = useUmToque()
   const router = useRouter()
 
   const deVez = () => {
-    setSaindo(false)
+    setSaindo(undefined)
     sair()
     router.push('/jogar')
   }
@@ -70,21 +71,21 @@ export function Sala() {
       case 'espera':
         return <Espera {...comum} config={vale} aoSair={deVez} />
       case 'contagem':
-        return <Contagem key={sala.partida} {...comum} aoSair={() => setSaindo(true)} />
+        return <Contagem key={sala.partida} {...comum} aoSair={() => setSaindo(sala.partida)} />
       case 'fim':
         return <Fim key={sala.partida} {...comum} respostas={lugar.respostas} guardou={guardou} config={vale} aoSair={deVez} />
       default:
-        return <Rodada key={`${sala.partida}/${i}`} {...comum} minha={lugar.respostas[i]} envio={envio} antes={antes} aoSair={() => setSaindo(true)} />
+        return <Rodada key={`${sala.partida}/${i}`} {...comum} minha={lugar.respostas[i]} envio={envio} antes={antes} aoSair={() => setSaindo(sala.partida)} />
     }
   }
   return (
     <div {...umToque} className={css.palco}>
       {tela()}
-      {saindo && noMeio && sala && (
-        <Folha titulo="Sair da partida?" aoFechar={() => setSaindo(false)}>
+      {noMeio && sala && saindo === sala.partida && (
+        <Folha titulo="Sair da partida?" aoFechar={() => setSaindo(undefined)}>
           <p>Os outros continuam jogando. Os pontos que você já fez entram no seu nível quando a partida termina. Para isso, entre de novo com o código {sala.codigo}.</p>
           <div className={css.acoes}>
-            <Botao cheio onClick={() => setSaindo(false)}>
+            <Botao cheio onClick={() => setSaindo(undefined)}>
               Continuar jogando
             </Botao>
             <Botao variante="contorno" cheio onClick={deVez}>
