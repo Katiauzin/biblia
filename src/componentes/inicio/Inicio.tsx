@@ -11,10 +11,12 @@ import { Marca } from '../Marca'
 import { CartaoDoPlano } from '../planos/CartaoDoPlano'
 import { Semana } from '../progresso/Semana'
 import { CartaoDoDesafio } from '../quiz/CartaoDoDesafio'
+import { CartaoDaTrilha } from '../trilha/CartaoDaTrilha'
 import { resumirGuardados } from '../voce/contas'
 import { ContinuarLendo } from './ContinuarLendo'
 import css from './Inicio.module.css'
 import { LivrosNoAparelho } from './LivrosNoAparelho'
+import { Missoes } from './Missoes'
 import { useAgora } from './useAgora'
 import { VersiculoDoDia } from './VersiculoDoDia'
 
@@ -35,6 +37,8 @@ export function Inicio() {
       </div>
       <div className={css.resto}>
         <ContinuarLendo />
+        <Missoes hoje={agora} />
+        <CartaoDaTrilha />
         <CartaoDoDesafio hoje={agora} />
         <Semana hoje={agora} />
         <CartaoDoPlano hoje={agora} />

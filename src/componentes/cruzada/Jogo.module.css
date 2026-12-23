@@ -1,0 +1,262 @@
+.jogo {
+  /* a barra do alto e o painel de baixo */
+  --resto: 344px;
+  --casa: max(27px, min(46px, (100vw - 16px) / var(--colunas), (100dvh - var(--topo-seguro) - var(--base-segura) - var(--resto)) / var(--linhas)));
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.jogo h1 {
+  position: absolute;
+  top: -64px;
+  left: 68px;
+  font: 600 17px/64px var(--ui);
+}
+
+.grade {
+  display: grid;
+  flex: none;
+  grid-template: repeat(var(--linhas), var(--casa)) / repeat(var(--colunas), var(--casa));
+  align-self: center;
+  scroll-margin-top: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.grade button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  scroll-margin-block: 12px var(--painel, 20px);
+  background: var(--claro) content-box;
+  padding: 1px;
+  color: var(--jenipapo);
+  font: 700 calc(var(--casa) * 0.58) / 1 var(--ui);
+  text-align: center;
+}
+.grade small {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font: 600 max(9px, calc(var(--casa) * 0.26)) / 1 var(--ui);
+}
+.grade [data-da-palavra='true'] {
+  background-color: color-mix(in srgb, var(--anil) 30%, var(--claro));
+}
+.grade [data-aqui='true'] {
+  z-index: 2;
+  background-color: var(--anil);
+  color: #fff;
+  outline: 2px solid var(--claro);
+  outline-offset: 1px;
+}
+/* a letra que veio de ajuda fica sublinhada */
+.grade [data-revelada='true'] span {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.12em;
+}
+
+/* a palavra pronta é uma tira costurada: deitada, de uma cor; em pé, de outra */
+.tira {
+  --k: var(--acafrao);
+  position: relative;
+  z-index: 1;
+  background:
+    var(--trama) 0 0 / 40px,
+    var(--k);
+  outline: 1.5px dashed rgb(18 49 58 / 0.6);
+  outline-offset: -5px;
+  forced-color-adjust: none;
+  animation: estende 0.42s var(--mola) backwards;
+  transform-origin: 0 0;
+}
+.tira[data-deitada='false'] {
+  --k: var(--urucum);
+  animation-name: desce;
+}
+@keyframes estende {
+  from {
+    transform: scaleX(0.02);
+  }
+}
+@keyframes desce {
+  from {
+    transform: scaleY(0.02);
+  }
+}
+.grade button[data-feita='true'] {
+  background: none;
+}
+.grade button[data-por-cima='true'] {
+  background:
+    linear-gradient(90deg, rgb(18 49 58 / 0.6) 55%, transparent 0) 0 4px / 6px 1.5px repeat-x,
+    linear-gradient(90deg, rgb(18 49 58 / 0.6) 55%, transparent 0) 0 calc(100% - 4px) / 6px 1.5px repeat-x,
+    var(--trama) 0 0 / 40px,
+    var(--acafrao);
+}
+.grade button[data-feita='true'][data-da-palavra='true'] {
+  box-shadow: inset 0 0 0 2px var(--anil);
+}
+.grade button[data-feita='true'][data-aqui='true'] {
+  background: var(--anil);
+}
+
+.lista {
+  padding: 18px 16px 24px;
+}
+.conta {
+  margin-bottom: 18px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* a pista escolhida e as letras, sempre à mão */
+.painel {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  margin-inline: calc(50% - 50vw);
+  padding: 10px max(0px, 50vw - 50%) calc(8px + var(--base-segura));
+  background: var(--b);
+  box-shadow: 0 -1px color-mix(in srgb, var(--c) 34%, transparent);
+}
+.painel[data-parado='true'] {
+  opacity: 0.6;
+}
+.fala {
+  padding-inline: 16px;
+  font: 700 16px/1.25 var(--ui);
+  text-align: center;
+  text-wrap: balance;
+}
+.pista {
+  --foco: var(--anil);
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  /* cabe a pista mais comprida: o teclado não anda quando ela muda */
+  min-height: 84px;
+  margin-inline: 6px;
+  border-radius: 6px;
+  background: var(--claro);
+  color: var(--jenipapo);
+}
+.pista button {
+  height: 100%;
+}
+.pista p {
+  padding-block: 6px;
+  font: 600 17px/1.22 var(--ui);
+}
+.pista b {
+  display: block;
+  margin-bottom: 2px;
+  font: 500 15px/1.2 var(--ui);
+}
+.ajuda {
+  height: var(--tecla, 50px);
+  padding-inline: 8px;
+  border-inline: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--acafrao) padding-box;
+  color: var(--jenipapo);
+  font: 700 14px/1.05 var(--ui);
+  text-align: center;
+}
+@media (max-height: 700px) {
+  .painel {
+    gap: 6px;
+    padding-block: 6px calc(4px + var(--base-segura));
+  }
+  .jogo {
+    --resto: 320px;
+  }
+}
+@media (max-width: 359px) {
+  .pista {
+    min-height: 90px;
+  }
+  .pista p {
+    font-size: 16px;
+  }
+  .ajuda {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  .fala {
+    font-size: 15px;
+  }
+}
+
+/* deitado e em tela larga: a grade de um lado, a pista, as letras e a lista do outro */
+@media (min-width: 900px), (max-height: 480px) and (min-width: 560px) {
+  .jogo {
+    --resto: 84px;
+    --casa: max(27px, min(54px, (50vw - 30px) / var(--colunas), (100dvh - var(--topo-seguro) - var(--resto)) / var(--linhas)));
+    display: grid;
+    grid-template: auto 1fr / auto 1fr;
+    column-gap: 28px;
+    align-items: start;
+    padding-inline: 16px;
+  }
+  .grade {
+    position: sticky;
+    top: 10px;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  .painel {
+    top: 0;
+    bottom: auto;
+    grid-area: 1 / 2;
+    margin: 0;
+    padding: 0 0 10px;
+    box-shadow: none;
+  }
+  .lista {
+    grid-area: 2 / 2;
+    padding: 6px 0 24px;
+  }
+  .pista {
+    min-height: 66px;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .jogo {
+    column-gap: 48px;
+    padding-top: 76px;
+  }
+  .jogo h1 {
+    top: 8px;
+    left: 16px;
+    font: 800 44px/1 var(--ui);
+  }
+  .jogo {
+    --resto: 190px;
+  }
+}
+/* letra muito ampliada: a grade não encolhe abaixo do que dá para tocar, e a página rola só para baixo */
+@media (max-width: 259px) {
+  .jogo {
+    --casa: calc((100vw - 8px) / var(--colunas));
+  }
+  .jogo h1 {
+    font-size: 15px;
+  }
+  .ajuda {
+    font-size: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .grade button {
+    border: 1px solid;
+  }
+  .grade [data-aqui='true'] {
+    border: 4px solid;
+  }
+}

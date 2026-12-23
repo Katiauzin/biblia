@@ -19,8 +19,13 @@ const NOMES = {
   grupo: 'Voltar ao modo grupo',
   planos: 'Voltar ao plano',
 } as const
-export type Origem = keyof typeof NOMES
+type Tela = keyof typeof NOMES
+/** A lição leva junto qual é, como `licao.comeco-1-luz`, e a volta abre a mesma. */
+export type Origem = Tela | `licao.${string}`
 
-export const lerOrigem = (s: string | null | undefined): Origem | undefined => (s && Object.hasOwn(NOMES, s) ? (s as Origem) : undefined)
+export const lerOrigem = (s: string | null | undefined): Origem | undefined => (s && (Object.hasOwn(NOMES, s) || /^licao\.[a-z0-9-]{1,40}$/.test(s)) ? (s as Origem) : undefined)
 export const origemDaRota = (rota: string) => lerOrigem(rota.slice(1))
-export const volta = (o: Origem) => ({ href: `/${o}`, nome: NOMES[o] })
+export function volta(o: Origem) {
+  const [tela, l] = o.split('.') as [Tela, string?]
+  return { rota: `/${tela}`, href: `/${tela}${l ? `?l=${l}` : ''}`, nome: NOMES[tela] }
+}

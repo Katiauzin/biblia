@@ -145,6 +145,7 @@ describe('citação', () => {
   const v = (n: number, t: string, ate?: number) => ({ v: n, ate, p: [t, { n: 'nota' }] })
   it('junta versículos, mostra o salto e credita a tradução', () => {
     expect(citar('JHN', 3, [v(18, 'C.'), v(16, 'A,'), v(17, 'B.')])).toBe('A, B. C.\n\nJoão 3:16-18 (Bíblia Livre)')
+    expect(citar('ACT', 8, [v(36, 'A.'), v(37, ''), v(38, 'C.')], 'Outra')).toBe('A. C.\n\nAtos 8:36-38 (Outra)')
     expect(citar('JHN', 3, [v(16, 'A.'), v(20, 'D.')])).toBe('A. [...] D.\n\nJoão 3:16, 20 (Bíblia Livre)')
     expect(referenciaDe('MRK', 5, [v(18, 'x', 19)])).toBe('Marcos 5:18-19')
     expect(citar('MRK', 5, [v(18, 'x', 19), v(20, 'y')])).toContain('x y\n\nMarcos 5:18-20')

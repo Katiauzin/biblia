@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apagarTudo, importar, lerGuardado } from '@/dados/backup'
 import { banco, capitulosLidos, contarDia, doCapitulo, marcar, marcarLido, reabrir, ultimaPosicao } from '@/dados/banco'
 import { guardarPartida, guardarResposta, itensVistos, marcarVistos, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
-import { lerNosPlanos, marcar as marcarNoPlano } from '@/dados/planos'
+import { comecar, lerNosPlanos, marcar as marcarNoPlano, parar } from '@/dados/planos'
 import { lerFeitos } from '@/dados/progresso'
 import { PADRAO } from '@/nucleo/ajustes'
 import { lerBackup, montarBackup, NADA } from '@/nucleo/backup'
@@ -179,13 +179,17 @@ describe('dias', () => {
     await marcarLido('JHN', 3, false)
     expect(await dias()).toHaveLength(2)
   })
-  it('desfazer uma marca deixa o dia que uma releitura ou um trecho do plano também contou, e que não têm registro', async () => {
+  it('desfazer uma marca deixa o dia que uma releitura ou um plano já encerrado também contou, e que não têm registro', async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 21, 21), toFake: ['Date'] })
     await marcarLido('PSA', 117)
     const outras: (() => Promise<unknown>)[] = [
       () => marcarLido('PSA', 117),
-      // Marcou no plano, conferiu e desmarcou: como antes, o dia fica.
-      () => marcarNoPlano('nt90', 'MAT.1', true).then(() => marcarNoPlano('nt90', 'MAT.1', false)),
+      // Leu no plano e parou de seguir: o plano leva a lista do que foi lido nele.
+      async () => {
+        await comecar('nt90')
+        await marcarNoPlano('nt90', 'MAT.1', true)
+        await parar('nt90')
+      },
     ]
     for (const outra of outras)
       for (const antes of [true, false]) {
@@ -198,6 +202,15 @@ describe('dias', () => {
         expect(await dias(), `${outra}, ${antes ? 'antes' : 'depois'}`).toEqual([diaCorrido(new Date(2026, 11, 21)), diaCorrido(new Date())])
         await banco.dias.delete(diaCorrido(new Date()))
       }
+  })
+  it('marcar um trecho do plano e desmarcar não deixa o dia contado, e não segura outra marca que sai', async () => {
+    await comecar('nt90')
+    await marcarNoPlano('nt90', 'MAT.1', true)
+    await marcarLido('PSA', 119)
+    await marcarNoPlano('nt90', 'MAT.1', false)
+    expect(await dias()).toHaveLength(1)
+    await marcarLido('PSA', 119, false)
+    expect(await dias()).toEqual([])
   })
   it('desfazer todas as marcas de hoje tira o dia, em qualquer ordem, mesmo que tenham contado em um plano', async () => {
     await banco.planos.put({ id: 'nt90', inicio: diaCorrido(new Date()), depois: [], em: Date.now() })

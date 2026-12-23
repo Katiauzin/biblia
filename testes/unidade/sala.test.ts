@@ -128,6 +128,43 @@ describe('a sala', () => {
     await s.pedir('responder', { ...b, partida, i: 0, alternativa: 0 })
     expect((await s.olhar(codigo)).momento.fase).toBe('resposta')
   })
+  it('diz quem pode responder: quem chega no meio só na próxima, e quem chega depois do fim não entra naquela partida', async () => {
+    const { s, codigo, a, b, partida } = await jogando()
+    const c = await s.pedir('entrar', { codigo, nome: 'Cida' })
+    expect(c.sala.jogam).toEqual([a.id, b.id])
+    for (const j of [a, b]) await s.pedir('responder', { ...j, partida, i: 0, alternativa: 0 })
+    hora += PAUSA
+    expect((await s.olhar(codigo)).jogam).toEqual([a.id, b.id, c.eu.id])
+    await s.pedir('sair', b)
+    expect((await s.olhar(codigo)).jogam).toEqual([a.id, c.eu.id])
+    hora += 5 * (20_000 + PAUSA)
+    const d = await s.pedir('entrar', { codigo, nome: 'Davi' })
+    expect(d.sala.momento.fase).toBe('fim')
+    // Quem jogou e saiu continua na partida que jogou.
+    expect(d.sala.jogam).toEqual([a.id, b.id, c.eu.id])
+    await s.pedir('comecar', { codigo, ...d.eu })
+    expect((await s.olhar(codigo)).jogam).toEqual([a.id, c.eu.id, d.eu.id])
+  })
+  it('a hora em que a partida começou é a mesma para todos, do começo ao fim', async () => {
+    const { s, codigo, a } = await comDois()
+    expect((await s.olhar(codigo)).comecou).toBeUndefined()
+    await s.pedir('comecar', a)
+    const comecou = hora
+    for (const passou of [0, CONTAGEM, 5 * (20_000 + PAUSA)]) {
+      hora += passou
+      expect((await s.olhar(codigo)).comecou).toBe(comecou)
+    }
+  })
+  it('entrar de novo porque a resposta se perdeu não cria outra pessoa', async () => {
+    const { s, codigo } = await comDois()
+    const chave = crypto.randomUUID()
+    const c = await s.pedir('entrar', { codigo, nome: 'Cida', chave })
+    const outra = await s.pedir('entrar', { codigo, nome: 'Cida', chave })
+    expect(outra.eu).toEqual(c.eu)
+    expect(outra.sala.placar.map((x) => x.nome)).toEqual(['Ana', 'Beto', 'Cida'])
+    // Uma chave que não parece chave não vale: o servidor faz a dele.
+    expect((await s.pedir('entrar', { codigo, nome: 'Davi', chave: '1' })).eu.chave).toHaveLength(36)
+  })
   it('recusa a nona pessoa, chave errada, código errado e resposta fora da hora', async () => {
     const { s, codigo, a, partida } = await jogando()
     for (let i = 3; i <= 8; i++) expect((await s.pedir('entrar', { codigo, nome: `P${i}` })).recusa).toBeUndefined()

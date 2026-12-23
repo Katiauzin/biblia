@@ -6,10 +6,11 @@ export interface Ref {
 }
 
 /**
- * Pedaço de um versículo: texto, palavra acrescentada pelo tradutor, observação sobre a carta, nota ou citação de outro trecho.
- * A observação (`o`) aparece na leitura, mas não é do versículo: copiar, compartilhar, voz e busca ficam sem ela.
+ * Pedaço de um versículo: texto, palavra acrescentada pelo tradutor, observação sobre a carta, rótulo, nota ou citação de outro trecho.
+ * A observação (`o`) e o rótulo (`s`, como quem fala em Cântico dos Cânticos) aparecem na leitura, mas não são do versículo:
+ * copiar, compartilhar, voz e busca ficam sem eles.
  */
-export type Parte = string | { a: string } | { o: string } | { n: string; k?: string } | { r: string }
+export type Parte = string | { a: string } | { o: string } | { s: string } | { n: string; k?: string } | { r: string }
 
 export interface Versiculo {
   v: number
@@ -64,4 +65,23 @@ export interface Traducao {
   versao: string
   livros: FichaLivro[]
   correcoes: CorrecaoPublicada[]
+}
+
+/** O que o aparelho precisa saber de uma versão além da Bíblia Livre: o endereço dos arquivos e o tamanho de cada um. */
+export interface FichaExtra {
+  id: string
+  versao: string
+  bytes: Record<string, number>
+}
+
+/** Um versículo de outra versão que não entrou como está na fonte. */
+export interface AjusteDaVersao {
+  ref: string
+  /** `numero`: foi para a numeração da Bíblia Livre. `sobra`: havia um sinal que não é texto. `so-na-nota`: a fonte não traz o texto. */
+  tipo: 'numero' | 'sobra' | 'so-na-nota'
+  /** Para onde foi. */
+  para?: string
+  /** Entra como nota no lugar novo. */
+  nota?: string
+  motivo: string
 }

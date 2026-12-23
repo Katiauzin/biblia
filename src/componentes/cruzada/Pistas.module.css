@@ -1,0 +1,54 @@
+.parte + .parte {
+  margin-top: 18px;
+}
+.parte h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
+.pista {
+  position: relative;
+  border-top: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.pista button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 11px 8px;
+  font: 400 18px/1.3 var(--ui);
+}
+.pista b {
+  flex: none;
+  min-width: 1.2em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pista small {
+  margin-left: 0.4em;
+  font-size: 16px;
+  white-space: nowrap;
+  opacity: 0.86;
+}
+.pista strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  color: var(--acafrao);
+  font-weight: 700;
+}
+.pista[data-escolhida='true'] button {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 4px 0 var(--c);
+}
+.pista input {
+  bottom: 4px;
+  left: 8px;
+  /* o painel de baixo não pode ficar por cima da pista com foco */
+  scroll-margin-block: 90px var(--painel, 20px);
+  font-size: 16px;
+}
+.pista:has(input:focus-visible) {
+  outline: 3px solid var(--foco);
+  outline-offset: -3px;
+}

@@ -1,12 +1,12 @@
 'use client'
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { comVao, palavrasDe } from '@/nucleo/jogos'
 import { NOME_DO_NIVEL } from '@/nucleo/perguntas'
 import { PONTOS } from '@/nucleo/quiz'
 import { pesosDasPalavras } from '@/nucleo/texto'
-import { Botao } from '../Botao'
 import { assentar } from '../jogo/assentar'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
@@ -17,6 +17,7 @@ import { Opcoes, type Opcao } from '../quem/Opcoes'
 import { mostrarRetorno, useAoDeixar, useTeclas, useUmToque } from '../quem/toques'
 import css from './complete.module.css'
 import { acertou, confere, novaPartida, porId, tamanhoDaLetra, totais, VERSICULOS, type Partida } from './partida'
+import { SemTexto } from './SemTexto'
 
 const LARGURA = 1080
 /** Até aqui a palavra cabe em meia tela de 320 px. */
@@ -97,13 +98,17 @@ function Vez({ p, texto, mudar }: { p: Partida; texto: string; mudar: Mudar }) {
     if (respondeu || !escolhida) return
     const pecas = opcoes.current!.querySelectorAll('button > span:first-child')
     antes.current = { palavra: pecas[item.palavras.indexOf(l.palavra)].getBoundingClientRect(), topo: opcoes.current!.getBoundingClientRect().top }
+    som(escolhida === l.palavra ? 'certo' : 'quase')
     const itens = p.itens.map((x) => (x === item ? { ...item, escolhida } : x))
     mudar({ ...p, itens, ...(ultimo && { guardou: true }) })
     void marcarVistos('lacuna', [item.id])
     // A partida já acabou aqui: quem for ler e não voltar não perde os pontos.
     if (ultimo) guardar({ ...p, itens }, mudar)
   }
-  const seguir = () => mudar({ ...p, atual: p.atual + 1 })
+  const seguir = () => {
+    if (ultimo) som('fim')
+    mudar({ ...p, atual: p.atual + 1 })
+  }
   useTeclas(escolher, respondeu ? seguir : undefined)
 
   const opcao = (texto: string): Opcao => {
@@ -172,36 +177,6 @@ const Pano = ({ texto, falta, cheio }: { texto: string; falta: number; cheio: bo
     ))}
   </div>
 )
-
-function SemTexto({ tentar }: { tentar: () => void }) {
-  const [tentando, setTentando] = useState(false)
-  useEffect(() => {
-    if (!tentando) return
-    const t = setTimeout(() => setTentando(false), 1500)
-    return () => clearTimeout(t)
-  }, [tentando])
-  return (
-    <div className={css.sem}>
-      <div role="alert">
-        <h1>Falta baixar o texto deste jogo</h1>
-        <p>Os versículos desta partida ainda não estão neste aparelho, e a internet não respondeu.</p>
-      </div>
-      <Botao
-        variante="claro"
-        cheio
-        onClick={() => {
-          setTentando(true)
-          tentar()
-        }}
-      >
-        {tentando ? 'Procurando...' : 'Tentar de novo'}
-      </Botao>
-      <Botao variante="contorno" cheio href="/jogar">
-        Escolher outro jogo
-      </Botao>
-    </div>
-  )
-}
 
 function Fim({ p, textos, deNovo, esquecer }: { p: Partida; textos?: ReadonlyMap<string, string>; deNovo: () => void; esquecer: () => void }) {
   useAoDeixar(esquecer)

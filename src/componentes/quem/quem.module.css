@@ -127,9 +127,11 @@ a.dica:focus-visible {
 }
 
 /* no fim: quem era */
+/* o nome encolhe só o bastante para a palavra mais comprida caber inteira em uma linha */
 .nome {
   display: inline-block;
   max-width: 100%;
+  font-size: min(1em, calc((100vw - 2 * var(--margem)) / var(--letras) / 0.62));
 }
 .resumo {
   padding: 0 var(--margem) 20px;

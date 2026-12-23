@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type R
 import { TRADUCAO } from '@/dados/biblia'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { menosVistos } from '@/nucleo/acaso'
 import { TRECHOS_DE_LIVROS } from '@/nucleo/jogos'
 import { infoLivro, LIVROS } from '@/nucleo/livros'
@@ -84,6 +85,7 @@ export function OrdemDosLivros() {
     comecando.current = true
     const fila = menosVistos(TRECHOS_DE_LIVROS, await itensVistos('livros')).map((t) => t.id)
     comecando.current = false
+    som('comeca')
     mudar({ modo, fila, grupos: [novoGrupo(fila[0])], resta: TOTAL, em: Date.now() })
   }
   if (p?.fim) return <Fim p={p} outra={() => mudar(null)} />
@@ -143,6 +145,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingE
       const novo = novoGrupo(p.fila[vez % p.fila.length])
       return mudar((a) => a && { ...a, grupos: [...a.grupos, novo] })
     }
+    som('fim')
     mudar((a) => a && { ...a, fim: true })
     guardar(p, mudar)
   })
@@ -163,9 +166,11 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingE
     const meu = botoes.find((b) => b.dataset.livro === livro)
     if (parado || !meu) return
     if (livro !== g.livros[g.postos]) {
+      som('quase')
       setEngano(livro)
       balancar(meu)
     } else {
+      som(g.postos + 1 === g.livros.length ? 'junta' : 'toque')
       setEngano(undefined)
       // O botão vai sair: quem está nele com o teclado segue no próximo que ficou.
       if (document.activeElement === meu) (botoes[botoes.indexOf(meu) + 1] ?? botoes.find((b) => b !== meu))?.focus()

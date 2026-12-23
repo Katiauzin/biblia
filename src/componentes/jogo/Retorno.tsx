@@ -17,8 +17,9 @@ export function useEnderecoDoTrecho() {
 /**
  * O que vem depois da resposta: a explicação, "Ler na Bíblia" e a ação de seguir.
  * O foco vai para cá, para quem usa teclado ou leitor de tela ouvir a explicação e seguir com Enter.
+ * `ver` é um botão antes do de seguir, para quem mostra o versículo ali mesmo.
  */
-export function Retorno({ children, referencia, acertou, seguir }: { children: ReactNode; referencia?: string; acertou?: boolean; seguir?: { nome: string; aoTocar: () => void } }) {
+export function Retorno({ children, referencia, acertou, seguir, ver }: { children: ReactNode; referencia?: string; acertou?: boolean; seguir?: { nome: string; aoTocar: () => void }; ver?: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null)
   const endereco = useEnderecoDoTrecho()
   useEffect(() => caixa.current?.focus({ preventScroll: true }), [])
@@ -31,6 +32,7 @@ export function Retorno({ children, referencia, acertou, seguir }: { children: R
           {children} {t && <strong>{nomeTrecho(t)}</strong>}
         </div>
         <div className={css.acoes}>
+          {ver}
           {t && (
             <Botao variante="ler" href={endereco(referencia!)}>
               Ler na Bíblia

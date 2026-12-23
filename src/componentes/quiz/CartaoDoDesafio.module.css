@@ -56,7 +56,7 @@
 }
 /* com a letra muito grande, o botão desce e o texto fica com a linha inteira */
 .dentro > div {
-  flex: 1 1 8.5em;
+  flex: 1 1 8em;
 }
 .dentro p {
   margin-top: 4px;

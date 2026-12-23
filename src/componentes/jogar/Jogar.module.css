@@ -1,14 +1,28 @@
+.jogar {
+  padding-bottom: var(--margem);
+}
 .jogar h1 {
   padding: 26px var(--margem) 20px;
+}
+.hoje {
+  display: grid;
+}
+.parte {
+  padding: 28px var(--margem) 0;
+}
+.parte h2 {
+  margin-bottom: 12px;
 }
 .grade {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  padding: 20px var(--margem) var(--margem);
 }
-.largo {
+.grade [data-largo='sempre'] {
   grid-column: 1 / -1;
+}
+.larga {
+  display: none;
 }
 .jogo {
   display: flex;
@@ -29,8 +43,8 @@
 }
 .jogo small {
   display: block;
-  margin-top: 4px;
-  font: 400 16px/1.3 var(--ui);
+  margin-top: 5px;
+  font: 400 16px/1.25 var(--ui);
 }
 .jogo:active {
   transform: scale(0.98);
@@ -56,20 +70,28 @@
   }
 }
 @media (min-width: 700px) {
+  .hoje {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* os dois têm a mesma altura: o texto e o botão ficam no meio do que sobra */
+  .hoje > section {
+    display: flex;
+    flex-direction: column;
+  }
+  .hoje > section > :last-child {
+    flex: 1;
+  }
   .grade {
     grid-template-columns: repeat(4, 1fr);
   }
-  /* o modo grupo ocupa a linha inteira: o varal fica de um lado, e o nome do outro */
-  .largo .jogo {
-    flex-direction: row;
-    align-items: center;
+  .grade [data-largo] {
+    grid-column: span 2;
   }
-  .largo svg {
-    width: 50%;
-    overflow: visible;
+  .larga {
+    display: block;
   }
-  .largo span {
-    padding-inline: 32px;
+  .estreita {
+    display: none;
   }
 }
 @media (min-width: 900px) {
@@ -77,13 +99,22 @@
     padding: 44px 48px 24px;
     font-size: 48px;
   }
+  .parte {
+    padding: 36px 48px 0;
+  }
+  .parte h2 {
+    margin-bottom: 16px;
+    font-size: 26px;
+  }
   .grade {
     gap: 16px;
-    padding: 24px 48px 48px;
   }
   .jogo span {
     padding: 14px 18px 20px;
     font-size: 21px;
+  }
+  .jogo small {
+    font-size: 17px;
   }
 }
 @media (forced-colors: active) {

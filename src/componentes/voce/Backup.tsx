@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PADRAO, useAjustes } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, mesmosAjustes, useUltimoBackup, type Desfazer } from '@/dados/backup'
 import { diferencas, juntar, NADA, quantos, type BackupLido, type Tabela } from '@/nucleo/backup'
-import type { Guardado } from '@/nucleo/guardados'
+import type { Guardado, Partida } from '@/nucleo/guardados'
+import { TODAS } from '@/nucleo/missoes'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
@@ -16,6 +17,13 @@ import geral from './voce.module.css'
 /** Nulo quando não deu para ler. Sem valor enquanto lê. */
 type Dados = Guardado | null | undefined
 
+/** Lições e missões ficam guardadas junto das partidas, mas quem vê os números não jogou nada nelas. O prêmio pelas três missões não é uma quarta. */
+const DAS_PARTIDAS = {
+  licao: (p: Partida) => p.jogo === 'licao',
+  missao: (p: Partida) => p.jogo === 'missao' && p.modo !== TODAS,
+  jogo: (p: Partida) => p.jogo !== 'licao' && p.jogo !== 'missao',
+}
+
 const resumir = (d: Guardado) =>
   listar([
     conta(d.marcacoes.length, 'marcação', 'marcações'),
@@ -24,7 +32,9 @@ const resumir = (d: Guardado) =>
     conta(d.leituras.length, 'capítulo lido', 'capítulos lidos'),
     conta(d.posicoes.length, 'lugar onde você parou', 'lugares onde você parou'),
     conta(d.respostas.length, 'resposta no quiz', 'respostas no quiz'),
-    conta(d.partidas.length, 'partida', 'partidas'),
+    conta(d.partidas.filter(DAS_PARTIDAS.licao).length, 'lição', 'lições'),
+    conta(d.partidas.filter(DAS_PARTIDAS.jogo).length, 'partida', 'partidas'),
+    conta(d.partidas.filter(DAS_PARTIDAS.missao).length, 'missão do dia', 'missões do dia'),
     conta(d.dias.length, 'dia com leitura ou jogo', 'dias com leitura ou jogo'),
     conta(d.planos.length, 'plano de leitura', 'planos de leitura'),
     conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
@@ -129,7 +139,8 @@ function FazerBackup({ dados }: { dados: Dados }) {
   )
 }
 
-const LINHAS: [Tabela, string][] = [
+type Linha = [tabela: Tabela, nome: string, so?: (p: Partida) => boolean]
+const LINHAS: Linha[] = [
   ['marcacoes', 'Marcações'],
   ['favoritos', 'Favoritos'],
   ['notas', 'Anotações'],
@@ -137,9 +148,11 @@ const LINHAS: [Tabela, string][] = [
   ['posicoes', 'Onde você parou'],
 ]
 /** Só aparecem quando o backup traz alguma. */
-const LINHAS_DOS_JOGOS: [Tabela, string][] = [
+const LINHAS_DOS_JOGOS: Linha[] = [
   ['respostas', 'Respostas no quiz'],
-  ['partidas', 'Partidas'],
+  ['partidas', 'Lições', DAS_PARTIDAS.licao],
+  ['partidas', 'Partidas', DAS_PARTIDAS.jogo],
+  ['partidas', 'Missões do dia', DAS_PARTIDAS.missao],
   ['dias', 'Dias com leitura ou jogo'],
   ['planos', 'Planos de leitura'],
   ['lidosNoPlano', 'Leituras nos planos'],
@@ -152,8 +165,10 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
   const padrao = mesmosAjustes(useAjustes(), PADRAO)
   const { guardado, naoCouberam } = juntar(dados, lido.guardado)
   const mudancas = diferencas(dados, guardado)
-  const novos = (t: Tabela) => mudancas.filter((m) => m.tabela === t && !m.antes).length
-  const mudam = (t: Tabela) => mudancas.filter((m) => m.tabela === t && m.antes).length
+  const linhas = [...LINHAS, ...LINHAS_DOS_JOGOS].map(([t, nome, so]) => {
+    const daqui = mudancas.filter((m) => m.tabela === t && (!so || so((m.depois ?? m.antes) as Partida)))
+    return { nome, sempre: LINHAS.some(([x]) => x === t), tem: so ? lido.guardado.partidas.filter(so).length : lido.guardado[t].length, novos: daqui.filter((m) => !m.antes).length, mudam: daqui.filter((m) => m.antes).length }
+  })
   const temNovidade = mudancas.length > 0 || (padrao && !mesmosAjustes(lido.ajustes, PADRAO))
 
   const trazer = (modo: 'juntar' | 'substituir') => gravar(() => importar(lido, modo), modo === 'juntar' ? 'Backup juntado ao que estava aqui' : 'Tudo substituído pelo backup')
@@ -191,14 +206,16 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
           </tr>
         </thead>
         <tbody>
-          {[...LINHAS, ...LINHAS_DOS_JOGOS.filter(([t]) => lido.guardado[t].length)].map(([t, nome]) => (
-            <tr key={t}>
-              <th scope="row">{nome}</th>
-              <td>{lido.guardado[t].length}</td>
-              <td>{novos(t)}</td>
-              <td>{mudam(t)}</td>
-            </tr>
-          ))}
+          {linhas
+            .filter((l) => l.sempre || l.tem)
+            .map((l) => (
+              <tr key={l.nome}>
+                <th scope="row">{l.nome}</th>
+                <td>{l.tem}</td>
+                <td>{l.novos}</td>
+                <td>{l.mudam}</td>
+              </tr>
+            ))}
         </tbody>
       </table>
       <div className={`sub ${css.notas}`}>

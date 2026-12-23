@@ -1,8 +1,6 @@
 import { LETRA_REF, LINHA_REF, type Composicao, type Formato, type Fundo, type Medir } from '@/nucleo/imagem'
 
 type Tela = CanvasRenderingContext2D
-/** A licença do texto pede o nome da edição. */
-const CREDITO = 'Bíblia Livre (BLIVRE)'
 type Tinta = 'acafrao' | 'urucum' | 'pau' | 'mate' | 'jenipapo' | 'algodao' | 'claro'
 
 /** As tintas de base.css, que são iguais nos dois temas. */
@@ -296,8 +294,8 @@ export function medidas(l: Letras): { texto: Medir; ref: Medir } {
   return { texto: em(`400 100px ${l.texto}`), ref: em(`600 100px ${l.ref}`) }
 }
 
-/** A imagem inteira. A prévia e o arquivo saem daqui. */
-export function pintar(t: Tela, f: Formato, fundo: Fundo, c: Composicao, pesos: readonly number[], letras: Letras, pano?: Pano) {
+/** A imagem inteira, com o nome da versão embaixo da referência, como as licenças pedem. A prévia e o arquivo saem daqui. */
+export function pintar(t: Tela, f: Formato, fundo: Fundo, c: Composicao, pesos: readonly number[], letras: Letras, pano: Pano | undefined, credito: string) {
   // No Status, uma barra do mesmo tecido fecha o pé, na faixa em que o aplicativo põe os botões dele.
   pintarTecido(t, fundo, pesos, f.w, f.h, c.tecido, pano, { comBarra: f.id === 'status' })
   t.fillStyle = tinta(fundo.letra)
@@ -307,5 +305,5 @@ export function pintar(t: Tela, f: Formato, fundo: Fundo, c: Composicao, pesos: 
   t.font = `600 ${LETRA_REF}px ${letras.ref}`
   c.ref.forEach((l, i) => t.fillText(l, c.lado, c.yRef + LINHA_REF * i + 44))
   t.font = `400 38px ${letras.ref}`
-  t.fillText(CREDITO, c.lado, c.fim - 8)
+  t.fillText(credito, c.lado, c.fim - 8, f.w - 2 * c.lado)
 }

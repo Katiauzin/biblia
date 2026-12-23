@@ -87,7 +87,7 @@
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
-/* "Bartolomeu" e "Vale 1" cabem lado a lado */
+/* "Bartolomeu", "tempestade" e "Vale 1" cabem lado a lado */
 @media (max-width: 389px) {
   .palavras li > .nome {
     padding-left: 10px;
@@ -105,13 +105,17 @@
   }
 }
 @media (max-width: 339px) {
+  .palavras {
+    gap: 6px;
+  }
   .palavras li > .nome {
-    padding-left: 8px;
+    padding-left: 4px;
   }
   .nome {
     font-size: 16px;
   }
   .palavras button {
+    min-width: 44px;
     padding: 0 4px;
   }
 }

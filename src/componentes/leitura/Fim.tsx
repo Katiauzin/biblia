@@ -5,6 +5,7 @@ import { Icone } from '@/componentes/Icone'
 import { carregarLivro } from '@/dados/biblia'
 import { marcarLido } from '@/dados/banco'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
+import type { IdVersao } from '@/nucleo/versoes'
 import type { Passagem } from '@/componentes/EscolherPassagem'
 import { useNaLeitura } from '@/componentes/planos/useNaLeitura'
 import css from './Leitura.module.css'
@@ -16,7 +17,7 @@ const RITMO = 40
 const TROCA = 400
 
 /** Fim do capítulo: sinal de lido, capítulo seguinte e anterior. `letras` é o tamanho do capítulo. */
-export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: number; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
+export function Fim({ l, c, versao, letras, jaLido, doMeio, aoIr }: { l: string; c: number; versao: IdVersao; letras: number; jaLido: boolean; doMeio: boolean; aoIr: (p: Passagem) => void }) {
   const [lido, setLido] = useState(jaLido)
   /** A marca é de uma visita anterior. */
   const [deAntes, setDeAntes] = useState(jaLido)
@@ -82,8 +83,8 @@ export function Fim({ l, c, letras, jaLido, doMeio, aoIr }: { l: string; c: numb
 
   // O livro seguinte já fica pronto para a troca não esperar.
   useEffect(() => {
-    if (outroLivro) void carregarLivro(outroLivro).catch(() => {})
-  }, [outroLivro])
+    if (outroLivro) void carregarLivro(outroLivro, versao).catch(() => {})
+  }, [outroLivro, versao])
 
   useEffect(() => {
     const t = setTimeout(() => setDesfaz(lido), TROCA)

@@ -1,0 +1,79 @@
+.pontos {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  align-items: start;
+  gap: 16px;
+  margin-top: 24px;
+}
+/* enquanto o aparelho guarda, o lugar já está marcado */
+.pontos[data-pronto='false'] {
+  visibility: hidden;
+}
+.pontos h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  font: 700 19px/1.2 var(--ui);
+}
+.mais {
+  color: var(--acafrao);
+  font: 800 22px/1.1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.pontos[data-pronto='true'] .mais {
+  animation: surge 0.3s 0.5s both;
+}
+.barra {
+  height: 14px;
+  margin-top: 8px;
+  overflow: hidden;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.4)) right / 2px 100% no-repeat,
+    linear-gradient(90deg, rgb(255 255 255 / 0.4) 2px, transparent 0) 0 0 / 9px 100% round;
+  forced-color-adjust: none;
+}
+.barra i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--acafrao) 0 22px, var(--claro) 22px 26px, var(--acafrao) 26px 34px, var(--urucum) 34px 45px);
+  clip-path: inset(0 calc(100% - var(--agora) * 100%) 0 0);
+}
+.pontos[data-pronto='true'] .barra i {
+  animation: anda 0.9s 0.35s var(--mola) both;
+}
+/* duas linhas sempre: com ou sem missão, os botões de baixo ficam no mesmo lugar */
+.pontos p {
+  min-height: 2.7em;
+  margin-top: 7px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes anda {
+  from {
+    clip-path: inset(0 calc(100% - var(--antes) * 100%) 0 0);
+  }
+}
+/* com a letra maior, o texto fica com a linha inteira */
+@media (max-width: 259px) {
+  .pontos {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .pano {
+    max-width: 52px;
+  }
+}
+@media (min-width: 900px) {
+  .pontos {
+    grid-template-columns: 72px 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .barra {
+    border: 1px solid;
+  }
+}

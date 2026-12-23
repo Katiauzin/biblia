@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { confere, LACUNAS, novaPartida, porId, tamanhoDaLetra, totais } from '@/componentes/complete/partida'
 import { comSemente } from '@/nucleo/acaso'
 import { comVao, type Lacuna } from '@/nucleo/jogos'
+import { NIVEIS } from '@/nucleo/perguntas'
 import { lerTrecho, textoDoTrecho } from '@/nucleo/trecho'
 import { capitulo } from '../../scripts/conferir-perguntas'
 
@@ -14,7 +15,11 @@ const doTexto = (ref: string) => {
 }
 
 describe('complete o versículo', () => {
-  it('tem os 70 itens', () => expect(LACUNAS).toHaveLength(70))
+  it('nenhum item se repete, e cada nível dá para mais de uma partida', () => {
+    expect(new Set(LACUNAS.map((l) => l.id)).size).toBe(LACUNAS.length)
+    const porPartida = nova().itens.length / NIVEIS.length
+    for (const n of NIVEIS) expect(new Set(LACUNAS.filter((l) => l.nivel === n).map((l) => l.ref)).size, n).toBeGreaterThanOrEqual(porPartida * 2)
+  })
   it.each(LACUNAS.map((l) => [l.id, l] as const))('%s: o vão no texto real é a palavra do item', (_, l) => {
     const texto = doTexto(l.ref)
     const v = comVao(texto, l.i)

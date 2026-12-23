@@ -68,3 +68,12 @@
     padding: 2px var(--margem) calc(10px + var(--base-segura));
   }
 }
+/* tela estreita e baixa, como a de um celular pequeno com a letra do navegador no dobro: a folha fica embaixo e rola por dentro, e sobra texto em cima dela. Quando dá para mostrar tudo e ainda sobrar texto, ela não rola */
+@media (max-width: 559px) and (max-height: 480px) {
+  .solta {
+    max-height: max(56dvh, min(284px, 100dvh - 140px));
+  }
+  .solta .topo {
+    padding-block: 0;
+  }
+}

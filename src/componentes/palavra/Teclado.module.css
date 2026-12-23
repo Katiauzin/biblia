@@ -1,0 +1,103 @@
+.teclado {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding-inline: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* 20 colunas: cada letra ocupa duas, e a segunda linha entra meia tecla */
+.linha {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  column-gap: 0;
+}
+.linha:nth-child(2) .tecla:first-child {
+  grid-column: 2 / span 2;
+}
+.linha:nth-child(3) > :first-child {
+  grid-column: 1 / span 3;
+}
+.linha:nth-child(3):not([data-antes]) > :first-child {
+  grid-column: 3 / span 2;
+}
+.linha > * {
+  grid-column: span 2;
+}
+.linha > .apagar {
+  grid-column: 18 / -1;
+}
+.linha:not([data-antes]) > .apagar {
+  grid-column: 17 / -1;
+}
+.tecla {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--tecla, 50px);
+  /* o vão entre as teclas também é da tecla: o toque nunca cai no vazio */
+  border-inline: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--claro) padding-box;
+  color: var(--jenipapo);
+  font: 700 20px/1 var(--ui);
+  text-align: center;
+  touch-action: manipulation;
+}
+.tecla:active {
+  background: var(--algodao) padding-box;
+}
+.tecla[aria-disabled='true'] {
+  cursor: default;
+}
+.tecla:focus-visible {
+  z-index: 1;
+  outline-offset: -1px;
+}
+.tecla[data-casa] {
+  align-content: center;
+  gap: 4px;
+}
+.tecla[data-casa='certa'] {
+  background: var(--acafrao) padding-box;
+}
+.tecla[data-casa='perto'] {
+  background: var(--pau) padding-box;
+  color: #fff;
+}
+.tecla[data-casa='fora'] {
+  background: none;
+  box-shadow: none;
+  color: color-mix(in srgb, #fff 82%, var(--b));
+}
+.tecla[data-casa='fora'] span {
+  text-decoration: line-through 2px;
+}
+@media (max-height: 700px) {
+  .teclado {
+    --tecla: 44px;
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .teclado {
+    padding-inline: 2px;
+  }
+  .tecla {
+    border-inline-width: 1px;
+    font-size: 15px;
+  }
+}
+@media (forced-colors: active) {
+  .tecla {
+    border: 1px solid;
+  }
+  .tecla[data-casa='certa'] {
+    border-width: 4px;
+  }
+  .tecla[data-casa='fora'] {
+    border-style: dotted;
+  }
+}

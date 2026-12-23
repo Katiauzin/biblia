@@ -1,0 +1,70 @@
+[
+  {
+    "ref": "ROM.14.24",
+    "tipo": "numero",
+    "para": "ROM.16.25",
+    "motivo": "Nesta versão, estas palavras estão no fim do capítulo 14. Na Bíblia Livre, são Romanos 16:25."
+  },
+  {
+    "ref": "ROM.14.25",
+    "tipo": "numero",
+    "para": "ROM.16.26",
+    "motivo": "Nesta versão, estas palavras estão no fim do capítulo 14. Na Bíblia Livre, são Romanos 16:26."
+  },
+  {
+    "ref": "ROM.14.26",
+    "tipo": "numero",
+    "para": "ROM.16.27",
+    "motivo": "Nesta versão, estas palavras estão no fim do capítulo 14. Na Bíblia Livre, são Romanos 16:27."
+  },
+  {
+    "ref": "PSA.88.18",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "PSA.89.52",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "PSA.98.9",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "PSA.99.9",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "ISA.42.25",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "ISA.43.28",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."
+  },
+  {
+    "ref": "LUK.17.36",
+    "tipo": "so-na-nota",
+    "motivo": "A versão não traz este versículo no texto, porque ele falta em parte dos manuscritos. O que se sabe dele está na nota."
+  },
+  {
+    "ref": "ACT.8.37",
+    "tipo": "so-na-nota",
+    "motivo": "A versão não traz este versículo no texto, porque ele falta em parte dos manuscritos. O que se sabe dele está na nota."
+  },
+  {
+    "ref": "ACT.15.34",
+    "tipo": "so-na-nota",
+    "motivo": "A versão não traz este versículo no texto, porque ele falta em parte dos manuscritos. O que se sabe dele está na nota."
+  },
+  {
+    "ref": "ACT.24.7",
+    "tipo": "so-na-nota",
+    "motivo": "A versão não traz este versículo no texto, porque ele falta em parte dos manuscritos. O que se sabe dele está na nota."
+  }
+]

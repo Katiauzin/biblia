@@ -444,6 +444,8 @@ test('sem acesso ao banco do aparelho, joga do mesmo jeito', async ({ page }) =>
 // 195 é a tela de 390 com a letra a 200%.
 for (const [largura, altura] of [[320, 568], [390, 844], [844, 390], [1280, 800], [195, 422]] as const)
   test(`nada passa por cima de nada em ${largura}x${altura}`, async ({ page }) => {
+    // Três grades por tema: o prazo cresce com o conteúdo.
+    test.setTimeout(30_000 + TEMAS.length * 5_000)
     await page.setViewportSize({ width: largura, height: altura })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/sobre')

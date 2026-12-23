@@ -2,18 +2,22 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { avisar } from '@/componentes/Avisos'
+import { Botao } from '@/componentes/Botao'
 import { lerEndereco } from '@/componentes/leitura/endereco'
 import { Abrindo, Problema } from '@/componentes/leitura/Estados'
 import { TelaCapitulo, type Aberto } from '@/componentes/leitura/TelaCapitulo'
 import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
 import { useDeOnde } from '@/componentes/leitura/VoltarAoJogo'
+import { useAjustes } from '@/dados/ajustes'
 import { banco, capitulosLidos, doCapitulo, insistir, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
 import { anotarAntes } from '@/dados/caminho'
+import { trocarVersao } from '@/dados/semInternet'
 import { infoLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
 import { versosDoTrecho } from '@/nucleo/trecho'
+import { infoVersao, type IdVersao } from '@/nucleo/versoes'
 
 /** A leitura nunca espera pelo que está guardado: sem resposta logo, segue sem. */
 const semEsperar = <T,>(p: Promise<T>, reserva: T) => Promise.race([p.catch(() => reserva), new Promise<T>((ok) => setTimeout(ok, 1500, reserva))])
@@ -42,7 +46,9 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
   const [falhou, setFalhou] = useState<string>()
   const [tentativa, setTentativa] = useState(0)
   const primeiro = useRef(true)
+  const avisado = useRef('')
   const de = useDeOnde()
+  const { versao } = useAjustes()
   const chave = `${l}.${c}.${vs}.${tentativa}`
   useEffect(anotarAntes, [chave])
 
@@ -61,15 +67,19 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
     }
     // Enquanto o próximo capítulo chega rápido, o atual continua na tela, sem piscar.
     const espera = setTimeout(() => setDemorou(chave), 250)
-    Promise.all([carregarCapitulo(l, c), semEsperar(doCapitulo(l, c), VAZIO), semEsperar(capitulosLidos(l), new Set<number>())]).then(
+    Promise.all([carregarCapitulo(l, c, versao), semEsperar(doCapitulo(l, c), VAZIO), semEsperar(capitulosLidos(l), new Set<number>())]).then(
       ([cap, dados, lidos]) => {
         if (!vivo) return
         clearTimeout(espera)
         const parou = versoDoHistorico()
         const pedidos = parou === undefined && vs ? versosDoTrecho(cap, { l, c, vs }).map((x) => x.v) : []
-        setAberto({ chave, l, c, cap, dados, lido: lidos.has(c), alvo: parou ? acharVerso(cap, parou)?.v : pedidos[0], pedidos, focar: !primeiro.current })
+        setAberto((a) =>
+          // Só a versão mudou: a tela é a mesma, com outro texto.
+          a?.chave === chave ? { ...a, versao, cap } : { chave, l, c, versao, cap, dados, lido: lidos.has(c), alvo: parou ? acharVerso(cap, parou)?.v : pedidos[0], pedidos, focar: !primeiro.current },
+        )
         primeiro.current = false
-        if (aviso) avisar(aviso)
+        if (aviso && avisado.current !== chave) avisar(aviso)
+        avisado.current = chave
       },
       () => vivo && setFalhou(chave),
     )
@@ -79,7 +89,7 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
       // Quem sai e volta encontra o livro, não o erro de antes.
       setFalhou(undefined)
     }
-  }, [chave, l, c, vs, aviso, de])
+  }, [chave, l, c, vs, versao, aviso, de])
 
   const deuErro = falhou === chave
   useEffect(() => {
@@ -89,22 +99,30 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
     return () => removeEventListener('online', voltou)
   }, [deuErro])
 
-  if (deuErro) return <NaoAbriu l={l} aoTentar={() => setTentativa((n) => n + 1)} />
-  if (!aberto || (aberto.chave !== chave && demorou === chave)) return <Abrindo l={l} titulo={c ? formatar({ l, c }) : infoLivro(l)?.nome} />
+  if (deuErro) return <NaoAbriu l={l} versao={versao} aoTentar={() => setTentativa((n) => n + 1)} />
+  if (!aberto || (aberto.chave !== chave && demorou === chave)) return <Abrindo l={l} titulo={c ? formatar({ l, c }) : infoLivro(l)?.nome} versao={versao} />
   const { chave: unica, ...resto } = aberto
   return <TelaCapitulo key={unica} {...resto} />
 }
 
-function NaoAbriu({ l, aoTentar }: { l: string; aoTentar: () => void }) {
+function NaoAbriu({ l, versao, aoTentar }: { l: string; versao: IdVersao; aoTentar: () => void }) {
   const nome = infoLivro(l)?.nome
+  const extra = versao !== 'blivre' && infoVersao(versao).curto
   const semInternet = navigator.onLine === false
   return (
     <Problema
       l={l}
-      titulo={semInternet ? `${nome} ainda não está neste aparelho` : `Não deu para abrir ${nome}`}
+      titulo={semInternet ? `${nome} ainda não está neste aparelho${extra ? `, na ${extra}` : ''}` : `Não deu para abrir ${nome}`}
       texto={semInternet ? 'Você está sem internet. Quando ela voltar, o livro abre e fica guardado para ler a qualquer hora.' : 'A internet pode ter falhado no caminho. Se aparecer o aviso de nova versão, toque em Atualizar. O que você marcou e anotou continua guardado.'}
       acao="Escolher outro livro"
       aoTentar={aoTentar}
+      outra={
+        extra && (
+          <Botao variante="contorno" onClick={() => trocarVersao('blivre')}>
+            Ler na Bíblia Livre
+          </Botao>
+        )
+      }
     />
   )
 }

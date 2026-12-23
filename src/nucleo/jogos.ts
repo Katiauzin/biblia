@@ -1,6 +1,6 @@
 import { comSemente, embaralhar, type Acaso } from './acaso'
 import { LIVROS } from './livros'
-import type { Nivel } from './perguntas'
+import { NIVEIS, type Nivel } from './perguntas'
 import { normalizar } from './texto'
 
 // O conteúdo dos jogos guarda referência e palavras de controle. O texto do versículo vem sempre da Bíblia do app.
@@ -122,6 +122,31 @@ export function comVao(texto: string, i: number): { antes: string; palavra: stri
     palavra,
     depois: (p[i] ?? '').slice(de + palavra.length) + p.slice(i + 1).map((x) => ` ${x}`).join(''),
   }
+}
+
+/** Uma fala tirada do versículo, da palavra `de` até a `ate`: sem a vírgula nem as aspas que sobraram nas pontas. */
+export const falaSolta = (texto: string, de: number, ate: number) =>
+  palavrasDe(texto)
+    .slice(de, ate + 1)
+    .join(' ')
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}?!]+$/gu, '')
+    .replace(/^\p{L}/u, (l) => l.toUpperCase())
+
+/**
+ * Tira da fila tantos itens de cada nível e devolve do mais fácil ao mais difícil. `combina` compara com os que já saíram.
+ * Se um nível não tiver o bastante, completa com o que houver.
+ */
+export function porNivel<T extends { nivel: Nivel }>(fila: readonly T[], quantos: Readonly<Record<Nivel, number>>, combina: (x: T, antes: readonly T[]) => boolean): T[] {
+  const r: T[] = []
+  const falta = { ...quantos }
+  for (const x of fila)
+    if (falta[x.nivel] > 0 && combina(x, r)) {
+      r.push(x)
+      falta[x.nivel]--
+    }
+  const total = NIVEIS.reduce((s, n) => s + quantos[n], 0)
+  for (const serve of [combina, () => true]) for (const x of fila) if (r.length < total && !r.includes(x) && serve(x, r)) r.push(x)
+  return NIVEIS.flatMap((n) => r.filter((x) => x.nivel === n))
 }
 
 /** Os pedaços do versículo, na ordem certa. */

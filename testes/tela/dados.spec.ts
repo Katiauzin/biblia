@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { NADA } from '../../src/nucleo/backup'
 import type { Guardado } from '../../src/nucleo/guardados'
 import { TRECHOS_DE_LIVROS, type Embaralhado, type Lacuna, type Linha, type Par, type Personagem, type TemaDaGrade } from '../../src/nucleo/jogos'
 import { LIVROS } from '../../src/nucleo/livros'
@@ -10,11 +11,18 @@ const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as
 const em = (quando: string) => new Date(`2026-12-${quando}-03:00`)
 const DIA = (n: number) => Date.UTC(2026, 11, n) / 86_400_000
 
-const guardado = (page: Page) =>
-  page.evaluate(async () => {
+/** Tudo o que está no aparelho. As missões do dia moram junto das partidas, mas aqui vêm separadas. */
+async function guardado(page: Page) {
+  const { partidas, ...tudo } = await noAparelho(page)
+  return { ...tudo, partidas: partidas.filter((p) => p.jogo !== 'missao'), missoes: partidas.filter((p) => p.jogo === 'missao').map((p) => p.modo) }
+}
+const noAparelho = (page: Page) =>
+  page.evaluate(async (vazio) => {
     const pedido = indexedDB.open('graoagrao')
     await new Promise((ok) => (pedido.onsuccess = ok))
     const nomes = [...pedido.result.objectStoreNames]
+    // O app ainda não abriu o banco dele.
+    if (!nomes.length) return pedido.result.close(), vazio
     const t = pedido.result.transaction(nomes)
     const tudo: Record<string, unknown[]> = {}
     for (const n of nomes) {
@@ -24,7 +32,7 @@ const guardado = (page: Page) =>
     }
     pedido.result.close()
     return tudo as unknown as Guardado
-  })
+  }, NADA)
 const dias = async (page: Page) => (await guardado(page)).dias.map((d) => d.dia)
 
 const titulo = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -179,8 +187,9 @@ test.describe('partidas', () => {
     await jogar(page, Array(5).fill(true))
     await expect(titulo(page)).toHaveText('Você acertou todas as 5')
     await expect(page.getByRole('button', { name: 'Fazer o desafio de hoje' })).toHaveCount(0)
-    const { partidas } = await guardado(page)
+    const { partidas, missoes } = await guardado(page)
     expect(partidas.map((p) => p.dia)).toEqual([DIA(24)])
+    expect(missoes).toEqual(['jogar'])
     expect(await dias(page)).toEqual([DIA(24)])
   })
 
@@ -192,7 +201,9 @@ test.describe('partidas', () => {
       await jogar(p, [true])
       await expect(titulo(p)).toHaveText('Você acertou todas as 10')
     }
-    expect((await guardado(page)).partidas).toHaveLength(1)
+    const { partidas, missoes } = await guardado(page)
+    expect(partidas).toHaveLength(1)
+    expect(missoes).toEqual(['jogar'])
   })
 
   test('o desafio terminado em duas abas mostra nas duas o resultado que valeu', async ({ page }) => {
@@ -211,7 +222,9 @@ test.describe('partidas', () => {
     await seguir(page)
     await expect(page.getByText('Você já tinha feito este desafio em outra aba. Vale o primeiro resultado.')).toBeVisible()
     await expect(titulo(page)).toHaveText('Você foi até o fim')
-    expect((await guardado(page)).partidas).toHaveLength(1)
+    const { partidas, missoes } = await guardado(page)
+    expect(partidas).toHaveLength(1)
+    expect(missoes).toEqual(['jogar'])
     await page.reload()
     await expect(titulo(page)).toHaveText('Você foi até o fim')
   })
@@ -233,7 +246,7 @@ test.describe('partidas', () => {
         document.querySelectorAll<HTMLElement>('[aria-label="Alternativas"] button')[i].click()
       }, lugar)
       await expect(retorno(page)).toBeVisible()
-      expect((await guardado(page)).partidas).toEqual([])
+      expect(await guardado(page)).toMatchObject({ partidas: [], missoes: [] })
       await page.reload()
       await expect(retorno(page)).toBeVisible({ timeout: 25_000 })
       await expect.poll(async () => (await guardado(page)).partidas.length).toBe(1)
@@ -245,7 +258,9 @@ test.describe('partidas', () => {
       await seguir(page)
       await expect(titulo(page)).toHaveText(`Você acertou todas as ${antes + 1}`)
       await expect(page.getByText('não deixou guardar')).toHaveCount(0)
-      expect((await guardado(page)).partidas).toHaveLength(1)
+      const depois = await guardado(page)
+      expect(depois.partidas).toHaveLength(1)
+      expect(depois.missoes).toEqual(['jogar'])
     })
 
   test('se o aparelho não deixou guardar e depois deixou, os pontos entram e a tela não diz mais o contrário', async ({ page }) => {
@@ -261,7 +276,9 @@ test.describe('partidas', () => {
     await page.reload()
     await expect(titulo(page)).toHaveText('Você acertou todas as 5', { timeout: 25_000 })
     await expect(page.getByText(/não deixou guardar/)).toHaveCount(0)
-    expect((await guardado(page)).partidas).toMatchObject([{ certas: 5, dia: await page.evaluate(() => Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000)) }])
+    const { partidas, missoes } = await guardado(page)
+    expect(missoes).toEqual(['jogar'])
+    expect(partidas).toMatchObject([{ certas: 5, dia: await page.evaluate(() => Math.floor((Date.now() - 3 * 3_600_000) / 86_400_000)) }])
   })
 
   test('com o relógio acertado para trás no meio, recarregar não guarda a última resposta outra vez', async ({ page }) => {
@@ -321,6 +338,7 @@ test.describe('partidas', () => {
         await expect.poll(async () => (await guardado(page)).partidas).toMatchObject([{ ...vale, em: inicio }])
       }
       expect(await dias(page)).toHaveLength(1)
+      expect((await guardado(page)).missoes).toEqual(['jogar'])
 
       const outra = await context.newPage()
       await outra.goto('/voce')
@@ -330,7 +348,7 @@ test.describe('partidas', () => {
       await page.reload()
       await expect(titulo(page)).toBeVisible({ timeout: 25_000 })
       await page.waitForTimeout(600)
-      expect(await guardado(page)).toMatchObject({ partidas: [], dias: [] })
+      expect(await guardado(page)).toMatchObject({ partidas: [], missoes: [], dias: [] })
     })
 
   test('apagar tudo em outra aba: o quiz que ficou no resultado não volta, e desfazer traz tudo', async ({ page, context }) => {
@@ -345,13 +363,13 @@ test.describe('partidas', () => {
     await page.reload()
     await expect(titulo(page)).toHaveText('Você acertou todas as 5', { timeout: 25_000 })
     await page.waitForTimeout(600)
-    expect(await guardado(page)).toMatchObject({ partidas: [], respostas: [], dias: [] })
+    expect(await guardado(page)).toMatchObject({ partidas: [], missoes: [], respostas: [], dias: [] })
     await outra.getByRole('button', { name: 'Desfazer' }).click()
     await expect(outra.getByText('Voltou a ser como antes')).toBeVisible()
     await page.reload()
     await expect(titulo(page)).toHaveText('Você acertou todas as 5', { timeout: 25_000 })
     const g = await guardado(page)
-    expect([g.partidas.length, g.respostas.length, g.dias.length]).toEqual([1, 5, 1])
+    expect([g.partidas.length, g.missoes.length, g.respostas.length, g.dias.length]).toEqual([1, 1, 5, 1])
   })
 
   test('o resultado que a versão anterior do app já tinha guardado não conta de novo', async ({ page }) => {
@@ -367,7 +385,7 @@ test.describe('partidas', () => {
       const p = loja.getAll()
       await new Promise((ok) => (p.onsuccess = ok))
       loja.clear()
-      loja.put({ ...p.result[0], em: Date.now() })
+      loja.put({ ...p.result.find((x) => x.jogo === 'quiz'), em: Date.now() })
       await new Promise((ok) => (loja.transaction.oncomplete = ok))
       r.result.close()
     })

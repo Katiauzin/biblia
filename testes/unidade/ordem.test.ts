@@ -51,10 +51,15 @@ describe('versículo embaralhado', () => {
     expect(p.length).toBeGreaterThanOrEqual(4)
     expect(p.length).toBeLessThanOrEqual(8)
     expect(e.cortes.at(-1)).toBeLessThan(palavrasDe(t).length)
-    // Pedaços iguais confundiriam quem está montando.
-    expect(new Set(p).size).toBe(p.length)
+    // Pode haver dois iguais, como “o SENHOR” em Deuteronômio 6:4: o jogo confere pelo texto, e um serve no lugar do outro. Ainda sobram quatro diferentes para pôr em ordem.
+    expect(new Set(p).size).toBeGreaterThanOrEqual(4)
+    p.forEach((x, i) => expect(ordemCerta(p.with(i, p[p.lastIndexOf(x)]).with(p.lastIndexOf(x), x), p, e.tambem)).toBe(true))
   })
-  it('são 46', () => expect(ITENS).toHaveLength(46))
+  it('nenhum se repete, e há para mais de uma partida', () => {
+    expect(new Set(ITENS.map((e) => e.id)).size).toBe(ITENS.length)
+    const vistos = new Map(escolherEmbaralhados(ITENS, new Map(), comSemente(2)).map((e) => [e.id, 5]))
+    expect(escolherEmbaralhados(ITENS, vistos, comSemente(3)).some((e) => vistos.has(e.id))).toBe(false)
+  })
 
   it('os pedaços nunca começam em uma ordem que já vale', () => {
     for (const e of ITENS)

@@ -1,0 +1,146 @@
+.espera {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.miolo {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.chamar {
+  padding: 0 var(--margem) 26px;
+}
+.chamar p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.chamar > div {
+  margin-top: 18px;
+}
+.sala {
+  padding: 0 var(--margem) 28px;
+}
+.gente {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 10px;
+  margin-top: 14px;
+}
+.gente li {
+  text-align: center;
+  /* cada um que chega cai no lugar, como um pano jogado sobre a mesa */
+  animation: chega 0.5s var(--mola) backwards;
+}
+@keyframes chega {
+  from {
+    transform: translateY(-46px) rotate(-14deg);
+    opacity: 0;
+  }
+}
+.pano {
+  display: block;
+  max-width: 78px;
+  margin-inline: auto;
+}
+.gente b {
+  display: block;
+  margin-top: 4px;
+  font: 700 17px/1.12 var(--ui);
+  overflow-wrap: anywhere;
+}
+.gente small {
+  display: block;
+  margin-top: 2px;
+  font: 400 15px/1.15 var(--ui);
+}
+.rodape {
+  --foco: var(--link);
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  padding: 16px var(--margem) calc(18px + var(--base-segura));
+  background: var(--folha);
+  color: var(--texto);
+}
+.rodape > div {
+  display: grid;
+  gap: 14px;
+  max-width: calc(640px - 2 * var(--margem));
+  margin-inline: auto;
+}
+.recado {
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
+}
+.recado:empty {
+  display: none;
+}
+@media (max-width: 359px) {
+  .gente {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-height: 640px) {
+  .chamar {
+    padding-bottom: 18px;
+  }
+  .chamar h1 {
+    font-size: 30px;
+  }
+  .chamar p {
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .chamar > div {
+    margin-top: 12px;
+  }
+  .pano {
+    max-width: 60px;
+  }
+  .rodape {
+    padding-block: 10px calc(12px + var(--base-segura));
+  }
+  .rodape > div {
+    gap: 10px;
+  }
+}
+@media (max-width: 259px) {
+  .rodape {
+    position: static;
+  }
+  .gente {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* o convite de um lado, quem chegou do outro */
+@media (min-width: 720px) {
+  .miolo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 1080px;
+  }
+  .rodape > [data-cuido='true'] {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8px calc(2 * var(--margem));
+  }
+  .rodape > div {
+    max-width: calc(1080px - 2 * var(--margem));
+  }
+  .recado {
+    grid-column: 2;
+  }
+}
+@media (min-width: 900px) and (min-height: 641px) {
+  .miolo {
+    padding-top: 40px;
+  }
+  .sala h2 {
+    font-size: 26px;
+  }
+}

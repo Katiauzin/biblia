@@ -1,0 +1,86 @@
+.mesa {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fileira {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.retalho {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 50px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--claro);
+  box-shadow: 0 2px 0 rgb(10 16 30 / 0.2);
+  color: var(--jenipapo);
+  font: 600 17px/1.1 var(--ui);
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    scale 0.12s,
+    background-color 0.14s;
+}
+.mesa[data-iguais='true'] .retalho {
+  flex: 1 1 0;
+}
+.retalho:active {
+  scale: 0.96;
+}
+/* escolhido: escuro e alinhavado, pronto para costurar */
+.retalho[aria-pressed='true'] {
+  background: var(--jenipapo);
+  color: #fff;
+}
+.retalho[aria-pressed='true']::after {
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed rgb(255 255 255 / 0.75);
+  border-radius: 3px;
+  pointer-events: none;
+  content: '';
+}
+@media (max-width: 359px) {
+  .mesa,
+  .fileira {
+    gap: 6px;
+  }
+  .retalho {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 700px) {
+  .retalho {
+    min-height: 46px;
+  }
+}
+@media (min-width: 720px) and (min-height: 600px) {
+  .mesa,
+  .fileira {
+    gap: 9px;
+  }
+  .retalho {
+    min-height: 64px;
+    font-size: 20px;
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .retalho {
+    padding-inline: 5px;
+    font-size: 16px;
+  }
+}
+@media (forced-colors: active) {
+  .retalho {
+    border: 1px solid;
+  }
+  .retalho[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
+}

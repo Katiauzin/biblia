@@ -44,6 +44,7 @@ const comAjustes = (page: Page, ajustes: Record<string, unknown>) => page.addIni
 const apertados = (page: Page) =>
   page.getByRole('dialog').evaluate((d) =>
     [...d.querySelectorAll<HTMLElement>('[role="group"] button, [role="group"] + div button')]
+      .filter((e) => e.offsetParent)
       .map((e) => {
         const r = document.createRange()
         r.selectNodeContents(e)
@@ -807,7 +808,7 @@ for (const [width, height] of [
     /** O alto e o pé do pedaço de leitura entre o cabeçalho e a folha. */
     const livre = async () => {
       const [c, f] = [(await page.locator('[data-cabecalho]').boundingBox())!, (await folha.boundingBox())!]
-      return [c.y + c.height, f.y]
+      return [Math.max(0, c.y + c.height), f.y]
     }
     for (const [l, nome, v] of [
       ['PSA&c=23', 'Salmo 23', 3],
@@ -834,6 +835,54 @@ for (const [width, height] of [
       await page.touchscreen.tap(n.x + n.width / 2, n.y + 12)
       await expect(folha).toHaveAccessibleName(`${nome}:${v}-${v + 1}`)
     }
+  })
+
+for (const [width, height] of [
+  [160, 284], // 320x568 a 200%
+  [187, 333], // 375x667 a 200%
+  [422, 195], // 844x390, deitado, a 200%
+])
+  test(`em ${width}x${height} com a letra no máximo, a folha divide a tela com o versículo, e as ações rolam dentro dela`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await comAjustes(page, { letra: 34, animacoes: 'reduzir' })
+    await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
+    await numero(page, 16).click()
+    const folha = page.getByRole('dialog', { name: 'João 3:16' })
+    const alto = (await folha.boundingBox())!.y
+    expect(alto).toBeGreaterThan(height * 0.4)
+    // O começo do versículo está à vista, sem nada por cima, e nenhuma palavra dele se parte.
+    const comeco = await verso(page, 16).evaluate((e) => {
+      const passeio = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+      const linhas: DOMRect[][] = []
+      for (let n = passeio.nextNode(); n && linhas.length < 2; n = passeio.nextNode()) {
+        if (n.parentElement!.closest('button')) continue
+        for (const m of n.nodeValue!.matchAll(/\p{L}+/gu)) {
+          const r = document.createRange()
+          r.setStart(n, m.index)
+          r.setEnd(n, m.index + m[0].length)
+          linhas.push([...r.getClientRects()])
+          if (linhas.length === 2) break
+        }
+      }
+      return linhas.map((l) => ({ pedacos: l.length, topo: l[0].top, base: l[0].bottom }))
+    })
+    expect(comeco.map((x) => x.pedacos)).toEqual([1, 1])
+    expect(comeco[0].topo).toBeGreaterThanOrEqual(0)
+    expect(comeco[0].base).toBeLessThanOrEqual(alto)
+    expect(await sobraNaLargura(page)).toBeLessThanOrEqual(0)
+    expect(await cortados(page)).toEqual([])
+    for (const nome of ['Favoritar', 'Anotar', 'Copiar', 'Compartilhar']) {
+      const botao = folha.getByRole('button', { name: nome })
+      await botao.scrollIntoViewIfNeeded()
+      await expect(botao).toBeInViewport({ ratio: 1 })
+    }
+    // Ao fechar, o cabeçalho volta e não cobre o versículo.
+    await folha.getByRole('button', { name: 'Fechar' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const cabecalho = (await page.locator('[data-cabecalho]').boundingBox())!
+    expect(cabecalho.y).toBe(0)
+    await expect.poll(async () => (await verso(page, 16).boundingBox())!.y).toBeGreaterThanOrEqual(cabecalho.height)
+    await expect(numero(page, 16)).toBeInViewport()
   })
 
 test('com a letra do navegador a 200%, o título não fica embaixo dos botões e abre a escolha do capítulo', async ({ page }) => {
@@ -1029,7 +1078,12 @@ const vozFalsa = (page: Page, vozes: { name: string; lang: string; localService:
   }, vozes)
 const falas = (page: Page) => page.evaluate(() => (window as unknown as ComVoz).vozFalsa.falas)
 const falhar = (page: Page) => page.evaluate(() => (window as unknown as ComVoz).vozFalsa.falhar())
-const acabar = (page: Page) => page.evaluate(() => (window as unknown as ComVoz).vozFalsa.acabar())
+/** A fala acaba, e a tela já mostra a seguinte: sem esperar, quem repete até ver um versículo passa dele. */
+const acabar = (page: Page) =>
+  page.evaluate(async () => {
+    ;(window as unknown as ComVoz).vozFalsa.acabar()
+    for (let i = 0; i < 2; i++) await new Promise((ok) => requestAnimationFrame(ok))
+  })
 
 test.describe('ouvir', () => {
   const BR = { name: 'Brasil', lang: 'pt-BR', localService: true }

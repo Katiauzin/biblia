@@ -1,13 +1,18 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useAjustes } from '@/dados/ajustes'
 import { banco, insistir } from '@/dados/banco'
-import { TRADUCAO } from '@/dados/biblia'
+import { carregarLivro } from '@/dados/biblia'
+import { infoVersao } from '@/nucleo/versoes'
 import { Botao } from '../Botao'
+import { Icone } from '../Icone'
+import { Etiqueta } from '../versoes/Etiqueta'
+import { TrocarVersao } from '../versoes/TrocarVersao'
 import { Campo } from './Campo'
 import css from './Cabecalho.module.css'
 
 const numero = (n: number) => n.toLocaleString('pt-BR')
-const CAPITULOS = numero(TRADUCAO.livros.reduce((n, l) => n + l.versiculos.length, 0))
 
 interface Quantos {
   notas: number
@@ -23,16 +28,20 @@ async function contar(): Promise<Quantos | undefined> {
   } catch {}
 }
 
-/** Título, campo de busca e os caminhos para o que a pessoa guardou. Sem `aoMudar`, é o que aparece enquanto a tela carrega. */
+/** Título, versão em uso, campo de busca e os caminhos para os planos e para o que a pessoa guardou. Sem `aoMudar`, é o que aparece enquanto a tela carrega. */
 export function Cabecalho({ texto = '', aoMudar, aoFocar, aoEnviar }: { texto?: string; aoMudar?: (t: string) => void; aoFocar?: () => void; aoEnviar?: () => void }) {
   const q = useLiveQuery(contar, [], ultimos)
+  const { versao } = useAjustes()
+  const [trocando, setTrocando] = useState(false)
   return (
     <header className={css.topo} data-buscando={texto.trim() ? '' : undefined}>
       <div className={css.titulo}>
         <h1>Bíblia</h1>
-        <p className="sub">
-          <span>{TRADUCAO.livros.length} livros desta edição,</span> <span>{CAPITULOS} capítulos</span>
-        </p>
+        <button type="button" className={css.versao} aria-haspopup="dialog" title="Trocar a versão da Bíblia" onClick={() => setTrocando(true)}>
+          <span className="so">Versão: </span>
+          <Etiqueta versao={versao} abre />
+          <span>{infoVersao(versao).curto}</span>
+        </button>
       </div>
       <form
         role="search"
@@ -52,6 +61,12 @@ export function Cabecalho({ texto = '', aoMudar, aoFocar, aoEnviar }: { texto?: 
           Guardados {q && q.versiculos > 0 && <b>{numero(q.versiculos)}</b>}
         </Botao>
       </nav>
+      <Botao href="/planos" variante="suave" icone="planos" className={`${css.caminho} ${css.planos}`}>
+        Planos de leitura
+        <Icone nome="avanca" tamanho={20} />
+      </Botao>
+      {/* A folha só fecha com algum livro da versão nova no aparelho: sem internet, a pessoa não troca por uma tela vazia. */}
+      {trocando && <TrocarVersao abrir={(v) => carregarLivro('GEN', v)} aoFechar={() => setTrocando(false)} />}
     </header>
   )
 }

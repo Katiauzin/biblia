@@ -16,5 +16,6 @@ export function citar(l: string, c: number, versos: Versiculo[], traducao = 'Bí
     const antes = o[i - 1]
     texto += (antes ? ((antes.ate ?? antes.v) + 1 === x.v ? ' ' : ' [...] ') : '') + textoDe(x)
   })
-  return `${texto}\n\n${referenciaDe(l, c, o)} (${traducao})`
+  // Um versículo que a versão só traz em nota não tem texto, e o espaço dele sobraria.
+  return `${texto.replace(/ {2,}/g, ' ').trim()}\n\n${referenciaDe(l, c, o)} (${traducao})`
 }

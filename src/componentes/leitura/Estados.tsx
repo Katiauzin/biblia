@@ -3,14 +3,15 @@ import type { ReactNode } from 'react'
 import { Botao } from '@/componentes/Botao'
 import { Tecido } from '@/componentes/Tecido'
 import { pesosDasPalavras } from '@/nucleo/texto'
+import type { IdVersao } from '@/nucleo/versoes'
 import { Cabecalho } from './Cabecalho'
 import css from './Leitura.module.css'
 
 /** Enquanto o livro não chega. */
-export function Abrindo({ l, titulo }: { l?: string; titulo?: string }) {
+export function Abrindo({ l, titulo, versao }: { l?: string; titulo?: string; versao?: IdVersao }) {
   return (
     <div className={css.leitura} aria-busy="true">
-      <Cabecalho l={l} titulo={titulo} faixa={null} />
+      <Cabecalho l={l} titulo={titulo} versao={versao} faixa={null} />
       <div className={css.coluna}>
         <p className="so" role="status">
           Abrindo {titulo}
@@ -26,7 +27,7 @@ export function Abrindo({ l, titulo }: { l?: string; titulo?: string }) {
 }
 
 /** O que houve e o que dá para fazer. */
-export function Problema({ l, titulo, texto, acao, aoTentar }: { l?: string; titulo: string; texto: ReactNode; acao: string; aoTentar?: () => void }) {
+export function Problema({ l, titulo, texto, acao, aoTentar, outra }: { l?: string; titulo: string; texto: ReactNode; acao: string; aoTentar?: () => void; /** Mais uma saída, antes da última. */ outra?: ReactNode }) {
   return (
     <div className={css.leitura}>
       <Cabecalho l={l} />
@@ -37,6 +38,7 @@ export function Problema({ l, titulo, texto, acao, aoTentar }: { l?: string; tit
           <p>{texto}</p>
           <div className={css.botoes}>
             {aoTentar && <Botao onClick={aoTentar}>Tentar de novo</Botao>}
+            {outra}
             <Botao href={l ? `/biblia?l=${l}` : '/biblia'} variante={aoTentar ? 'contorno' : 'principal'}>
               {acao}
             </Botao>

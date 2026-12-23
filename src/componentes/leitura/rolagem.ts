@@ -7,9 +7,13 @@ export const elementoDoVerso = (v: number) => document.querySelector<HTMLElement
 /** Altura do que está preso na base da tela: folha dos versículos ou controles da voz. Quem cobre o texto leva data-cobre. */
 export const alturaCoberta = () => Math.max(0, ...[...document.querySelectorAll<HTMLElement>('[data-cobre]')].map((e) => (e.closest('dialog') ?? e).offsetHeight))
 
+const cabecalho = () => document.querySelector('[data-cabecalho]')
+/** Em tela estreita e baixa, o cabeçalho rola com o texto enquanto há versículo escolhido. */
+export const cabecalhoSolto = () => cabecalho() !== null && getComputedStyle(cabecalho()!).position === 'static'
+
 /** Parte da tela em que o texto aparece, sem o cabeçalho e sem o que cobre a base. */
 export function areaLivre() {
-  const topo = Math.max(0, document.querySelector('[data-cabecalho]')?.getBoundingClientRect().bottom ?? 0)
+  const topo = Math.max(0, cabecalho()?.getBoundingClientRect().bottom ?? 0)
   return { topo, base: innerHeight - alturaCoberta() }
 }
 
@@ -31,6 +35,13 @@ export function mostrarVerso(v: number) {
   const sobra = r.bottom - base + 20
   if (r.top < topo) rolar(r.top - topo - 16, true)
   else if (sobra > 0) rolar(Math.min(sobra, r.top - topo - 16), true)
+}
+
+/** Põe o começo do versículo abaixo do cabeçalho, se ele acabou de voltar e o cobriu. */
+export function descobrirVerso(v: number) {
+  const y = elementoDoVerso(v)?.getBoundingClientRect().top ?? -1
+  const { topo } = areaLivre()
+  if (y >= 0 && y < topo) rolar(y - topo - 16, true)
 }
 
 export function naTela(v: number, inteiro = false) {

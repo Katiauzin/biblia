@@ -173,9 +173,13 @@ export interface Visao {
   config: Config
   partida: number
   total: number
+  /** Quando a partida começou, na hora do servidor. É a marca dela no aparelho de cada um. */
+  comecou?: number
   momento: Momento
   placar: Linha[]
   rodada?: RodadaNoAr
+  /** Quem pode responder a rodada que está no ar ou, no fim, quem jogou a partida. Quem chegou no meio espera a próxima. */
+  jogam: string[]
   /** Quem já respondeu a rodada que está no ar. */
   responderam: string[]
   revelada?: Pick<Rodada, 'certa' | 'explicacao' | 'ref'> & { respostas: Record<string, number> }
@@ -198,9 +202,11 @@ export function ver(s: Sala, agora: number): Visao {
     config: s.config,
     partida: s.partida,
     total: s.rodadas.length,
+    ...(s.comeca !== undefined && { comecou: s.comeca }),
     momento: { ...m, ate: finito(m.ate) },
     placar: m.fase === 'espera' ? s.jogadores.map((j) => ({ id: j.id, nome: j.nome, pano: j.pano, pontos: 0, certas: 0, saiu: j.saiu !== undefined })) : placar(s, m.fase === 'fim' ? s.rodadas.length : m.fase === 'resposta' ? m.i + 1 : m.i),
     ...(r && { rodada: { id: r.id, tipo: r.tipo, pergunta: r.pergunta, ...(r.texto && { texto: r.texto }), ...(r.dicas && { dicas: r.dicas }), alternativas: r.alternativas } }),
+    jogam: s.jogadores.filter((j) => j.desde <= m.i && (m.fase === 'fim' || j.saiu === undefined)).map((j) => j.id),
     responderam: daqui.map((j) => j.id),
     ...(r && m.fase === 'resposta' && { revelada: { certa: r.certa, explicacao: r.explicacao, ref: r.ref, respostas: Object.fromEntries(daqui.map((j) => [j.id, j.respostas[m.i][0]])) } }),
     ...(m.fase === 'fim' && { revisao: s.rodadas.map((x) => ({ tipo: x.tipo, pergunta: x.pergunta, resposta: x.alternativas[x.certa], ...(x.texto && { texto: x.texto }), explicacao: x.explicacao, ref: x.ref })) }),

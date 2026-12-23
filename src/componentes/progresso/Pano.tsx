@@ -15,7 +15,7 @@ const n = (x: number) => Number(x.toFixed(2))
 export const vezes = <T,>(q: number, f: (i: number) => T) => Array.from({ length: q }, (_, i) => f(i))
 
 /** Listras em pé, no tamanho dos pesos, de `y` até `y + h`. */
-function listras(pesos: readonly number[], cores: readonly string[], y = 0, h = 70) {
+export function listras(pesos: readonly number[], cores: readonly string[], y = 0, h = 70) {
   const t = pesos.reduce((a, b) => a + b, 0)
   let x = 0
   return pesos.map((p, i) => {
@@ -34,6 +34,10 @@ function trama(emPe: readonly string[], deitados: readonly string[], y = 0, h = 
 const letras = (de: number, ate: number) => TRADUCAO.livros.slice(de, ate).map((l) => Math.sqrt(l.letras))
 const repetir = (cores: string[], q: number) => vezes(q, (i) => cores[i % cores.length])
 const ziguezague = (y: number, altura: number, passo: number, ate = 70, de = 0) => `M${de} ${y}${vezes(Math.round((ate - de) / passo), (i) => `L${de + (i + 1) * passo} ${i % 2 ? y : y - altura}`).join('')}`
+
+/** O caminho da Trilha, de baixo para cima, e as doze paradas. */
+const PARADAS = [58, 43, 27.5, 12].flatMap((y, j) => (j % 2 ? [57, 35, 13] : [13, 35, 57]).map((x) => [x, y] as const))
+const CAMINHO = 'M13 58H57V43H13V27.5H57V12H13'
 
 /** O tecido de cada medalha conta o que foi feito. O segundo item são as cores da franja. */
 const PANOS: Record<string, [ReactNode, string[]]> = {
@@ -224,6 +228,91 @@ const PANOS: Record<string, [ReactNode, string[]]> = {
       </g>
     )),
     [L, J, A],
+  ],
+  // Treze botões, um para cada jogo.
+  'caixa-de-costura': [
+    <>
+      <rect width={70} height={70} fill={L} />
+      {[3, 2, 3, 2, 3].flatMap((q, j) =>
+        vezes(q, (i) => {
+          const [x, y, k] = [(q === 3 ? 15 : 25) + i * 20, 13 + j * 11, (i * 2 + j * 3) % 5]
+          return (
+            <g key={`${i},${j}`}>
+              <circle cx={x} cy={y} r={6} fill={[P, A, B, U, M][k]} />
+              <path d={`M${x - 2} ${y}h0.01M${x + 2} ${y}h0.01`} stroke={k === 1 || k === 3 ? J : C} strokeWidth={2.2} strokeLinecap="round" />
+            </g>
+          )
+        }),
+      )}
+    </>,
+    [P, L, A],
+  ],
+  // O caminho inteiro à frente, e a primeira parada feita.
+  'primeira-licao': [
+    <>
+      <rect width={70} height={70} fill={M} />
+      <path d={CAMINHO} fill="none" stroke={L} strokeWidth={3} strokeDasharray="4 4" />
+      <path d="M12 47h20v20H12z" fill={A} transform="translate(-3 -6)" />
+      <path d="M13 51l5 5 9-10" fill="none" stroke={J} strokeWidth={3.4} />
+    </>,
+    [A, M],
+  ],
+  // Doze paradas, uma para cada parte: metade já é tecido.
+  'meia-trilha': [
+    <>
+      <rect width={70} height={70} fill={B} />
+      <path d={CAMINHO} fill="none" stroke={L} strokeWidth={3} strokeDasharray="4 4" />
+      <path d={CAMINHO} fill="none" stroke={A} strokeWidth={5} pathLength={100} strokeDasharray="50 100" />
+      {PARADAS.map(([x, y], i) => (
+        <rect key={i} x={x - 4.5} y={y - 4.5} width={9} height={9} fill={i < 6 ? U : B} stroke={i < 6 ? A : L} strokeWidth={1.8} />
+      ))}
+    </>,
+    [B, A],
+  ],
+  'trilha-inteira': [
+    <>
+      <rect width={70} height={70} fill={P} />
+      <path d={CAMINHO} fill="none" stroke={A} strokeWidth={13} strokeLinejoin="round" />
+      <path d={CAMINHO} fill="none" stroke={J} strokeWidth={1.6} strokeDasharray="2.4 2.4" />
+      {PARADAS.map(([x, y], i) => (
+        <rect key={i} x={x - 4.2} y={y - 4.2} width={8.4} height={8.4} fill={[M, C, B, U][i % 4]} />
+      ))}
+    </>,
+    [A, P],
+  ],
+  // Três colunas, uma para cada missão, em dez dias.
+  'dez-missoes': [
+    <>
+      <rect width={70} height={70} fill={J} />
+      {[A, L, U].map((cor, i) => (
+        <path key={cor} d={vezes(10, (j) => `M${8 + i * 19} ${n(7 + j * 5.7)}h16v3.6h-16z`).join('')} fill={cor} />
+      ))}
+    </>,
+    [M, A, L, U],
+  ],
+  // Quatro fitas que se cruzam e se seguram.
+  'com-amigos': [
+    <>
+      <rect width={70} height={70} fill={L} />
+      <path d="M17 0h13v70H17z" fill={P} />
+      <path d="M40 0h13v70H40z" fill={B} />
+      <path d="M0 17h70v13H0z" fill={A} />
+      <path d="M0 40h70v13H0z" fill={U} />
+      <path d="M17 15h13v17H17z" fill={P} />
+      <path d="M40 38h13v17H40z" fill={B} />
+      <path d="M23.5 0v15M23.5 32v7M23.5 55v15M46.5 0v15M46.5 32v6M46.5 55v15M0 23.5h15M32 23.5h38M0 46.5h38M55 46.5h15" stroke={C} strokeWidth={1.4} strokeDasharray="2.4 2.4" />
+    </>,
+    [P, A, B, U],
+  ],
+  // Cinco tentativas, até a palavra inteira.
+  'palavras-do-dia': [
+    <>
+      <rect width={70} height={70} fill={J} />
+      {['cpccc', 'pcacc', 'cacpc', 'acaap', 'aaaaa'].flatMap((l, j) =>
+        [...l].map((x, i) => <rect key={`${i},${j}`} x={n(6.6 + i * 11.6)} y={n(6.6 + j * 11.6)} width={10.2} height={10.2} fill={x === 'a' ? A : x === 'p' ? P : C} />),
+      )}
+    </>,
+    [A, J],
   ],
 }
 

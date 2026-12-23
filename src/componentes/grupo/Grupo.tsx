@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { tocar as som } from '@/dados/som'
 import { seguir, vezAtual, type Montagem, type Partida } from '@/nucleo/grupo'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
@@ -37,12 +38,15 @@ export function Grupo() {
   const andar = (f: (p: Partida) => Partida = seguir) => {
     if (travada || !guardado?.partida) return
     travar()
-    mudar({ partida: f(guardado.partida) })
+    const nova = f(guardado.partida)
+    if (nova.etapa === 'fim') som('fim')
+    mudar({ partida: nova })
   }
   const jogar = async (m: Montagem) => {
     if (travada || sorteando.current) return
     sorteando.current = true
     travar()
+    som('comeca')
     await comecar(m)
     sorteando.current = false
     setOutra(false)
@@ -107,6 +111,7 @@ export function Grupo() {
               // O relógio que acaba vale mesmo com a tela travada.
               if (travada && escolha !== null) return
               travar()
+              som(escolha === questao.certa ? 'certo' : 'quase')
               responder(escolha, questao.pergunta.id)
             }}
             aoGastar={(resta) => mudar({ partida: { ...partida, resta } })}

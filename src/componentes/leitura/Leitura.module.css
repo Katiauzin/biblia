@@ -23,6 +23,7 @@
   background: var(--folha);
 }
 .cabecalho .coluna {
+  position: relative;
   padding-inline: var(--margem);
 }
 /* a página reserva este espaço para o foco não parar atrás do cabeçalho. Os botões dele já estão à vista e não a puxam. */
@@ -73,6 +74,25 @@
   overflow: hidden;
   height: 24px;
   margin-top: 8px;
+}
+/* A etiqueta da versão é costurada no começo da faixa. O toque vale na altura de um dedo. */
+.versao {
+  display: grid;
+  position: absolute;
+  bottom: 0;
+  left: var(--margem);
+  height: 24px;
+}
+.versao::after {
+  content: '';
+  position: absolute;
+  inset: -10px -8px -12px -12px;
+}
+.versao > span {
+  height: 100%;
+}
+.barra:has(.versao) + .faixa {
+  margin-left: 74px;
 }
 /* enquanto procura a voz, o botão que a pessoa tocou fica aceso */
 .procura {
@@ -246,6 +266,12 @@
     height: 18px;
     margin-top: 4px;
   }
+  .versao {
+    height: 18px;
+  }
+  .versao::after {
+    inset: -16px -8px -10px -12px;
+  }
 }
 /* letra do navegador a 150% ou mais, que para a página é uma tela bem estreita: o nome do livro ganha uma linha só dele */
 @media (max-width: 299px) {
@@ -296,9 +322,39 @@
     min-height: 56px;
   }
 }
+/* estreita e baixa: a etiqueta continua na faixa, que fica da altura dela */
+@media (max-width: 399px) and (max-height: 480px) {
+  :root:has(.cabecalho) {
+    --cabecalho: 72px;
+  }
+  .faixa {
+    height: 18px;
+  }
+}
 @media (max-width: 299px) and (max-height: 480px) {
   :root:has(.cabecalho) {
-    --cabecalho: 104px;
+    --cabecalho: 116px;
+  }
+}
+/* deitada: a faixa é só um fio, e a etiqueta sobe para a linha do nome */
+@media (min-width: 400px) and (max-height: 480px) {
+  .versao {
+    position: relative;
+    inset: auto;
+    height: 24px;
+    margin-inline: 4px;
+  }
+  .versao::after {
+    inset: -10px -4px;
+  }
+  .barra:has(.versao) + .faixa {
+    margin-left: 0;
+  }
+}
+/* com um versículo escolhido em uma tela estreita e baixa, o cabeçalho rola junto com o texto: a folha já diz onde a pessoa está, e o lugar dele fica para o versículo */
+@media (max-width: 559px) and (max-height: 480px) {
+  :root:has([data-cobre='acoes']) .cabecalho {
+    position: static;
   }
 }
 @media (forced-colors: active) {

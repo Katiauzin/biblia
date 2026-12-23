@@ -44,6 +44,14 @@ const TELAS = [
   '/memoria',
   '/caca-palavras',
   '/grupo',
+  '/trilha',
+  '/licao?l=comeco-1-luz',
+  '/sala',
+  '/verdadeiro-ou-falso',
+  '/quem-disse',
+  '/palavra-do-dia',
+  '/cruzadinha',
+  '/grupos-de-quatro',
   '/planos',
   '/voce',
   '/sobre',
@@ -152,7 +160,7 @@ for (const { quando, outra, semInternet, porta } of [
       await conferirTela(page, tela)
       for (const href of await linksDaTela(page)) {
         // As abas do menu, iguais em toda tela, só são seguidas nas primeiras.
-        if (seguidos > 40 && ['/', '/biblia', '/jogar', '/planos', '/voce'].includes(href) && tela !== '/jogar') continue
+        if (seguidos > 40 && ['/', '/trilha', '/biblia', '/jogar', '/voce'].includes(href) && tela !== '/jogar') continue
         const antes = page.url()
         cargas = 0
         const link = page.locator(`a[href="${href}"]:visible`).first()

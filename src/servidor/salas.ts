@@ -118,10 +118,11 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     }
   }
 
-  const novoJogador = (nome: unknown, pano: unknown, desde = 0): Jogador => {
+  /** O aparelho pode trazer a própria chave: se a resposta se perder no caminho, ele pede de novo e continua sendo a mesma pessoa. */
+  const novoJogador = ({ nome, pano, chave }: Record<string, unknown>, desde = 0): Jogador => {
     const limpo = limparNome(nome)
     if (!limpo) throw new Nao('sem-nome')
-    return { id: randomUUID().slice(0, 8), chave: randomUUID(), nome: limpo, pano: typeof pano === 'string' && /^[a-z0-9-]{1,24}$/.test(pano) ? pano : 'semente', entrou: relogio(), desde, respostas: {} }
+    return { id: randomUUID().slice(0, 8), chave: typeof chave === 'string' && /^[0-9a-f-]{36}$/.test(chave) ? chave : randomUUID(), nome: limpo, pano: typeof pano === 'string' && /^[a-z0-9-]{1,24}$/.test(pano) ? pano : 'semente', entrou: relogio(), desde, respostas: {} }
   }
   const quem = (s: Sala, p: Record<string, unknown>) => {
     const j = s.jogadores.find((x) => x.id === p.id && x.chave === p.chave)
@@ -133,7 +134,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
 
   const ACOES: Record<string, (p: Record<string, unknown>) => Promise<object>> = {
     async criar(p) {
-      const j = novoJogador(p.nome, p.pano)
+      const j = novoJogador(p)
       for (let k = 0; k < TENTATIVAS; k++) {
         const codigo = Array.from({ length: TAMANHO_DO_CODIGO }, () => LETRAS[randomInt(LETRAS.length)]).join('')
         const sala: Sala = { v: 1, codigo, criada: relogio(), dono: j.id, config: lerConfig(p.config), jogadores: [j], partida: 0, rodadas: [], fins: [], seguiu: {}, usadas: [] }
@@ -149,7 +150,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
       let j: Jogador | undefined
       const s = await mudar(codigo, (s, agora) => {
         // Quem saiu ou perdeu a página volta para o mesmo lugar, com os pontos que tinha.
-        const antes = s.jogadores.find((x) => x.id === p.id && x.chave === p.chave)
+        const antes = s.jogadores.find((x) => x.chave === p.chave && (p.id === undefined || x.id === p.id))
         const m = momento(s, agora)
         if (antes) {
           j = antes
@@ -159,7 +160,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
           return
         }
         if (daqui(s).length >= MAX_PESSOAS) throw new Nao('cheia', 409)
-        j = novoJogador(p.nome, p.pano, m.fase === 'pergunta' || m.fase === 'resposta' ? m.i + 1 : 0)
+        j = novoJogador(p, m.fase === 'espera' || m.fase === 'contagem' ? 0 : m.i + 1)
         const nomes = new Set(s.jogadores.map((x) => x.nome.toLocaleLowerCase('pt-BR')))
         const nome = j.nome
         for (let n = 2; nomes.has(j.nome.toLocaleLowerCase('pt-BR')); n++) j.nome = `${nome} ${n}`

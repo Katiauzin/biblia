@@ -1,0 +1,378 @@
+.trilha {
+  padding-bottom: 40px;
+}
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: calc(-1 * var(--topo-seguro));
+  padding: calc(14px + var(--topo-seguro)) var(--margem) 12px;
+  background: var(--folha);
+}
+:root:has(.topo) {
+  scroll-padding-top: calc(var(--topo-seguro) + 100px);
+}
+.linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 10px;
+}
+.linha h1 {
+  font-size: 28px;
+}
+.linha p {
+  min-height: 1.45em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.abertura {
+  padding: 8px var(--margem) 26px;
+}
+.abertura p:first-child {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.abertura p + p {
+  margin-top: 6px;
+}
+
+/* uma parte: o pano, e embaixo dele o fio com o que falta */
+.parte + .parte {
+  margin-top: 44px;
+}
+.pano {
+  position: relative;
+  padding-bottom: 20px;
+  background: var(--k);
+  color: var(--sobre-k);
+  --foco: var(--sobre-k);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 17px) no-repeat,
+    var(--franja) 0 100% / 64px 20px repeat-x;
+}
+/* a trama passa por cima das cores e por baixo das letras */
+.pano::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(transparent calc(100% - 23px), rgb(10 16 30 / 0.32) calc(100% - 19px), transparent calc(100% - 17px)),
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 64px;
+  opacity: 0.72;
+  pointer-events: none;
+  content: '';
+}
+.nome {
+  position: relative;
+  z-index: 2;
+  padding: 26px var(--margem) 24px;
+}
+.nome h2 {
+  margin: 4px 0 8px;
+  font: 800 34px/1.04 var(--ui);
+  text-wrap: balance;
+}
+.nome p {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.nome p:first-child {
+  font-weight: 600;
+}
+
+/* faixas já tecidas: cada fio ganho atravessa o pano */
+.pano li {
+  position: relative;
+}
+.pano li::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--n) * 9px - 4px);
+  background: linear-gradient(var(--f1) 5px, transparent 0 9px, var(--f2) 0 14px, transparent 0 18px, var(--f3) 0);
+  content: '';
+}
+.pano li[data-fios='1'] {
+  --n: 1;
+}
+.pano li[data-fios='2'] {
+  --n: 2;
+}
+.pano li[data-fios='3'] {
+  --n: 3;
+}
+.pano a {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 10px var(--margem) 32px;
+  color: inherit;
+  text-decoration: none;
+}
+.pano a:focus-visible {
+  outline-offset: -5px;
+}
+
+.texto {
+  flex: 1;
+  line-height: 1.25;
+}
+.texto b {
+  display: block;
+  font: 600 19px/1.2 var(--ui);
+}
+.texto > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+}
+
+.fios {
+  flex: none;
+  font: 600 16px/1 var(--ui);
+}
+
+/* o fio que sai do pano e segura o que falta */
+.fio {
+  position: relative;
+  padding: 6px var(--margem) 0;
+}
+.fio::before {
+  position: absolute;
+  top: -6px;
+  bottom: 34px;
+  left: calc(var(--margem) + 13px);
+  width: 13px;
+  background: color-mix(in srgb, var(--k) 78%, var(--texto));
+  mask: var(--fios) -5px 0 / 39px;
+  content: '';
+}
+.fio li {
+  position: relative;
+}
+.fio li > a,
+.depois {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.fio .texto > span {
+  color: var(--texto2);
+}
+.depois .texto b {
+  color: var(--texto2);
+  font-weight: 500;
+}
+.ponta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--folha);
+  color: var(--texto2);
+  outline: 2px dashed var(--borda);
+  outline-offset: -2px;
+  font: 700 17px/1 var(--ui);
+}
+.fio li > a .ponta {
+  background: var(--k);
+  color: var(--sobre-k);
+  outline-color: color-mix(in srgb, var(--sobre-k) 70%, transparent);
+  outline-offset: -5px;
+  outline-width: 1.5px;
+}
+.comecar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--raio);
+  box-shadow: inset 0 0 0 2px currentColor;
+  font: 600 16px/1 var(--ui);
+}
+
+/* a lição de agora: um retalho costurado no fio */
+.agora {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0 14px;
+}
+.agora .ponta {
+  margin-top: 18px;
+  background: var(--r);
+  color: var(--sobre-r);
+  outline-color: color-mix(in srgb, var(--sobre-r) 70%, transparent);
+  outline-offset: -5px;
+  outline-width: 1.5px;
+}
+.retalho {
+  position: relative;
+  flex: 1;
+  padding: 20px 20px 20px;
+  background: var(--r);
+  color: var(--sobre-r);
+  --foco: var(--sobre-r);
+  box-shadow: 0 3px 0 rgb(10 16 30 / 0.24);
+}
+.retalho::before {
+  position: absolute;
+  inset: 0;
+  background: var(--trama) 0 0 / 54px;
+  opacity: 0.7;
+  content: '';
+}
+.retalho::after {
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed color-mix(in srgb, var(--sobre-r) 62%, transparent);
+  pointer-events: none;
+  content: '';
+}
+.retalho > * {
+  position: relative;
+  z-index: 1;
+}
+.retalho h3 {
+  font: 800 27px/1.06 var(--ui);
+  text-wrap: balance;
+}
+.retalho p {
+  margin: 6px 0 16px;
+  font-size: 17px;
+}
+/* a franja que arremata o pano */
+.ponta svg {
+  width: 24px;
+  height: 22px;
+}
+.retalho a {
+  background: var(--jenipapo);
+  color: #fff;
+}
+
+/* para quem passeou por outras partes: o caminho de volta */
+.volta {
+  position: fixed;
+  inset: auto var(--margem) calc(var(--nav) + var(--base-segura) + 12px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 8px 20px 8px 16px;
+  border-radius: 24px;
+  background: var(--bloco);
+  color: #fff;
+  font: 600 17px/1.2 var(--ui);
+  animation: surge 0.2s;
+}
+@media (hover: hover) {
+  .trilha a:hover .texto b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (min-width: 900px) {
+  .volta {
+    bottom: 24px;
+    left: calc(var(--trilho) + var(--margem));
+  }
+}
+@media (max-width: 359px) {
+  .nome h2 {
+    font-size: 30px;
+  }
+  .retalho {
+    padding: 18px 16px 16px;
+  }
+  .retalho h3 {
+    font-size: 24px;
+  }
+  .comecar {
+    padding: 0 12px;
+  }
+}
+/* letra muito ampliada: o alto rola com a página, e cada coisa ganha a linha toda */
+@media (max-width: 299px) {
+  .topo {
+    position: static;
+  }
+  :root:has(.topo) {
+    scroll-padding-top: 12px;
+  }
+  .linha {
+    flex-wrap: wrap;
+  }
+  .nome h2 {
+    font-size: 26px;
+  }
+  .pano a,
+  .fio li > a {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .pano .texto {
+    flex-basis: 100%;
+  }
+  .fio .texto {
+    flex-basis: calc(100% - 52px);
+  }
+  .fio li > a,
+  .depois,
+  .agora {
+    gap: 10px;
+  }
+  .comecar {
+    margin-left: 50px;
+  }
+}
+@media (max-width: 259px) {
+  .agora .ponta {
+    display: none;
+  }
+  .retalho h3 {
+    font-size: 22px;
+  }
+}
+/* deitado: tudo do alto em uma linha */
+@media (max-height: 480px) and (min-width: 480px) {
+  .topo {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-block: calc(8px + var(--topo-seguro)) 8px;
+  }
+  .topo > * {
+    flex: none;
+    margin: 0;
+  }
+  .topo > :last-child {
+    flex: 1;
+  }
+  .linha h1 {
+    font-size: 24px;
+  }
+  :root:has(.topo) {
+    scroll-padding-top: 60px;
+  }
+}
+@media (forced-colors: active) {
+  .pano,
+  .retalho {
+    border: 1px solid;
+    mask: none;
+  }
+}

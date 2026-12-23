@@ -4,7 +4,8 @@ import { desafioNaAba, deOutroDia, esquecerTerminada, ficouParaTras, largarDesaf
 import { comecar, confere, contas, esgotou, montada, passarTempo, PERGUNTAS, quantas, responder, seguir } from '@/componentes/quiz/rodada'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
-import { rodadaDoDia } from '@/nucleo/quiz'
+import { NIVEIS, TEMAS } from '@/nucleo/perguntas'
+import { novaRodada, rodadaDoDia } from '@/nucleo/quiz'
 
 const AGORA = new Date(2026, 11, 22, 23, 50)
 const nova = (modo: Rodada['modo'], filtro = {}) => comecar(modo, filtro, new Map(), AGORA, comSemente(4))
@@ -23,10 +24,16 @@ describe('partida do quiz', () => {
 
   it('treino tem 10, ou as que houver no recorte', () => {
     expect(nova('treino').questoes).toHaveLength(10)
-    const poucas = PERGUNTAS.filter((p) => p.tema === 'cartas' && p.nivel === 'dificil').length
-    expect(poucas).toBeLessThan(10)
-    expect(quantas({ tema: 'cartas', nivel: 'dificil' })).toBe(poucas)
-    expect(nova('treino', { tema: 'cartas', nivel: 'dificil' }).questoes).toHaveLength(poucas)
+    for (const tema of TEMAS)
+      for (const nivel of NIVEIS) {
+        const ha = PERGUNTAS.filter((p) => p.tema === tema && p.nivel === nivel).length
+        expect(quantas({ tema, nivel })).toBe(ha)
+        expect(nova('treino', { tema, nivel }).questoes, `${tema}, ${nivel}`).toHaveLength(Math.min(10, ha))
+      }
+    // As que faltam para dez nunca vêm repetidas.
+    const poucas = PERGUNTAS.filter((p) => p.tema === 'cartas').slice(0, 7)
+    const ids = novaRodada(poucas, 'treino', {}, new Map(), comSemente(4)).map((q) => q.pergunta.id)
+    expect(ids.sort()).toEqual(poucas.map((p) => p.id).sort())
   })
 
   it('guardada e lida de novo, volta na mesma pergunta e na mesma ordem', () => {

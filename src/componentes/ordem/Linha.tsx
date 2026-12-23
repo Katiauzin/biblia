@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import historias from '../../../conteudo/jogos/linhas.json'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { menosVistos } from '@/nucleo/acaso'
 import { pontosDaLinha, type Linha } from '@/nucleo/jogos'
 import { ehOrdem, embaralharLinha, mover } from '@/nucleo/ordem'
@@ -124,6 +125,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingE
   function levar(de: number, para: number) {
     marcar()
     if (de === para) return
+    som('toque')
     troca({ ordem: mover(ordem, de, para) })
     setDisse(`Agora no lugar ${para + 1} de ${ordem.length}: ${eventos[ordem[de]].texto}`)
   }
@@ -154,8 +156,15 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingE
   function conferir() {
     if (arrasto) return
     const primeira = p.primeira ?? ordem
-    if (noLugar(ordem) === eventos.length) terminar('montou', primeira)
+    const certo = noLugar(ordem) === eventos.length
+    som(certo ? 'certo' : 'quase')
+    if (certo) terminar('montou', primeira)
     else troca({ primeira, conferida: ordem })
+  }
+
+  function verResultado() {
+    som('fim')
+    troca({ resultado: true })
   }
 
   const certos = conferida ? noLugar(conferida) : 0
@@ -168,7 +177,7 @@ function Jogo({ p, mudar, h1 }: { p: Partida; mudar: Mudar; h1: Ref<HTMLHeadingE
       cor="mate"
       retorno={
         fim ? (
-          <Retorno acertou={fim === 'montou'} seguir={{ nome: 'Ver resultado', aoTocar: () => troca({ resultado: true }) }}>
+          <Retorno acertou={fim === 'montou'} seguir={{ nome: 'Ver resultado', aoTocar: verResultado }}>
             {fim === 'montou' ? 'Tudo na ordem' : 'Esta é a ordem'}, {fonte.replace('Conforme', 'conforme')}. Toque em um acontecimento para ler.
           </Retorno>
         ) : (

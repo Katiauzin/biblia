@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useReducer, useState } from 'react'
+import { lerAjustes, useAjustes } from '@/dados/ajustes'
 import { carregarLivro } from '@/dados/biblia'
 import { banco, CORES, insistir, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
@@ -67,8 +68,9 @@ async function ler(): Promise<Guardados | 'erro'> {
 
 export const useGuardados = (vez: number) => useLiveQuery(ler, [vez], ultimo)
 
+/** O texto aparece na versão em que a pessoa lê: `onbv/JHN`. */
 const abertos = new Map<string, Livro>()
-export const capituloAberto = (l: string, c: number): Capitulo | undefined => abertos.get(l)?.capitulos[c - 1]
+export const capituloAberto = (l: string, c: number): Capitulo | undefined => abertos.get(`${lerAjustes().versao}/${l}`)?.capitulos[c - 1]
 
 /**
  * Abre os livros dos itens da lista, na ordem em que aparecem. A cada livro que abre, `falhas` é outra, e a tela se redesenha.
@@ -79,15 +81,17 @@ export function useLivros(dosItens: readonly string[]) {
   const [vez, tentar] = useReducer((n: number) => n + 1, 0)
   const [demorou, setDemorou] = useState(false)
   const livros = [...new Set(dosItens)].join()
+  const { versao } = useAjustes()
 
   useEffect(() => {
     let vivo = true
     const ruins = new Set<string>()
     for (const l of livros.split(',')) {
-      if (!l || abertos.has(l)) continue
-      void carregarLivro(l)
+      const chave = `${versao}/${l}`
+      if (!l || abertos.has(chave)) continue
+      void carregarLivro(l, versao)
         .then(
-          (livro) => abertos.set(l, livro),
+          (livro) => abertos.set(chave, livro),
           () => ruins.add(l),
         )
         .then(() => vivo && setFalhas(new Set(ruins)))
@@ -99,10 +103,10 @@ export function useLivros(dosItens: readonly string[]) {
       clearTimeout(t)
       removeEventListener('online', tentar)
     }
-  }, [livros, vez])
+  }, [livros, versao, vez])
 
   return {
-    pronto: demorou || dosItens.slice(0, 6).every((l) => abertos.has(l) || falhas.has(l)),
+    pronto: demorou || dosItens.slice(0, 6).every((l) => abertos.has(`${versao}/${l}`) || falhas.has(l)),
     falhas,
     tentar,
   }

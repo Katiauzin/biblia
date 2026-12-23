@@ -2,6 +2,7 @@
 import { useEffect } from 'react'
 import { guardarPartida, itensVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { menosVistos } from '@/nucleo/acaso'
 import { mesa, type Par } from '@/nucleo/jogos'
 import { confereMemoria, pontosDaMemoria, type Memoria as Regra } from '@/nucleo/memoria'
@@ -64,8 +65,12 @@ export function Memoria() {
         </Resultado>
       </Campo>
     )
+  const verResultado = () => {
+    som('fim')
+    mudar({ ...p!, fim: true })
+  }
   return p ? (
-    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={() => mudar({ ...p, fim: true })} h1={h1} />
+    <Mesa key={p.inicio} p={p} jogar={jogar} verResultado={verResultado} h1={h1} />
   ) : (
     <Campo cor="jenipapo">
       <Barra titulo="Memória" />

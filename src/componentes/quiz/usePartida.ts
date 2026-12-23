@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { foiApagada, guardarPartida, guardarResposta, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Filtro, Modo } from '@/nucleo/quiz'
 import { avisar } from '../Avisos'
@@ -73,6 +74,9 @@ export function usePartida(soDesafio: boolean, hoje: number | null) {
     const nova = antes && passo(antes)
     if (!antes || !nova || nova === antes || saiu.current) return
     viva.current = nova
+    const i = nova.toques.length - 1
+    if (i >= antes.toques.length) som(nova.toques[i] === montada(nova)[i].certa ? 'certo' : 'quase')
+    else if (nova.fim && !antes.fim) som('fim')
     if (travar || esgotou(nova)) trava.current = performance.now() + TRAVA
     mudar(nova)
     void (async () => {
@@ -109,6 +113,7 @@ export function usePartida(soDesafio: boolean, hoje: number | null) {
       const vistas = modo === 'dia' ? new Map<string, number>() : await perguntasVistas()
       comecando.current = false
       trava.current = performance.now() + TRAVA
+      som('comeca')
       mudar(comecar(modo, filtro, vistas, new Date()))
     },
     tocar: (lugar: number) => andar((r) => responder(r, lugar)),

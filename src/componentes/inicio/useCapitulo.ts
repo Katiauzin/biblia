@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { carregarCapitulo } from '@/dados/biblia'
 import type { Capitulo } from '@/nucleo/tipos'
+import type { IdVersao } from '@/nucleo/versoes'
 
 /** Abre um capítulo. Se faltou internet, tenta de novo sozinho quando ela volta. */
-export function useCapitulo(l?: string, c?: number) {
-  const chave = l && c ? `${l}.${c}` : ''
+export function useCapitulo(l?: string, c?: number, versao: IdVersao = 'blivre') {
+  const chave = l && c ? `${versao}/${l}.${c}` : ''
   const [r, setR] = useState<{ chave: string; cap?: Capitulo }>()
   const [vez, setVez] = useState(0)
   const tentar = useCallback(() => setVez((n) => n + 1), [])
@@ -12,12 +13,12 @@ export function useCapitulo(l?: string, c?: number) {
   useEffect(() => {
     if (!l || !c) return
     let vivo = true
-    carregarCapitulo(l, c).then(
-      (cap) => vivo && setR({ chave: `${l}.${c}`, cap }),
-      () => vivo && setR({ chave: `${l}.${c}` }),
+    carregarCapitulo(l, c, versao).then(
+      (cap) => vivo && setR({ chave, cap }),
+      () => vivo && setR({ chave }),
     )
     return () => void (vivo = false)
-  }, [l, c, vez])
+  }, [chave, l, c, versao, vez])
 
   const meu = r?.chave === chave ? r : undefined
   const erro = Boolean(meu && !meu.cap)

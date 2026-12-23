@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { diaCorrido } from '@/nucleo/calendario'
 import { JOGOS, type Jogo, type Partida } from '@/nucleo/guardados'
 import type { Pergunta } from '@/nucleo/perguntas'
@@ -49,6 +50,24 @@ export const guardarResposta = ({ id, tema, nivel }: Pergunta, certa: boolean, q
 export const respondida = (id: string, desde: number) =>
   insistir(() => banco.respostas.where('[id+em]').between([id, desde], [id, Infinity]).count()).then(Boolean, () => false)
 
+/** A marca da partida terminada por último nesta visita: o fim do jogo conta quanto ela somou. `guardando` até o aparelho responder. Sem `fim`, ela já estava guardada. */
+type Ultima = 'guardando' | { jogo: string; em: number; fim?: number } | null
+let ultima: Ultima = null
+const ouvintes = new Set<() => void>()
+function anotarUltima(x: Ultima) {
+  ultima = x
+  ouvintes.forEach((f) => f())
+}
+export const useUltimaPartida = (): Ultima =>
+  useSyncExternalStore(
+    (f) => {
+      ouvintes.add(f)
+      return () => ouvintes.delete(f)
+    },
+    () => ultima,
+    () => null,
+  )
+
 /** Quem termina até estas horas depois de começar jogou de uma vez só, mesmo que a meia-noite tenha passado no meio. */
 export const DE_UMA_VEZ = 3 * 3_600_000
 
@@ -59,15 +78,19 @@ export const DE_UMA_VEZ = 3 * 3_600_000
  */
 export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Date, deNovo = false): Promise<boolean> {
   if (deNovo && foiApagada(quando.getTime())) return true
-  return gravar(() =>
+  let marca: Ultima = null
+  anotarUltima('guardando')
+  const deu = await gravar(() =>
     banco.transaction('rw', banco.partidas, banco.dias, async () => {
       const [agora, inicio, dia] = [new Date(), quando.getTime(), diaCorrido(quando)]
       const igual = (x: Partida) => x.em >= inicio && x.modo === p.modo && x.pontos === p.pontos && x.certas === p.certas && x.total === p.total
-      if (deNovo && (await banco.partidas.where('[jogo+dia]').equals([p.jogo, dia]).toArray()).some(igual)) return
+      const ja = deNovo && (await banco.partidas.where('[jogo+dia]').equals([p.jogo, dia]).toArray()).find(igual)
+      if (ja) return void (marca = { jogo: p.jogo, em: ja.em })
       // O desafio é um por dia e guarda a hora do fim, que separa as respostas dele das de um treino feito depois.
       const desafio = p.modo === 'dia'
       let em = desafio ? agora.getTime() : inicio
-      for (let x; (x = await banco.partidas.get([p.jogo, em])); em++) if (!desafio && x.modo === p.modo) return
+      for (let x; (x = await banco.partidas.get([p.jogo, em])); em++) if (!desafio && x.modo === p.modo) return void (marca = { jogo: p.jogo, em })
+      marca = { jogo: p.jogo, em, fim: agora.getTime() }
       await banco.partidas.add({ ...p, em, dia })
       if (p.jogo === 'licao') await cumprir('licao', agora)
       else if (p.jogo === 'sala' || JOGOS.includes(p.jogo as Jogo)) await cumprir('jogar', agora)
@@ -77,6 +100,8 @@ export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Dat
       await contarDia(agora)
     }),
   )
+  anotarUltima(deu ? marca : null)
+  return deu
 }
 
 /** Id da pergunta e a última vez em que ela foi respondida. */

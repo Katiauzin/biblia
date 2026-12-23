@@ -1,13 +1,36 @@
 import blivre from '@/conteudo/blivre.json' with { type: 'json' }
-import type { Capitulo, Livro, Traducao } from '@/nucleo/tipos'
+import type { Capitulo, FichaExtra, Livro, Traducao } from '@/nucleo/tipos'
+import type { IdExtra, IdVersao } from '@/nucleo/versoes'
 
+/** A Bíblia Livre. Quem não diz a versão lê nela: os jogos, a Trilha e o versículo do dia foram conferidos nesse texto. */
 export const TRADUCAO = blivre as Traducao
 export const TOTAL_LIVROS = TRADUCAO.livros.length
 
-const PREFIXO = `biblia-${TRADUCAO.id}-`
-const CACHE = PREFIXO + TRADUCAO.versao
-const BYTES = new Map(TRADUCAO.livros.map((l) => [l.id, l.bytes]))
-const endereco = (id: string) => `/biblia/${TRADUCAO.id}/${TRADUCAO.versao}/${id}.json`
+/** Onde estão os livros de uma versão, e o tamanho de cada um. */
+interface Fonte {
+  id: IdVersao
+  versao: string
+  bytes: ReadonlyMap<string, number>
+}
+const LIVRE: Fonte = { id: 'blivre', versao: TRADUCAO.versao, bytes: new Map(TRADUCAO.livros.map((l) => [l.id, l.bytes])) }
+/** As fichas das outras não pesam na abertura do app: cada uma vem quando alguém precisa dela. */
+const FICHAS: Record<IdExtra, () => Promise<{ default: FichaExtra }>> = {
+  onbv: () => import('@/conteudo/onbv.json'),
+  bpm: () => import('@/conteudo/bpm.json'),
+}
+const fontes = new Map<IdVersao, Promise<Fonte>>([['blivre', Promise.resolve(LIVRE)]])
+function fonteDe(id: IdVersao): Promise<Fonte> {
+  const tem = fontes.get(id)
+  if (tem) return tem
+  const p = FICHAS[id as IdExtra]().then(({ default: f }) => ({ id, versao: f.versao, bytes: new Map(Object.entries(f.bytes)) }))
+  fontes.set(id, p)
+  p.catch(() => fontes.delete(id))
+  return p
+}
+
+const prefixo = (id: IdVersao) => `biblia-${id}-`
+const nomeDoCache = (f: Fonte) => prefixo(f.id) + f.versao
+const endereco = (f: Fonte, id: string) => `/biblia/${f.id}/${f.versao}/${id}.json`
 
 export class LivroIndisponivel extends Error {
   constructor(readonly livro: string) {
@@ -18,20 +41,20 @@ export class LivroIndisponivel extends Error {
 
 const temCache = () => typeof caches !== 'undefined'
 
-async function abrirCache(): Promise<Cache | null> {
+async function abrirCache(f: Fonte): Promise<Cache | null> {
   try {
-    return temCache() ? await caches.open(CACHE) : null
+    return temCache() ? await caches.open(nomeDoCache(f)) : null
   } catch {
     return null
   }
 }
 
 /** Só aceita o arquivo inteiro. Uma página de erro ou um download cortado não passa. */
-async function conferir(id: string, r: Response): Promise<{ livro: Livro; dados: ArrayBuffer } | null> {
+async function conferir(f: Fonte, id: string, r: Response): Promise<{ livro: Livro; dados: ArrayBuffer } | null> {
   if (!r.ok) return null
   try {
     const dados = await r.arrayBuffer()
-    if (dados.byteLength !== BYTES.get(id)) return null
+    if (dados.byteLength !== f.bytes.get(id)) return null
     const livro = JSON.parse(new TextDecoder().decode(dados)) as Livro
     return livro.id === id ? { livro, dados } : null
   } catch {
@@ -39,27 +62,27 @@ async function conferir(id: string, r: Response): Promise<{ livro: Livro; dados:
   }
 }
 
-async function daRede(id: string, cache: Cache | null, sinal?: AbortSignal): Promise<Livro> {
+async function daRede(f: Fonte, id: string, cache: Cache | null, sinal?: AbortSignal): Promise<Livro> {
   let r: Response
   try {
-    r = await fetch(endereco(id), { signal: sinal })
+    r = await fetch(endereco(f, id), { signal: sinal })
   } catch (e) {
     if (sinal?.aborted) throw e
     throw new LivroIndisponivel(id)
   }
-  const ok = await conferir(id, r)
+  const ok = await conferir(f, id, r)
   if (!ok) throw new LivroIndisponivel(id)
-  if (cache) await cache.put(endereco(id), new Response(ok.dados, { headers: { 'Content-Type': 'application/json' } }))
+  if (cache) await cache.put(endereco(f, id), new Response(ok.dados, { headers: { 'Content-Type': 'application/json' } }))
   return ok.livro
 }
 
-const versoesAntigas = async () => (await caches.keys()).filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE)
+const versoesAntigas = async (f: Fonte) => (await caches.keys()).filter((nome) => nome.startsWith(prefixo(f.id)) && nome !== nomeDoCache(f))
 
 /** Livro de uma versão anterior do texto. Serve até a nova chegar. */
-async function deAntes(id: string): Promise<Livro | null> {
+async function deAntes(f: Fonte, id: string): Promise<Livro | null> {
   if (!temCache()) return null
   try {
-    for (const nome of await versoesAntigas()) {
+    for (const nome of await versoesAntigas(f)) {
       const c = await caches.open(nome)
       const chave = (await c.keys()).find((k) => k.url.endsWith(`/${id}.json`))
       const r = chave && (await c.match(chave))
@@ -70,9 +93,9 @@ async function deAntes(id: string): Promise<Livro | null> {
 }
 
 /** A Bíblia inteira de uma versão anterior do texto ainda está no aparelho, e continua valendo até a nova chegar inteira. */
-export async function temTextoAnterior(): Promise<boolean> {
+export async function temTextoAnterior(versao: IdVersao = 'blivre'): Promise<boolean> {
   try {
-    for (const nome of temCache() ? await versoesAntigas() : []) if ((await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS) return true
+    for (const nome of temCache() ? await versoesAntigas(await fonteDe(versao)) : []) if ((await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS) return true
   } catch {}
   return false
 }
@@ -91,20 +114,22 @@ function comPrazo(id: string, pedido: Promise<Livro>, prazo: number): Promise<Li
 
 const memoria = new Map<string, Promise<Livro>>()
 
-async function buscar(id: string): Promise<Livro> {
-  const cache = await abrirCache()
-  const guardado = await cache?.match(endereco(id)).catch(() => undefined)
+async function buscar(versao: IdVersao, id: string): Promise<Livro> {
+  const f = await fonteDe(versao).catch(() => null)
+  if (!f?.bytes.has(id)) throw new LivroIndisponivel(id)
+  const cache = await abrirCache(f)
+  const guardado = await cache?.match(endereco(f, id)).catch(() => undefined)
   if (guardado) {
-    const ok = await conferir(id, guardado)
+    const ok = await conferir(f, id, guardado)
     if (ok) return ok.livro
-    await cache!.delete(endereco(id)).catch(() => false)
+    await cache!.delete(endereco(f, id)).catch(() => false)
   }
-  const antigo = await deAntes(id)
+  const antigo = await deAntes(f, id)
   try {
     // Sem espaço para guardar? Ler continua funcionando.
-    const pedido = daRede(id, cache).catch((e) => {
+    const pedido = daRede(f, id, cache).catch((e) => {
       if (e instanceof LivroIndisponivel || !cache) throw e
-      return daRede(id, null)
+      return daRede(f, id, null)
     })
     return await comPrazo(id, pedido, antigo ? PRAZO_CURTO : PRAZO)
   } catch (e) {
@@ -114,32 +139,35 @@ async function buscar(id: string): Promise<Livro> {
 }
 
 /** Abre um livro: do aparelho, se já estiver guardado; se não, da internet. */
-export function carregarLivro(id: string): Promise<Livro> {
-  if (!BYTES.has(id)) return Promise.reject(new LivroIndisponivel(id))
-  let p = memoria.get(id)
+export function carregarLivro(id: string, versao: IdVersao = 'blivre'): Promise<Livro> {
+  if (!LIVRE.bytes.has(id)) return Promise.reject(new LivroIndisponivel(id))
+  const chave = `${versao}/${id}`
+  let p = memoria.get(chave)
   if (!p) {
-    p = buscar(id)
-    memoria.set(id, p)
-    p.catch(() => memoria.delete(id))
+    p = buscar(versao, id)
+    memoria.set(chave, p)
+    p.catch(() => memoria.delete(chave))
   }
   return p
 }
 
-export async function carregarCapitulo(l: string, c: number): Promise<Capitulo> {
-  const cap = (await carregarLivro(l)).capitulos[c - 1]
+export async function carregarCapitulo(l: string, c: number, versao: IdVersao = 'blivre'): Promise<Capitulo> {
+  const cap = (await carregarLivro(l, versao)).capitulos[c - 1]
   if (!cap) throw new LivroIndisponivel(`${l} ${c}`)
   return cap
 }
 
-/** Livros desta versão que já estão guardados e conferidos no aparelho. */
-export async function livrosGuardados(): Promise<Set<string>> {
-  const cache = await abrirCache()
-  if (!cache) return new Set()
+/** Livros que já estão guardados e conferidos no aparelho. */
+export async function livrosGuardados(versao: IdVersao = 'blivre'): Promise<Set<string>> {
   const ids = new Set<string>()
   try {
+    const f = await fonteDe(versao)
+    // Perguntar por uma versão que a pessoa nunca abriu não cria um lugar vazio para ela.
+    if (!temCache() || !(await caches.keys()).includes(nomeDoCache(f))) return ids
+    const cache = await caches.open(nomeDoCache(f))
     for (const k of await cache.keys()) {
       const id = /\/([A-Z0-9]{3})\.json$/.exec(new URL(k.url).pathname)?.[1]
-      if (id && BYTES.has(id)) ids.add(id)
+      if (id && f.bytes.has(id)) ids.add(id)
     }
   } catch {}
   return ids
@@ -148,10 +176,12 @@ export async function livrosGuardados(): Promise<Set<string>> {
 export type FimDoDownload = 'pronto' | 'sem-internet' | 'sem-espaco' | 'indisponivel' | 'parado'
 
 /** Guarda os livros que faltam. Pode parar e continuar depois: só baixa o que falta. */
-export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal): Promise<FimDoDownload> {
-  const cache = await abrirCache()
+export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal, versao: IdVersao = 'blivre'): Promise<FimDoDownload> {
+  const f = await fonteDe(versao).catch(() => null)
+  if (!f) return 'sem-internet'
+  const cache = await abrirCache(f)
   if (!cache) return 'indisponivel'
-  const tem = await livrosGuardados()
+  const tem = await livrosGuardados(versao)
   aoAndar(tem.size)
   const faltam = TRADUCAO.livros.map((l) => l.id).filter((id) => !tem.has(id))
   let fim: FimDoDownload = 'pronto'
@@ -162,7 +192,7 @@ export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: Abo
         const id = faltam.shift()
         if (!id) return
         try {
-          await daRede(id, cache, sinal)
+          await daRede(f, id, cache, sinal)
           tem.add(id)
           aoAndar(tem.size)
         } catch (e) {
@@ -171,13 +201,20 @@ export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: Abo
       }
     }),
   )
-  if (fim === 'pronto') await limparVersoesAntigas()
+  if (fim === 'pronto') for (const nome of await versoesAntigas(f)) await caches.delete(nome)
   return fim
 }
 
-async function limparVersoesAntigas() {
-  for (const nome of await versoesAntigas()) await caches.delete(nome)
+/** Tira do aparelho uma versão que a pessoa baixou. A Bíblia Livre fica: os jogos precisam dela sem internet. */
+export async function apagarVersao(versao: IdExtra): Promise<boolean> {
+  for (const chave of memoria.keys()) if (chave.startsWith(`${versao}/`)) memoria.delete(chave)
+  try {
+    for (const nome of await caches.keys()) if (nome.startsWith(prefixo(versao))) await caches.delete(nome)
+    return true
+  } catch {
+    return false
+  }
 }
 
-/** Só para testes: esquece o que está na memória. */
+/** Esquece o que está na memória. O que está guardado no aparelho fica. */
 export const esquecer = () => memoria.clear()

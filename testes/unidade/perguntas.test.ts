@@ -13,7 +13,8 @@ describe('as 452 perguntas do quiz', () => {
   it('passam em todas as regras: referência, evidência no texto, uma só certa, sem repetição, tabela e posição', () => {
     expect(perguntas).toHaveLength(452)
     expect(conferir(perguntas, true).erros).toEqual([])
-  })
+    // São muitas perguntas para conferir palavra por palavra no texto.
+  }, 60_000)
   it('todo dia o desafio tem perguntas de pelo menos 3 temas', () => {
     for (let d = 0; d < 30; d++) {
       const q = rodadaDoDia(perguntas, d)
@@ -24,7 +25,8 @@ describe('as 452 perguntas do quiz', () => {
 })
 
 // Sem isto, uma regra quebrada deixaria tudo passar.
-describe('o conferidor pega', () => {
+// Cada caso confere as 452 perguntas de novo.
+describe('o conferidor pega', { timeout: 60_000 }, () => {
   it('a pergunta boa passa', () => expect(estragada({})).toEqual([]))
   it.each<[string, Partial<Pergunta>, RegExp]>([
     ['referência que não existe', { referencia: 'EXO.3.99' }, /referência não existe/],

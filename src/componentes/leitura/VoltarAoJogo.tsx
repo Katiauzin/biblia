@@ -14,7 +14,7 @@ export function useVoltar(l?: string) {
     // Lido só no toque: o cabeçalho também aparece enquanto a página carrega, quando ainda não há endereço.
     const de = lerOrigem(new URLSearchParams(location.search).get('de'))
     const antes = telaDeAntes()
-    if (antes && (!de || antes.rota === volta(de).href)) history.go(-antes.passos)
+    if (antes && (!de || antes.rota === volta(de).rota)) history.go(-antes.passos)
     else router.push(de ? volta(de).href : l ? `/biblia?l=${l}` : '/biblia')
   }
 }

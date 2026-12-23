@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
+import { apagarVersao, baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
 import { tirarDasTelas } from '@/dados/backup'
 import { emAndamento } from '@/componentes/inicio/retomar'
 import { guardarRascunho, largarRascunho, recuperarRascunhos } from '@/dados/rascunho'
+import { EXTRAS, IDS_VERSOES, infoVersao } from '@/nucleo/versoes'
+import fichaBpm from '@/conteudo/bpm.json'
+import fichaOnbv from '@/conteudo/onbv.json'
 
 /** Cache Storage mínimo, em memória. */
 class CacheFalso {
@@ -123,6 +126,56 @@ describe('livros no aparelho', () => {
     expect(await baixarTudo(() => {})).toBe('pronto')
     expect(await temTextoAnterior()).toBe(false)
     expect([...guardados.keys()]).toEqual([`biblia-blivre-${TRADUCAO.versao}`])
+  })
+})
+
+describe('várias versões da Bíblia', () => {
+  const FICHAS = { onbv: fichaOnbv, bpm: fichaBpm }
+  const pedidos = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u))
+
+  it('sem dizer a versão, o texto é o da Bíblia Livre', async () => {
+    expect((await carregarCapitulo('JHN', 3)).versos).toEqual((await carregarCapitulo('JHN', 3, 'blivre')).versos)
+    expect(pedidos()).toEqual([`/biblia/blivre/${TRADUCAO.versao}/JHN.json`])
+  })
+  it('cada versão tem o seu texto e o seu lugar no aparelho', async () => {
+    const textos = await Promise.all(IDS_VERSOES.map(async (v) => JSON.stringify((await carregarCapitulo('JHN', 3, v)).versos)))
+    expect(new Set(textos).size).toBe(IDS_VERSOES.length)
+    expect([...guardados.keys()].sort()).toEqual([`biblia-blivre-${TRADUCAO.versao}`, ...EXTRAS.map(({ id }) => `biblia-${id}-${FICHAS[id].versao}`)].sort())
+    esquecer()
+    rede = async () => Promise.reject(new TypeError('sem rede'))
+    for (const [i, v] of IDS_VERSOES.entries()) expect(JSON.stringify((await carregarCapitulo('JHN', 3, v)).versos)).toBe(textos[i])
+  })
+  it('quem já tem a Bíblia Livre não a baixa de novo, e baixar outra não mexe nela', async () => {
+    expect(await baixarTudo(() => {})).toBe('pronto')
+    const livre = guardados.get(`biblia-blivre-${TRADUCAO.versao}`)!
+    const antes = [...livre.m.keys()]
+    vi.mocked(fetch).mockClear()
+    expect(await baixarTudo(() => {}, undefined, 'onbv')).toBe('pronto')
+    expect(pedidos()).toHaveLength(66)
+    expect(pedidos().every((u) => u.startsWith('/biblia/onbv/'))).toBe(true)
+    expect(await baixarTudo(() => {})).toBe('pronto')
+    expect(pedidos()).toHaveLength(66)
+    expect([...livre.m.keys()]).toEqual(antes)
+    expect((await livrosGuardados('onbv')).size).toBe(66)
+    expect((await livrosGuardados('bpm')).size).toBe(0)
+  })
+  it('perguntar por uma versão que não está no aparelho não cria nada', async () => {
+    expect((await livrosGuardados('bpm')).size).toBe(0)
+    expect([...guardados.keys()]).toEqual([])
+  })
+  it('apagar uma versão tira só ela, também da memória', async () => {
+    for (const v of IDS_VERSOES) await carregarLivro('RUT', v)
+    expect(await apagarVersao('onbv')).toBe(true)
+    expect([...guardados.keys()].some((n) => n.startsWith('biblia-onbv-'))).toBe(false)
+    rede = async () => Promise.reject(new TypeError('sem rede'))
+    await expect(carregarLivro('RUT', 'onbv')).rejects.toBeInstanceOf(LivroIndisponivel)
+    expect((await carregarLivro('RUT', 'bpm')).id).toBe('RUT')
+    expect((await carregarLivro('RUT')).id).toBe('RUT')
+  })
+  it('o tamanho que a tela diz é o dos arquivos', () => {
+    const soma = (bytes: number[]) => Math.round(bytes.reduce((n, b) => n + b, 0) / 1e5) / 10
+    expect(infoVersao('blivre').megas).toBe(soma(TRADUCAO.livros.map((l) => l.bytes)))
+    for (const { id, megas } of EXTRAS) expect(megas, id).toBe(soma(Object.values(FICHAS[id].bytes)))
   })
 })
 
@@ -450,5 +503,7 @@ describe('ajustes', () => {
     expect(limparAjustes({ tema: 'rosa', letra: 'x', corrido: 'sim', voz: 9 })).toEqual(PADRAO)
     expect(limparAjustes({ tema: 'escuro', letra: 999, corrido: true })).toMatchObject({ tema: 'escuro', letra: 34, corrido: true })
     expect(limparAjustes({ letra: NaN }).letra).toBe(20)
+    expect(limparAjustes({ versao: 'arc' }).versao).toBe('blivre')
+    for (const versao of IDS_VERSOES) expect(limparAjustes({ versao }).versao).toBe(versao)
   })
 })

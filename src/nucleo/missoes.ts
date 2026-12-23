@@ -8,7 +8,8 @@ export const PONTOS_DA_MISSAO = 15
 export const PONTOS_DAS_TRES = 30
 export const NOME_DA_MISSAO: Record<Missao, string> = { ler: 'Leia um capítulo', licao: 'Faça uma lição da Trilha', jogar: 'Termine um jogo' }
 
-const TODAS = 'todas'
+/** O modo do prêmio de quem fez as três. */
+export const TODAS = 'todas'
 const noDia = (partidas: readonly Partida[], dia: number) => partidas.filter((p) => p.jogo === 'missao' && p.dia === dia)
 
 /** As missões já feitas em um dia, na ordem de MISSOES. */

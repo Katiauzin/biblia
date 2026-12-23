@@ -183,3 +183,40 @@ test('texto corrigido da Bíblia: o de antes vale até o novo chegar inteiro, e 
   await expect(page.locator('[data-v="16"]')).toContainText(versiculo('JHN', 3, 16))
   await expect(page.locator('[data-v="16"]')).toHaveAttribute('data-cor', 'amarelo')
 })
+
+test('com o servidor desligado, a versão que a pessoa escolheu também abre, busca e compara', async ({ page }) => {
+  test.setTimeout(90_000)
+  const porta = 4307
+  const site = `http://localhost:${porta}`
+  const servidor = await ligar(porta)
+  await page.addInitScript(() => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', '{"versao":"onbv"}'))
+  await page.goto(`${site}/voce`)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
+  const linha = page.getByRole('region', { name: 'Usar sem internet' }).getByRole('listitem')
+  await expect(linha.filter({ hasText: 'Nova Bíblia Viva' })).toContainText('No aparelho', { timeout: 40_000 })
+  await expect(page.getByText('Pronto para usar sem internet')).toBeVisible({ timeout: 20_000 })
+  await desligar(servidor)
+
+  await page.goto(`${site}/ler?l=JHN&c=3&v=16`)
+  await expect(page.locator('[data-v="16"]')).toContainText(versiculo('JHN', 3, 16, 'onbv'))
+  await page.getByRole('button', { name: 'Versículo 16', exact: true }).click()
+  await page.getByRole('button', { name: 'Comparar versões' }).click()
+  const comparar = page.getByRole('dialog', { name: 'João 3:16' })
+  await expect(comparar).toContainText(versiculo('JHN', 3, 16))
+  await expect(comparar).toContainText('Este livro ainda não está no aparelho nesta versão, e a internet não respondeu.')
+  await page.keyboard.press('Escape')
+
+  // a que não está no aparelho não troca, e a tela diz por quê
+  await page.getByRole('button', { name: 'Versão: ONBV Nova Bíblia Viva' }).click()
+  const folha = page.getByRole('dialog', { name: 'Versão da Bíblia' })
+  await expect(folha.getByText('Está no aparelho, abre sem internet')).toHaveCount(2)
+  await folha.getByRole('button', { name: 'Bíblia Portuguesa Mundial' }).click()
+  await expect(folha.getByText(/^Não deu para abrir a Bíblia Portuguesa Mundial agora|^A Bíblia Portuguesa Mundial ainda não está neste aparelho/)).toBeVisible()
+  await folha.getByRole('button', { name: 'Bíblia Livre' }).click()
+  await expect(page.locator('[data-v="16"]')).toContainText(versiculo('JHN', 3, 16))
+
+  await page.getByRole('button', { name: 'Versão: BLIVRE Bíblia Livre' }).click()
+  await folha.getByRole('button', { name: 'Biblica® Open Nova Bíblia Viva 2007' }).click()
+  await page.goto(`${site}/biblia?q=${encodeURIComponent('"' + versiculo('JHN', 3, 16, 'onbv').split(' ').slice(0, 5).join(' ') + '"')}`)
+  await expect(page.getByRole('list', { name: 'Versículos achados' })).toContainText('João 3:16')
+})

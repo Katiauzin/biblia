@@ -1,0 +1,7 @@
+.convidar p {
+  padding-top: 8px;
+  font: 600 16px/1.3 var(--ui);
+}
+.convidar p:empty {
+  display: none;
+}

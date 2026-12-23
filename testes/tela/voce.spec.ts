@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import type { Backup } from '../../src/nucleo/backup'
+import { MISSOES, TODAS } from '../../src/nucleo/missoes'
 import type { Traducao } from '../../src/nucleo/tipos'
 import { versiculo } from './texto'
 
@@ -142,6 +143,31 @@ test('backup feito, tudo apagado e trazido de volta: planos, partidas, respostas
   // Quem já tinha as medalhas não recebe a notícia de novo.
   await page.waitForTimeout(1500)
   await expect(page.getByText(/Medalha nova|medalhas novas/)).toHaveCount(0)
+})
+
+test('lições e missões ficam guardadas junto das partidas, e o backup conta cada uma no seu lugar', async ({ page }) => {
+  const dia = Math.floor(em / 86_400_000)
+  const missoes = [...MISSOES, TODAS].map((modo, i) => ({ jogo: 'missao' as const, modo, em: em + i, dia, pontos: 15, certas: 1, total: 1 }))
+  const partidas: Dados['partidas'] = [
+    { jogo: 'quiz', em, dia, modo: 'treino', pontos: 45, certas: 4, total: 10 },
+    ...[1, 2].map((n) => ({ jogo: 'licao' as const, modo: `licao-${n}`, em: em + n, dia, pontos: 20, certas: 8, total: 8 })),
+    ...missoes,
+  ]
+  await abrir(page, { ...MEUS, partidas: partidas.slice(0, 1), dias: [{ dia, em }] })
+  await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+  await expect(folha(page, 'Apagar tudo?')).toContainText(/1 partida\b/)
+  await expect(folha(page, 'Apagar tudo?')).not.toContainText(/liç|miss/)
+  await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+
+  await escolher(page, arquivo({ ...MEUS, partidas, dias: [{ dia, em }] }))
+  const f = folha(page, 'Trazer este backup?')
+  await expect(linhaDaTabela(f, 'Partidas')).toHaveText(['1', '0', '0'])
+  await expect(linhaDaTabela(f, 'Lições')).toHaveText(['2', '2', '0'])
+  await expect(linhaDaTabela(f, 'Missões do dia')).toHaveText(['3', '3', '0'])
+  await f.getByRole('button', { name: 'Juntar com o que está aqui' }).click()
+  await expect(f).toBeHidden()
+  await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
+  await expect(folha(page, 'Apagar tudo?')).toContainText('2 lições, 1 partida, 3 missões do dia')
 })
 
 test('só com itens de jogo já vistos: a frase do que sai não fica pela metade', async ({ page }) => {
@@ -478,6 +504,15 @@ test('Sobre mostra a licença, as fontes e todas as correções', async ({ page 
   }
   await page.getByRole('link', { name: 'Voltar para Você' }).click()
   await expect(page).toHaveURL(/\/voce$/)
+})
+
+test('Sobre conta o que sai do aparelho na sala pela internet, e como as perguntas foram feitas', async ({ page }) => {
+  await page.goto('/sobre')
+  const privacidade = page.getByRole('region', { name: 'Privacidade' })
+  await expect(privacidade).toContainText('fica só neste aparelho', { timeout: 25_000 })
+  await expect(privacidade).toContainText('o nome que você escolheu, o seu pano e as suas respostas vão para o servidor do app')
+  await expect(privacidade).toContainText('se apaga sozinho em até dois dias')
+  await expect(page.getByRole('region', { name: 'Perguntas, lições e jogos' })).toContainText('escritos com a ajuda de inteligência artificial e conferidos no texto da Bíblia Livre')
 })
 
 for (const tema of ['light', 'dark'] as const)

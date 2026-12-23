@@ -58,6 +58,9 @@
   color: var(--texto);
   text-decoration: none;
 }
+.linha + .linha {
+  border-top: 1px solid var(--apagado);
+}
 .linha:focus-visible {
   outline-offset: -5px;
 }

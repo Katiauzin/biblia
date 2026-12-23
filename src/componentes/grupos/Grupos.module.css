@@ -1,0 +1,191 @@
+.titulo {
+  padding: 4px var(--margem) 14px;
+  font-size: 27px;
+  line-height: 1.06;
+}
+.jogo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+/* o tear: cada grupo achado é uma faixa tecida, e os fios esperam pelas outras */
+.tear {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  overflow-x: clip;
+}
+.tear ul {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+}
+.fios {
+  position: relative;
+  display: grid;
+  flex: 1 0 28px;
+  place-items: center;
+  padding: 14px var(--margem);
+}
+.fios::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 34%, transparent);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
+}
+.fios p {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--b);
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+.jogo > [role='group'] {
+  padding: 16px 16px 20px;
+}
+/* pronto: o pano inteiro toma o lugar da mesa e termina em franja */
+.jogo[data-pronto='true'] .tear {
+  padding-bottom: 36px;
+}
+.jogo[data-pronto='true'] .tear ul {
+  position: relative;
+  flex: 1;
+}
+/* da cor da última faixa */
+.jogo[data-pronto='true'] .tear ul::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 18px;
+  background:
+    var(--trama) 0 0 / 48px,
+    var(--anil);
+  mask: var(--franja) 0 0 / 64px 20px repeat-x;
+  content: '';
+}
+
+.diz {
+  display: block;
+  min-height: 2.6em;
+}
+.diz[data-forte='true'] {
+  font-weight: 600;
+}
+/* mais específico que o Painel, que dá folga dos lados a cada ação */
+.miudas.miudas {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+.miudas > * {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+}
+.miudas > [aria-disabled='true'],
+.conferir[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+@media (max-width: 359px) {
+  .titulo {
+    padding-inline: 16px;
+    font-size: 23px;
+  }
+  .jogo > [role='group'] {
+    padding-inline: 12px;
+  }
+  .miudas > * {
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+  .miudas.miudas {
+    gap: 6px;
+  }
+}
+@media (max-height: 700px) {
+  .titulo {
+    padding-bottom: 10px;
+  }
+  .fios {
+    padding-block: 6px;
+  }
+  .fios p {
+    padding-block: 3px;
+  }
+  .diz {
+    min-height: 0;
+  }
+  .jogo > [role='group'] {
+    padding-block: 12px 14px;
+  }
+  .conferir {
+    min-height: 48px;
+  }
+}
+/* em pé e baixo, os retalhos precisam do lugar */
+@media (max-height: 700px) and (orientation: portrait) {
+  .folgada {
+    display: none;
+  }
+}
+/* deitado e baixo, as quatro faixas prontas cabem de duas em duas */
+@media (max-height: 480px) and (min-width: 600px) {
+  .jogo[data-pronto='true'] .tear ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .fios p {
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+}
+/* deitado e em tela larga: o tear de um lado, os retalhos do outro */
+@media (min-width: 720px) and (orientation: landscape) {
+  .jogo {
+    display: grid;
+    grid-template: auto 1fr / 0.8fr 1.2fr;
+  }
+  .tear {
+    grid-area: 2 / 1;
+    border-radius: 0 6px 6px 0;
+  }
+  .jogo > [role='group'] {
+    grid-area: 1 / 2 / 3;
+    align-self: start;
+    padding: 6px var(--margem) 14px;
+  }
+  .diz {
+    min-height: 0;
+  }
+  .miudas.miudas {
+    flex-basis: auto;
+    flex-wrap: nowrap;
+  }
+  .conferir {
+    min-width: 130px;
+  }
+  .jogo[data-pronto='true'] {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .titulo {
+    padding-block: 20px 22px;
+    font-size: 40px;
+  }
+  .jogo > [role='group'] {
+    grid-row: 2;
+    padding-block: 0 24px;
+  }
+}

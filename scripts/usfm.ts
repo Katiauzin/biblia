@@ -1,13 +1,22 @@
 import type { Capitulo, Livro, Parte, Versiculo } from '../src/nucleo/tipos'
 
-/** Só os marcadores que existem nesta fonte. Um marcador novo para a importação. */
-const CABECALHO = new Set(['id', 'ide', 'h', 'toc1', 'toc2', 'toc3', 'mt1'])
+/** Os marcadores que existem nas fontes do app. Um marcador novo para a importação. */
+/** Identificação, nomes do livro e a divisão dos Salmos em cinco livros: não são do texto. */
+const CABECALHO = new Set(['id', 'ide', 'h', 'toc1', 'toc2', 'toc3', 'mt1', 'mt2', 'mt3', 'cl', 'ms1'])
+/** Parágrafo, verso de poesia e item de lista. O app mostra um versículo por linha: daqui sai só o texto. */
+const PARAGRAFO = /^(?:p|m|mi|nb|b|lh|lf|(?:pi|li|q)\d?)$/
+/** O que a edição escreve antes de um trecho: quem fala em Cântico dos Cânticos, a letra hebraica no Salmo 119. */
+const ROTULO = new Set(['sp', 'qa', 's1'])
+/** Só mudam o jeito da letra: o nome de Deus, as palavras de Jesus, itálico, nome de livro, hebraico. */
+const LETRA = /\\\+?(?:nd|wj|it|bk|wh)(?:\*| |$)/g
 
-type Bruto = { t: string } | { a: string } | { o: string } | { n: string; k?: string } | { r: string }
+type Bruto = { t: string } | { a: string } | { o: string } | { s: string } | { n: string; k?: string } | { r: string }
 
 const junta = (s: string) => s.replace(/\s+/g, ' ')
 
-function fatia(texto: string, onde: string): Bruto[] {
+function fatia(comLetras: string, onde: string): Bruto[] {
+  // `\qs` cerca o "Selá", que fecha a linha de um salmo.
+  const texto = comLetras.replace(LETRA, '').replace(/\\qs(?:\*| )/g, ' ')
   const saida: Bruto[] = []
   let i = 0
   while (i < texto.length) {
@@ -17,23 +26,29 @@ function fatia(texto: string, onde: string): Bruto[] {
       break
     }
     if (j > i) saida.push({ t: texto.slice(i, j) })
-    // `\obs` não existe no USFM: o importador põe em volta da observação que fecha algumas cartas.
-    const m = /^\\(add|obs|f|rq)\b/.exec(texto.slice(j))
+    // Dois não existem no USFM: `\obs`, que o importador põe em volta da observação que fecha algumas cartas, e `\rot`, em volta de um rótulo.
+    const m = /^\\(add|obs|rot|f|x|rq)\b/.exec(texto.slice(j))
     if (!m) throw new Error(`${onde}: marcador desconhecido perto de "${texto.slice(j, j + 20)}"`)
     const fecha = `\\${m[1]}*`
     const fim = texto.indexOf(fecha, j)
     if (fim < 0) throw new Error(`${onde}: falta ${fecha}`)
     const dentro = texto.slice(j + m[0].length, fim)
-    if (m[1] === 'add' || m[1] === 'obs') {
+    if (m[1] === 'add' || m[1] === 'obs' || m[1] === 'rot') {
       if (dentro.includes('\\')) throw new Error(`${onde}: marcador dentro de \\${m[1]}`)
-      saida.push(m[1] === 'add' ? { a: dentro } : { o: dentro })
+      saida.push(m[1] === 'add' ? { a: dentro } : m[1] === 'obs' ? { o: dentro } : { s: junta(dentro).trim() })
     } else if (m[1] === 'rq') {
       saida.push({ r: junta(dentro).trim() })
+    } else if (m[1] === 'x') {
+      const x = /^\s*\+\s*\\xo\s+[\d:.-]+\s*\\xt\s([^\\]*)$/.exec(dentro)
+      if (!x) throw new Error(`${onde}: citação em formato inesperado: ${dentro}`)
+      saida.push({ r: junta(x[1]).trim() })
     } else {
-      const f = /^\s*\+\s*\\fr\s+[\d:.-]+\s*(?:\\fk\s+([^\\]*))?\\ft\s([^\\]*)$/.exec(dentro)
-      if (!f) throw new Error(`${onde}: nota em formato inesperado: ${dentro}`)
+      const f = /^\s*\+\s*\\fr\s+[\d:.-]+\s*(?:\\fk\s+([^\\]*))?(\\(?:ft|xt)\s.*)$/s.exec(dentro)
+      // Dentro da nota, as partes que são citação ou referência viram texto corrido.
+      const n = f && junta(f[2].replace(/\\(?:ft|fqa?|xt)\s/g, '')).trim()
+      if (!f || !n || n.includes('\\')) throw new Error(`${onde}: nota em formato inesperado: ${dentro}`)
       const k = junta(f[1] ?? '').trim()
-      saida.push(k ? { n: junta(f[2]).trim(), k } : { n: junta(f[2]).trim() })
+      saida.push(k ? { n, k } : { n })
     }
     i = fim + fecha.length
   }
@@ -53,7 +68,7 @@ export function partes(texto: string, onde: string): Parte[] {
   let espaco = false
   let ultimo = ''
   for (const b of fatia(texto, onde)) {
-    if ('n' in b || 'r' in b) {
+    if ('n' in b || 'r' in b || 's' in b) {
       saida.push(b)
       continue
     }
@@ -87,9 +102,11 @@ export function partes(texto: string, onde: string): Parte[] {
   return saida
 }
 
-export interface VersoBruto {
-  v: number
-  texto: string
+/** Um rótulo e, às vezes, a nota dele. */
+function rotular(resto: string) {
+  const nota = resto.indexOf('\\f ')
+  const [nome, depois] = nota < 0 ? [resto, ''] : [resto.slice(0, nota), resto.slice(nota)]
+  return `\\rot ${nome.trim()}\\rot* ${depois}`
 }
 
 /** Lê um livro inteiro. `ajustar` recebe o texto bruto de cada versículo e pode trocá-lo. */
@@ -102,6 +119,19 @@ export function lerUsfm(
   let id = ''
   let nome = ''
   let atual: Capitulo | undefined
+  let verso: { v: number; bruto: string } | undefined
+  let rotulo = ''
+  /** O versículo só termina no seguinte: na poesia e nas listas, ele segue nas linhas de baixo. */
+  const fechar = () => {
+    if (!verso || !atual) return
+    const ref = `${id}.${capitulos.length}.${verso.v}`
+    const { bruto, ate, aviso } = ajustar(ref, verso.bruto.trim())
+    atual.versos.push({ v: verso.v, ...(ate ? { ate } : {}), p: partes(bruto, ref), ...(aviso ? { aviso } : {}) })
+    verso = undefined
+  }
+  const semRotulo = () => {
+    if (rotulo) throw new Error(`${id} ${capitulos.length}: rótulo sem texto depois: ${rotulo}`)
+  }
   for (const linha of linhas) {
     if (!linha.trim()) continue
     const m = /^\\([a-z]+\d?)\s*(.*)$/.exec(linha)
@@ -111,27 +141,38 @@ export function lerUsfm(
       if (marca === 'id') id = resto.slice(0, 3)
       if (marca === 'h') nome = resto.trim()
     } else if (marca === 'c') {
+      fechar()
+      semRotulo()
       if (Number(resto) !== capitulos.length + 1) throw new Error(`${id}: capítulo ${resto} fora de ordem`)
       atual = { versos: [] }
       capitulos.push(atual)
-    } else if (marca === 'p') {
-      if (resto.trim()) throw new Error(`${id}: texto solto em \\p`)
+    } else if (ROTULO.has(marca) || (marca === 'd' && id === 'PSA' && capitulos.length === 119)) {
+      if (!atual || !resto.trim()) throw new Error(`${id} ${capitulos.length}: rótulo fora do lugar`)
+      semRotulo()
+      rotulo = rotular(resto)
     } else if (marca === 'd') {
-      if (!atual || atual.titulo || atual.versos.length) throw new Error(`${id} ${capitulos.length}: título fora do lugar`)
+      if (!atual || atual.titulo || atual.versos.length || verso) throw new Error(`${id} ${capitulos.length}: título fora do lugar`)
       atual.titulo = partes(resto, `${id}.${capitulos.length}.título`)
     } else if (marca === 'v') {
+      fechar()
       const n = /^(\d+)\s+(.*)$/.exec(resto)
       if (!n || !atual) throw new Error(`${id}: versículo sem número: ${resto.slice(0, 40)}`)
       const v = Number(n[1])
       const antes = atual.versos.at(-1)
       const esperado = antes ? (antes.ate ?? antes.v) + 1 : 1
-      const ref = `${id}.${capitulos.length}.${v}`
-      if (v !== esperado) throw new Error(`${ref}: esperava o versículo ${esperado}`)
-      const { bruto, ate, aviso } = ajustar(ref, n[2].trim())
-      atual.versos.push({ v, ...(ate ? { ate } : {}), p: partes(bruto, ref), ...(aviso ? { aviso } : {}) })
+      if (v !== esperado) throw new Error(`${id}.${capitulos.length}.${v}: esperava o versículo ${esperado}`)
+      verso = { v, bruto: rotulo + n[2] }
+      rotulo = ''
+    } else if (PARAGRAFO.test(marca)) {
+      if (!resto.trim()) continue
+      if (!verso) throw new Error(`${id} ${capitulos.length}: texto fora de versículo em \\${marca}`)
+      verso.bruto += ` ${rotulo}${resto}`
+      rotulo = ''
     } else {
       throw new Error(`${id}: marcador desconhecido \\${marca}`)
     }
   }
+  fechar()
+  semRotulo()
   return { id, nome, capitulos }
 }

@@ -76,12 +76,13 @@ describe('sorteio da partida', () => {
     expect(niveis(10)).toEqual([...Array(4).fill('facil'), ...Array(3).fill('medio'), ...Array(3).fill('dificil')])
   })
   it('recorte pequeno diminui as rodadas, e pode não dar nenhuma', () => {
-    const conta = (tema: string, nivel?: string) => BANCO.filter((p) => p.tema === tema && (!nivel || p.nivel === nivel)).length
     // Cinco cartas fáceis não chegam para seis equipes.
-    expect(conta('cartas', 'facil')).toBeLessThan(6)
-    expect(rodadasPossiveis(BANCO, { tema: 'cartas', nivel: 'facil' }, 6)).toBe(0)
-    expect(nova(6, { tema: 'cartas', nivel: 'facil' }).questoes).toEqual([])
-    expect(rodadasPossiveis(BANCO, { tema: 'cartas' }, 6)).toBe(NIVEIS.reduce((s, n) => s + Math.floor(conta('cartas', n) / 6), 0))
+    const faceis = BANCO.filter((p) => p.tema === 'cartas' && p.nivel === 'facil')
+    const banco = BANCO.filter((p) => !faceis.slice(5).includes(p))
+    expect(rodadasPossiveis(banco, { tema: 'cartas', nivel: 'facil' }, 6)).toBe(0)
+    expect(novaPartida(banco, { equipes: EQUIPES, rodadas: 3, relogio: 0, tema: 'cartas', nivel: 'facil' }, nada, comSemente(1)).questoes).toEqual([])
+    const conta = (nivel: string) => banco.filter((p) => p.tema === 'cartas' && p.nivel === nivel).length
+    expect(rodadasPossiveis(banco, { tema: 'cartas' }, 6)).toBe(NIVEIS.reduce((s, n) => s + Math.floor(conta(n) / 6), 0))
   })
   it('prefere o que o aparelho não viu há pouco', () => {
     const faceis = BANCO.filter((p) => p.nivel === 'facil')

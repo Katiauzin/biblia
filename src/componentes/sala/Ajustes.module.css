@@ -1,0 +1,37 @@
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.linha > p {
+  flex: 1;
+  min-width: min-content;
+}
+.linha p {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.linha b {
+  display: block;
+  font: 700 18px/1.2 var(--ui);
+}
+.mudar {
+  flex: none;
+  min-height: 46px;
+  padding-inline: 18px;
+}
+.escolhas {
+  display: grid;
+  gap: 20px;
+}
+/* nomes de jogo: em quantas linhas precisar */
+.jogos label {
+  flex: 1 1 auto;
+}
+.jogos label span {
+  padding-inline: 14px;
+}
+.pronto {
+  margin-top: 26px;
+}

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { PONTOS_DICA } from '@/nucleo/jogos'
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
@@ -76,6 +77,8 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
 
   function muda(nova: Rodada, antes = '') {
     if (nova === r) return
+    // `antes` só vem quando o nome não era aquele. Sem ele, a pessoa pediu mais uma dica.
+    som(nova.fim ? (nova.achou ? 'certo' : 'quase') : antes ? 'quase' : 'toque')
     const rodadas = p.rodadas.map((x) => (x === r ? nova : x))
     mudar({ ...p, rodadas, ...(nova.fim && ultimo && { guardou: true }) })
     if (!nova.fim) return setAviso(`${antes}Dica ${nova.abertas}: ${q.dicas[nova.abertas - 1].texto} Vale ${valor(nova)} pontos.`)
@@ -92,7 +95,10 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
     muda(nova)
   }
   const escolher = (n: number) => r.nomes[n] && muda(responder(r, r.nomes[n]), 'Não foi esse. ')
-  const seguir = () => mudar({ ...p, atual: p.atual + 1 })
+  const seguir = () => {
+    if (ultimo) som('fim')
+    mudar({ ...p, atual: p.atual + 1 })
+  }
   useTeclas(escolher, r.fim ? seguir : undefined)
 
   return (
@@ -115,7 +121,7 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
       <div ref={jogo} className={css.jogo} data-fim={r.fim}>
         <div className={css.alto}>
           <h1 ref={alto} tabIndex={-1} className={css.titulo}>
-            {r.fim ? <span className={css.nome}>{q.nome}</span> : 'Quem sou eu?'}
+            {r.fim ? <span className={css.nome} style={{ '--letras': Math.max(...q.nome.split(' ').map((x) => x.length)) } as CSSProperties}>{q.nome}</span> : 'Quem sou eu?'}
           </h1>
           {r.fim && <p className={css.resumo}>{q.resumo}</p>}
         </div>

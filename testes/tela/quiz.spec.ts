@@ -74,7 +74,7 @@ async function escolher(page: Page, ...nomes: string[]) {
 const pontosDe = (l: Pergunta[]) => l.reduce((s, p) => s + { facil: 10, medio: 15, dificil: 20 }[p.nivel], 0)
 
 test.describe('escolha', () => {
-  test('diz quantas perguntas há, começa mesmo com poucas e lembra o que a pessoa escolheu', async ({ page }) => {
+  test('diz quantas perguntas há, começa e lembra o que a pessoa escolheu', async ({ page }) => {
     await abrir(page)
     await expect(page.getByRole('radio', { name: 'Desafio do dia' })).toBeChecked()
     await expect(page.getByRole('group', { name: 'Tema' })).toHaveCount(0)
@@ -82,10 +82,11 @@ test.describe('escolha', () => {
     await expect(page.getByRole('status').filter({ hasText: `Há ${PERGUNTAS.length} perguntas. A partida tem 10.` })).toBeVisible()
     await page.getByRole('radio', { name: 'Cartas' }).check()
     await page.getByRole('radio', { name: 'Difícil' }).check()
-    const poucas = PERGUNTAS.filter((p) => p.tema === 'cartas' && p.nivel === 'dificil')
-    await expect(page.getByText(`Há ${poucas.length} perguntas, e a partida tem todas.`)).toBeVisible()
+    const deCartas = PERGUNTAS.filter((p) => p.tema === 'cartas' && p.nivel === 'dificil').length
+    const naPartida = Math.min(10, deCartas)
+    await expect(page.getByText(deCartas > 10 ? `Há ${deCartas} perguntas. A partida tem 10.` : `Há ${deCartas} perguntas, e a partida tem todas.`)).toBeVisible()
     await page.getByRole('button', { name: 'Começar' }).click()
-    await expect(page.getByRole('img', { name: `0 de ${poucas.length} respondidas` })).toBeVisible()
+    await expect(page.getByRole('img', { name: `0 de ${naPartida} respondidas` })).toBeVisible()
     expect((await daTela(page)).tema).toBe('cartas')
 
     await respirar(page)

@@ -3,6 +3,7 @@
   inset: calc(var(--topo-seguro) + 10px) var(--direita) auto calc(var(--trilho) + var(--esquerda));
   z-index: 60;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   padding: 0 14px;
   pointer-events: none;
@@ -30,6 +31,7 @@ html:has(.nova) {
 }
 .nova p {
   flex: 1;
+  text-wrap: balance;
 }
 .nova b {
   display: block;
@@ -59,6 +61,38 @@ html:has(.nova) {
   box-shadow: -4px 0 0 var(--bloco);
   animation-delay: 0.26s;
 }
+/* o nível novo é o momento maior: pano grande e uma fita que se tece até a ponta */
+.nova[data-tipo='nivel'] {
+  position: relative;
+  padding: 14px 6px 28px 16px;
+  overflow: hidden;
+}
+.nova[data-tipo='nivel'] b {
+  margin-block: 1px 3px;
+  font: 800 26px/1.1 var(--ui);
+}
+.nova[data-tipo='nivel'] .panos svg {
+  width: 78px;
+  animation: desenrola 0.8s 0.75s var(--mola) both;
+}
+.fita {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background:
+    var(--trama) 0 0 / 40px,
+    repeating-linear-gradient(90deg, var(--acafrao) 0 22px, var(--claro) 22px 26px, var(--acafrao) 26px 34px, var(--urucum) 34px 45px);
+  animation: passa 0.75s 0.15s var(--mola) both;
+  forced-color-adjust: none;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 /* com a letra maior, "Ver" desce e o texto fica com a linha */
 @media (max-width: 319px) {
   .alto {
@@ -68,6 +102,15 @@ html:has(.nova) {
     flex-wrap: wrap;
     gap: 2px 12px;
     padding: 10px 10px 4px;
+  }
+  .nova[data-tipo='nivel'] {
+    padding: 10px 10px 18px;
+  }
+  .nova[data-tipo='nivel'] b {
+    font-size: 22px;
+  }
+  .nova[data-tipo='nivel'] .panos svg {
+    width: 56px;
   }
   .nova p {
     flex: 1 1 70px;
@@ -89,7 +132,8 @@ html:has(.nova) {
   }
 }
 @media (max-width: 179px) {
-  .panos {
+  .panos,
+  .detalhe {
     display: none;
   }
 }

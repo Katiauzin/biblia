@@ -17,12 +17,13 @@ export function useUmToque() {
   }
 }
 
-/** Os números escolhem, na ordem da tela, e Enter segue. Liga antes de a tela aparecer: a tecla vale desde o primeiro instante. */
-export function useTeclas(aoEscolher: (n: number) => void, aoSeguir?: () => void) {
+/** Os números escolhem, na ordem da tela, e Enter segue. `mais` são outras teclas que também escolhem, com o lugar de cada uma. Liga antes de a tela aparecer: a tecla vale desde o primeiro instante. */
+export function useTeclas(aoEscolher: (n: number) => void, aoSeguir?: () => void, mais: Readonly<Record<string, number>> = {}) {
   useLayoutEffect(() => {
     const tecla = (e: globalThis.KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       if (/^[1-9]$/.test(e.key)) aoEscolher(Number(e.key) - 1)
+      else if (e.key.toLowerCase() in mais) aoEscolher(mais[e.key.toLowerCase()])
       else if (e.key === 'Enter' && !(e.target as Element).closest('a, button')) aoSeguir?.()
     }
     addEventListener('keydown', tecla)

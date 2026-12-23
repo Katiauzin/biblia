@@ -1,12 +1,14 @@
 'use client'
 import Link from 'next/link'
-import { Fragment, memo, useEffect, useMemo, useRef } from 'react'
+import { Fragment, memo, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { TOTAL_LIVROS, TRADUCAO } from '@/dados/biblia'
 import { devePerguntar, guardarEPreparar, prepararBusca, usePreparo, type Resposta } from '@/dados/busca'
-import { useSemInternet } from '@/dados/semInternet'
+import { trocarVersao, useSemInternet } from '@/dados/semInternet'
 import { cabeEm, destacar, semAspas, termosDe, type Achado, type Onde } from '@/nucleo/busca'
 import { infoLivro, LIVROS, NOME_TESTAMENTO, type Testamento } from '@/nucleo/livros'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
+import { infoVersao, tamanhoDa } from '@/nucleo/versoes'
+import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Icone } from '../Icone'
 import { Tecido } from '../Tecido'
@@ -52,7 +54,22 @@ export function Achados({
   const emTudo = r ? Object.values(r.porLivro).reduce((a, b) => a + b, 0) : 0
   const fora = r ? TOTAL_LIVROS - r.livros : 0
 
-  const { estado, livros: guardados } = useSemInternet()
+  // Fora da Bíblia Livre, a busca procura só no que está no aparelho, e há sempre a saída de buscar nela.
+  const { versao } = preparo
+  const extra = versao !== 'blivre'
+  const nome = extra ? infoVersao(versao).curto : 'Bíblia'
+  const naLivre = extra && (
+    <Botao
+      variante="contorno"
+      onClick={() => {
+        trocarVersao('blivre')
+        avisar('Agora você lê e busca na Bíblia Livre.')
+      }}
+    >
+      Buscar na Bíblia Livre
+    </Botao>
+  )
+  const { estado, livros: guardados } = useSemInternet(versao)
   const guardando = estado === 'baixando' && !preparo.carregando
   const perguntar = !guardando && devePerguntar()
   // Os livros acabaram de chegar ao aparelho: entram nesta busca.
@@ -75,7 +92,7 @@ export function Achados({
         <div className={css.fora}>
           <p>
             {fora === 1 ? '1 livro ficou de fora porque ainda não está neste aparelho.' : `${fora} livros ficaram de fora porque ainda não estão neste aparelho.`}
-            {perguntar && ` Guardar a Bíblia inteira usa até ${MEGAS} MB.`}
+            {perguntar && (extra ? ` Guardar a ${nome} inteira usa ${tamanhoDa(versao)}.` : ` Guardar a Bíblia inteira usa até ${MEGAS} MB.`)}
           </p>
           {perguntar ? (
             <Botao variante="contorno" onClick={guardarEPreparar}>
@@ -86,6 +103,7 @@ export function Achados({
               {guardando ? `Guardando: ${guardados} de ${TOTAL_LIVROS}` : preparo.carregando ? 'Tentando' : 'Tentar de novo'}
             </Botao>
           )}
+          {!guardando && naLivre}
         </div>
       )}
       {r?.total ? (
@@ -95,8 +113,16 @@ export function Achados({
       ) : preparo.falhou ? (
         <Falha titulo="A busca não abriu" texto="Tente de novo. Se continuar assim, feche o app e abra outra vez." />
       ) : resposta && guardando ? (
-        <Preparando titulo="Guardando a Bíblia no aparelho" livros={guardados} />
-      ) : resposta && perguntar ? (
+        <Preparando titulo={`Guardando a ${nome} no aparelho`} livros={guardados} />
+      ) : resposta && perguntar && extra && navigator.onLine ? (
+        <Falha
+          titulo={`A ${nome} ainda não está neste aparelho`}
+          texto={`Para buscar nela, é preciso guardar o texto inteiro. São ${tamanhoDa(versao)}.`}
+          botao="Guardar agora"
+          aoTocar={guardarEPreparar}
+          outra={naLivre}
+        />
+      ) : resposta && perguntar && !extra ? (
         <Falha
           titulo="A Bíblia ainda não está neste aparelho"
           texto={`Seu aparelho está economizando dados. Quer guardar a Bíblia inteira para buscar nela? São até ${MEGAS} MB.`}
@@ -104,9 +130,14 @@ export function Achados({
           aoTocar={guardarEPreparar}
         />
       ) : resposta && !preparo.carregando ? (
-        <Falha titulo="A Bíblia ainda não está neste aparelho" texto="Conecte-se à internet para buscar pela primeira vez." />
+        <Falha
+          titulo={`A ${nome} ainda não está neste aparelho`}
+          texto={extra ? 'Conecte-se à internet para buscar nela pela primeira vez, ou busque na Bíblia Livre.' : 'Conecte-se à internet para buscar pela primeira vez.'}
+          aoTocar={extra ? guardarEPreparar : prepararBusca}
+          outra={naLivre}
+        />
       ) : (
-        <Preparando titulo="Preparando a busca na Bíblia inteira" livros={preparo.livros} />
+        <Preparando titulo={`Preparando a busca na ${extra ? nome : 'Bíblia inteira'}`} livros={preparo.livros} />
       )}
     </div>
   )
@@ -217,12 +248,13 @@ function Preparando({ titulo, livros }: { titulo: string; livros: number }) {
   )
 }
 
-function Falha({ titulo, texto, botao = 'Tentar de novo', aoTocar = prepararBusca }: { titulo: string; texto: string; botao?: string; aoTocar?: () => void }) {
+function Falha({ titulo, texto, botao = 'Tentar de novo', aoTocar = prepararBusca, outra }: { titulo: string; texto: string; botao?: string; aoTocar?: () => void; outra?: ReactNode }) {
   return (
     <div className={css.recado} role="alert">
       <h2>{titulo}</h2>
       <p>{texto}</p>
       <Botao onClick={aoTocar}>{botao}</Botao>
+      {outra}
     </div>
   )
 }

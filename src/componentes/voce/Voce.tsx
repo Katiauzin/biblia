@@ -5,14 +5,17 @@ import { useState } from 'react'
 import { lerGuardado } from '@/dados/backup'
 import { reabrir } from '@/dados/banco'
 import { TRADUCAO } from '@/dados/biblia'
+import { pontosDe } from '@/dados/progresso'
 import type { Leitura } from '@/nucleo/guardados'
 import { totalCapitulos } from '@/nucleo/referencia'
 import type { Versiculo } from '@/nucleo/tipos'
 import { Botao } from '../Botao'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
+import { ComoGanhar } from '../progresso/ComoGanhar'
 import { Nivel } from '../progresso/Nivel'
 import { Progresso } from '../progresso/Progresso'
+import { Tecidos } from '../progresso/Tecidos'
 import { Tecido } from '../Tecido'
 import { Ajustes } from './Ajustes'
 import { ApagarTudo, Backup } from './Backup'
@@ -35,7 +38,14 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
         <Lidos leituras={dados === null ? [] : dados?.leituras} />
       </div>
       <div className={css.resto} data-espera={dados === undefined}>
+        {dados && (
+          <>
+            <Tecidos pontos={pontosDe(dados)} />
+            <ComoGanhar partidas={dados.partidas} />
+          </>
+        )}
         <Progresso dados={dados} />
+        <Linha href="/planos" titulo="Planos de leitura" apoio="A Bíblia em 1 ano ou uma parte dela em 30 ou 90 dias" />
         {dados === null ? (
           <section className={css.bloco} role="alert">
             <h2>Não deu para ler o que está guardado</h2>

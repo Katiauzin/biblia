@@ -1,0 +1,122 @@
+.placar {
+  display: grid;
+  gap: 12px;
+}
+.placar li {
+  display: grid;
+  grid-template-columns: 0 38px 1fr auto;
+  margin-left: -10px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+}
+.placar[data-lugar='true'] li {
+  grid-template-columns: auto 38px 1fr auto;
+  margin-left: 0;
+}
+.lugar {
+  min-width: 1.5em;
+  font: 800 20px/1 var(--ui);
+}
+.rosto {
+  display: block;
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.lugar {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+.nome {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  gap: 8px;
+  font: 600 18px/1.1 var(--ui);
+  overflow-wrap: anywhere;
+}
+.nome small {
+  font: 400 15px/1 var(--ui);
+}
+[data-eu] .nome > span:first-child {
+  font-weight: 800;
+}
+.visto {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #bfe8cf;
+  color: var(--jenipapo);
+}
+.pontos {
+  display: flex;
+  grid-column: 4;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pontos strong {
+  min-width: 1.9em;
+  font: 800 21px/1 var(--ui);
+  text-align: right;
+}
+.pontos em {
+  font: 700 16px/1 var(--ui);
+  animation: sobe 0.3s 0.1s var(--mola) backwards;
+}
+/* uma tira de tecido do tamanho dos pontos */
+.faixa {
+  position: relative;
+  grid-column: 3 / 5;
+  height: 10px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.faixa::before {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--trama) 0 0 / 40px,
+    var(--faixa, currentColor);
+  content: '';
+  transform: scaleX(var(--parte));
+  transform-origin: left;
+  transition: transform 0.62s var(--mola);
+}
+.placar[data-muitas] {
+  gap: 8px;
+}
+[data-muitas] .rosto {
+  width: 32px;
+}
+[data-muitas] .faixa {
+  height: 8px;
+}
+[data-muitas] .nome {
+  font-size: 17px;
+}
+@media (max-width: 259px) {
+  .placar .rosto {
+    width: 26px;
+  }
+  .placar li,
+  .placar[data-lugar='true'] li {
+    grid-template-columns: auto 26px 1fr auto;
+    column-gap: 6px;
+  }
+  .placar li {
+    margin-left: -6px;
+  }
+  .pontos {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+}
+@media (forced-colors: active) {
+  .visto {
+    border: 1px solid;
+  }
+}

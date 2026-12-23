@@ -1,0 +1,44 @@
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  max-width: 1080px;
+  min-height: 64px;
+  margin-inline: auto;
+  padding: 10px var(--margem) 10px 12px;
+  font: 600 17px/1.1 var(--ui);
+}
+.meio {
+  flex: 1 1 min-content;
+}
+.lado {
+  flex: none;
+  margin-left: auto;
+}
+.aviso:empty {
+  display: none;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 var(--margem) 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  font: 600 16px/1.25 var(--ui);
+  animation: surge 0.2s;
+}
+@media (max-height: 640px) {
+  .topo {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+  .aviso {
+    margin-bottom: 6px;
+    padding-block: 6px;
+  }
+}

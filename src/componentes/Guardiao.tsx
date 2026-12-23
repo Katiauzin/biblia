@@ -7,17 +7,19 @@ import { lembrarRota } from '@/dados/caminho'
 import { abertoComoApp } from '@/dados/instalacao'
 import { copiar } from '@/dados/compartilhar'
 import { recuperarRascunhos } from '@/dados/rascunho'
-import { appGuardado, iniciarDownload } from '@/dados/semInternet'
+import { appGuardado, baixarSozinho } from '@/dados/semInternet'
+import { prepararSons } from '@/dados/som'
 import { nomeTrecho } from '@/nucleo/trecho'
 import { avisar } from './Avisos'
-import { MedalhaNova } from './progresso/MedalhaNova'
+import { Novidades } from './progresso/Novidades'
 
 /** Fora do app por este tempo, voltar é abri-lo de novo. */
 const OUTRA_ABERTURA = 60 * 60_000
 
-/** Cuida do que roda por trás: ajustes, app sem internet, livros, versão nova e medalhas. Só desenha o aviso de medalha nova. */
+/** Cuida do que roda por trás: ajustes, app sem internet, livros, versão nova, níveis e medalhas. Só desenha o aviso do que a pessoa acabou de ganhar. */
 export function Guardiao() {
   useEffect(() => vigiarAjustes(), [])
+  useEffect(() => prepararSons(), [])
   const rota = usePathname()
   useEffect(() => lembrarRota(rota), [rota])
 
@@ -44,7 +46,7 @@ export function Guardiao() {
 
   useEffect(() => {
     let vivo = true
-    const livros = () => void iniciarDownload()
+    const livros = () => void baixarSozinho()
     // Espera a primeira tela ficar pronta para não disputar a internet com ela.
     const t = setTimeout(livros, 1500)
     addEventListener('online', livros)
@@ -94,5 +96,5 @@ export function Guardiao() {
     }
   }, [])
 
-  return <MedalhaNova />
+  return <Novidades />
 }

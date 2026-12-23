@@ -100,7 +100,7 @@ for (const [width, height] of TELAS)
     test('o menu diz o nome de cada tela, e os nomes não se encostam', async ({ page }) => {
       await abrir(page, '/jogar', 'Quiz')
       const menu = page.getByRole('navigation', { name: 'Principal' })
-      for (const nome of ['Início', 'Bíblia', 'Jogar', 'Planos', 'Você']) await expect(menu.getByRole('link', { name: nome, exact: true })).toBeVisible()
+      for (const nome of ['Início', 'Trilha', 'Bíblia', 'Jogar', 'Você']) await expect(menu.getByRole('link', { name: nome, exact: true })).toBeVisible()
       const nomes = await menu.getByRole('link').evaluateAll((l) =>
         l.flatMap((a) => {
           const texto = document.createRange()
@@ -147,6 +147,8 @@ for (const [width, height] of TELAS)
         const uma = { leituras: ['MAT', 'MRK', 'LUK', 'JHN'].flatMap((l, i) => Array.from({ length: [28, 16, 24, 21][i] }, (_, c) => ({ cap: `${l}.${c + 1}`, em }))) }
         await abrir(page, '/', quantas === 'uma' ? 'Por onde começar' : 'Continuar no Salmo 23', quantas === 'uma' ? uma : MEUS)
         if (quantas === 'uma') {
+          // Com o nível já anotado, o aviso dele não entra na frente: ele tem os próprios testes, em niveis.spec.ts.
+          await expect.poll(() => page.evaluate(() => localStorage.getItem('graoagrao.nivel'))).toBe('4')
           await page.evaluate(() => localStorage.setItem('graoagrao.medalhas', 'primeiro-fio,novelo,primeiro-livro'))
           await page.reload()
         }

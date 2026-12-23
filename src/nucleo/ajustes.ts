@@ -1,5 +1,6 @@
 import { PANO_INICIAL, PANOS } from './niveis'
 import { limparNome } from './sala'
+import { IDS_VERSOES, type IdVersao } from './versoes'
 
 /** A parte dos ajustes que não depende do navegador. */
 
@@ -18,9 +19,13 @@ export interface Ajustes {
   apelido: string
   /** O tecido que ela escolheu, de src/nucleo/niveis.ts. */
   pano: string
+  /** A versão da Bíblia em que ela lê e busca. */
+  versao: IdVersao
+  /** Os sons dos jogos, de src/dados/som.ts. */
+  sons: boolean
 }
 
-export const PADRAO: Ajustes = { tema: 'auto', letra: 20, corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL }
+export const PADRAO: Ajustes = { tema: 'auto', letra: 20, corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL, versao: 'blivre', sons: true }
 export const LETRA_MIN = 16
 export const LETRA_MAX = 34
 export const CHAVE_AJUSTES = 'graoagrao.ajustes'
@@ -39,6 +44,8 @@ export function limparAjustes(x: unknown): Ajustes {
     voz: um(o.voz, [0.8, 1, 1.25] as const, PADRAO.voz),
     apelido: limparNome(o.apelido),
     pano: um(o.pano, PANOS, PADRAO.pano),
+    versao: um(o.versao, IDS_VERSOES, PADRAO.versao),
+    sons: um(o.sons, [true, false], PADRAO.sons),
   }
 }
 

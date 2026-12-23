@@ -7,16 +7,18 @@
   justify-content: space-between;
   gap: 16px;
 }
-/* em duas linhas curtas, ao lado do título: a lista de livros sobe */
 .titulo h1 {
   flex: none;
 }
-.titulo p {
+/* a versão em uso, ao lado do título: a etiqueta e o nome */
+.versao {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-height: 46px;
+  color: var(--texto2);
+  font: 500 15px/1.2 var(--ui);
   text-align: right;
-  line-height: 1.25;
-}
-.titulo p span {
-  display: inline-block;
 }
 .busca {
   margin-top: 14px;
@@ -54,6 +56,16 @@
 .caminho svg {
   color: var(--fio);
 }
+/* os planos ficam em uma linha só deles, no verde do que se marca como feito */
+.caminho.planos {
+  --fundo: var(--m-verde);
+  --fio: var(--f-verde);
+  display: flex;
+  margin-top: 8px;
+}
+.planos svg:last-child {
+  margin-left: auto;
+}
 .caminho b {
   margin-left: auto;
   font-weight: 700;
@@ -80,7 +92,8 @@
     justify-content: start;
     gap: 4px;
   }
-  .titulo p {
+  .versao {
+    justify-items: start;
     text-align: left;
   }
 }
@@ -91,27 +104,38 @@
 }
 /* no celular, os achados da busca sobem para o lugar deles */
 @media (max-width: 759px) {
-  .topo[data-buscando] .caminhos {
+  .topo[data-buscando] :is(.caminhos, .planos) {
     display: none;
   }
 }
-/* em tela larga, tudo em uma linha. A largura é fixa para o campo não encolher quando os números chegam. */
+/* em tela larga, o campo em uma linha e os caminhos em outra */
 @media (min-width: 760px) {
   .topo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 372px;
-    gap: 14px 12px;
+    grid-template-columns: minmax(0, 1fr) 222px;
+    gap: 12px 8px;
   }
-  .titulo {
+  .titulo,
+  .busca {
     grid-column: 1 / -1;
   }
   .busca,
-  .caminhos {
+  .caminhos,
+  .caminho.planos {
     margin-top: 0;
   }
   .caminho {
     min-height: 56px;
     padding-inline: 14px;
+  }
+}
+/* ou tudo em uma só. As larguras são fixas para o campo não encolher quando os números chegam. */
+@media (min-width: 1100px) {
+  .topo {
+    grid-template-columns: minmax(0, 1fr) 372px 222px;
+  }
+  .busca {
+    grid-column: auto;
   }
 }
 @media (forced-colors: active) {

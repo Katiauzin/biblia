@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent, type Ref } from 'react'
 import itens from '../../../conteudo/jogos/embaralhados.json'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { ordemCerta, pedacos, type Embaralhado } from '@/nucleo/jogos'
 import { comecoCerto, ehOrdem, embaralharPedacos, escolherEmbaralhados, pontosDoEmbaralhado, type ComoMontou } from '@/nucleo/ordem'
 import { pesosDasPalavras } from '@/nucleo/texto'
@@ -153,6 +154,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
   }, [postos])
 
   function por(n: number, e: MouseEvent) {
+    som('toque')
     marcar()
     const novos = [...postos, n]
     const livres = ordem.filter((x) => !novos.includes(x))
@@ -161,6 +163,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
     setDisse(`${certos[n]}, no lugar ${novos.length} de ${ordem.length}`)
   }
   function devolver(n: number, e: MouseEvent) {
+    som('toque')
     marcar()
     if (!e.detail) focar.current = `[data-livre="${n}"]`
     troca({ postos: postos.filter((x) => x !== n), firmes: Math.min(firmes, postos.indexOf(n)), conferiu: false })
@@ -176,14 +179,19 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
   }
   function conferir(e: MouseEvent) {
     const tentativa = postos.map((n) => certos[n])
-    if (ordemCerta(tentativa, certos, tambem)) return responder(tentou ? 'depois' : 'primeira')
+    const certo = ordemCerta(tentativa, certos, tambem)
+    som(certo ? 'certo' : 'quase')
+    if (certo) return responder(tentou ? 'depois' : 'primeira')
     marcar()
     const bons = comecoCerto(tentativa, certos, tambem)
     if (!e.detail) focar.current = `[data-livre="${ordem.find((x) => !postos.slice(0, bons).includes(x))}"]`
     troca({ postos: postos.slice(0, bons), firmes: bons, conferiu: true, tentou: true })
   }
   function seguir() {
-    if (vez + 1 === VERSICULOS) return troca({ fim: true })
+    if (vez + 1 === VERSICULOS) {
+      som('fim')
+      return troca({ fim: true })
+    }
     troca({ vez: vez + 1, ...oVersiculo(ids[vez + 1]) })
   }
 

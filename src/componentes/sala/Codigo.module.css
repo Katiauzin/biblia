@@ -1,0 +1,41 @@
+.codigo {
+  display: flex;
+  gap: clamp(5px, 2vw, 8px);
+}
+/* cada letra em um retalho costurado, como nas capas dos jogos */
+.letra {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  max-width: 66px;
+  height: 74px;
+  background: var(--claro);
+  box-shadow: 1px 3px 0 rgb(10 16 30 / 0.34);
+  color: var(--jenipapo);
+  font: 800 44px/1 var(--ui);
+}
+.letra::before {
+  position: absolute;
+  inset: 0;
+  background: var(--trama) 0 0 / 40px;
+  content: '';
+}
+.letra::after {
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed color-mix(in srgb, var(--jenipapo) 62%, transparent);
+  content: '';
+}
+@media (max-height: 640px) {
+  .letra {
+    height: 56px;
+    font-size: 36px;
+  }
+}
+@media (max-width: 259px) {
+  .letra {
+    height: 44px;
+    font-size: 26px;
+  }
+}

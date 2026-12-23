@@ -46,8 +46,8 @@ async function abrir(page: Page, rota: '/' | '/voce', dados?: Dados) {
   await pronta()
   if (!dados) return
   await mexer(page, dados)
-  // A primeira visita pode ter visto os dados chegarem e gastado o aviso.
-  await page.evaluate(() => localStorage.removeItem('graoagrao.medalhas'))
+  // A primeira visita pode ter visto os dados chegarem e gastado o aviso. Sem o nível anotado, a conta começa calada: o aviso dele tem os próprios testes, em niveis.spec.ts.
+  await page.evaluate(() => ['medalhas', 'nivel'].forEach((k) => localStorage.removeItem(`graoagrao.${k}`)))
   await pronta()
 }
 const semana = (page: Page) => page.locator('section', { has: page.getByRole('link', { name: /Sua semana|Seu primeiro dia|Que bom ver|Vamos continuar|Sequência de/ }) })
@@ -74,7 +74,7 @@ test.describe('na tela Você', () => {
   test('nível, pontos e quanto falta', async ({ page }) => {
     // 1.190 das partidas e 50 dos cinco capítulos.
     await abrir(page, '/voce', MEUS)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 5')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 5, Flor')
     await expect(page.getByText('1.240 pontos. Faltam 260 para o nível 6.')).toBeVisible()
     await expect(page.getByText('Você já leu 5 dos 1.189 capítulos, em 2 livros.')).toBeVisible()
   })
@@ -91,7 +91,7 @@ test.describe('na tela Você', () => {
 
   test('jogou e não fez pontos: diz só quanto falta', async ({ page }) => {
     await abrir(page, '/voce', { partidas: [partida('linha', 0)], dias: dias(0) })
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 1')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nível 1, Semente')
     await expect(page.getByText('Faltam 100 pontos para o nível 2.')).toBeVisible()
     await expect(page.getByText('0 pontos.', { exact: false }).filter({ hasText: /^0/ })).toHaveCount(0)
   })
@@ -165,7 +165,7 @@ test.describe('medalha nova', () => {
     const [caixa, seguir] = [await aviso(page).boundingBox(), await page.getByRole('link', { name: 'Salmo 118' }).boundingBox()]
     expect(caixa!.y + caixa!.height).toBeLessThan(seguir!.y)
     await aviso(page).getByRole('link', { name: 'Ver' }).click()
-    await expect(page).toHaveURL(/\/voce#medalhas$/)
+    await expect(page).toHaveURL(/\/voce\?ver=medalhas#medalhas$/)
     await expect(aviso(page)).toHaveCount(0)
     await expect(medalhas(page).getByRole('button', { name: 'Primeiro fio' })).toBeInViewport()
     await page.reload()

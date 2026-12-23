@@ -1,0 +1,156 @@
+.tabuleiro {
+  display: grid;
+  justify-content: center;
+  gap: var(--vao, 5px);
+}
+.tabuleiro ol {
+  display: contents;
+}
+.linha {
+  position: relative;
+}
+.linha > span:not([class]) {
+  display: flex;
+  gap: var(--vao, 5px);
+}
+
+/* a casa vazia é o tear, só com os fios */
+.retalho {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--casa);
+  height: var(--casa);
+  border-radius: 3px;
+  color: #fff;
+  font: 800 calc(var(--casa) * 0.56) / 1 var(--ui);
+  forced-color-adjust: none;
+}
+.retalho b {
+  font-weight: inherit;
+}
+.retalho:not([data-casa])::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c) 40%, transparent);
+  mask: var(--fios) calc(var(--casa) * -0.12) 0 / var(--casa);
+  content: '';
+}
+.linha[data-vez='true'] .retalho {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.linha[data-vez='true'] .retalho[data-cheia='true'] {
+  background: var(--claro);
+  box-shadow: none;
+  color: var(--jenipapo);
+}
+.linha[data-vez='true'] .retalho[data-cheia='true']::before {
+  content: none;
+}
+
+/* o retalho: trama e pesponto */
+.retalho[data-casa='certa'],
+.retalho[data-casa='perto'] {
+  background:
+    var(--trama) 0 0 / 40px,
+    var(--k);
+  outline: 1.5px dashed var(--ponto);
+  outline-offset: calc(var(--casa) * -0.08 - 1.5px);
+}
+.retalho[data-casa='certa'] {
+  --k: var(--acafrao);
+  --ponto: rgb(18 49 58 / 0.6);
+  color: var(--jenipapo);
+}
+/* preso só por um alinhavo: ainda vai mudar de lugar */
+.retalho[data-casa='perto'] {
+  --k: var(--pau);
+  --ponto: rgb(255 255 255 / 0.75);
+  transform: rotate(-7deg) scale(0.93);
+}
+.retalho[data-casa='perto']:nth-child(even) {
+  transform: rotate(6deg) scale(0.93);
+}
+.retalho[data-casa='fora'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 38%, transparent);
+  color: color-mix(in srgb, #fff 84%, var(--b));
+}
+.retalho[data-casa='fora'] b {
+  text-decoration: line-through calc(var(--casa) * 0.055 + 0.4px);
+}
+.retalho:is([data-casa='certa'], [data-casa='perto']) b {
+  margin-bottom: calc(var(--casa) * 0.2);
+}
+.sinal {
+  width: 13px;
+  height: 8px;
+}
+.retalho .sinal {
+  position: absolute;
+  bottom: calc(var(--casa) * 0.14);
+  width: calc(var(--casa) * 0.3);
+  height: calc(var(--casa) * 0.19);
+}
+
+/* conferir: cada letra se tece no lugar, uma depois da outra */
+.linha[data-nova='true'] .retalho {
+  animation: costura 0.34s calc(var(--n) * 0.11s) var(--mola) backwards;
+}
+@keyframes costura {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+/* a palavra descoberta: os cinco retalhos viram um pano só, e o sinal dá lugar à cedilha */
+.linha[data-certa='true'] > span:not([class]) {
+  gap: 0;
+}
+.linha[data-certa='true'] .retalho {
+  width: calc(var(--casa) + var(--vao, 5px) * 0.8);
+  border-radius: 0;
+}
+
+.mini {
+  --casa: 22px;
+  --vao: 3px;
+  justify-content: start;
+}
+.mini .sinal,
+.linha[data-certa='true'] .sinal {
+  display: none;
+}
+.mini .retalho b,
+.linha[data-certa='true'] .retalho b {
+  margin: 0;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  font: 500 15px/1.2 var(--ui);
+}
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legenda .retalho {
+  --casa: 26px;
+}
+.legenda .sinal {
+  bottom: auto;
+  width: 15px;
+  height: 10px;
+}
+@media (max-width: 359px) {
+  .legenda {
+    column-gap: 11px;
+  }
+  .legenda li {
+    gap: 5px;
+  }
+}

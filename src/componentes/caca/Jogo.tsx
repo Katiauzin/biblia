@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { tocar as som } from '@/dados/som'
 import { acharPalavra, casasEntre } from '@/nucleo/caca'
 import type { Achada, Grade, TemaDaGrade } from '@/nucleo/jogos'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
@@ -72,10 +73,13 @@ export function Jogo({
       if (w && !p.achadas.includes(w.texto)) {
         const texto = `Isso! ${w.texto} está em ${nomeTrecho(lerTrecho(w.ref)!)}.`
         setAviso({ texto, dito: `${texto} ${faltam > 2 ? `Faltam ${faltam - 1}.` : faltam > 1 ? 'Falta 1.' : ''}` })
+        som(faltam > 1 ? 'costura' : 'junta')
         return aoAchar(w.texto)
       }
       setAviso({ texto: w ? `${w.texto} você já achou.` : 'Essa não está na lista. Tente outra.' })
-      if (!w) setFalhou((x) => ({ de, ate, vez: (x?.vez ?? 0) + 1 }))
+      if (w) return
+      som('quase')
+      setFalhou((x) => ({ de, ate, vez: (x?.vez ?? 0) + 1 }))
     },
     () => setAviso(undefined),
   )

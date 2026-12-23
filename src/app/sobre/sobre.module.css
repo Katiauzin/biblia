@@ -184,3 +184,42 @@
 .versao {
   padding: 0 var(--margem) 28px;
 }
+/* as versões além da Bíblia Livre. A folga de cima é a do cabeçalho que fica parado. */
+.versoes {
+  scroll-margin-top: calc(var(--topo-seguro) + 56px);
+}
+.outra {
+  margin-top: 26px;
+}
+.outra > h3 {
+  margin: 8px 0 0;
+}
+.outra > p {
+  margin-top: 12px;
+}
+.aviso {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--tela);
+  font-size: 16px;
+}
+.grupo > summary h4 {
+  flex: 1;
+  margin: 0;
+  font: 700 18px/1.2 var(--ui);
+}
+.mudancas {
+  padding-bottom: 10px;
+}
+.mudancas li {
+  padding: 10px 0;
+}
+.mudancas li + li {
+  border-top: 1px solid var(--apagado);
+}
+.mudancas a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}

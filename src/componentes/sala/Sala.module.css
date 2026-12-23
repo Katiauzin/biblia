@@ -1,0 +1,11 @@
+.palco {
+  overflow-x: clip;
+}
+.titulo {
+  padding: 0 var(--margem);
+}
+.acoes {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}

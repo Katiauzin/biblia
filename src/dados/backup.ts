@@ -5,6 +5,7 @@ import { lerAjustes, mudarAjustes, PADRAO, type Ajustes } from './ajustes'
 import { banco, insistir } from './banco'
 import { anotarApagou } from './jogo'
 import { soNaMemoria } from './naAba'
+import { anunciarNivel, nivelAnunciado } from './nivel'
 import { guardarMedalhas, medalhasGuardadas } from './progresso'
 
 const retrato = () =>
@@ -104,11 +105,15 @@ async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes 
   // Uma medalha das anotações continua com a pessoa mesmo que ela apague as anotações. Por isso a lista também vai e volta.
   const medalhasDeAntes = medalhasGuardadas()
   guardarMedalhas(medalhas)
+  // Quem traz um backup já conhece os níveis dele: a conta recomeça calada, no nível em que a pessoa ficou.
+  const nivelDeAntes = nivelAnunciado()
+  anunciarNivel(null)
   if (!mudancas.length && mesmosAjustes(lerAjustes(), ajustesDeAntes) && medalhasGuardadas().join() === medalhasDeAntes.join()) return null
   return async () => {
     await insistir(() => banco.transaction('rw', banco.tables, async () => gravar(inverter(mudancas, await retrato()))))
     if (ajustes && mesmosAjustes(lerAjustes(), ajustes)) mudarAjustes(ajustesDeAntes)
     guardarMedalhas(medalhasDeAntes)
+    anunciarNivel(nivelDeAntes)
   }
 }
 

@@ -4,7 +4,7 @@ App de Bíblia em português do Brasil. A pessoa lê, busca, marca e anota a Bí
 
 - **Sem login:** tudo o que a pessoa guarda fica no aparelho dela, com backup em arquivo.
 - **Instalável:** funciona como aplicativo no celular e no computador.
-- **Texto:** Bíblia Livre, edição porbr2018 do eBible.org, com 66 livros, sob a licença CC BY 3.0 Brasil.
+- **Texto:** três versões completas, com 66 livros cada uma. A Bíblia Livre (CC BY 3.0 Brasil) é a dos jogos e vem para o aparelho sozinha. A Biblica® Open Nova Bíblia Viva 2007 (CC BY-SA 4.0) e a Bíblia Portuguesa Mundial (domínio público) vêm quando a pessoa pede. As fontes e licenças estão em `conteudo/fontes/`.
 
 ## Rodar
 
@@ -53,4 +53,6 @@ npm run build && npm run testar:tela
 
 O texto nunca é digitado à mão. `npm run biblia` lê `conteudo/fontes/blivre/porbr2018_usfm.zip`, aplica as correções de `conteudo/correcoes-blivre.json` e gera os arquivos. Cada correção guarda o texto de antes, o de depois e o motivo, e aparece na tela Sobre. Se o original mudar, a importação para em vez de adivinhar.
 
-Para somar outra tradução, inclua a fonte em `conteudo/fontes/`, com a licença, e gere uma pasta própria em `public/biblia/` e uma ficha em `src/conteudo/`. Marcações e anotações usam só livro, capítulo e versículo, então valem para qualquer tradução. Não inclua texto protegido sem autorização.
+As outras versões passam por `scripts/importar-outras.ts`, que só acerta espaços. O que tem número diferente do da Bíblia Livre, ou sobrou no original, está em `conteudo/ajustes-*.json` com o motivo, e também aparece na tela Sobre.
+
+Para somar outra tradução, inclua a fonte em `conteudo/fontes/`, com a licença, e o nome dela em `scripts/importar-outras.ts`, `src/nucleo/versoes.ts` e `src/dados/biblia.ts`. A importação gera uma pasta própria em `public/biblia/` e uma ficha em `src/conteudo/`. Marcações e anotações usam só livro, capítulo e versículo, então valem para qualquer tradução. Não inclua texto protegido sem autorização.

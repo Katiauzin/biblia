@@ -1,0 +1,57 @@
+/* Enquanto lê o aparelho, o que vem abaixo espera junto, em vez de aparecer e pular. */
+.espera {
+  min-height: 190px;
+}
+.espera ~ * {
+  visibility: hidden;
+}
+.cartao {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px var(--margem) 24px;
+  background: var(--k);
+  color: var(--sobre-k);
+  --foco: var(--sobre-k);
+}
+.cartao::before {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 64px;
+  opacity: 0.72;
+  pointer-events: none;
+  content: '';
+}
+.cartao > * {
+  position: relative;
+}
+.cartao > div {
+  flex: 1 1 260px;
+}
+.cartao > a {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.cartao h2 + p {
+  margin-top: 2px;
+}
+.cartao h3 {
+  margin: 14px 0 4px;
+  font: 800 28px/1.08 var(--ui);
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .cartao {
+    padding: 24px 48px 28px;
+  }
+}
+@media (forced-colors: active) {
+  .cartao {
+    border: 1px solid;
+  }
+}

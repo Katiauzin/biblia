@@ -1,0 +1,29 @@
+.contagem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.contagem p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.numero {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  font: 800 min(62vw, 58vh) / 1 var(--ui);
+  animation: chega 0.42s var(--mola);
+}
+@keyframes chega {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@media (max-height: 480px) {
+  .numero {
+    font-size: 40vh;
+  }
+}

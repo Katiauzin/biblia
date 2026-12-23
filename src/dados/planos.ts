@@ -4,7 +4,7 @@ import { COMECO } from '@/nucleo/backup'
 import { diaCorrido } from '@/nucleo/calendario'
 import { leituraDeHoje, manterData, noMeuRitmo, seguirDeHoje, type Hoje, type IdPlano, type Lidos, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { lerTrecho } from '@/nucleo/trecho'
-import { banco, contarDia, cumprir, gravar, insistir } from './banco'
+import { banco, contarDia, cumprir, descontarLeitura, DO_DIA, gravar, insistir, manha } from './banco'
 
 export const PLANOS_DE_LEITURA = planos as Plano[]
 const acharPlano = (id: IdPlano) => PLANOS_DE_LEITURA.find((p) => p.id === id)!
@@ -83,16 +83,28 @@ interface Estado {
   lidos: Lidos
 }
 
-const tudo = (f: () => Promise<unknown>) => gravar(() => banco.transaction('rw', banco.planos, banco.lidosNoPlano, f))
+const tudo = (f: () => Promise<unknown>) => gravar(() => banco.transaction('rw', [banco.planos, ...DO_DIA], f))
 
-async function trocar(id: IdPlano, de: Estado, para: Estado) {
+/** O dia e a missão de ler acompanham os trechos de hoje: os que entram contam, e os que saem deixam de contar. `leu`: saíram porque o plano parou ou recomeçou, e a leitura vale. */
+async function contar(de: Lidos, para: Lidos, leu: boolean) {
+  const hoje = new Date()
+  const mudou = (a: Lidos, b: Lidos) => [...a].some(([t, em]) => em >= manha(hoje) && b.get(t) !== em)
+  if (mudou(para, de)) {
+    await cumprir('ler', hoje)
+    await contarDia(hoje, true)
+  }
+  if (mudou(de, para)) await (leu ? contarDia(hoje) : descontarLeitura(hoje))
+}
+
+async function trocar(id: IdPlano, de: Estado, para: Estado, leu = false) {
   if (de.ativo !== para.ativo) await (para.ativo ? banco.planos.put(para.ativo) : banco.planos.delete(id))
   await banco.lidosNoPlano.bulkPut([...para.lidos].filter(([t, em]) => de.lidos.get(t) !== em).map(([t, em]) => ({ plano: id, t, em })))
   await banco.lidosNoPlano.bulkDelete([...de.lidos.keys()].filter((t) => !para.lidos.has(t)).map((t) => [id, t]))
+  await contar(de.lidos, para.lidos, leu)
 }
 
 /** Muda os planos em uma gravação só. Devolve como desfazer, que só mexe no que esta mudança mexeu, ou nulo se não deu para guardar. */
-async function mudar(ids: readonly IdPlano[], f: (e: Estado, p: Plano, hoje: number) => Estado): Promise<Desfazer | null> {
+async function mudar(ids: readonly IdPlano[], f: (e: Estado, p: Plano, hoje: number) => Estado, leu = false): Promise<Desfazer | null> {
   let feitas: [IdPlano, Estado, Estado][] = []
   const deu = await tudo(async () => {
     feitas = []
@@ -100,23 +112,31 @@ async function mudar(ids: readonly IdPlano[], f: (e: Estado, p: Plano, hoje: num
       const lidos = await banco.lidosNoPlano.where('plano').equals(id).toArray()
       const antes: Estado = { ativo: await banco.planos.get(id), lidos: new Map(lidos.map((x) => [x.t, x.em])) }
       const depois = f(antes, acharPlano(id), diaCorrido(new Date()))
-      await trocar(id, antes, depois)
+      await trocar(id, antes, depois, leu)
       feitas.push([id, antes, depois])
     }
   })
-  return deu ? () => tudo(() => Promise.all(feitas.map(([id, antes, depois]) => trocar(id, depois, antes)))) : null
+  // Um plano de cada vez: o dia só sai quando não sobrou trecho em nenhum.
+  const voltar = async () => {
+    for (const [id, antes, depois] of feitas) await trocar(id, depois, antes)
+  }
+  return deu ? () => tudo(voltar) : null
 }
 
 /** Começa no dia 1, também para quem já está no plano. */
 export const comecar = (id: IdPlano) =>
-  mudar([id], ({ ativo, lidos }, p, hoje) => ({
-    // Quem começa de novo guarda a hora: juntar um backup de antes não traz de volta o que foi lido na volta que passou.
-    ativo: { id, inicio: hoje, depois: [], em: Date.now(), ...((ativo || lidos.size > 0) && { voltas: [...(ativo?.voltas ?? []), Date.now()] }) },
-    lidos: new Map(completo(p, lidos) ? trechosDo(p).map((t) => [t, DE_ANTES]) : []),
-  }))
+  mudar(
+    [id],
+    ({ ativo, lidos }, p, hoje) => ({
+      // Quem começa de novo guarda a hora: juntar um backup de antes não traz de volta o que foi lido na volta que passou.
+      ativo: { id, inicio: hoje, depois: [], em: Date.now(), ...((ativo || lidos.size > 0) && { voltas: [...(ativo?.voltas ?? []), Date.now()] }) },
+      lidos: new Map(completo(p, lidos) ? trechosDo(p).map((t) => [t, DE_ANTES]) : []),
+    }),
+    true,
+  )
 
 /** Tira o plano da tela. O que foi lido nele só fica se o plano já foi completado. */
-export const parar = (id: IdPlano) => mudar([id], ({ lidos }, p) => ({ lidos: completo(p, lidos) ? lidos : new Map() }))
+export const parar = (id: IdPlano) => mudar([id], ({ lidos }, p) => ({ lidos: completo(p, lidos) ? lidos : new Map() }), true)
 
 export type Ritmo = 'ritmo' | 'data' | 'hoje'
 /** `base` é o plano de antes da escolha: trocar de ideia parte sempre dele, e desfazer volta a ele. */
@@ -129,9 +149,9 @@ export async function seguir(id: IdPlano, como: Ritmo, base: PlanoAtivo): Promis
   return deu && (() => tudo(() => banco.planos.put(base)))
 }
 
-/** Marca como lidos, e o dia conta. `marca`: veio de um capítulo lido na Bíblia, e sai junto com ele. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou ou manteve a data. */
-async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[], marca = false): Promise<Desfazer | null> {
-  const desfazer = await mudar(ids, ({ ativo, lidos }, plano, hoje) => {
+/** Marca como lidos. Quem lê a leitura de hoje inteira depois de uma pausa, sem escolher nada, continuou de onde parou ou manteve a data. */
+const ler = (ids: readonly IdPlano[], ts: (p: Plano) => string[]) =>
+  mudar(ids, ({ ativo, lidos }, plano, hoje) => {
     if (!ativo) return { ativo, lidos }
     const depois = new Map(lidos)
     for (const t of ts(plano)) if ((lidos.get(t) ?? DE_ANTES) === DE_ANTES) depois.set(t, Date.now())
@@ -141,15 +161,6 @@ async function ler(ids: readonly IdPlano[], ts: (p: Plano) => string[], marca = 
     const continuou = parados > 0 && !mantem && faltam.every((t) => a.lidos.has(t))
     return { ativo: continuou ? noMeuRitmo(plano, ativo, naVez(a), hoje) : ativo, lidos: depois }
   })
-  if (desfazer)
-    await gravar(() =>
-      banco.transaction('rw', banco.dias, banco.partidas, async () => {
-        await cumprir('ler')
-        await contarDia(new Date(), marca)
-      }),
-    )
-  return desfazer
-}
 
 /** À mão, na tela do plano. */
 export const marcar = (id: IdPlano, t: string, sim: boolean) =>
@@ -172,7 +183,7 @@ export const parteDoPlano = (l: string, c: number, v: number) =>
 export async function lerNosPlanos(l: string, c: number, parte?: string): Promise<Desfazer | null> {
   const ts = (p: Plano) => trechosDo(p).filter((t) => (parte ? t === parte : doCapitulo(l, c, t)))
   const ids = (await lerPlanos()).ativos.filter((a) => ts(a.plano).some((t) => !a.lidos.has(t))).map((a) => a.plano.id)
-  return ids.length ? ler(ids, ts, true) : null
+  return ids.length ? ler(ids, ts) : null
 }
 
 /* ---------- o plano que a pessoa está usando ---------- */

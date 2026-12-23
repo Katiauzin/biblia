@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { enviarTexto } from '@/dados/compartilhar'
 import { ehApple } from '@/dados/instalacao'
+import { infoVersao, type IdVersao } from '@/nucleo/versoes'
 import { compor, FORMATOS, FUNDOS, limparEscolha, nomeDoArquivo, pesosDoTecido, type Escolha as Escolhida, type Fundo } from '@/nucleo/imagem'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
@@ -47,7 +48,7 @@ function depoisDeMostrar(f: () => void) {
 }
 
 /** A imagem do versículo, as escolhas e o envio. Só monta no aparelho, depois que o texto chega. */
-export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto: string; referencia: string; citacao: string; aviso?: string; aoVoltar: () => void }) {
+export function Imagem({ texto, referencia, versao, citacao, aviso, aoVoltar }: { texto: string; referencia: string; versao: IdVersao; citacao: string; aviso?: string; aoVoltar: () => void }) {
   const [escolha, setEscolha] = useState(lerEscolha)
   /** A escolha que está pintada. Vem um quadro depois: pintar pesa, e o botão tocado muda antes. */
   const [pintada, setPintada] = useState(escolha)
@@ -60,6 +61,8 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
   const ocupado = useRef(false)
   const focar = useRef(false)
 
+  const { nome: nomeDaVersao, sigla } = infoVersao(versao)
+  const credito = `${nomeDaVersao} (${sigla})`
   const { formato, fundo } = achar(pintada)
   const pesos = useMemo(() => pesosDoTecido(texto), [texto])
   const composicoes = useMemo(() => {
@@ -91,7 +94,7 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
   useLayoutEffect(() => {
     const e = tela.current
     if (!e || !pecas || !composicao) return
-    pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano)
+    pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano, credito)
     if (focar.current) e.focus({ preventScroll: true })
     focar.current = false
     let vivo = true
@@ -101,7 +104,7 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
       vivo = false
       desistir()
     }
-  }, [chave, composicao, formato, fundo, nome, pecas, pesos])
+  }, [chave, composicao, credito, formato, fundo, nome, pecas, pesos])
 
   // O pano desenrola, de cima para baixo. A imagem já está pintada: pintar a cada quadro pesaria em celular simples.
   const temTela = Boolean(composicao)
@@ -142,7 +145,7 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
     const composicao = composicoes?.get(formato.id)
     if (!pecas || !composicao) return
     const e = Object.assign(document.createElement('canvas'), { width: formato.w, height: formato.h })
-    pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano)
+    pintar(e.getContext('2d')!, formato, fundo, composicao, pesos, pecas.letras, pecas.pano, credito)
     const dados = atob(e.toDataURL(TIPO, QUALIDADE).split(',')[1])
     return dados ? new File([Uint8Array.from(dados, (c) => c.charCodeAt(0))], nome, { type: TIPO }) : null
   }
@@ -195,7 +198,7 @@ export function Imagem({ texto, referencia, citacao, aviso, aoVoltar }: { texto:
             </Botao>
           </div>
         ) : (
-          <canvas ref={tela} className={css.tela} width={formato.w} height={formato.h} role="img" tabIndex={-1} aria-label={`Imagem com o texto: ${texto} ${referencia}, Bíblia Livre.`} />
+          <canvas ref={tela} className={css.tela} width={formato.w} height={formato.h} role="img" tabIndex={-1} aria-label={`Imagem com o texto: ${texto} ${referencia}, ${nomeDaVersao}.`} />
         )}
         {aviso && <p>{aviso}</p>}
       </div>

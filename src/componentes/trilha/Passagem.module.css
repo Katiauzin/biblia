@@ -1,0 +1,50 @@
+.passagem {
+  --recuo: 1.6em;
+  font: 400 var(--letra) / 1.62 var(--ler);
+}
+.passagem p {
+  position: relative;
+  padding-left: var(--recuo);
+  text-wrap: wrap;
+}
+.passagem p + p {
+  margin-top: 0.5em;
+}
+.passagem b {
+  position: absolute;
+  left: 0;
+  color: var(--texto2);
+  font: 600 0.7em / calc(var(--letra) * 1.66) var(--ui);
+}
+.passagem p[data-realce] {
+  background: var(--tela);
+  box-shadow: 0 0 0 8px var(--tela);
+}
+.passagem p[data-realce] b {
+  color: var(--texto);
+  font-weight: 800;
+}
+@media (max-width: 299px) {
+  .passagem {
+    --recuo: 1.3em;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+}
+@media (max-width: 219px) {
+  .passagem {
+    --recuo: 0;
+  }
+  .passagem b {
+    position: static;
+    margin-right: 0.4em;
+    line-height: 1;
+  }
+}
+@media (forced-colors: active) {
+  .passagem p[data-realce] {
+    outline: 1px solid;
+    outline-offset: 6px;
+  }
+}

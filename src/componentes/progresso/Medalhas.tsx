@@ -4,6 +4,7 @@ import { MEDALHAS, type Feitos, type Medalha } from '@/nucleo/progresso'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
 import { Icone } from '../Icone'
+import { useSecao } from '../useSecao'
 import css from './Medalhas.module.css'
 import { Pano } from './Pano'
 
@@ -19,9 +20,7 @@ export function Medalhas({ feitos }: { feitos: Feitos }) {
   const depois = proximas(feitos, tem, PROXIMAS)
 
   // Quem vem do aviso de medalha nova chega direto aqui. A seção só existe depois de ler o aparelho.
-  useEffect(() => {
-    if (location.hash === '#medalhas') secao.current?.scrollIntoView()
-  }, [])
+  useSecao('medalhas', secao)
 
   return (
     <section ref={secao} id="medalhas" className={css.medalhas} aria-labelledby="titulo-medalhas">

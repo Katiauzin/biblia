@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { guardarPartida, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { tocar as som } from '@/dados/som'
 import { pontosDaCaca } from '@/nucleo/caca'
 import { montarGrade, type Grade } from '@/nucleo/jogos'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
@@ -71,7 +72,10 @@ export function Caca() {
         aoPedirDica={(w) => p.dicas.includes(w) || daVez({ dicas: [...p.dicas, w] })}
         aoDesistir={() => terminar(p.achadas)}
         aoTrocar={() => mudar((a) => ({ ...a, tema: null }))}
-        aoSeguir={() => daVez({ etapa: 'resultado' })}
+        aoSeguir={() => {
+          som('fim')
+          daVez({ etapa: 'resultado' })
+        }}
       />
     )
 

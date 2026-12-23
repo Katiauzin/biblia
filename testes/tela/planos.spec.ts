@@ -200,6 +200,24 @@ test.describe('a leitura de hoje', () => {
     expect(await lidosDe(page, 'nt90')).not.toContain(hoje.t[0])
   })
 
+  test('marcar sem querer e desmarcar não conta o dia nem a missão de ler; com outra leitura hoje, conta', async ({ page }) => {
+    const missoes = async () => (await tabela(page, 'partidas')).filter((p) => p.jogo === 'missao').map((p) => p.modo)
+    await comPlanos(page, { planos: [ativo('nt90', 11)], lidosNoPlano: lidos('nt90', 11, 11) })
+    await quadrado(page, hoje.t[0]).check()
+    await expect.poll(async () => (await tabela(page, 'dias')).map((d) => d.dia)).toEqual([HOJE])
+    expect(await missoes()).toEqual(['ler'])
+    await quadrado(page, hoje.t[0]).uncheck()
+    await expect.poll(() => tabela(page, 'dias')).toEqual([])
+    expect(await missoes()).toEqual([])
+
+    await quadrado(page, hoje.t[0]).check()
+    await quadrado(page, hoje.t[1]).check()
+    await quadrado(page, hoje.t[0]).uncheck()
+    await expect.poll(() => lidosDe(page, 'nt90')).not.toContain(hoje.t[0])
+    expect((await tabela(page, 'dias')).map((d) => d.dia)).toEqual([HOJE])
+    expect(await missoes()).toEqual(['ler'])
+  })
+
   test('só com o teclado', async ({ page }) => {
     await comPlanos(page, { planos: [ativo('nt90', 11)], lidosNoPlano: lidos('nt90', 11, 11) })
     await principal(page).focus()
@@ -365,9 +383,12 @@ test.describe('na leitura', () => {
     await expect(page.getByText('Capítulo lido e marcado no plano')).toBeVisible()
     await expect(quadro(page)).toBeHidden()
     expect(await tabela(page, 'lidosNoPlano')).toEqual([expect.objectContaining({ plano: 'ano', t: 'MAT.3' }), expect.objectContaining({ plano: 'nt90', t: 'MAT.3' })])
+    expect(await tabela(page, 'dias')).toHaveLength(1)
     await desfazer(page).click()
     await expect(page.getByRole('button', { name: 'Marcar como lido' })).toBeVisible()
     await expect.poll(() => tabela(page, 'lidosNoPlano')).toEqual([])
+    expect(await tabela(page, 'dias')).toEqual([])
+    expect(await tabela(page, 'partidas')).toEqual([])
   })
 
   test('capítulo relido para o plano: desfazer tira só a marca do plano, e a leitura de antes fica', async ({ page }) => {
@@ -457,8 +478,10 @@ test.describe('na leitura', () => {
       await page.locator(`[data-v="${vs[1] + 1}"]`).evaluate((e) => e.scrollIntoView({ block: 'center' }))
       await expect(page.getByText(`${nome(um)} marcado no plano`)).toBeVisible()
       expect(await lidosDe(page, 'salmos30')).toEqual([um])
+      expect(await tabela(page, 'dias')).toHaveLength(1)
       await desfazer(page).first().click()
       await expect.poll(() => lidosDe(page, 'salmos30')).toEqual([])
+      expect(await tabela(page, 'dias')).toEqual([])
     })
   })
 })

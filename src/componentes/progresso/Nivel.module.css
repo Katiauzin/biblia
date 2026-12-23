@@ -3,19 +3,62 @@
   background: var(--mate);
   color: #fff;
   --foco: #fff;
+  --contorno: rgb(255 255 255 / 0.7);
 }
 .nivel h1 {
-  font-size: 44px;
+  font-size: 40px;
 }
 .nivel p {
   max-width: 34em;
-  margin-top: 8px;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.35;
-}
-.conta {
-  min-height: 1.35em;
   font-variant-numeric: tabular-nums;
+}
+.alto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.alto p {
+  min-height: 1.35em;
+  margin-top: 8px;
+}
+.pano {
+  flex: none;
+  width: 104px;
+  aspect-ratio: 70 / 80;
+}
+.tece {
+  animation: desenrola 0.6s 0.1s var(--mola) both;
+}
+@keyframes desenrola {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* o tecido que vem depois, já com a parte tecida até aqui */
+.proximo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  margin-top: 14px;
+}
+.proximo[data-lido='false'] {
+  visibility: hidden;
+}
+.proximo p + p {
+  margin-top: 2px;
+}
+.previa {
+  flex: none;
+  width: 52px;
+  margin-top: 6px;
 }
 .acoes {
   display: flex;
@@ -50,12 +93,27 @@
     clip-path: inset(0);
   }
 }
-@media (max-width: 259px) {
-  .nivel h1 {
-    font-size: 32px;
+/* com a letra maior, o tecido sobe e o texto fica com a linha inteira */
+@media (max-width: 339px) {
+  .pano {
+    width: 80px;
   }
 }
-@media (max-width: 179px) {
+@media (max-width: 299px) {
+  .alto {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 14px;
+  }
+  .nivel h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 219px) {
+  .proximo {
+    flex-direction: column;
+    align-items: start;
+  }
   .nivel h1 {
     font-size: 27px;
   }
@@ -65,7 +123,10 @@
     padding: 40px 48px 12px;
   }
   .nivel h1 {
-    font-size: 56px;
+    font-size: 48px;
+  }
+  .pano {
+    width: 132px;
   }
   .acoes > * {
     flex: 0 1 200px;

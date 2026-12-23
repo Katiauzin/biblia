@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from 'react'
 import { marcarVistos } from '@/dados/jogo'
+import { tocar as som } from '@/dados/som'
 import { tempoDeLer, virar } from '@/nucleo/memoria'
 import { andarComSetas } from '../biblia/setas'
 import { Botao } from '../Botao'
@@ -39,7 +40,10 @@ export function Mesa({ p, jogar, verResultado, h1 }: { p: Partida; jogar: (novo:
       void marcarVistos('memoria', [par])
     } else if (n) setFala(`Par ${n}. ${frase(par)}`)
     else if (novo.abertas.includes(i)) setFala(novo.abertas.length === 2 ? `${disse} Não formam um par.` : disse)
-    if (novo !== p) jogar(novo)
+    if (novo === p) return
+    // Duas que não combinam não têm som: faz parte do jogo.
+    som(novo.achados !== p.achados ? 'junta' : 'toque')
+    jogar(novo)
   }
 
   // As duas que não combinam voltam sozinhas depois do tempo de ler.

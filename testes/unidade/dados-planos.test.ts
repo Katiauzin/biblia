@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ate, minutos, quais } from '@/componentes/planos/fichas'
-import { banco } from '@/dados/banco'
+import { banco, contarDia, marcarLido } from '@/dados/banco'
 import { comecar, hojeNoPlano, lerNosPlanos, lerPlanos, marcar, parar, parteDoPlano, PLANOS_DE_LEITURA, planosCompletos, seguir, trechosDo, type Andamento } from '@/dados/planos'
+import { guardarPartida } from '@/dados/jogo'
 import { diaCorrido } from '@/nucleo/calendario'
+import { feitasNoDia } from '@/nucleo/missoes'
 import type { IdPlano } from '@/nucleo/planos'
 
 const COMECOU = new Date(2026, 11, 22, 9)
@@ -134,6 +136,112 @@ describe('o capítulo lido na Bíblia conta nos planos', () => {
     expect(await lerNosPlanos('MAT', 1)).toBeNull()
     await parar('ano')
     expect(await lerNosPlanos('GEN', 1)).toBeNull()
+  })
+})
+
+describe('marcar um trecho sem querer e desmarcar', () => {
+  const dias = async () => (await banco.dias.toArray()).map((d) => d.dia)
+  const missoes = async (d = 0) => feitasNoDia(await banco.partidas.toArray(), HOJE + d)
+  const [a, b] = dia('nt90', 1)
+  beforeEach(async () => void (await comecar('nt90')))
+  const NADA = { dias: [], missoes: [] }
+  const LEU = { dias: [HOJE], missoes: ['ler'] }
+  const conta = async () => ({ dias: await dias(), missoes: await missoes() })
+
+  it('o dia sai e a missão de ler volta a esperar, à mão ou pelo Desfazer', async () => {
+    await marcar('nt90', a, true)
+    expect(await conta()).toEqual(LEU)
+    await marcar('nt90', a, false)
+    expect(await conta()).toEqual(NADA)
+    const desfazer = await marcar('nt90', a, true)
+    expect(await conta()).toEqual(LEU)
+    await desfazer!()
+    expect(await conta()).toEqual(NADA)
+    // O aviso ainda estava na tela depois de desmarcar à mão.
+    await desfazer!()
+    expect(await conta()).toEqual(NADA)
+  })
+  it('vale também para o capítulo que a Bíblia marcou em vários planos', async () => {
+    await comecar('ano')
+    const desfazer = await lerNosPlanos('MAT', 1)
+    expect(await conta()).toEqual(LEU)
+    await desfazer!()
+    expect(await conta()).toEqual(NADA)
+  })
+  it('desfazer a desmarcação conta de novo', async () => {
+    await marcar('nt90', a, true)
+    const desfazer = await marcar('nt90', a, false)
+    await desfazer!()
+    expect(await conta()).toEqual(LEU)
+  })
+  it('com outro trecho ou capítulo lido hoje, o dia e a missão ficam, em qualquer ordem', async () => {
+    await marcar('nt90', a, true)
+    await marcar('nt90', b, true)
+    await marcar('nt90', a, false)
+    expect(await conta()).toEqual(LEU)
+    await marcarLido('JHN', 3)
+    await marcar('nt90', b, false)
+    expect(await conta()).toEqual(LEU)
+    await marcar('nt90', b, true)
+    await marcarLido('JHN', 3, false)
+    expect(await conta()).toEqual(LEU)
+    await marcar('nt90', b, false)
+    expect(await conta()).toEqual(NADA)
+  })
+  it('quem jogou hoje fica com o dia e com a missão de jogar', async () => {
+    await marcar('nt90', a, true)
+    await guardarPartida({ jogo: 'memoria', pontos: 10, certas: 6, total: 6 }, new Date())
+    await marcar('nt90', a, false)
+    expect(await conta()).toEqual({ dias: [HOJE], missoes: ['jogar'] })
+  })
+  it('sem as três missões, sai também o prêmio pelas três', async () => {
+    await marcar('nt90', a, true)
+    await guardarPartida({ jogo: 'memoria', pontos: 10, certas: 6, total: 6 }, new Date())
+    await guardarPartida({ jogo: 'licao', modo: 'comeco-1-luz', pontos: 40, certas: 6, total: 6 }, new Date())
+    expect((await banco.partidas.toArray()).some((p) => p.modo === 'todas')).toBe(true)
+    await marcar('nt90', a, false)
+    expect((await banco.partidas.toArray()).filter((p) => p.jogo === 'missao').map((p) => p.modo).sort()).toEqual(['jogar', 'licao'])
+  })
+  it('reler um capítulo de outro dia não deixa registro, e ainda assim conta', async () => {
+    await banco.leituras.add({ cap: 'JHN.3', em: COMECOU.getTime() - 5 * 86_400_000 })
+    await marcarLido('JHN', 3)
+    await marcar('nt90', a, true)
+    await marcar('nt90', a, false)
+    expect(await conta()).toEqual(LEU)
+    await marcarLido('PSA', 117)
+    await marcarLido('PSA', 117, false)
+    expect(await conta()).toEqual(LEU)
+  })
+  it('desmarcar o que foi lido em outro dia não mexe em hoje nem naquele dia', async () => {
+    await marcar('nt90', a, true)
+    em(1)
+    await contarDia(new Date(), true)
+    await marcar('nt90', a, false)
+    expect(await dias()).toEqual([HOJE, HOJE + 1])
+    expect(await missoes()).toEqual(['ler'])
+  })
+  it('quem leu, parou ou recomeçou o plano leu: desmarcar outra coisa depois não tira o dia', async () => {
+    for (const largar of [parar, comecar]) {
+      await marcar('nt90', a, true)
+      await largar('nt90')
+      await comecar('ano')
+      await marcar('ano', 'GEN.1', true)
+      await marcar('ano', 'GEN.1', false)
+      expect(await conta()).toEqual(LEU)
+      await Promise.all(banco.tables.map((t) => t.clear()))
+      await comecar('nt90')
+    }
+  })
+  it('com o plano já encerrado em outra aba, não há o que contar', async () => {
+    await parar('nt90')
+    await marcar('nt90', a, true)
+    expect(await conta()).toEqual(NADA)
+  })
+  it('se o aparelho não guarda uma parte, não guarda nenhuma', async () => {
+    vi.spyOn(banco.dias, 'put').mockRejectedValue(new Error('cheio'))
+    expect(await marcar('nt90', a, true)).toBeNull()
+    expect((await guardados('nt90')).size).toBe(0)
+    expect(await conta()).toEqual(NADA)
   })
 })
 

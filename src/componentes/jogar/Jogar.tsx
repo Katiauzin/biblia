@@ -1,45 +1,60 @@
 'use client'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useAgora } from '../inicio/useAgora'
 import { pedirCortina } from '../jogo/Cortina'
+import { CartaoDaPalavra } from '../palavra/CartaoDaPalavra'
 import { CartaoDoDesafio } from '../quiz/CartaoDoDesafio'
-import { Capa, TramaDaCapa } from './Capa'
+import { Capa, TramaDaCapa, type DaCapa } from './Capa'
 import css from './Jogar.module.css'
-import { JOGOS } from './lista'
+import { AMIGOS, PARTES, type ItemDeJogar } from './lista'
 
 const CLARAS = ['acafrao', 'urucum', 'algodao']
 const tinta = (cor: string) => ({ '--b': `var(--${cor})`, '--c': CLARAS.includes(cor) ? 'var(--jenipapo)' : '#fff' }) as CSSProperties
 
+/** O de hoje, depois os amigos, depois os jogos em partes pequenas. */
 export function Jogar() {
   const agora = useAgora()
   return (
     <div className={css.jogar}>
       <h1>O que vamos jogar hoje?</h1>
-      <CartaoDoDesafio hoje={agora} />
+      <div className={css.hoje}>
+        <CartaoDoDesafio hoje={agora} />
+        <CartaoDaPalavra hoje={agora ?? undefined} />
+      </div>
       <TramaDaCapa />
-      <ul className={css.grade}>
-        {JOGOS.slice(0, 4).map(cartao)}
-        <li className={css.largo}>
-          <Link href="/grupo" className={css.jogo} data-cor="jenipapo" style={tinta('jenipapo')} onClick={pedirCortina}>
-            <Capa de="grupo" />
-            <span>
-              Modo grupo
-              <small>De 2 a 6 equipes, no mesmo aparelho</small>
-            </span>
-          </Link>
-        </li>
-        {JOGOS.slice(4).map(cartao)}
-      </ul>
+      <Parte titulo="Com amigos">
+        {AMIGOS.map(({ id, ...j }) => (
+          <Cartao key={id} de={id} {...j} />
+        ))}
+      </Parte>
+      {PARTES.map((p) => (
+        <Parte key={p.titulo} titulo={p.titulo}>
+          {p.jogos.map(({ id, ...j }) => (
+            <Cartao key={id} de={id} {...j} />
+          ))}
+        </Parte>
+      ))}
     </div>
   )
 }
 
-const cartao = ({ id, href, nome, cor }: (typeof JOGOS)[number]) => (
-  <li key={id}>
+const Parte = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
+  <section className={css.parte} aria-label={titulo}>
+    <h2>{titulo}</h2>
+    <ul className={css.grade}>{children}</ul>
+  </section>
+)
+
+const Cartao = ({ de, href, nome, como, cor, largo }: Omit<ItemDeJogar, 'id'> & { de: DaCapa; como?: string }) => (
+  <li data-largo={largo}>
     <Link href={href} className={css.jogo} data-cor={cor} style={tinta(cor)} onClick={pedirCortina}>
-      <Capa de={id} />
-      <span>{nome}</span>
+      {largo !== 'sempre' && <Capa de={de} className={largo && css.estreita} />}
+      {largo && <Capa de={de} larga className={largo === 'na-tela-larga' ? css.larga : ''} />}
+      <span>
+        {nome}
+        {como && <small>{como}</small>}
+      </span>
     </Link>
   </li>
 )

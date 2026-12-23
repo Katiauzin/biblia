@@ -1,0 +1,91 @@
+/* A tela de Verdadeiro ou falso e de Quem disse?: o título, o pano em que se costura e as respostas embaixo, sempre no mesmo lugar. */
+.corta {
+  /* a mesma largura de LARGURA, nas duas telas */
+  --coluna: 840px;
+  overflow-x: clip;
+}
+.titulo {
+  padding: 6px var(--margem) 0;
+  font: 700 22px/1.15 var(--ui);
+}
+.nivel {
+  padding: 4px var(--margem) 0;
+}
+.pontos {
+  display: inline-block;
+  animation: sobe 0.26s var(--mola);
+}
+.jogo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* o pano encolhe quando a explicação aparece, e o navegador não deve rolar para compensar */
+  overflow-anchor: none;
+}
+.mesa {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  margin: 16px 0 10px;
+  padding: 20px var(--margem) 34px;
+}
+/* o pano vai de um lado ao outro da tela e termina em franja, como na capa */
+.mesa::before {
+  position: absolute;
+  inset: 0 calc((100% - 100vw + var(--trilho)) / 2);
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 13px) no-repeat,
+    var(--franja) 0 100% / 51px 16px repeat-x;
+  content: '';
+}
+.mesa > * {
+  position: relative;
+}
+
+@media (max-width: 359px), (max-height: 700px) {
+  .titulo {
+    padding-top: 0;
+    font-size: 20px;
+  }
+  .nivel {
+    padding-top: 0;
+    font-size: 16px;
+  }
+  .mesa {
+    margin-block: 10px 4px;
+    padding-block: 12px 28px;
+  }
+}
+
+/* deitado: o pano de um lado, da barra até embaixo, e as respostas do outro */
+@media (min-width: 640px) and (max-height: 599px) {
+  .jogo {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / 1.3fr 1fr;
+  }
+  .mesa {
+    grid-area: 1 / 1 / -1 / 2;
+    margin-block: 0;
+  }
+  .mesa::before {
+    inset-inline: calc(-1 * max(var(--esquerda), (100vw - var(--trilho) - var(--coluna)) / 2)) 0;
+  }
+  .alto {
+    grid-area: 2 / 2;
+    padding-bottom: 16px;
+  }
+  .baixo {
+    grid-area: 3 / 2;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .titulo {
+    padding-top: 14px;
+    font-size: 28px;
+  }
+}

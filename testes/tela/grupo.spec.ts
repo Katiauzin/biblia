@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { comSemente } from '../../src/nucleo/acaso'
 import { novaPartida, paraGuardar, responder as marcar, seguir as andar, vezAtual, type Montagem, type Partida } from '../../src/nucleo/grupo'
-import type { Pergunta } from '../../src/nucleo/perguntas'
+import { NIVEIS, NOME_DO_NIVEL, NOME_DO_TEMA, TEMAS, type Pergunta } from '../../src/nucleo/perguntas'
 import { respostaAVista } from './palavras'
 
 const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as Pergunta[]
@@ -155,11 +155,13 @@ test.describe('montar', () => {
     await abrir(page)
     await radio(page, 'Quantas equipes?', '6').check()
     await radio(page, 'Rodadas', '10').check()
-    await radio(page, 'Tema', 'Reis').check()
-    const cabem = ['facil', 'medio', 'dificil'].map((n) => Math.floor(PERGUNTAS.filter((p) => p.tema === 'reis' && p.nivel === n).length / 6))
-    const r = cabem[0] + cabem[1] + cabem[2]
-    expect(r).toBeLessThan(10)
-    await expect(page.getByText(`Com 6 equipes, Reis dá para ${r} rodada`)).toBeVisible()
+    // O primeiro recorte com perguntas para menos de 10 rodadas: de preferência um tema inteiro, que mistura os níveis.
+    const cabem = (tema: string, n: string) => Math.floor(PERGUNTAS.filter((p) => p.tema === tema && p.nivel === n).length / 6)
+    const recortes = [undefined, ...NIVEIS].flatMap((nivel) => TEMAS.map((tema) => ({ tema, nivel, r: NIVEIS.reduce((s, n) => s + (!nivel || n === nivel ? cabem(tema, n) : 0), 0) })))
+    const { tema, nivel, r } = recortes.find((x) => x.r > 1 && x.r < 10)!
+    await radio(page, 'Tema', NOME_DO_TEMA[tema]).check()
+    if (nivel) await radio(page, 'Nível', NOME_DO_NIVEL[nivel]).check()
+    await expect(page.getByText(`Com 6 equipes, ${NOME_DO_TEMA[tema]}${nivel ? ` no nível ${NOME_DO_NIVEL[nivel].toLowerCase()}` : ''} dá para ${r} rodada`)).toBeVisible()
     await expect(page.getByText(`São ${r * 6} perguntas, ${r} para cada equipe.`)).toBeVisible()
     await tocar(page, 'Começar a partida')
     await expect(page.getByText(`Rodada 1 de ${r}`)).toBeVisible()

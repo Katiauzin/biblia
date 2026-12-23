@@ -159,8 +159,12 @@ describe('item com defeito fica de fora e é contado', () => {
     const r = ler(arquivo((b) => (b.dados.notas[0].texto = '<img src=x onerror=alert(1)>')))
     expect(r.guardado.notas[0].texto).toBe('<img src=x onerror=alert(1)>')
   })
+  it('leva a versão da Bíblia em que a pessoa lê', () => {
+    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'onbv' }))).ajustes!.versao).toBe('onbv')
+  })
   it('ajustes estranhos voltam ao padrão', () => {
     expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { tema: 'rosa', letra: 999, x: 1 }))).ajustes).toEqual({ ...PADRAO, letra: 34 })
+    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'arc' }))).ajustes!.versao).toBe('blivre')
   })
 })
 

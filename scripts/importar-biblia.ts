@@ -38,7 +38,7 @@ function separarObservacao(ref: string, texto: string): string {
   return texto.replace(OBSERVACAO, (_, italico, parenteses) => `\\obs ${italico ?? parenteses} \\obs*`)
 }
 
-const sha = (dados: string | Uint8Array) => createHash('sha256').update(dados).digest('hex')
+export const sha = (dados: string | Uint8Array) => createHash('sha256').update(dados).digest('hex')
 
 export function lerCorrecoes(): Correcao[] {
   return JSON.parse(readFileSync(join(RAIZ, 'conteudo/correcoes-blivre.json'), 'utf8'))
@@ -64,16 +64,18 @@ function consertar(p: Parte[], { ref, de, para }: Digitacao): Parte[] {
   return p.map((x) => (!texto(x).includes(de) ? x : typeof x === 'string' ? x.replace(de, () => para) : { a: texto(x).replace(de, () => para) }))
 }
 
-export function abrirFonte(): Map<string, string> {
-  const zip = readFileSync(join(RAIZ, 'conteudo/fontes/blivre', ARQUIVO))
-  if (sha(zip) !== SHA256) throw new Error('O arquivo original mudou: SHA-256 diferente do registrado.')
+/** Os livros de um arquivo do eBible.org, pelo código. Só lê: nada do arquivo é executado. */
+export function abrirZip(pasta: string, arquivo: string, sha256: string): Map<string, string> {
+  const zip = readFileSync(join(RAIZ, 'conteudo/fontes', pasta, arquivo))
+  if (sha(zip) !== sha256) throw new Error(`${arquivo}: o original mudou, com SHA-256 diferente do registrado.`)
   const livros = new Map<string, string>()
   for (const [nome, bytes] of Object.entries(unzipSync(zip))) {
-    const m = /^\d+-([A-Z0-9]{3})porbr2018\.usfm$/.exec(nome)
-    if (m) livros.set(m[1], strFromU8(bytes))
+    const m = /^\d+-([A-Z0-9]{3})(\w+)\.usfm$/.exec(nome)
+    if (m && arquivo.startsWith(m[2])) livros.set(m[1], strFromU8(bytes))
   }
   return livros
 }
+export const abrirFonte = () => abrirZip('blivre', ARQUIVO, SHA256)
 
 export interface Importacao {
   livros: Livro[]
@@ -151,14 +153,19 @@ export function importar(fonte = abrirFonte(), correcoes = lerCorrecoes(), digit
   return { livros, arquivos, ficha }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { arquivos, ficha } = importar()
-  const base = join(RAIZ, 'public/biblia/blivre')
+/** Troca os livros de uma tradução em public/biblia e a ficha dela em src/conteudo. */
+export function publicar({ arquivos, ficha }: { arquivos: Map<string, string>; ficha: { id: string; versao: string } }) {
+  const base = join(RAIZ, 'public/biblia', ficha.id)
   if (existsSync(base)) rmSync(base, { recursive: true })
   mkdirSync(join(base, ficha.versao), { recursive: true })
   for (const [id, json] of arquivos) writeFileSync(join(base, ficha.versao, `${id}.json`), json)
   mkdirSync(join(RAIZ, 'src/conteudo'), { recursive: true })
-  writeFileSync(join(RAIZ, 'src/conteudo/blivre.json'), JSON.stringify(ficha) + '\n')
+  writeFileSync(join(RAIZ, `src/conteudo/${ficha.id}.json`), JSON.stringify(ficha) + '\n')
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { ficha, ...resto } = importar()
+  publicar({ ficha, ...resto })
   const versos = ficha.livros.reduce((a, l) => a + l.versiculos.reduce((x, y) => x + y, 0), 0)
   console.log(`${ficha.livros.length} livros, ${versos} versículos, versão ${ficha.versao}`)
 }

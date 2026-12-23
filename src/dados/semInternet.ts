@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { baixarTudo, livrosGuardados, temTextoAnterior, TOTAL_LIVROS, type FimDoDownload } from './biblia'
+import type { IdExtra, IdVersao } from '@/nucleo/versoes'
+import { lerAjustes, mudarAjustes } from './ajustes'
+import { apagarVersao, baixarTudo, livrosGuardados, temTextoAnterior, TOTAL_LIVROS, type FimDoDownload } from './biblia'
 
 export interface SemInternet {
   /** `esperando`: aparelho em economia de dados, a pessoa decide. */
@@ -12,12 +14,13 @@ export interface SemInternet {
   trocando: boolean
 }
 
-let atual: SemInternet = { estado: 'verificando', livros: 0, total: TOTAL_LIVROS, app: false, trocando: false }
+const COMECO: SemInternet = { estado: 'verificando', livros: 0, total: TOTAL_LIVROS, app: false, trocando: false }
+let atuais: Partial<Record<IdVersao, SemInternet>> = {}
 const ouvintes = new Set<() => void>()
-let controle: AbortController | null = null
+const emCurso = new Map<IdVersao, { controle: AbortController; fim: Promise<void> }>()
 
-function mudar(parte: Partial<SemInternet>) {
-  atual = { ...atual, ...parte }
+function mudar(versao: IdVersao, parte: Partial<SemInternet>) {
+  atuais = { ...atuais, [versao]: { ...(atuais[versao] ?? COMECO), ...parte } }
   ouvintes.forEach((f) => f())
 }
 
@@ -25,13 +28,13 @@ const assinar = (f: () => void) => {
   ouvintes.add(f)
   return () => ouvintes.delete(f)
 }
-const NO_SERVIDOR = atual
 
-export const useSemInternet = () =>
+/** O que há de uma versão no aparelho. Sem dizer qual, é a Bíblia Livre, que desce sozinha. */
+export const useSemInternet = (versao: IdVersao = 'blivre') =>
   useSyncExternalStore(
     assinar,
-    () => atual,
-    () => NO_SERVIDOR,
+    () => atuais[versao] ?? COMECO,
+    () => COMECO,
   )
 
 /** O que dizer enquanto um texto corrigido chega. A pessoa que tinha a Bíblia inteira continua com ela, e não pode ler que tem "9 de 66 livros". */
@@ -50,24 +53,63 @@ export const economia = () => {
 }
 
 export function appGuardado() {
-  if (!atual.app) mudar({ app: true })
+  if (!atuais.blivre?.app) mudar('blivre', { app: true })
 }
 
-export async function iniciarDownload(pedido = false) {
-  if (controle) return
-  const meu = (controle = new AbortController())
+/** Olha quantos livros já estão aqui, sem baixar nada. O motivo de um download ter parado continua valendo. */
+export async function verNoAparelho(versao: IdVersao) {
+  if (emCurso.has(versao)) return
+  const { size } = await livrosGuardados(versao)
+  if (emCurso.has(versao)) return
+  const antes = atuais[versao]?.estado ?? 'verificando'
+  const parou = antes === 'verificando' || antes === 'pronto' ? 'parado' : antes
+  mudar(versao, { estado: size === TOTAL_LIVROS ? 'pronto' : parou, livros: size })
+}
+
+export function iniciarDownload(pedido = false, versao: IdVersao = 'blivre'): Promise<void> {
+  // Quem chega no meio não começa outro, nem espera por este: ele segue por trás.
+  if (emCurso.has(versao)) return Promise.resolve()
+  const controle = new AbortController()
+  const fim = baixar(versao, pedido, controle.signal).finally(() => emCurso.delete(versao))
+  emCurso.set(versao, { controle, fim })
+  return fim
+}
+
+async function baixar(versao: IdVersao, pedido: boolean, sinal: AbortSignal) {
   try {
-    const { size } = await livrosGuardados()
-    mudar({ trocando: size < TOTAL_LIVROS && (await temTextoAnterior()) })
-    if (size < TOTAL_LIVROS && economia() && !pedido) return mudar({ estado: 'esperando', livros: size })
-    if (size < TOTAL_LIVROS) mudar({ estado: 'baixando', livros: size })
-    const fim = await baixarTudo((livros) => mudar({ livros }), meu.signal)
-    mudar({ estado: fim, ...(fim === 'pronto' && { trocando: false }) })
+    const { size } = await livrosGuardados(versao)
+    mudar(versao, { trocando: size < TOTAL_LIVROS && (await temTextoAnterior(versao)) })
+    if (size < TOTAL_LIVROS && economia() && !pedido) return mudar(versao, { estado: 'esperando', livros: size })
+    if (size < TOTAL_LIVROS) mudar(versao, { estado: 'baixando', livros: size })
+    const fim = await baixarTudo((livros) => mudar(versao, { livros }), sinal, versao)
+    mudar(versao, { estado: fim, ...(fim === 'pronto' && { trocando: false }) })
   } catch {
-    mudar({ estado: 'indisponivel' })
-  } finally {
-    controle = null
+    mudar(versao, { estado: 'indisponivel' })
   }
 }
 
-export const pararDownload = () => controle?.abort()
+/** Ao abrir o app e quando a internet volta: primeiro a Bíblia Livre, depois a versão que a pessoa escolheu para ler. */
+export async function baixarSozinho() {
+  await iniciarDownload()
+  const { versao } = lerAjustes()
+  if (versao !== 'blivre') await iniciarDownload(false, versao)
+}
+
+export const pararDownload = (versao: IdVersao = 'blivre') => emCurso.get(versao)?.controle.abort()
+
+/** Passa a ler e a buscar em outra versão. Ela desce para o aparelho enquanto a pessoa já lê. */
+export function trocarVersao(versao: IdVersao) {
+  mudarAjustes({ versao })
+  if (versao !== 'blivre') void iniciarDownload(false, versao)
+}
+
+/** Tira do aparelho uma versão baixada. Se era a que a pessoa lia, a leitura volta para a Bíblia Livre. */
+export async function apagarDoAparelho(versao: IdExtra): Promise<boolean> {
+  if (lerAjustes().versao === versao) mudarAjustes({ versao: 'blivre' })
+  pararDownload(versao)
+  await emCurso.get(versao)?.fim
+  const deu = await apagarVersao(versao)
+  mudar(versao, { estado: 'parado' })
+  await verNoAparelho(versao)
+  return deu
+}

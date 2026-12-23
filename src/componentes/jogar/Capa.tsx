@@ -156,81 +156,87 @@ const DESENHOS: Record<Jogo, ReactNode> = {
       )}
     </>
   ),
-  // Cinco letras: uma no lugar, uma fora dele e as outras de fora.
+  // Duas tentativas: no lugar certo, a letra fica costurada; fora do lugar, só alinhavada; a que não está na palavra deixa um vão.
   palavra: (
     <>
-      <Pano cor={M} />
-      {(
-        [
-          [12, 17, 'S', A, 0],
-          [41, 13, 'A', C, -5],
-          [70, 17, 'L', P, 0],
-          [99, 14, 'M', C, 6],
-          [128, 17, 'O', A, 0],
-        ] as const
-      ).map(([x, y, letra, cor, gira]) => (
-        <g key={x}>
-          <Retalho x={x} y={y} w={26} h={30} cor={cor} gira={gira} />
-          <text x={x + 13} y={y + 21} className={css.numero} fill={linha(cor)}>
-            {letra}
-          </text>
-        </g>
-      ))}
-      <path d="M12 66H154" className={css.fio} />
+      <Pano cor={U} />
+      {[...'SOLTA', ...'SALMO'].map((letra, i) => {
+        const [x, y] = [14 + (i % 5) * 28.5, i < 5 ? 9 : 46]
+        const como = i < 5 ? ['certa', 'perto', 'certa', 'fora', 'perto'][i] : 'certa'
+        const cor = como === 'perto' ? P : A
+        return (
+          <g key={i}>
+            {como === 'fora' ? <rect x={x + 1} y={y + 1} width={22} height={28} className={css.vazio} /> : <Retalho x={x} y={y} w={24} h={30} cor={cor} gira={como === 'perto' ? (i === 1 ? -8 : 7) : 0} />}
+            <text x={x + 12} y={y + 22} className={css.numero} fill={como === 'fora' ? J : linha(cor)}>
+              {letra}
+            </text>
+          </g>
+        )
+      })}
     </>
   ),
   // Dois lados, um certo e um não.
   vf: (
     <>
-      <Pano cor={P} />
-      <Retalho x={14} y={14} w={62} h={58} cor={A}>
-        <path d="M19 30l9 9 16-18" className={css.bordado} stroke={J} />
+      <Pano cor={L} />
+      <Retalho x={14} y={13} w={64} h={60} cor={M} gira={-3}>
+        <path d="M19 31l10 10 17-20" className={css.bordado} stroke={C} />
       </Retalho>
-      <Retalho x={90} y={14} w={62} h={58} cor={C} gira={5}>
-        <path d="M21 19l20 20M41 19l-20 20" className={css.bordado} stroke={P} />
+      <Retalho x={89} y={13} w={64} h={60} cor={U} gira={4}>
+        <path d="M21 20l22 20M43 20l-22 20" className={css.bordado} stroke={J} />
       </Retalho>
     </>
   ),
-  // Uma fala e quem pode ter dito.
+  // Uma fala e os três que podem ter dito.
   disse: (
     <>
-      <Pano cor={B} />
-      <Retalho x={14} y={10} w={98} h={42} cor={C}>
-        <path d="M14 14H70M14 28H52" className={css.bordado} stroke={B} />
+      <Pano cor={U} />
+      <path d="M72 38l9 15 9-15z" fill={C} />
+      <Retalho x={14} y={8} w={138} h={33} cor={C}>
+        <text x={20} y={36} className={css.aspas} fill={P}>
+          “
+        </text>
+        <path d="M38 12H122M38 21.5H94" className={css.alinhavo} stroke={J} />
       </Retalho>
-      <path d="M34 53l-5 17 22-17z" fill={C} />
-      <Retalho x={104} y={44} w={24} h={30} cor={A} gira={-7} />
-      <Retalho x={132} y={42} w={24} h={30} cor={U} gira={6} />
+      {(
+        [
+          [20, B, C],
+          [64, A, J],
+          [108, M, C],
+        ] as const
+      ).map(([x, cor, gente]) => (
+        <Retalho key={x} x={x} y={x === 64 ? 53 : 51} w={38} h={30} cor={cor} gira={x === 64 ? 0 : (64 - x) / 14}>
+          <path d="M19 6.5a5 5 0 0 1 2.4 9.4v1.3q6.6 1.3 7.2 7.3H9.4q.6-6 7.2-7.3v-1.3A5 5 0 0 1 19 6.5z" fill={gente} />
+        </Retalho>
+      ))}
     </>
   ),
-  // Quatro cores, quatro de cada.
+  // Quatro que combinam já viraram uma faixa. Os outros ainda estão misturados.
   grupos: (
     <>
-      <Pano cor={L} />
-      {[A, P, B, M].flatMap((cor, y) => [0, 1, 2, 3].map((x) => <Retalho key={`${x},${y}`} x={12 + x * 36.5} y={6 + y * 19.5} w={32} h={15.5} cor={cor} gira={y === 3 ? (x % 2 ? 5 : -5) : 0} />))}
+      <Pano cor={B} />
+      <Retalho x={12} y={8} w={142} h={17} cor={A}>
+        <path d="M35.5 1v15M71 1v15M106.5 1v15" className={css.ponto} stroke={J} />
+      </Retalho>
+      {[C, U, P, C, P, C, U, U, U, P, C, P].map((cor, i) => (
+        <Retalho key={i} x={12 + (i % 4) * 36.7} y={31 + Math.floor(i / 4) * 18.5} w={32} h={14} cor={cor} gira={[-5, 4, -3, 6][(i * 3 + Math.floor(i / 4)) % 4]} />
+      ))}
     </>
   ),
   // Duas palavras que se cruzam.
   cruzada: (
     <>
-      <Pano cor={J} />
-      {[...'FAROL'].map((letra, i) => (
-        <g key={`d${i}`}>
-          <Retalho x={14 + i * 27} y={32} w={24} h={22} cor={i === 2 ? A : C} />
-          <text x={26 + i * 27} y={49} className={css.letra} fill={J}>
-            {letra}
-          </text>
-        </g>
-      ))}
+      <Pano cor={P} />
       {(
         [
-          ['A', 7],
-          ['I', 57],
+          ...[...'TRIGO'].map((letra, i) => [14 + i * 28, 32, letra] as const),
+          [70, 6, 'R'],
+          [70, 58, 'O'],
         ] as const
-      ).map(([letra, y]) => (
-        <g key={y}>
-          <Retalho x={68} y={y} w={24} h={22} cor={C} />
-          <text x={80} y={y + 17} className={css.letra} fill={J}>
+      ).map(([x, y, letra]) => (
+        <g key={`${x},${y}`}>
+          <Retalho x={x} y={y} w={25.5} h={23} cor={x === 70 && y === 32 ? A : C} />
+          <text x={x + 12.7} y={y + 17} className={css.letra} fill={J}>
             {letra}
           </text>
         </g>
@@ -239,36 +245,138 @@ const DESENHOS: Record<Jogo, ReactNode> = {
   ),
 }
 
+/** Um celular em cada mão: a pergunta é a mesma e cada um responde no seu. */
+const Celular = ({ x, y, gira, cor, qual }: { x: number; y: number; gira: number; cor: string; qual: number }) => (
+  <g transform={`translate(${x} ${y}) rotate(${gira} 20 33)`}>
+    <rect x={0.8} y={2} width={41} height={67} rx={7} className={css.sombra} />
+    <rect width={40} height={66} rx={7} fill={J} />
+    <rect x={5} y={9} width={30} height={48} rx={1.5} fill={C} />
+    <path d="M9 15H31M9 20H23" stroke={J} strokeWidth={2.2} />
+    {[0, 1, 2].map((i) => (
+      <rect key={i} x={9} y={26 + i * 9.5} width={22} height={7} rx={1} fill={i === qual ? cor : L} />
+    ))}
+    <rect width={40} height={66} rx={7} fill={TRAMA} />
+    <path d="M17 4.8H23" stroke={C} strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+  </g>
+)
+const CELULARES = [
+  [19, 13, -6, P, 1],
+  [107, 11, 5, B, 1],
+  [195, 14, -4, U, 0],
+  [283, 11, 6, M, 1],
+] as const
+const sala = (quantos: number) => (
+  <>
+    <Pano cor={L} />
+    {/* um fio só passa por todos e segue para quem ainda vai entrar */}
+    <path d={`M-4 58${Array.from({ length: quantos }, (_, i) => `C${10 + i * 88} 12 ${64 + i * 88} 104 ${84 + i * 88} 58`).join('')}`} className={css.linha} stroke={P} />
+    {CELULARES.slice(0, quantos).map(([x, y, gira, cor, qual]) => (
+      <Celular key={x} x={x} y={y} gira={gira} cor={cor} qual={qual} />
+    ))}
+  </>
+)
+
 /** Uma bandeira para cada equipe, no varal. */
 const BANDEIRAS = [
-  [22, 78, A],
-  [100, 60, U],
-  [178, 70, L],
-  [256, 52, M],
+  [9, 70, A],
+  [97, 58, U],
+  [185, 66, C],
+  [273, 54, M],
 ] as const
+const grupo = (quantas: number) => (
+  <>
+    <Pano cor={B} />
+    {BANDEIRAS.slice(0, quantas).map(([x, h, cor], i) => {
+      const pano = `M${x} 9h60v${h}l-30 -12l-30 12z`
+      return (
+        <g key={x}>
+          <path d={pano} transform="translate(1 2)" className={css.sombra} />
+          <path d={pano} fill={cor} />
+          <path d={pano} fill={TRAMA} />
+          <path d={`M${x + 4} 14v${h - 11}l26 -10.4l26 10.4v-${h - 11}`} className={css.ponto} stroke={linha(cor)} />
+          <text x={x + 30} y={41} className={css.numero} fill={linha(cor)}>
+            {i + 1}
+          </text>
+        </g>
+      )
+    })}
+    <path d="M0 9H342" className={css.fio} style={{ stroke: C }} />
+  </>
+)
 
-export const Capa = ({ de }: { de: Jogo | 'grupo' }) =>
-  de === 'grupo' ? (
-    <svg viewBox="0 0 342 90" className={css.capa} aria-hidden="true" focusable="false">
-      {BANDEIRAS.map(([x, h, cor], i) => {
-        const pano = `M${x} 8h64v${h}l-32 -13l-32 13z`
-        return (
-          <g key={x}>
-            <path d={pano} fill={cor} />
-            <path d={pano} fill={TRAMA} />
-            <path d={`M${x + 4} 14v${h - 13}l28 -11l28 11v-${h - 13}`} className={css.ponto} stroke={linha(cor)} />
-            <text x={x + 32} y={40} className={css.numero} fill={linha(cor)}>
-              {i + 1}
-            </text>
-          </g>
-        )
-      })}
-      {/* Em tela larga, o varal passa também por cima do nome. */}
-      <path d="M-9 8H3000" className={css.fio} style={{ stroke: C }} />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 166 100" preserveAspectRatio="xMidYMin slice" className={`${css.capa} ${css.franja}`} aria-hidden="true" focusable="false">
-      {DESENHOS[de]}
-      <image href="/pano/dobras.png" x={-Object.keys(DESENHOS).indexOf(de) * 31} width={390} height={100} opacity={0.75} preserveAspectRatio="none" />
+export type DaCapa = Jogo | 'grupo' | 'sala'
+/** Os desenhos de um cartão que ocupa duas colunas: a mesma cena, com mais gente e mais palavras. */
+const LARGOS: Partial<Record<DaCapa, ReactNode>> = {
+  sala: sala(4),
+  grupo: grupo(4),
+  linha: (
+    <>
+      <Pano cor={L} />
+      <path d="M0 44H342" className={css.fio} />
+      {[A, P, B, U, M, J, A, P].map((cor, i) => (
+        <g key={i}>
+          <Retalho x={14 + i * 40.3} y={i % 2 ? 53 : 10} w={32} h={25} cor={cor} />
+          <circle cx={30 + i * 40.3} cy={44} r={4.5} fill={J} />
+          <circle cx={30 + i * 40.3} cy={44} r={1.6} fill={L} />
+        </g>
+      ))}
+    </>
+  ),
+  lacuna: (
+    <>
+      <Pano cor={A} />
+      {(
+        [
+          [12, 12, 44],
+          [62, 12, 90],
+          [158, 12, 58],
+          [222, 12, 34],
+          [262, 12, 68],
+          [12, 48, 72],
+          [90, 48, 34],
+          [204, 48, 48],
+          [258, 48, 72],
+        ] as const
+      ).map(([x, y, w]) => (
+        <Retalho key={`${x},${y}`} x={x} y={y} w={w} h={24} cor={C} />
+      ))}
+      <rect x={131} y={49} width={66} height={22} className={css.vazio} />
+      <Retalho x={138} y={42} w={66} h={24} cor={P} gira={-8} />
+    </>
+  ),
+  embaralhado: (
+    <>
+      <Pano cor={J} />
+      {(
+        [
+          [10, 14, 44, C, -11],
+          [62, 9, 36, A, 9],
+          [106, 15, 54, C, -6],
+          [170, 10, 40, U, 7],
+          [218, 14, 60, C, -5],
+          [288, 10, 40, A, 10],
+          [16, 51, 38, U, 8],
+          [64, 47, 56, C, -7],
+          [130, 51, 36, A, 13],
+          [176, 47, 62, C, 5],
+          [248, 50, 34, U, -10],
+          [290, 48, 40, C, 7],
+        ] as const
+      ).map(([x, y, w, cor, gira]) => (
+        <Retalho key={`${x},${y}`} x={x} y={y} w={w} h={24} cor={cor} gira={gira} />
+      ))}
+    </>
+  ),
+}
+
+/** A capa de um cartão. `larga` é a de duas colunas, com a mesma altura. */
+export function Capa({ de, larga, className = '' }: { de: DaCapa; larga?: boolean; className?: string }) {
+  const w = larga ? 342 : 166
+  return (
+    <svg viewBox={`0 0 ${w} 100`} preserveAspectRatio="xMidYMin slice" className={`${css.capa} ${css.franja} ${className}`} aria-hidden="true" focusable="false">
+      {(larga && LARGOS[de]) || (de === 'sala' ? sala(2) : de === 'grupo' ? grupo(2) : DESENHOS[de])}
+      {/* As dobras mudam de lugar de uma capa para a outra. */}
+      <image href="/pano/dobras.png" x={-(Math.max(0, Object.keys(DESENHOS).indexOf(de)) * 31) % (390 - w)} width={390} height={100} opacity={0.75} preserveAspectRatio="none" />
     </svg>
   )
+}

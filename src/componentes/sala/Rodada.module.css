@@ -1,0 +1,375 @@
+.relogio {
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  min-height: 40px;
+  padding: 0 8px;
+  margin-right: -8px;
+  border-radius: 10px;
+  font: 800 28px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.relogio[data-pouco='true'] {
+  box-shadow: inset 0 0 0 3px var(--c);
+}
+.tempo {
+  height: 8px;
+  margin: 0 var(--margem) 6px;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.tempo i {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  transform: scaleX(var(--resta));
+  transform-origin: left;
+}
+.rodada {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow-anchor: none;
+}
+.pergunta h1 {
+  padding: 14px var(--margem) 20px;
+  font-size: 34px;
+  line-height: 1.08;
+  animation: surge 0.24s both;
+}
+.pergunta h1[data-tamanho='curta'] {
+  font-size: 40px;
+}
+.pergunta h1[data-tamanho='longa'] {
+  font-size: 30px;
+  line-height: 1.12;
+}
+.pergunta h1[data-tamanho='jogo'] {
+  padding-bottom: 10px;
+  font-size: 25px;
+}
+.texto {
+  padding: 0 var(--margem) 18px;
+  font: 400 max(27px, var(--letra)) / 1.34 var(--ler);
+  animation: surge 0.24s both;
+}
+.texto[data-longo] {
+  font-size: max(23px, var(--letra));
+}
+.vao {
+  display: inline-block;
+  min-width: 4.2em;
+  height: 1.1em;
+  border-bottom: 5px solid;
+  line-height: 1.1;
+  vertical-align: -0.2em;
+}
+.vao[data-cheio='true'] {
+  min-width: 0;
+  height: auto;
+  padding-inline: 0.2em;
+  border: 0;
+  background: var(--claro);
+  vertical-align: baseline;
+  color: var(--jenipapo);
+  animation: surge 0.3s;
+}
+
+/* as dicas, nas tiras de Quem sou eu?: a fechada é um fio, a aberta tem o texto */
+.dicas {
+  margin-bottom: 14px;
+}
+.dicas li {
+  min-height: 12px;
+  border-image: linear-gradient(var(--t), var(--t)) fill 0 / 0 / 0 100vw;
+  background: var(--t);
+  color: var(--jenipapo);
+  font: 600 19px/1.22 var(--ui);
+}
+.dicas li[data-escura='true'] {
+  color: #fff;
+}
+.dicas li[data-aberta='true'] span {
+  display: block;
+  padding: 11px var(--margem);
+  animation: passa 0.42s ease-out;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.respondendo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 var(--margem) 18px;
+  text-align: center;
+}
+.respondendo ul {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+.respondendo li {
+  flex: 0 1 74px;
+  text-align: center;
+}
+.pano {
+  --contorno: var(--c);
+  display: block;
+  width: 100%;
+  max-width: 62px;
+  margin-inline: auto;
+}
+.respondendo li[data-foi='true'] .pano {
+  animation: cose 0.36s var(--mola);
+}
+@keyframes cose {
+  from {
+    transform: scale(0.72) rotate(-9deg);
+  }
+}
+.respondendo li span {
+  display: block;
+  margin-top: 3px;
+  font: 600 15px/1.1 var(--ui);
+  overflow-wrap: anywhere;
+}
+.respondendo [data-muitas] {
+  gap: 7px;
+}
+.respondendo [data-muitas] li {
+  flex-basis: 44px;
+}
+.respondendo [data-muitas] li span {
+  display: none;
+}
+.respondendo p {
+  text-wrap: balance;
+  font: 600 17px/1.25 var(--ui);
+}
+
+.alternativas {
+  margin-top: auto;
+}
+.alternativas .peca[aria-disabled='true'] {
+  cursor: default;
+  transform: none;
+}
+.rodada[data-revelada='false'] .alternativas > div {
+  padding-bottom: calc(var(--margem) + var(--base-segura));
+}
+/* a escolhida fica costurada no lugar */
+.minha {
+  outline: 2.5px dashed var(--jenipapo);
+  outline-offset: -7px;
+}
+[data-duas='true'] .minha {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+}
+
+.revelada {
+  --foco: var(--link);
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* a folha vai de ponta a ponta, mesmo com a tela mais larga que o jogo */
+  border-image: linear-gradient(var(--folha), var(--folha)) fill 0 / 0 / 0 100vw;
+  background: var(--folha);
+  color: var(--texto);
+  animation: sobe 0.24s var(--mola);
+}
+.revelada:focus {
+  outline: 0;
+}
+.dentro {
+  flex: 1;
+  padding: 20px var(--margem) 18px;
+}
+.dentro > p {
+  font-size: 18px;
+  line-height: 1.38;
+}
+.dentro > p strong {
+  white-space: nowrap;
+}
+.dentro h2 {
+  margin: 18px 0 12px;
+  font-size: 19px;
+}
+.proxima {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px var(--margem) calc(14px + var(--base-segura));
+  background: var(--folha);
+  box-shadow: 0 -1px 0 var(--apagado);
+  font: 600 17px/1.2 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.proxima button {
+  flex: none;
+  min-height: 50px;
+}
+.proxima button[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+@media (max-width: 359px) {
+  [data-duas='true'] .peca {
+    padding-inline: 11px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 359px), (max-height: 700px) {
+  .pergunta h1 {
+    padding-block: 8px 12px;
+    font-size: 27px;
+  }
+  .pergunta h1[data-tamanho='curta'] {
+    font-size: 31px;
+  }
+  .pergunta h1[data-tamanho='longa'] {
+    font-size: 23px;
+  }
+  .pergunta h1[data-tamanho='jogo'] {
+    padding-bottom: 8px;
+    font-size: 21px;
+  }
+  /* com a resposta na tela, o lugar é da explicação e do placar */
+  .rodada[data-revelada='true'] .pergunta h1:not([data-tamanho='jogo']) {
+    padding-block: 6px 10px;
+    font-size: 21px;
+  }
+  .texto {
+    padding-bottom: 12px;
+    font-size: max(21px, var(--letra));
+  }
+  .texto[data-longo] {
+    font-size: max(18px, min(20px, var(--letra)));
+  }
+  .dicas {
+    margin-bottom: 8px;
+  }
+  .dicas li {
+    min-height: 8px;
+    font-size: 16px;
+  }
+  .dicas li[data-aberta='true'] span {
+    padding-block: 5px;
+  }
+  .respondendo {
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+  .pano {
+    max-width: 36px;
+  }
+  .respondendo li span {
+    display: none;
+  }
+  .respondendo li {
+    flex-basis: 36px;
+  }
+  .dentro {
+    padding-block: 14px;
+  }
+  .dentro > p {
+    font-size: 17px;
+  }
+  .dentro h2 {
+    margin: 12px 0 8px;
+  }
+}
+
+/* deitado e em tela larga: a pergunta de um lado, as alternativas ou a resposta do outro */
+@media (min-width: 720px) and (orientation: landscape) {
+  .rodada {
+    display: grid;
+    grid-template: 1fr auto / 1.2fr 1fr;
+    column-gap: 16px;
+  }
+  .dicas li {
+    border-image-outset: 0 0 0 100vw;
+  }
+  .alternativas {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  .alternativas > div {
+    padding-top: 14px;
+  }
+  .respondendo {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    text-align: left;
+  }
+  .respondendo ul {
+    width: auto;
+  }
+  .rodada[data-revelada='true'] {
+    grid-template: auto 1fr / 1fr 1.2fr;
+    column-gap: 0;
+  }
+  .rodada[data-revelada='true'] .alternativas {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+  .revelada {
+    grid-area: 1 / 2 / 3 / 3;
+    border-image-outset: 0 100vw 0 0;
+  }
+}
+@media (min-width: 900px) and (min-height: 701px) {
+  .pergunta h1 {
+    padding-top: 28px;
+    font-size: 42px;
+  }
+  .pergunta h1[data-tamanho='curta'] {
+    font-size: 50px;
+  }
+  .pergunta h1[data-tamanho='longa'] {
+    font-size: 36px;
+  }
+  .dentro {
+    padding-top: 28px;
+  }
+}
+@media (max-width: 259px) {
+  .proxima {
+    position: static;
+    flex-direction: column;
+  }
+}
+@media (forced-colors: active) {
+  .tempo {
+    border: 1px solid;
+  }
+  .tempo i {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .dicas li {
+    border: 1px solid;
+    border-image: none;
+  }
+}

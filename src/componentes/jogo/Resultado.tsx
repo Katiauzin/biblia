@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useRef, type ReactNode } from 'react'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
 import { Tecido } from '../Tecido'
+import { PontosDaPartida } from './PontosDaPartida'
 import { useEnderecoDoTrecho } from './Retorno'
 import css from './Resultado.module.css'
 
@@ -38,6 +39,10 @@ export function Resultado({
     scrollTo({ top: 0, behavior: 'instant' })
     alto.current?.focus({ preventScroll: true })
   }, [])
+  // Os pontos vêm logo depois da frase, à vista de quem termina, e não embaixo de uma lista comprida.
+  const partes = Children.toArray(children)
+  const corte = partes.findIndex((x) => isValidElement(x) && x.type !== 'p')
+  const [frase, resto] = corte < 0 ? [partes, []] : [partes.slice(0, corte), partes.slice(corte)]
   return (
     <div className={css.resultado}>
       <div className={css.pano}>
@@ -47,8 +52,9 @@ export function Resultado({
         <h1 ref={alto} tabIndex={-1}>
           {titulo}
         </h1>
-        {children && <div className={css.texto}>{children}</div>}
-        {!guardou && <p className={css.texto}>Este aparelho não deixou guardar os pontos desta partida.</p>}
+        {frase.length > 0 && <div className={css.texto}>{frase}</div>}
+        {guardou ? <PontosDaPartida /> : <p className={css.texto}>Este aparelho não deixou guardar os pontos desta partida.</p>}
+        {resto.length > 0 && <div className={css.texto}>{resto}</div>}
         {reler.length > 0 && (
           <section className={css.reler}>
             <h2>{tituloReler}</h2>

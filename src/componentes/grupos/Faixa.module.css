@@ -1,0 +1,200 @@
+.faixa {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  --ponta: 48px;
+  color: #fff;
+  --foco: currentColor;
+}
+.faixa[data-clara='true'] {
+  color: var(--jenipapo);
+}
+/* o pano da faixa, com um pesponto em cada beirada. A trama aparece inteira na ponta e fica leve atrás do texto. */
+.pano {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--p);
+}
+.pano::before,
+.pano::after {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: 0;
+  border-top: 2px dashed currentColor;
+  opacity: 0.6;
+  pointer-events: none;
+  content: '';
+}
+.pano::before {
+  top: 3px;
+}
+.pano::after {
+  bottom: 3px;
+}
+.alto {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px var(--margem) 11px calc(var(--ponta) + 14px);
+}
+.alto:focus-visible {
+  outline-offset: -6px;
+}
+/* a ponta bordada: cada faixa tem o seu desenho */
+.bordado {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--ponta);
+  height: 100%;
+  forced-color-adjust: none;
+}
+.trama {
+  position: absolute;
+  inset: 0;
+  background: var(--trama) 0 0 / 48px;
+  mask: linear-gradient(90deg, #000 var(--ponta), rgb(0 0 0 / 0.3) calc(var(--ponta) + 10px));
+  pointer-events: none;
+}
+.texto {
+  position: relative;
+  flex: 1;
+}
+.texto b {
+  display: block;
+  font: 700 18px/1.15 var(--ui);
+  text-wrap: balance;
+}
+.texto span {
+  display: block;
+  margin-top: 3px;
+  font: 400 16px/1.25 var(--ui);
+}
+.mais {
+  position: relative;
+  padding: 2px var(--margem) 18px calc(var(--ponta) + 14px);
+  animation: surge 0.2s;
+}
+.mais p {
+  font-size: 17px;
+  line-height: 1.38;
+}
+.mais .ler {
+  margin-top: 12px;
+  font: 600 16px/1.2 var(--ui);
+}
+.trechos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.trecho {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 16px;
+}
+
+/* os fios do tear continuam atrás de quem chega */
+.faixa[data-nova='true']::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c) 34%, transparent);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
+}
+/* a chegada: os quatro retalhos se juntam no tear e a faixa passa por cima, da esquerda para a direita */
+.retalhos {
+  position: absolute;
+  inset: 0;
+}
+.retalhos i {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: calc(var(--i) * 25% + 12.5%);
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding-inline: 9px;
+  border-radius: 6px;
+  outline: 2px dashed rgb(255 255 255 / 0.75);
+  outline-offset: -5px;
+  background: var(--jenipapo);
+  color: #fff;
+  font: 600 17px/1 var(--ui);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.faixa[data-nova='true'] .pano {
+  animation: passa 0.46s 0.36s ease-in-out both;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (max-width: 359px) {
+  .faixa {
+    --ponta: 24px;
+  }
+}
+/* em tela baixa, até a quarta, a faixa mostra só o nome: os retalhos que faltam precisam do lugar */
+@media (max-height: 700px) and (max-width: 719px), (max-height: 480px) {
+  .faixa:not(:nth-last-child(4), :nth-last-child(4) ~ *) .alto[aria-expanded='false'] .texto span {
+    display: none;
+  }
+  .alto {
+    min-height: 46px;
+    padding-block: 9px;
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .faixa {
+    --ponta: 12px;
+  }
+  .alto {
+    gap: 6px;
+    padding-inline: calc(var(--ponta) + 8px) 8px;
+  }
+  .texto b {
+    font-size: 17px;
+  }
+  .texto span {
+    font-size: 15px;
+  }
+  .mais {
+    padding-inline: calc(var(--ponta) + 8px) 8px;
+  }
+}
+@media (max-width: 179px) {
+  .texto b,
+  .mais p {
+    font-size: 15px;
+  }
+  .texto span {
+    font-size: 13px;
+  }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .texto b {
+    font-size: 21px;
+  }
+  .texto span,
+  .mais p {
+    font-size: 18px;
+  }
+}
+@media (forced-colors: active) {
+  .pano {
+    border: 1px solid;
+  }
+}

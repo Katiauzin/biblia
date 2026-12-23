@@ -51,6 +51,12 @@ export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p:
   p.forEach((x, i) => {
     if (typeof x === 'string') saida.push(x)
     else if ('o' in x) saida.push(x.o)
+    else if ('s' in x)
+      saida.push(
+        <span key={i} className={css.rotulo}>
+          {x.s}
+        </span>,
+      )
     else if ('a' in x) saida.push(<i key={i}>{x.a}</i>)
     else if ('r' in x)
       saida.push(
@@ -120,7 +126,11 @@ const Verso = memo(function Verso({
   )
   // Observação antiga sobre a carta, no fim de algumas, com a nota dela. Não é do versículo: fica fora da marcação e da cópia.
   const obs = x.p.findIndex((p) => typeof p === 'object' && 'o' in p)
-  const comNotas = notas || Boolean(x.aviso)
+  // Versículo que a versão só tem na nota: a observação toma o lugar do texto, e sem a nota ela não faria sentido.
+  const semTexto = obs === 0
+  const comNotas = notas || Boolean(x.aviso) || semTexto
+  // Quem fala, em Cântico dos Cânticos, ou a letra do Salmo 119: fica em uma linha só dele, antes do número.
+  const inicio = typeof x.p[0] === 'object' && 's' in x.p[0] ? x.p.findIndex((p) => typeof p === 'string' || 'a' in p) : 0
   const caixa = (
     <Caixa
       data-v={x.v}
@@ -128,7 +138,16 @@ const Verso = memo(function Verso({
       className={`${css.verso} ${cor ? css.marcado : ''} ${escolhido ? css.escolhido : ''} ${realce ? css.realce : ''} ${anotado ? css.comFio : ''} ${anotado?.segue ? css.segue : ''}`}
     >
       {!corrido && numero}
-      <Partes p={obs < 0 ? x.p : x.p.slice(0, obs)} v={x.v} notas={comNotas} numero={corrido && numero} aoAbrirNota={aoAbrirNota} />
+      {semTexto ? (
+        <>
+          {corrido && numero}
+          <i className={css.semTexto}>
+            <Partes p={x.p} v={x.v} notas aoAbrirNota={aoAbrirNota} />
+          </i>
+        </>
+      ) : (
+        <Partes p={x.p.slice(inicio, obs < 0 ? undefined : obs)} v={x.v} desde={inicio} notas={comNotas} numero={corrido && numero} aoAbrirNota={aoAbrirNota} />
+      )}
       {cor && <span className={`so ${css.aparte}`}> (marcado de {NOME_COR[cor].toLowerCase()})</span>}
       {(favorito || Boolean(anotado?.terminam.length)) && ' '}
       {favorito && (
@@ -146,13 +165,16 @@ const Verso = memo(function Verso({
       ))}
     </Caixa>
   )
-  if (obs < 0) return caixa
+  if (obs <= 0 && !inicio) return caixa
   return (
     <>
+      {inicio > 0 && <Partes p={x.p.slice(0, inicio)} v={x.v} notas={comNotas} aoAbrirNota={aoAbrirNota} />}
       {caixa}
-      <span className={css.observacao}>
-        <Partes p={x.p.slice(obs)} v={x.v} desde={obs} notas={comNotas} aoAbrirNota={aoAbrirNota} />
-      </span>
+      {obs > 0 && (
+        <span className={css.observacao}>
+          <Partes p={x.p.slice(obs)} v={x.v} desde={obs} notas={comNotas} aoAbrirNota={aoAbrirNota} />
+        </span>
+      )}
     </>
   )
 })

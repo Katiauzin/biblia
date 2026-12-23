@@ -72,7 +72,7 @@ export interface Visto {
 export interface DiaAtivo {
   dia: number
   em: number
-  /** Até agora, só capítulos marcados neste dia o contaram: quem desfaz todos não leu, e o dia sai. Falta quando outra coisa também contou, e em tudo o que foi guardado antes de o app anotar isto. */
+  /** Até agora, só capítulos e trechos de plano marcados neste dia o contaram: quem desfaz todos não leu, e o dia sai. Falta quando outra coisa também contou, e em tudo o que foi guardado antes de o app anotar isto. */
   soMarcas?: true
 }
 /** Trecho lido dentro de um plano. Fica separado da leitura livre: reler no plano também conta. */

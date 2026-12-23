@@ -31,6 +31,18 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* texto escrito com agulha */
+.alinhavo {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-dasharray: 9 4;
+}
+/* linha grossa, torcida, por cima do pano */
+.linha {
+  fill: none;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
 .vazio {
   fill: rgb(10 16 30 / 0.16);
   stroke: var(--jenipapo);
@@ -48,5 +60,9 @@
 }
 .numero {
   font: 800 22px var(--ui);
+  text-anchor: middle;
+}
+.aspas {
+  font: 800 42px var(--ui);
   text-anchor: middle;
 }

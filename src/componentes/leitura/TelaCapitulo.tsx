@@ -1,12 +1,15 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BotaoIcone } from '@/componentes/Botao'
+import { Botao, BotaoIcone } from '@/componentes/Botao'
 import { EscolherPassagem, type Passagem } from '@/componentes/EscolherPassagem'
 import { Folha } from '@/componentes/Folha'
 import { Tecido } from '@/componentes/Tecido'
+import { Comparar } from '@/componentes/versoes/Comparar'
+import { TrocarVersao } from '@/componentes/versoes/TrocarVersao'
 import { useAjustes } from '@/dados/ajustes'
 import { doCapitulo, type DoCapitulo } from '@/dados/banco'
+import { carregarCapitulo } from '@/dados/biblia'
 import { umAdiante } from '@/dados/caminho'
 import type { MotivoVoz } from '@/dados/voz'
 import { referenciaDe } from '@/nucleo/citacao'
@@ -14,6 +17,7 @@ import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
 import { codigoTrecho, ondeTermina, textoDoTrecho, trechoDe, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
+import type { IdVersao } from '@/nucleo/versoes'
 import { Acoes } from './Acoes'
 import { Anotacao } from './Anotacao'
 import { Anotacoes } from './Anotacoes'
@@ -24,7 +28,7 @@ import css from './Leitura.module.css'
 import { LetraETema } from './LetraETema'
 import { Nota } from './Nota'
 import { Controles, SemVoz } from './Ouvir'
-import { alturaCoberta, areaLivre, elementoDoVerso, irAoVerso, mostrarVerso, naTela } from './rolagem'
+import { alturaCoberta, areaLivre, cabecalhoSolto, descobrirVerso, elementoDoVerso, irAoVerso, mostrarVerso, naTela } from './rolagem'
 import { noBloco, Partes, Texto } from './Texto'
 import { anotarNoHistorico, usePosicao } from './usePosicao'
 import { useVoz } from './useVoz'
@@ -33,6 +37,8 @@ import { useDeOnde, VoltarAoJogo } from './VoltarAoJogo'
 export interface Aberto {
   l: string
   c: number
+  /** A versão de `cap`. Muda sem trocar de tela, para a pessoa não perder o lugar. */
+  versao: IdVersao
   cap: Capitulo
   dados: DoCapitulo
   lido: boolean
@@ -43,9 +49,9 @@ export interface Aberto {
 }
 
 type FolhaAberta =
-  | { tipo: 'passagem' | 'letra' }
+  | { tipo: 'passagem' | 'letra' | 'versao' }
   | { tipo: 'nota'; v: number; parte: number }
-  | { tipo: 'anotacao'; trecho: Trecho }
+  | { tipo: 'anotacao' | 'comparar'; trecho: Trecho }
 
 const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
 const NENHUM: readonly number[] = []
@@ -53,7 +59,7 @@ const NENHUM: readonly number[] = []
 const DESTAQUE = { letra: 60, menor: 2600, maior: 30_000 }
 
 /** Um capítulo aberto. Quem usa troca a `key` a cada capítulo, e tudo aqui recomeça. */
-export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, focar }: Aberto & { focar: boolean }) {
+export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, pedidos, focar }: Aberto & { focar: boolean }) {
   const titulo = formatar({ l, c })
   const de = useDeOnde()
   const ajustes = useAjustes()
@@ -134,6 +140,15 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, 
     voltarAoLugar()
   }, [jeito, voltarAoLugar])
 
+  // Nem trocar a versão. A voz para, porque lia o outro texto.
+  const versaoAntes = useRef(versao)
+  useLayoutEffect(() => {
+    if (versaoAntes.current === versao) return
+    versaoAntes.current = versao
+    voz.current?.parar()
+    voltarAoLugar(cap)
+  }, [versao, cap, voltarAoLugar, voz])
+
   /* ---------- mudar de capítulo ---------- */
 
   const ir = useCallback((p: Passagem) => {
@@ -211,10 +226,14 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, 
 
   // Abre espaço no fim da página e traz o último escolhido para fora de trás da folha.
   const ultimo = escolha.vs.at(-1)
+  /** O versículo escolhido enquanto o cabeçalho estava solto: ao voltar, ele não pode cobri-lo. */
+  const semCabecalho = useRef<number>(undefined)
   useEffect(() => {
     const h = document.documentElement
     h.style.setProperty('--coberto', `${alturaCoberta()}px`)
     if (ultimo !== undefined) mostrarVerso(ultimo)
+    else if (semCabecalho.current) descobrirVerso(semCabecalho.current)
+    semCabecalho.current = cabecalhoSolto() ? ultimo : undefined
     return () => void h.style.removeProperty('--coberto')
   }, [ultimo, letraAberta, ouvindo, de])
 
@@ -283,13 +302,24 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, 
   }
   const partesDaNota = folha?.tipo === 'nota' ? (folha.v ? acharVerso(cap, folha.v)?.p : cap.titulo) : undefined
   const nota = folha?.tipo === 'nota' ? partesDaNota?.[folha.parte] : undefined
+  /** O versículo cortado na fonte da Bíblia Livre, quando a nota aberta é a que conta isso. */
+  const daNota = folha?.tipo === 'nota' && folha.v ? acharVerso(cap, folha.v) : undefined
+  const verCompleto = daNota?.aviso === 'cortado' && nota === daNota.p.findLast((p) => typeof p === 'object' && 'n' in p) ? daNota : undefined
 
   return (
     <div ref={raiz} className={css.leitura}>
       <p role="status" className="so">
         {dito}
       </p>
-      <Cabecalho l={l} titulo={titulo} refTitulo={refTitulo} aoAbrirTitulo={() => abrir({ tipo: 'passagem' })} faixa={<Tecido pesos={pesos} cores={cores} altura={24} vao={vao} />}>
+      <Cabecalho
+        l={l}
+        titulo={titulo}
+        refTitulo={refTitulo}
+        aoAbrirTitulo={() => abrir({ tipo: 'passagem' })}
+        versao={versao}
+        aoAbrirVersao={() => abrir({ tipo: 'versao' })}
+        faixa={<Tecido pesos={pesos} cores={cores} altura={24} vao={vao} />}
+      >
         {fala.estado === 'falando' ? (
           <BotaoIcone data-ouvir rotulo="Pausar" nome="pausa" onClick={() => voz.current?.pausar()} />
         ) : fala.estado === 'pausada' ? (
@@ -338,14 +368,16 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, 
             <Acoes
               l={l}
               c={c}
+              versao={versao}
               versos={escolhidos}
               dados={dados}
               aoFechar={limpar}
               aoAnotar={() => abrirAnotacao(trechoDe(l, c, escolhidos))}
+              aoComparar={() => abrir({ tipo: 'comparar', trecho: trechoDe(l, c, escolhidos) })}
             />
           }
         />
-        <Fim l={l} c={c} letras={letras} jaLido={lido} doMeio={Boolean(alvo) && !ouviuTudo} aoIr={ir} />
+        <Fim l={l} c={c} versao={versao} letras={letras} jaLido={lido} doMeio={Boolean(alvo) && !ouviuTudo} aoIr={ir} />
         <Anotacoes l={l} c={c} notas={dados.notas} aoAbrir={abrirDoFim} aoIr={mostrarTrecho} />
       </div>
 
@@ -355,9 +387,21 @@ export function TelaCapitulo({ l, c, cap, dados: iniciais, lido, alvo, pedidos, 
           <EscolherPassagem inicial={{ l, c }} aoEscolher={ir} />
         </Folha>
       )}
+      {folha?.tipo === 'versao' && <TrocarVersao abrir={(v) => carregarCapitulo(l, c, v)} aoFechar={fecharFolha} className={folhas.folha} />}
+      {folha?.tipo === 'comparar' && <Comparar trecho={folha.trecho} aoFechar={fecharFolha} aoTrocar={() => {
+            fecharFolha()
+            // De volta ao texto, o trecho que ela comparava aparece destacado na versão nova.
+            setChegou(folha.trecho.vs)
+          }} className={folhas.folha} />}
       {folha?.tipo === 'letra' && <LetraETema aoFechar={fecharFolha} />}
       {folha?.tipo === 'nota' && nota && typeof nota === 'object' && 'n' in nota && (
-        <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha} />
+        <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha}>
+          {verCompleto && (
+            <Botao variante="contorno" icone="troca" className={folhas.completo} onClick={() => setFolha({ tipo: 'comparar', trecho: trechoDe(l, c, [verCompleto]) })}>
+              Ver o trecho completo em outra versão
+            </Botao>
+          )}
+        </Nota>
       )}
       {folha?.tipo === 'anotacao' && (
         <Anotacao

@@ -1,0 +1,123 @@
+.fim {
+  padding: 0 var(--margem);
+}
+/* o pano de quem ficou em primeiro, estendido no varal */
+.varal {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-inline: calc(-1 * var(--margem));
+  padding: 0 var(--margem);
+}
+.varal::before {
+  position: absolute;
+  top: 5px;
+  right: -100vw;
+  left: -100vw;
+  height: 3px;
+  background: var(--claro);
+  content: '';
+}
+.pano {
+  position: relative;
+  flex: 0 1 150px;
+  transform-origin: 50% 0;
+  animation: pendura 0.9s var(--mola) backwards;
+}
+.pano:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.pano:nth-child(n + 3) {
+  animation-delay: 0.22s;
+}
+@keyframes pendura {
+  from {
+    transform: rotate(16deg) scaleY(0.3);
+    opacity: 0;
+  }
+  45% {
+    transform: rotate(-6deg);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+.alto {
+  margin-inline: calc(-1 * var(--margem));
+  padding-inline: var(--margem);
+  overflow-x: clip;
+}
+.alto h1 {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.alto p {
+  margin-top: 10px;
+  font-size: 18px;
+  line-height: 1.38;
+}
+.lado {
+  --faixa: var(--acafrao);
+  margin-top: 24px;
+}
+.acoes {
+  display: grid;
+  gap: 12px;
+  margin-top: 26px;
+}
+.recado {
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.acoes .recado {
+  margin: 0;
+}
+.revisao {
+  margin-top: 36px;
+  padding: 0 var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.revisao li {
+  max-width: 720px;
+  margin-top: 16px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.revisao li > p:first-child {
+  font: 600 19px/1.28 var(--ui);
+}
+.texto {
+  margin-top: 6px;
+  font: 400 max(19px, var(--letra)) / 1.4 var(--ler);
+}
+.resposta,
+.explicacao {
+  margin-top: 6px;
+  font-size: 17px;
+  line-height: 1.38;
+}
+.ler {
+  min-height: 46px;
+  margin-top: 12px;
+}
+@media (max-height: 640px) {
+  .pano {
+    flex-basis: 96px;
+  }
+  .alto h1 {
+    font-size: 32px;
+  }
+}
+@media (min-width: 720px) {
+  .fim {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: start;
+    column-gap: 40px;
+  }
+  .lado {
+    margin-top: 8px;
+  }
+}

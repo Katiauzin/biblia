@@ -1,0 +1,60 @@
+/* o versículo em um pano claro, com a palavra costurada nele */
+.verso {
+  --foco: var(--anil);
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 4px;
+  outline: 1.5px dashed rgb(18 49 58 / 0.45);
+  outline-offset: -7px;
+  background: var(--claro);
+  color: var(--jenipapo);
+}
+.verso blockquote {
+  font: 400 21px/1.5 var(--ler);
+}
+.verso mark {
+  margin-inline: -0.08em;
+  padding: 0.04em 0.24em 0.08em;
+  background:
+    var(--trama) 0 0 / 40px,
+    var(--acafrao);
+  color: inherit;
+  font-weight: 600;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.espera {
+  min-height: 63px;
+}
+.verso figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 14px;
+  font: 600 18px/1.2 var(--ui);
+}
+/* o pano é claro nos dois temas, e o botão também não muda */
+.verso figcaption a {
+  background: var(--anil);
+  color: #fff;
+}
+.partida {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: 24px;
+}
+.partida button {
+  max-width: 100%;
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .verso {
+    padding: 16px;
+  }
+  .partida button {
+    padding-inline: 10px;
+  }
+}

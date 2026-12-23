@@ -12,6 +12,7 @@ import type { CorrecaoPublicada } from '@/nucleo/tipos'
 import digitacao from '../../../conteudo/digitacao-blivre.json'
 import pacote from '../../../package.json'
 import { Digitacao } from './Digitacao'
+import { OutrasVersoes } from './OutrasVersoes'
 import css from './sobre.module.css'
 
 export const metadata: Metadata = { title: 'Sobre' }
@@ -84,7 +85,7 @@ export default async function Tela() {
       <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="mudou">
         <h2 id="mudou">O que mudou no texto</h2>
         <p>
-          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. Também consertamos erros claros de digitação, sem trocar nenhuma palavra por outra. No resto, só acertamos os espaços perto de pontuação e de hífen.
+          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. Também consertamos erros claros de digitação, sem mudar o sentido. No resto, só acertamos os espaços perto de pontuação e de hífen.
         </p>
         {TIPOS.map(({ tipo, titulo, sobre }) => {
           const daqui = correcoes.filter((c) => c.tipo === tipo).sort((a, b) => ordemLivro(a.ref.slice(0, 3)) - ordemLivro(b.ref.slice(0, 3)))
@@ -108,15 +109,17 @@ export default async function Tela() {
             <h3>Erros de digitação</h3>
             <span>{digitacao.length}</span>
           </summary>
-          <p className="sub">Letra trocada, palavra repetida ou que faltava, concordância, espaço e pontuação. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
+          <p className="sub">Letra ou palavra trocada, repetida ou que faltava, concordância, espaço e pontuação. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
           <Digitacao />
         </details>
       </section>
 
+      <OutrasVersoes />
+
       <section className={css.bloco} aria-labelledby="sinais">
         <h2 id="sinais">Sinais na leitura</h2>
         <h3>Palavras em itálico</h3>
-        <p>Foram acrescentadas pelos tradutores para a frase ficar clara em português. Não estão no texto antigo.</p>
+        <p>Só na Bíblia Livre. Foram acrescentadas pelos tradutores para a frase ficar clara em português. Não estão no texto antigo.</p>
         <h3>Observação no fim das cartas</h3>
         <p>No fim de 14 cartas, um trecho em letra menor diz de onde a carta foi escrita ou quem a levou. Ele não faz parte do versículo e não vai junto quando você copia, compartilha ou ouve.</p>
         <h3>Notas do tradutor</h3>
@@ -125,10 +128,18 @@ export default async function Tela() {
         </p>
       </section>
 
+      <section className={css.bloco} aria-labelledby="jogos">
+        <h2 id="jogos">Perguntas, lições e jogos</h2>
+        <p>Foram escritos com a ajuda de inteligência artificial e conferidos no texto da Bíblia Livre. Em caso de dúvida, vale o que está na Bíblia.</p>
+      </section>
+
       <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="privacidade">
         <h2 id="privacidade">Privacidade</h2>
-        <p>O app não tem login nem anúncio e não acompanha o que você faz. O que você marca, favorita e anota fica só neste aparelho e não é enviado para ninguém.</p>
-        <p>A internet serve para baixar o app e o texto da Bíblia.</p>
+        <p>O app não tem login nem anúncio e não acompanha o que você faz. O que você lê, marca, favorita e anota fica só neste aparelho, e o que você ganha nos jogos também.</p>
+        <p>
+          Só quando você joga com amigos pela internet alguma coisa sai daqui: o nome que você escolheu, o seu pano e as suas respostas vão para o servidor do app. Quem está na sala vê o nome, o pano e os pontos. Tudo isso se apaga sozinho em até dois dias.
+        </p>
+        <p>Fora isso, a internet só serve para baixar o app e o texto da Bíblia.</p>
       </section>
 
       <section className={css.bloco} aria-labelledby="letras">
