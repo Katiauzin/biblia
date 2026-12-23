@@ -13,12 +13,13 @@
   left: 68px;
   font: 600 17px/64px var(--ui);
 }
-/* letra muito ampliada: ao lado dos pontos o nome não cabe */
+/* letra muito ampliada: ao lado dos pontos o nome não cabe, e o lugar é das casas */
 @media (max-width: 239px) {
   .jogo h1 {
-    position: static;
-    margin: 0 16px 8px;
-    line-height: 1.2;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 

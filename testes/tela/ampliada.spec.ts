@@ -145,7 +145,7 @@ for (const [width, height] of TELAS)
       test(`o aviso de medalha nova, com ${quantas}, cabe em menos da metade da tela`, async ({ page }) => {
         // A de nome mais comprido.
         const uma = { leituras: ['MAT', 'MRK', 'LUK', 'JHN'].flatMap((l, i) => Array.from({ length: [28, 16, 24, 21][i] }, (_, c) => ({ cap: `${l}.${c + 1}`, em }))) }
-        await abrir(page, '/', quantas === 'uma' ? 'Por onde começar' : 'Continuar no Salmo 23', quantas === 'uma' ? uma : MEUS)
+        await abrir(page, '/', quantas === 'uma' ? 'Escolha um livro para começar' : 'Continuar no Salmo 23', quantas === 'uma' ? uma : MEUS)
         if (quantas === 'uma') {
           // Com o nível já anotado, o aviso dele não entra na frente: ele tem os próprios testes, em niveis.spec.ts.
           await expect.poll(() => page.evaluate(() => localStorage.getItem('graoagrao.nivel'))).toBe('4')
