@@ -1,9 +1,9 @@
-import blivre from '@/conteudo/blivre.json' with { type: 'json' }
+import base from '@/conteudo/onbv.json' with { type: 'json' }
 import type { Capitulo, FichaExtra, Livro, Traducao } from '@/nucleo/tipos'
-import type { IdExtra, IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdExtra, IDS_VERSOES, type IdVersao } from '@/nucleo/versoes'
 
-/** A Bíblia Livre. Quem não diz a versão lê nela: os jogos, a Trilha e o versículo do dia foram conferidos nesse texto. */
-export const TRADUCAO = blivre as Traducao
+/** A Nova Bíblia Viva. Quem não diz a versão lê nela: os jogos, a Trilha e o versículo do dia foram conferidos nesse texto. */
+export const TRADUCAO = base as Traducao
 export const TOTAL_LIVROS = TRADUCAO.livros.length
 
 /** Onde estão os livros de uma versão, e o tamanho de cada um. */
@@ -12,13 +12,12 @@ interface Fonte {
   versao: string
   bytes: ReadonlyMap<string, number>
 }
-const LIVRE: Fonte = { id: 'blivre', versao: TRADUCAO.versao, bytes: new Map(TRADUCAO.livros.map((l) => [l.id, l.bytes])) }
+const PRINCIPAL: Fonte = { id: BASE, versao: TRADUCAO.versao, bytes: new Map(TRADUCAO.livros.map((l) => [l.id, l.bytes])) }
 /** As fichas das outras não pesam na abertura do app: cada uma vem quando alguém precisa dela. */
 const FICHAS: Record<IdExtra, () => Promise<{ default: FichaExtra }>> = {
-  onbv: () => import('@/conteudo/onbv.json'),
   bpm: () => import('@/conteudo/bpm.json'),
 }
-const fontes = new Map<IdVersao, Promise<Fonte>>([['blivre', Promise.resolve(LIVRE)]])
+const fontes = new Map<IdVersao, Promise<Fonte>>([[BASE, Promise.resolve(PRINCIPAL)]])
 function fonteDe(id: IdVersao): Promise<Fonte> {
   const tem = fontes.get(id)
   if (tem) return tem
@@ -96,7 +95,7 @@ async function deAntes(f: Fonte, id: string): Promise<Livro | null> {
 export const livroDeAntes = async (id: string, versao: IdVersao) => deAntes(await fonteDe(versao), id)
 
 /** A Bíblia inteira de uma versão anterior do texto ainda está no aparelho, e continua valendo até a nova chegar inteira. */
-export async function temTextoAnterior(versao: IdVersao = 'blivre'): Promise<boolean> {
+export async function temTextoAnterior(versao: IdVersao = BASE): Promise<boolean> {
   try {
     for (const nome of temCache() ? await versoesAntigas(await fonteDe(versao)) : []) if ((await (await caches.open(nome)).keys()).length >= TOTAL_LIVROS) return true
   } catch {}
@@ -142,8 +141,8 @@ async function buscar(versao: IdVersao, id: string): Promise<Livro> {
 }
 
 /** Abre um livro: do aparelho, se já estiver guardado; se não, da internet. */
-export function carregarLivro(id: string, versao: IdVersao = 'blivre'): Promise<Livro> {
-  if (!LIVRE.bytes.has(id)) return Promise.reject(new LivroIndisponivel(id))
+export function carregarLivro(id: string, versao: IdVersao = BASE): Promise<Livro> {
+  if (!PRINCIPAL.bytes.has(id)) return Promise.reject(new LivroIndisponivel(id))
   const chave = `${versao}/${id}`
   let p = memoria.get(chave)
   if (!p) {
@@ -154,14 +153,14 @@ export function carregarLivro(id: string, versao: IdVersao = 'blivre'): Promise<
   return p
 }
 
-export async function carregarCapitulo(l: string, c: number, versao: IdVersao = 'blivre'): Promise<Capitulo> {
+export async function carregarCapitulo(l: string, c: number, versao: IdVersao = BASE): Promise<Capitulo> {
   const cap = (await carregarLivro(l, versao)).capitulos[c - 1]
   if (!cap) throw new LivroIndisponivel(`${l} ${c}`)
   return cap
 }
 
 /** Livros que já estão guardados e conferidos no aparelho. */
-export async function livrosGuardados(versao: IdVersao = 'blivre'): Promise<Set<string>> {
+export async function livrosGuardados(versao: IdVersao = BASE): Promise<Set<string>> {
   const ids = new Set<string>()
   try {
     const f = await fonteDe(versao)
@@ -179,7 +178,7 @@ export async function livrosGuardados(versao: IdVersao = 'blivre'): Promise<Set<
 export type FimDoDownload = 'pronto' | 'sem-internet' | 'sem-espaco' | 'indisponivel' | 'parado'
 
 /** Guarda os livros que faltam. Pode parar e continuar depois: só baixa o que falta. */
-export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal, versao: IdVersao = 'blivre'): Promise<FimDoDownload> {
+export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: AbortSignal, versao: IdVersao = BASE): Promise<FimDoDownload> {
   const f = await fonteDe(versao).catch(() => null)
   if (!f) return 'sem-internet'
   const cache = await abrirCache(f)
@@ -208,7 +207,7 @@ export async function baixarTudo(aoAndar: (prontos: number) => void, sinal?: Abo
   return fim
 }
 
-/** Tira do aparelho uma versão que a pessoa baixou. A Bíblia Livre fica: os jogos precisam dela sem internet. */
+/** Tira do aparelho uma versão que a pessoa baixou. A principal fica: os jogos precisam dela sem internet. */
 export async function apagarVersao(versao: IdExtra): Promise<boolean> {
   for (const chave of memoria.keys()) if (chave.startsWith(`${versao}/`)) memoria.delete(chave)
   try {
@@ -217,6 +216,14 @@ export async function apagarVersao(versao: IdExtra): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** Uma versão que saiu do app não fica ocupando espaço no aparelho de quem já a tinha. */
+export async function apagarAposentadas(): Promise<void> {
+  if (!temCache()) return
+  try {
+    for (const nome of await caches.keys()) if (nome.startsWith('biblia-') && !IDS_VERSOES.some((id) => nome.startsWith(prefixo(id)))) await caches.delete(nome)
+  } catch {}
 }
 
 /** Esquece o que está na memória. O que está guardado no aparelho fica. */

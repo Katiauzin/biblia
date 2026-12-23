@@ -4,32 +4,32 @@
     "tipo": "numero",
     "para": "JDG.5.31",
     "nota": "Nesta versão, “Depois dessas coisas” começa o versículo 32.",
-    "motivo": "Este capítulo termina no versículo 31 na Bíblia Livre. O versículo 32 ficou inteiro no fim do 31."
+    "motivo": "Este capítulo termina no versículo 31 na numeração do app. O versículo 32 ficou inteiro no fim do 31."
   },
   {
     "ref": "1SA.20.43",
     "tipo": "numero",
     "para": "1SA.20.42",
     "nota": "Nesta versão, “Assim eles se separaram” começa o versículo 43.",
-    "motivo": "Este capítulo termina no versículo 42 na Bíblia Livre. O versículo 43 ficou inteiro no fim do 42."
+    "motivo": "Este capítulo termina no versículo 42 na numeração do app. O versículo 43 ficou inteiro no fim do 42."
   },
   {
     "ref": "3JN.1.15",
     "tipo": "numero",
     "para": "3JN.1.14",
     "nota": "Nesta versão, “A paz esteja com você” começa o versículo 15.",
-    "motivo": "Esta carta termina no versículo 14 na Bíblia Livre. O versículo 15 ficou inteiro no fim do 14."
+    "motivo": "Esta carta termina no versículo 14 na numeração do app. O versículo 15 ficou inteiro no fim do 14."
   },
   {
     "ref": "PHP.1.16",
     "tipo": "nota",
-    "nota": "A Bíblia Livre traz esta parte no versículo 17.",
-    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à da Bíblia Livre. O texto não mudou: só entrou uma nota no 16."
+    "nota": "Outras traduções trazem esta parte no versículo 17.",
+    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 16."
   },
   {
     "ref": "PHP.1.17",
     "tipo": "nota",
-    "nota": "A Bíblia Livre traz esta parte no versículo 16.",
-    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à da Bíblia Livre. O texto não mudou: só entrou uma nota no 17."
+    "nota": "Outras traduções trazem esta parte no versículo 16.",
+    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 17."
   }
 ]

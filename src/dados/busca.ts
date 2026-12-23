@@ -3,7 +3,7 @@ import { TOTAL_LIVROS } from './biblia'
 import { lerAjustes, useAjustes } from './ajustes'
 import { economia, iniciarDownload } from './semInternet'
 import { podeBuscar, type Onde, type Resultado } from '@/nucleo/busca'
-import type { IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao } from '@/nucleo/versoes'
 
 /** Mensagens entre a tela e o trabalhador da busca. Com `poupar`, só entram os livros que já estão no aparelho. */
 export type ParaBusca = ({ tipo: 'preparar' } | { tipo: 'buscar'; id: number; texto: string; onde: Onde; ate: number }) & { versao: IdVersao; poupar: boolean }
@@ -29,7 +29,7 @@ export interface Resposta extends Resultado {
   livros: number
 }
 
-let preparo: Preparo = { versao: 'blivre', livros: 0, vez: 0, carregando: false, falhou: false }
+let preparo: Preparo = { versao: BASE, livros: 0, vez: 0, carregando: false, falhou: false }
 const ouvintes = new Set<() => void>()
 const mudar = (parte: Partial<Preparo>) => {
   preparo = { ...preparo, ...parte }
@@ -48,7 +48,7 @@ export const usePreparo = () =>
 
 let pediu = false
 /** Em economia de dados, o app não baixa a Bíblia sem perguntar. As versões que não vêm com o app, nunca. Verdade até a pessoa pedir. */
-export const devePerguntar = () => !pediu && (preparo.versao !== 'blivre' || economia())
+export const devePerguntar = () => !pediu && (preparo.versao !== BASE || economia())
 
 /** A pessoa trocou de versão: o que estava pronto era da outra. */
 function seguirVersao(versao: IdVersao) {

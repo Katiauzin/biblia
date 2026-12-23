@@ -6,6 +6,7 @@ import { lerCodigo } from '../src/nucleo/referencia'
 import { normalizar, textoDe } from '../src/nucleo/texto'
 import type { Capitulo, Livro, Traducao } from '../src/nucleo/tipos'
 import { codigoTrecho, lerTrecho, versosDoTrecho } from '../src/nucleo/trecho'
+import { BASE } from '../src/nucleo/versoes'
 
 /** Quantas perguntas de cada tema, em fácil, médio e difícil. Soma 452. */
 export const TABELA: Record<Tema, [number, number, number]> = {
@@ -72,11 +73,11 @@ function semelhanca(a: string, b: string): number {
   return (2 * comum) / (x.size + y.size || 1)
 }
 
-const ficha = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
+const ficha = JSON.parse(readFileSync(`src/conteudo/${BASE}.json`, 'utf8')) as Traducao
 const bloqueios = JSON.parse(readFileSync('conteudo/bloqueios.json', 'utf8')) as { ref: string; ate?: number; valeEm: string[] }[]
 const abertos = new Map<string, Livro>()
 export function capitulo(l: string, c: number): Capitulo {
-  if (!abertos.has(l)) abertos.set(l, JSON.parse(readFileSync(`public/biblia/blivre/${ficha.versao}/${l}.json`, 'utf8')))
+  if (!abertos.has(l)) abertos.set(l, JSON.parse(readFileSync(`public/biblia/${BASE}/${ficha.versao}/${l}.json`, 'utf8')))
   return abertos.get(l)!.capitulos[c - 1]
 }
 let tudo: Set<string> | undefined
@@ -131,7 +132,7 @@ export function conferir(lista: Pergunta[], bancoInteiro = false): { erros: Acha
     const versos = versosDoTrecho(capitulo(t.l, t.c), t)
     const texto = versos.map(textoDe).join(' ')
     erro('referência com mais de 12 versículos', t.vs.length > 12)
-    erro('versículo sem texto, cortado ou de outra revisão', versos.some((v) => !textoDe(v) || v.aviso))
+    erro('versículo sem texto', versos.some((v) => !textoDe(v)))
     erro(
       'trecho bloqueado para o quiz',
       bloqueios.some((b) => {
@@ -149,7 +150,7 @@ export function conferir(lista: Pergunta[], bancoInteiro = false): { erros: Acha
     aviso('a pergunta entrega a resposta', palavras(p.resposta).some((w) => palavras(p.pergunta).includes(w)))
     const outras = p.alternativas.filter((a) => a !== p.resposta).map((a) => a.length)
     aviso('a resposta certa é bem mais comprida que as outras', p.resposta.length > 12 && p.resposta.length > 1.5 * Math.max(...outras))
-    for (const w of new Set([p.pergunta, ...p.alternativas].flatMap((s) => s.match(/(?<!^)(?<![.?!]\s)\p{Lu}\p{L}+/gu) ?? []))) aviso(`"${w}" não aparece na Bíblia Livre`, !vocabulario().has(normalizar(w)))
+    for (const w of new Set([p.pergunta, ...p.alternativas].flatMap((s) => s.match(/(?<!^)(?<![.?!]\s)\p{Lu}\p{L}+/gu) ?? []))) aviso(`"${w}" não aparece na Nova Bíblia Viva`, !vocabulario().has(normalizar(w)))
   }
 
   lista.forEach((a, i) => {

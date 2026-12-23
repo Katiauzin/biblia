@@ -103,63 +103,6 @@
   margin-top: 5px;
   transform: rotate(225deg);
 }
-.correcao {
-  padding: 18px 0;
-}
-.correcao + .correcao {
-  border-top: 1px solid var(--apagado);
-}
-.correcao h4 {
-  margin: 0;
-  font: 600 18px/1.2 var(--ui);
-}
-.correcao h4 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.correcao dt {
-  margin-top: 8px;
-  color: var(--texto2);
-  font-size: 15px;
-}
-.digitacao {
-  border-top: 1px solid var(--apagado);
-}
-.digitacao summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  cursor: pointer;
-}
-.digitacao summary h4 {
-  flex: 1;
-  margin: 0;
-  font: 600 17px/1.2 var(--ui);
-}
-.digitacao summary span {
-  color: var(--texto2);
-  font-variant-numeric: tabular-nums;
-}
-.digitacao li {
-  padding: 4px 0 12px;
-}
-.digitacao li + li {
-  border-top: 1px solid var(--apagado);
-}
-.digitacao a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-}
-.digitacao li span {
-  font: 400 17px/1.45 var(--ler);
-}
-.verso {
-  font: 400 18px/1.5 var(--ler);
-}
 .letra + .letra {
   margin-top: 14px;
 }
@@ -184,7 +127,7 @@
 .versao {
   padding: 0 var(--margem) 28px;
 }
-/* as versões além da Bíblia Livre. A folga de cima é a do cabeçalho que fica parado. */
+/* as versões da Bíblia. A folga de cima é a do cabeçalho que fica parado. */
 .versoes {
   scroll-margin-top: calc(var(--topo-seguro) + 56px);
 }

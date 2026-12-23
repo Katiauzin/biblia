@@ -1,4 +1,4 @@
-import type { Capitulo, Livro, Parte, Versiculo } from '../src/nucleo/tipos'
+import type { Capitulo, Livro, Parte } from '../src/nucleo/tipos'
 
 /** Os marcadores que existem nas fontes do app. Um marcador novo para a importação. */
 /** Identificação, nomes do livro e a divisão dos Salmos em cinco livros: não são do texto. */
@@ -10,7 +10,7 @@ const ROTULO = new Set(['sp', 'qa', 's1'])
 /** Só mudam o jeito da letra: o nome de Deus, as palavras de Jesus, itálico, nome de livro, hebraico. */
 const LETRA = /\\\+?(?:nd|wj|it|bk|wh)(?:\*| |$)/g
 
-type Bruto = { t: string } | { a: string } | { o: string } | { s: string } | { n: string; k?: string } | { r: string }
+type Bruto = { t: string } | { a: string } | { s: string } | { n: string; k?: string } | { r: string }
 
 const junta = (s: string) => s.replace(/\s+/g, ' ')
 
@@ -26,16 +26,16 @@ function fatia(comLetras: string, onde: string): Bruto[] {
       break
     }
     if (j > i) saida.push({ t: texto.slice(i, j) })
-    // Dois não existem no USFM: `\obs`, que o importador põe em volta da observação que fecha algumas cartas, e `\rot`, em volta de um rótulo.
-    const m = /^\\(add|obs|rot|f|x|rq)\b/.exec(texto.slice(j))
+    // `\rot` não existe no USFM: é o que este arquivo põe em volta de um rótulo.
+    const m = /^\\(add|rot|f|x|rq)\b/.exec(texto.slice(j))
     if (!m) throw new Error(`${onde}: marcador desconhecido perto de "${texto.slice(j, j + 20)}"`)
     const fecha = `\\${m[1]}*`
     const fim = texto.indexOf(fecha, j)
     if (fim < 0) throw new Error(`${onde}: falta ${fecha}`)
     const dentro = texto.slice(j + m[0].length, fim)
-    if (m[1] === 'add' || m[1] === 'obs' || m[1] === 'rot') {
+    if (m[1] === 'add' || m[1] === 'rot') {
       if (dentro.includes('\\')) throw new Error(`${onde}: marcador dentro de \\${m[1]}`)
-      saida.push(m[1] === 'add' ? { a: dentro } : m[1] === 'obs' ? { o: dentro } : { s: junta(dentro).trim() })
+      saida.push(m[1] === 'add' ? { a: dentro } : { s: junta(dentro).trim() })
     } else if (m[1] === 'rq') {
       saida.push({ r: junta(dentro).trim() })
     } else if (m[1] === 'x') {
@@ -72,7 +72,7 @@ export function partes(texto: string, onde: string): Parte[] {
       saida.push(b)
       continue
     }
-    const bruto = junta('t' in b ? b.t : 'a' in b ? b.a : b.o)
+    const bruto = junta('t' in b ? b.t : b.a)
     if (bruto.startsWith(' ')) espaco = true
     let nucleo = bruto.trim()
     if (!nucleo) continue
@@ -94,7 +94,7 @@ export function partes(texto: string, onde: string): Parte[] {
         if (typeof antes === 'string') saida[saida.length - 1] = antes + sep
         else saida.push(sep)
       }
-      saida.push('a' in b ? { a: nucleo } : { o: nucleo })
+      saida.push({ a: nucleo })
     }
     ultimo = nucleo
     espaco = bruto.endsWith(' ')
@@ -112,7 +112,7 @@ function rotular(resto: string) {
 /** Lê um livro inteiro. `ajustar` recebe o texto bruto de cada versículo e pode trocá-lo. */
 export function lerUsfm(
   texto: string,
-  ajustar: (ref: string, bruto: string) => { bruto: string } & Partial<Pick<Versiculo, 'ate' | 'aviso'>> = (_, bruto) => ({ bruto }),
+  ajustar: (ref: string, bruto: string) => string = (_, bruto) => bruto,
 ): Livro & { nome: string } {
   const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/)
   const capitulos: Capitulo[] = []
@@ -125,8 +125,7 @@ export function lerUsfm(
   const fechar = () => {
     if (!verso || !atual) return
     const ref = `${id}.${capitulos.length}.${verso.v}`
-    const { bruto, ate, aviso } = ajustar(ref, verso.bruto.trim())
-    atual.versos.push({ v: verso.v, ...(ate ? { ate } : {}), p: partes(bruto, ref), ...(aviso ? { aviso } : {}) })
+    atual.versos.push({ v: verso.v, p: partes(ajustar(ref, verso.bruto.trim()), ref) })
     verso = undefined
   }
   const semRotulo = () => {
@@ -159,7 +158,7 @@ export function lerUsfm(
       if (!n || !atual) throw new Error(`${id}: versículo sem número: ${resto.slice(0, 40)}`)
       const v = Number(n[1])
       const antes = atual.versos.at(-1)
-      const esperado = antes ? (antes.ate ?? antes.v) + 1 : 1
+      const esperado = antes ? antes.v + 1 : 1
       if (v !== esperado) throw new Error(`${id}.${capitulos.length}.${v}: esperava o versículo ${esperado}`)
       verso = { v, bruto: rotulo + n[2] }
       rotulo = ''

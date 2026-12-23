@@ -4,19 +4,11 @@
  */
 export const VERSOES = [
   {
-    id: 'blivre',
-    sigla: 'BLIVRE',
-    nome: 'Bíblia Livre',
-    curto: 'Bíblia Livre',
-    frase: 'Fica perto das palavras do original, com “tu” e “vós”. É a que os jogos e a Trilha usam.',
-    megas: 4.6,
-  },
-  {
     id: 'onbv',
     sigla: 'ONBV',
     nome: 'Biblica® Open Nova Bíblia Viva 2007',
     curto: 'Nova Bíblia Viva',
-    frase: 'Conta o sentido do texto com palavras de hoje e frases fáceis de seguir.',
+    frase: 'Conta o sentido do texto com palavras de hoje e frases fáceis de seguir. É a que os jogos e a Trilha usam.',
     megas: 5.1,
   },
   {
@@ -30,10 +22,12 @@ export const VERSOES = [
 ] as const
 
 export type IdVersao = (typeof VERSOES)[number]['id']
+/** A versão em que o app se apoia: desce sozinha para o aparelho, e nela foram conferidos os jogos, a Trilha e o versículo do dia. */
+export const BASE = 'onbv' satisfies IdVersao
 /** As que só vão para o aparelho quando a pessoa pede. */
-export type IdExtra = Exclude<IdVersao, 'blivre'>
+export type IdExtra = Exclude<IdVersao, typeof BASE>
 
 export const IDS_VERSOES = VERSOES.map((v) => v.id)
-export const EXTRAS = VERSOES.filter((v): v is Extract<(typeof VERSOES)[number], { id: IdExtra }> => v.id !== 'blivre')
+export const EXTRAS = VERSOES.filter((v): v is Extract<(typeof VERSOES)[number], { id: IdExtra }> => v.id !== BASE)
 export const infoVersao = (id: IdVersao) => VERSOES.find((v) => v.id === id)!
 export const tamanhoDa = (id: IdVersao) => `${infoVersao(id).megas.toLocaleString('pt-BR')} MB`

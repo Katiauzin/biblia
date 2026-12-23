@@ -7,19 +7,19 @@ import { infoLivro } from '@/nucleo/livros'
 import { lerOrigem } from '@/nucleo/origens'
 import { enderecoLeitura } from '@/nucleo/referencia'
 import { lerTrecho, nomeTrecho, textoDoTrecho, trechoDe, versosDoTrecho } from '@/nucleo/trecho'
-import { IDS_VERSOES, infoVersao } from '@/nucleo/versoes'
+import { BASE, IDS_VERSOES, infoVersao } from '@/nucleo/versoes'
 import { BotaoIcone } from '../Botao'
 import { useCapitulo } from '../inicio/useCapitulo'
 import { Problema } from '../leitura/Estados'
 import css from './Compartilhar.module.css'
 import { Imagem } from './Imagem'
 
-/** /compartilhar?ref=JHN.3.16-17&versao=onbv. Sem versão, é a Bíblia Livre, como no versículo do dia. */
+/** /compartilhar?ref=JHN.3.16-17&versao=bpm. Sem versão, é a principal, como no versículo do dia. */
 export function Compartilhar() {
   const router = useRouter()
   const q = useSearchParams()
   const pedido = lerTrecho(q.get('ref')?.toUpperCase() ?? '')
-  const versao = IDS_VERSOES.find((id) => id === q.get('versao')) ?? 'blivre'
+  const versao = IDS_VERSOES.find((id) => id === q.get('versao')) ?? BASE
   const { cap, erro, tentar } = useCapitulo(pedido?.l, pedido?.c, versao)
   const versos = cap && pedido ? versosDoTrecho(cap, pedido) : []
   useEffect(anotarAntes, [])
@@ -57,7 +57,6 @@ export function Compartilhar() {
   }
   // Um bloco unido, como Marcos 5:18-19, vai inteiro, com os dois números.
   const trecho = trechoDe(pedido.l, pedido.c, versos)
-  const cortado = versos.find((v) => v.aviso === 'cortado')
   return (
     <div className={css.tudo}>
       <header className={css.topo}>
@@ -70,7 +69,6 @@ export function Compartilhar() {
           referencia={nomeTrecho(trecho)}
           versao={versao}
           citacao={citar(pedido.l, pedido.c, versos, infoVersao(versao).nome)}
-          aviso={cortado && `Nesta edição, falta o fim de ${nomeTrecho({ ...pedido, vs: [cortado.v] })}.`}
           aoVoltar={voltar}
         />
       ) : (

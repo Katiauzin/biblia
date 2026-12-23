@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useAjustes } from '@/dados/ajustes'
 import { economia, iniciarDownload, trocarVersao, useSemInternet, verNoAparelho } from '@/dados/semInternet'
-import { infoVersao, tamanhoDa, VERSOES, type IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao, infoVersao, tamanhoDa, VERSOES } from '@/nucleo/versoes'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
@@ -94,7 +94,7 @@ function Situacao({ versao, abrindo }: { versao: IdVersao; abrindo: boolean }) {
 /** A versão em uso desce sozinha. Se parou no caminho, ou se o aparelho economiza dados, quem decide é a pessoa. */
 export function GuardarEmUso({ versao }: { versao: IdVersao }) {
   const { estado } = useSemInternet(versao)
-  if (versao === 'blivre' || !(estado === 'esperando' || estado === 'sem-internet' || estado === 'sem-espaco' || (estado === 'parado' && economia()))) return null
+  if (versao === BASE || !(estado === 'esperando' || estado === 'sem-internet' || estado === 'sem-espaco' || (estado === 'parado' && economia()))) return null
   return (
     <div className={css.guardar}>
       <p>{estado === 'sem-espaco' ? 'Faltou espaço no aparelho para guardar esta versão inteira.' : `Para ler a ${infoVersao(versao).curto} sem internet, guarde ela no aparelho.`}</p>

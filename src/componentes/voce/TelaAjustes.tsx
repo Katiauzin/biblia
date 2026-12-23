@@ -41,7 +41,7 @@ export function TelaAjustes({ amostra }: { amostra: Versiculo[] }) {
           <Backup dados={dados} />
           {/* Só aparece depois de a tela se montar: aqui embaixo, não empurra a parte que o endereço pediu. */}
           <ConviteInstalar sempre />
-          <Linha id="sobre" href="/sobre" titulo="Sobre" apoio="Texto bíblico, correções, licenças e privacidade" />
+          <Linha id="sobre" href="/sobre" titulo="Sobre" apoio="Texto bíblico, licenças e privacidade" />
           <ApagarTudo dados={dados} />
         </div>
       </div>

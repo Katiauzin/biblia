@@ -1,8 +1,7 @@
 import { readFileSync } from 'node:fs'
 import bloqueios from '../conteudo/bloqueios.json'
-import correcoes from '../conteudo/correcoes-blivre.json'
 import dias from '../conteudo/versiculos-do-dia.json'
-import blivre from '../src/conteudo/blivre.json'
+import ficha from '../src/conteudo/onbv.json'
 import { TIPOS, type Passagem } from '../src/nucleo/fio'
 import { lerCodigo } from '../src/nucleo/referencia'
 import { textoDasPartes, textoDe } from '../src/nucleo/texto'
@@ -12,17 +11,14 @@ import { temNome } from './conferir-jogos'
 
 /**
  * Confere as passagens do Fio do dia: `npx tsx scripts/conferir-fio.ts <arquivo.json> [parte]`.
- * Com `parte`, o arquivo pode ter só alguns dos 90 dias. Mostra cada passagem com o texto da Bíblia Livre.
+ * Com `parte`, o arquivo pode ter só alguns dos 90 dias. Mostra cada passagem com o texto da Nova Bíblia Viva.
  */
 const abertos = new Map<string, Livro>()
 const livro = (l: string) => {
-  if (!abertos.has(l)) abertos.set(l, JSON.parse(readFileSync(`public/biblia/blivre/${blivre.versao}/${l}.json`, 'utf8')))
+  if (!abertos.has(l)) abertos.set(l, JSON.parse(readFileSync(`public/biblia/${ficha.id}/${ficha.versao}/${l}.json`, 'utf8')))
   return abertos.get(l)!
 }
 const capitulo = (l: string, c: number) => livro(l).capitulos[c - 1]
-
-/** Já estão certos: a nota foi para o lugar dela, ou a palavra foi corrigida. Não viram pergunta, mas podem ser lidos no meio da passagem. */
-const LEGIVEIS = new Set(correcoes.filter((c) => c.tipo === 'nota' || c.tipo === 'sentido').map((c) => c.ref))
 
 export function falhasDaPassagem(p: Passagem): { erros: string[]; texto: string } {
   const [ref, t] = [lerCodigo(p.ref), lerTrecho(p.trecho)]
@@ -38,12 +34,12 @@ export function falhasDaPassagem(p: Passagem): { erros: string[]; texto: string 
     ['os versículos não são seguidos', n !== t.vs.length],
     ['tem menos de 3 ou mais de 12 versículos', n < 3 || n > 12],
     ['tipo desconhecido', !TIPOS.includes(p.tipo)],
-    ['toca em trecho bloqueado', bloqueios.some((b) => { if (LEGIVEIS.has(b.ref) && b.ref !== p.ref) return false; const de = lerCodigo(b.ref)!; return de.l === t.l && de.c === t.c && t.vs.some((v) => v >= de.v && v <= (b.ate ?? de.v)) })],
+    ['toca em trecho bloqueado', bloqueios.some((b) => { const de = lerCodigo(b.ref)!; return de.l === t.l && de.c === t.c && t.vs.some((v) => v >= de.v && v <= (b.ate ?? de.v)) })],
     ['começa no meio de uma frase', !/^[“‘(]*\p{Lu}/u.test(textos[0] ?? '')],
     ['o versículo anterior não terminou a frase', !!antes && !/[.!?:][”’)]*$/.test(textoDe(antes))],
     ['o último versículo não termina a frase', !/[.!?][”’)]*( \(Selá\))?$/.test(textos.at(-1) ?? '')],
   ]
-  return { erros: regras.filter(([, ruim]) => ruim).map(([nome]) => nome), texto: dentro.map((x, i) => `  ${x.v}${x.aviso ? ' [aviso]' : ''} ${textos[i]}`).join('\n') }
+  return { erros: regras.filter(([, ruim]) => ruim).map(([nome]) => nome), texto: dentro.map((x, i) => `  ${x.v} ${textos[i]}`).join('\n') }
 }
 
 export const MAX_QUEM = 60

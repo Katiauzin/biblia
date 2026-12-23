@@ -121,7 +121,6 @@ function Trechinho({ versos }: { versos: Versiculo[] }) {
           </Fragment>
         ))}
       </p>
-      {versos.some((x) => x.aviso === 'cortado') && <p className="sub">{versos.length > 1 ? 'Nesta versão, o texto de um destes versículos veio cortado.' : 'Nesta versão, este texto veio cortado.'}</p>}
     </>
   )
 }

@@ -12,6 +12,7 @@ import { codigo, enderecoLeitura, lerCodigo } from '@/nucleo/referencia'
 import type { Capitulo } from '@/nucleo/tipos'
 import { lerTrecho, nomeTrecho, textoDoTrecho } from '@/nucleo/trecho'
 import { feitasNaTrilha, fiosDe, PONTOS_DE_REFAZER, proximaLicao, situacoes } from '@/nucleo/trilha'
+import { BASE, infoVersao } from '@/nucleo/versoes'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Barra } from '../jogo/Barra'
@@ -214,7 +215,7 @@ function Ler({ ponto, cap, h1, pronto }: { ponto: Ponto; cap: Capitulo; h1: Ref<
             <Botao cheio onClick={pronto}>
               Ir para os exercícios
             </Botao>
-            <p className="sub">Texto da Bíblia Livre. Durante os exercícios, dá para voltar ao trecho quando quiser.</p>
+            <p className="sub">Texto da {infoVersao(BASE).curto}. Durante os exercícios, dá para voltar ao trecho quando quiser.</p>
           </div>
         </div>
       </main>

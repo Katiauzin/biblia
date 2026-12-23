@@ -7,7 +7,7 @@ import { trocarVersao, useSemInternet } from '@/dados/semInternet'
 import { cabeEm, destacar, semAspas, termosDe, type Achado, type Onde } from '@/nucleo/busca'
 import { infoLivro, LIVROS, NOME_TESTAMENTO, type Testamento } from '@/nucleo/livros'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
-import { infoVersao, tamanhoDa } from '@/nucleo/versoes'
+import { BASE, infoVersao, tamanhoDa } from '@/nucleo/versoes'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Icone } from '../Icone'
@@ -17,6 +17,7 @@ import css from './Achados.module.css'
 
 const numero = (x: number) => x.toLocaleString('pt-BR')
 const versiculos = (x: number) => `${numero(x)} ${x === 1 ? 'versículo' : 'versículos'}`
+const PRINCIPAL = infoVersao(BASE).curto
 const MEGAS = Math.ceil(TRADUCAO.livros.reduce((s, l) => s + l.bytes, 0) / 1e6)
 const nomeDe = (onde: Onde) => NOME_TESTAMENTO[onde as Testamento] ?? infoLivro(onde)?.nome ?? 'Toda a Bíblia'
 
@@ -54,19 +55,19 @@ export function Achados({
   const emTudo = r ? Object.values(r.porLivro).reduce((a, b) => a + b, 0) : 0
   const fora = r ? TOTAL_LIVROS - r.livros : 0
 
-  // Fora da Bíblia Livre, a busca procura só no que está no aparelho, e há sempre a saída de buscar nela.
+  // Fora da versão principal, a busca procura só no que está no aparelho, e há sempre a saída de buscar nela.
   const { versao } = preparo
-  const extra = versao !== 'blivre'
+  const extra = versao !== BASE
   const nome = extra ? infoVersao(versao).curto : 'Bíblia'
-  const naLivre = extra && (
+  const naPrincipal = extra && (
     <Botao
       variante="contorno"
       onClick={() => {
-        trocarVersao('blivre')
-        avisar('Agora você lê e busca na Bíblia Livre.')
+        trocarVersao(BASE)
+        avisar(`Agora você lê e busca na ${PRINCIPAL}.`)
       }}
     >
-      Buscar na Bíblia Livre
+      Buscar na {PRINCIPAL}
     </Botao>
   )
   const { estado, livros: guardados } = useSemInternet(versao)
@@ -103,7 +104,7 @@ export function Achados({
               {guardando ? `Guardando: ${guardados} de ${TOTAL_LIVROS}` : preparo.carregando ? 'Tentando' : 'Tentar de novo'}
             </Botao>
           )}
-          {!guardando && naLivre}
+          {!guardando && naPrincipal}
         </div>
       )}
       {r?.total ? (
@@ -120,7 +121,7 @@ export function Achados({
           texto={`Para buscar nela, é preciso guardar o texto inteiro. São ${tamanhoDa(versao)}.`}
           botao="Guardar agora"
           aoTocar={guardarEPreparar}
-          outra={naLivre}
+          outra={naPrincipal}
         />
       ) : resposta && perguntar && !extra ? (
         <Falha
@@ -132,9 +133,9 @@ export function Achados({
       ) : resposta && !preparo.carregando ? (
         <Falha
           titulo={`A ${nome} ainda não está neste aparelho`}
-          texto={extra ? 'Conecte-se à internet para buscar nela pela primeira vez, ou busque na Bíblia Livre.' : 'Conecte-se à internet para buscar pela primeira vez.'}
+          texto={extra ? `Conecte-se à internet para buscar nela pela primeira vez, ou busque na ${PRINCIPAL}.` : 'Conecte-se à internet para buscar pela primeira vez.'}
           aoTocar={extra ? guardarEPreparar : prepararBusca}
-          outra={naLivre}
+          outra={naPrincipal}
         />
       ) : (
         <Preparando titulo={`Preparando a busca na ${extra ? nome : 'Bíblia inteira'}`} livros={preparo.livros} />

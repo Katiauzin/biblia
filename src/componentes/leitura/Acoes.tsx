@@ -11,7 +11,7 @@ import { codigo } from '@/nucleo/referencia'
 import { textoDe } from '@/nucleo/texto'
 import type { Versiculo } from '@/nucleo/tipos'
 import { codigoTrecho, trechoDe } from '@/nucleo/trecho'
-import { infoVersao, type IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao, infoVersao } from '@/nucleo/versoes'
 import css from './Folhas.module.css'
 import { noBloco } from './Texto'
 import { anotarNoHistorico } from './usePosicao'
@@ -98,7 +98,7 @@ export function Acoes({
               if (!temTexto) return avisar(SO_NOTA)
               // Quem volta de lá encontra o versículo que escolheu.
               anotarNoHistorico(l, c, versos[0].v)
-              router.push(`/compartilhar?ref=${codigoTrecho(trechoDe(l, c, versos))}${versao === 'blivre' ? '' : `&versao=${versao}`}${de ? `&de=${de}` : ''}`)
+              router.push(`/compartilhar?ref=${codigoTrecho(trechoDe(l, c, versos))}${versao === BASE ? '' : `&versao=${versao}`}${de ? `&de=${de}` : ''}`)
             }}
           >
             <Icone nome="envia" tamanho={22} />

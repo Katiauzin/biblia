@@ -1,6 +1,6 @@
 import { buscar, montarIndice, type Entrada } from '@/nucleo/busca'
 import { LIVROS } from '@/nucleo/livros'
-import type { IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao } from '@/nucleo/versoes'
 import { carregarLivro, esquecer, livroDeAntes, livrosGuardados, temTextoAnterior } from './biblia'
 import type { DaBusca, ParaBusca } from './busca'
 
@@ -10,7 +10,7 @@ const linha = self as unknown as { onmessage: (e: MessageEvent<ParaBusca>) => vo
 const PRAZO = 15_000
 /** O que está pronto de uma versão. Só a que a pessoa usa ocupa a memória. */
 const novo = (versao: IdVersao) => ({ versao, prontos: new Map<string, Entrada[]>(), indice: [] as Entrada[], preparo: null as Promise<void> | null, carregando: false })
-let atual = novo('blivre')
+let atual = novo(BASE)
 let ultimo = 0
 
 async function carregar(e: typeof atual, poupar: boolean) {

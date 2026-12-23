@@ -17,7 +17,7 @@ import { infoLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
 import { versosDoTrecho } from '@/nucleo/trecho'
-import { infoVersao, type IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao, infoVersao } from '@/nucleo/versoes'
 
 let jaAvisou = false
 
@@ -104,7 +104,7 @@ function Livro({ l, c, vs, aviso }: { l: string; c?: number; vs?: readonly numbe
 
 function NaoAbriu({ l, versao, aoTentar }: { l: string; versao: IdVersao; aoTentar: () => void }) {
   const nome = infoLivro(l)?.nome
-  const extra = versao !== 'blivre' && infoVersao(versao).curto
+  const extra = versao !== BASE && infoVersao(versao).curto
   const semInternet = navigator.onLine === false
   return (
     <Problema
@@ -115,8 +115,8 @@ function NaoAbriu({ l, versao, aoTentar }: { l: string; versao: IdVersao; aoTent
       aoTentar={aoTentar}
       outra={
         extra && (
-          <Botao variante="contorno" onClick={() => trocarVersao('blivre')}>
-            Ler na Bíblia Livre
+          <Botao variante="contorno" onClick={() => trocarVersao(BASE)}>
+            Ler na {infoVersao(BASE).curto}
           </Botao>
         )
       }

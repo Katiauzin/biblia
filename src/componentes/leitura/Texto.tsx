@@ -124,11 +124,11 @@ const Verso = memo(function Verso({
       {n}
     </button>
   )
-  // Observação antiga sobre a carta, no fim de algumas, com a nota dela. Não é do versículo: fica fora da marcação e da cópia.
+  // Observação da edição, com a nota dela. Não é do versículo: fica fora da marcação e da cópia.
   const obs = x.p.findIndex((p) => typeof p === 'object' && 'o' in p)
   // Versículo que a versão só tem na nota: a observação toma o lugar do texto, e sem a nota ela não faria sentido.
   const semTexto = obs === 0
-  const comNotas = notas || Boolean(x.aviso) || semTexto
+  const comNotas = notas || semTexto
   // Quem fala, em Cântico dos Cânticos, ou a letra do Salmo 119: fica em uma linha só dele, antes do número.
   const inicio = typeof x.p[0] === 'object' && 's' in x.p[0] ? x.p.findIndex((p) => typeof p === 'string' || 'a' in p) : 0
   const caixa = (

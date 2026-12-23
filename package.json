@@ -9,7 +9,7 @@
   "scripts": {
     "busca": "tsx scripts/montar-busca.ts",
     "dev": "npm run busca && next dev",
-    "biblia": "tsx scripts/importar-biblia.ts && tsx scripts/importar-outras.ts && npm run busca && tsx scripts/gerar-planos.ts",
+    "biblia": "tsx scripts/importar-biblia.ts && npm run busca && tsx scripts/gerar-planos.ts",
     "logo": "node scripts/logo.mjs",
     "build": "npm run busca && next build && tsx scripts/montar-sw.ts",
     "servir": "node scripts/servir.mjs",
@@ -20,6 +20,7 @@
     "perguntas": "tsx scripts/conferir-perguntas.ts",
     "jogos": "tsx scripts/conferir-jogos.ts",
     "trilha": "tsx scripts/conferir-trilha.ts",
+    "citacoes": "tsx scripts/conferir-citacoes.ts",
     "salas": "tsx scripts/montar-salas.ts",
     "palavras": "tsx scripts/montar-palavras.ts",
     "conferir": "npm run tipos && npm run lint && npm run testar"

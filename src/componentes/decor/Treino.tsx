@@ -13,7 +13,7 @@ import { palavrasDe } from '@/nucleo/jogos'
 import { codigo, enderecoLeitura, formatar } from '@/nucleo/referencia'
 import { acharVerso, textoDe } from '@/nucleo/texto'
 import type { Ref } from '@/nucleo/tipos'
-import { IDS_VERSOES, infoVersao, type IdVersao } from '@/nucleo/versoes'
+import { BASE, IDS_VERSOES, type IdVersao, infoVersao } from '@/nucleo/versoes'
 import { Botao } from '../Botao'
 import { useCapitulo } from '../inicio/useCapitulo'
 import { Barra } from '../jogo/Barra'
@@ -110,13 +110,13 @@ export function Treino({ onde }: { onde: Ref }) {
                   Tentar de novo
                 </Botao>
               )}
-              {e.versao === 'blivre' ? (
+              {e.versao === BASE ? (
                 <Botao cheio variante="contorno" href="/de-cor">
                   Escolher outro versículo
                 </Botao>
               ) : (
-                <Botao cheio variante={erro ? 'contorno' : 'claro'} onClick={() => mudar({ versao: 'blivre', passo: ABERTURA, feito: 0 })}>
-                  Treinar na {infoVersao('blivre').curto}
+                <Botao cheio variante={erro ? 'contorno' : 'claro'} onClick={() => mudar({ versao: BASE, passo: ABERTURA, feito: 0 })}>
+                  Treinar na {infoVersao(BASE).curto}
                 </Botao>
               )}
             </div>
@@ -167,7 +167,7 @@ export function Treino({ onde }: { onde: Ref }) {
         {...{ barra: barra(), h1, texto, referencia }}
         versao={e.versao}
         ler={enderecoLeitura({ ...onde, de: 'de-cor' })}
-        compartilhar={`/compartilhar?ref=${cod}${e.versao === 'blivre' ? '' : `&versao=${e.versao}`}`}
+        compartilhar={`/compartilhar?ref=${cod}${e.versao === BASE ? '' : `&versao=${e.versao}`}`}
         volta={mesmo && ja.feito === FIM && !revisao!.fora ? quandoVolta(revisao!.vence - diaCorrido(new Date())) : undefined}
         guardou={e.guardou !== false}
       />

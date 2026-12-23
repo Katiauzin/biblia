@@ -1,7 +1,6 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Botao, BotaoIcone } from '@/componentes/Botao'
 import { EscolherPassagem, type Passagem } from '@/componentes/EscolherPassagem'
 import { Folha } from '@/componentes/Folha'
 import { Tecido } from '@/componentes/Tecido'
@@ -322,9 +321,6 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
   }
   const partesDaNota = folha?.tipo === 'nota' ? (folha.v ? acharVerso(cap, folha.v)?.p : cap.titulo) : undefined
   const nota = folha?.tipo === 'nota' ? partesDaNota?.[folha.parte] : undefined
-  /** O versículo cortado na fonte da Bíblia Livre, quando a nota aberta é a que conta isso. */
-  const daNota = folha?.tipo === 'nota' && folha.v ? acharVerso(cap, folha.v) : undefined
-  const verCompleto = daNota?.aviso === 'cortado' && nota === daNota.p.findLast((p) => typeof p === 'object' && 'n' in p) ? daNota : undefined
 
   return (
     <div ref={raiz} className={css.leitura}>
@@ -420,13 +416,7 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
           }} className={folhas.folha} />}
       {folha?.tipo === 'letra' && <LetraETema aoFechar={fecharFolha} />}
       {folha?.tipo === 'nota' && nota && typeof nota === 'object' && 'n' in nota && (
-        <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha}>
-          {verCompleto && (
-            <Botao variante="contorno" icone="troca" className={folhas.completo} onClick={() => setFolha({ tipo: 'comparar', trecho: trechoDe(l, c, [verCompleto]) })}>
-              Ver o trecho completo em outra versão
-            </Botao>
-          )}
-        </Nota>
+        <Nota titulo={folha.v ? `Nota de ${formatar({ l, c, v: folha.v, ate: acharVerso(cap, folha.v)?.ate })}` : `Nota de ${titulo}`} texto={nota.n} trecho={nota.k} aoFechar={fecharFolha} />
       )}
       {folha?.tipo === 'anotacao' && (
         <Anotacao

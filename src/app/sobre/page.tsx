@@ -1,34 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { BotaoIcone } from '@/componentes/Botao'
 import { Marca } from '@/componentes/Marca'
 import { Pagina } from '@/componentes/Pagina'
 import { Tecido } from '@/componentes/Tecido'
 import { TRADUCAO } from '@/dados/biblia'
-import { ordemLivro } from '@/nucleo/livros'
-import { enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
-import type { CorrecaoPublicada } from '@/nucleo/tipos'
-import digitacao from '../../../conteudo/digitacao-blivre.json'
 import pacote from '../../../package.json'
-import { Digitacao } from './Digitacao'
-import { OutrasVersoes } from './OutrasVersoes'
+import { Versoes } from './Versoes'
 import css from './sobre.module.css'
 
 export const metadata: Metadata = { title: 'Sobre' }
 
-const { autores, correcoes, descricao, fonte, fonteAnterior, licenca, livros, nome, sigla, site, versao } = TRADUCAO
+const { livros, versao } = TRADUCAO
 const TRAMA = ['var(--pau)', 'var(--claro)', 'var(--jenipapo)', 'var(--urucum)', 'var(--mate)']
 
-const TIPOS: { tipo: CorrecaoPublicada['tipo']; titulo: string; sobre: string }[] = [
-  { tipo: 'revisao', titulo: 'Completados com a revisão anterior', sobre: 'Estavam cortados ou vazios. O versículo inteiro foi trocado pelo da revisão anterior da mesma tradução.' },
-  { tipo: 'cortado', titulo: 'Incompletos nas duas revisões', sobre: 'Ficam como estão no original. Na leitura, um aviso mostra que falta o fim.' },
-  { tipo: 'sentido', titulo: 'Palavras erradas ou que faltavam', sobre: 'O erro mudava o sentido. Trocamos só essas palavras, depois de comparar com a própria Bíblia Livre e com outras traduções. Na leitura, uma nota mostra como estava.' },
-  { tipo: 'nota', titulo: 'Notas que estavam no meio do texto', sobre: 'Uma nota do tradutor, um pedaço dela ou um sinal estava dentro do versículo. Agora a nota inteira fica no lugar das notas.' },
-  { tipo: 'unido', titulo: 'Versículos juntos', sobre: 'O original traz dois versículos em um só. O texto não mudou, só o número.' },
-]
-
-const dia = (iso: string) => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso))
 /** A licença das letras pede que o aviso e o texto dela acompanhem o app. */
 const licencaDaLetra = (pasta: string) => readFile(`node_modules/@fontsource-variable/${pasta}/LICENSE`, 'utf8')
 
@@ -57,81 +42,16 @@ export default async function Tela() {
         <p>Nos planos e em Você, o pano começa sem cor e se pinta com o que você lê.</p>
       </section>
 
-      <section className={css.bloco} aria-labelledby="texto">
-        <h2 id="texto">Texto bíblico</h2>
-        <dl className={css.ficha}>
-          <dt>Edição</dt>
-          <dd>
-            {nome} ({sigla}), com {livros.length} livros. {descricao}.
-          </dd>
-          <dt>Autores</dt>
-          <dd>{autores}</dd>
-          <dt>Site dos autores</dt>
-          <dd className={css.endereco}>{site}</dd>
-          <dt>Licença</dt>
-          <dd>
-            <a href={licenca.url}>{licenca.nome}</a>
-          </dd>
-          <dt>Fonte</dt>
-          <dd>
-            <a href={fonte.url}>{fonte.nome}</a>, baixada em {dia(fonte.baixadaEm)}
-          </dd>
-          <dt>Usada para completar</dt>
-          <dd>
-            <a href={fonteAnterior.url}>{fonteAnterior.nome}</a>
-          </dd>
-        </dl>
-      </section>
+      <Versoes />
 
-      <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="mudou">
-        <h2 id="mudou">O que mudou no texto</h2>
-        <p>
-          Em {correcoes.length} versículos, a fonte tinha algum problema. Aqui está o que fizemos em cada um. Também consertamos erros claros de digitação, sem mudar o sentido. No resto, só acertamos os espaços perto de pontuação e de hífen.
-        </p>
-        {TIPOS.map(({ tipo, titulo, sobre }) => {
-          const daqui = correcoes.filter((c) => c.tipo === tipo).sort((a, b) => ordemLivro(a.ref.slice(0, 3)) - ordemLivro(b.ref.slice(0, 3)))
-          return (
-            <details key={tipo} className={css.grupo}>
-              <summary>
-                <h3>{titulo}</h3>
-                <span>{daqui.length}</span>
-              </summary>
-              <p className="sub">{sobre}</p>
-              <ul>
-                {daqui.map((c) => (
-                  <Correcao key={c.ref} c={c} />
-                ))}
-              </ul>
-            </details>
-          )
-        })}
-        <details className={css.grupo}>
-          <summary>
-            <h3>Erros de digitação</h3>
-            <span>{digitacao.length}</span>
-          </summary>
-          <p className="sub">Letra ou palavra trocada, repetida ou que faltava, concordância, espaço e pontuação. Só entrou o que não deixa dúvida. O que podia ter outra leitura ficou como está na fonte.</p>
-          <Digitacao />
-        </details>
-      </section>
-
-      <OutrasVersoes />
-
-      <section className={css.bloco} aria-labelledby="sinais">
-        <h2 id="sinais">Sinais na leitura</h2>
-        <h3>Palavras em itálico</h3>
-        <p>Só na Bíblia Livre. Foram acrescentadas pelos tradutores para a frase ficar clara em português. Não estão no texto antigo.</p>
-        <h3>Observação no fim das cartas</h3>
-        <p>No fim de 14 cartas, um trecho em letra menor diz de onde a carta foi escrita ou quem a levou. Ele não faz parte do versículo e não vai junto quando você copia, compartilha ou ouve.</p>
-        <h3>Notas do tradutor</h3>
-        <p>
-          Um sinal no meio do versículo abre a nota. Ela pode trazer outra tradução possível ou uma explicação. Algumas notas citam siglas. Os tradutores usam essas siglas para indicar edições do texto antigo.
-        </p>
+      <section className={css.bloco} aria-labelledby="notas">
+        <h2 id="notas">Notas do tradutor</h2>
+        <p>Um sinal no meio do versículo abre a nota. Ela pode trazer outra tradução possível ou uma explicação. As notas são de quem fez a tradução, e não do app.</p>
       </section>
 
       <section className={css.bloco} aria-labelledby="jogos">
         <h2 id="jogos">Perguntas, lições e jogos</h2>
-        <p>Foram escritos com a ajuda de inteligência artificial e conferidos no texto da Bíblia Livre. Em caso de dúvida, vale o que está na Bíblia.</p>
+        <p>Foram escritos com a ajuda de inteligência artificial e conferidos no texto da Nova Bíblia Viva. Em caso de dúvida, vale o que está na Bíblia.</p>
       </section>
 
       <section className={`${css.bloco} ${css.fundo}`} aria-labelledby="privacidade">
@@ -166,29 +86,5 @@ export default async function Tela() {
         Versão do texto: {versao}
       </p>
     </Pagina>
-  )
-}
-
-function Correcao({ c }: { c: CorrecaoPublicada }) {
-  const ref = lerCodigo(c.ref)!
-  const igual = c.antes === c.depois
-  return (
-    <li className={css.correcao}>
-      <h4>
-        <Link href={enderecoLeitura(ref)}>{formatar(ref)}</Link>
-      </h4>
-      <dl>
-        {!igual && (
-          <>
-            <dt>Antes</dt>
-            <dd className={css.verso}>{c.antes || <i>Vazio</i>}</dd>
-          </>
-        )}
-        <dt>{igual ? 'Como aparece' : 'Depois'}</dt>
-        <dd className={css.verso}>{c.depois}</dd>
-        <dt>Motivo</dt>
-        <dd>{c.motivo}</dd>
-      </dl>
-    </li>
   )
 }

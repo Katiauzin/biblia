@@ -1,6 +1,6 @@
 import { PANO_INICIAL, PANOS } from './niveis'
 import { limparNome } from './sala'
-import { IDS_VERSOES, type IdVersao } from './versoes'
+import { BASE, IDS_VERSOES, type IdVersao } from './versoes'
 
 /** A parte dos ajustes que não depende do navegador. */
 
@@ -37,7 +37,7 @@ export interface Ajustes {
   sons: boolean
 }
 
-export const PADRAO: Ajustes = { tema: 'auto', letra: 20, tamanho: 'padrao', corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL, versao: 'blivre', sons: true }
+export const PADRAO: Ajustes = { tema: 'auto', letra: 20, tamanho: 'padrao', corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL, versao: BASE, sons: true }
 export const LETRA_MIN = 16
 export const LETRA_MAX = 34
 export const CHAVE_AJUSTES = 'graoagrao.ajustes'

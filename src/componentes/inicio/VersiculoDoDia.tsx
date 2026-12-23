@@ -1,4 +1,5 @@
 'use client'
+import { BASE } from '@/nucleo/versoes'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import dias from '../../../conteudo/versiculos-do-dia.json'
@@ -28,12 +29,12 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
   const fio = useFio(hoje && diaCorrido(hoje))
   const feito = fio?.passo === 'pronto'
   const parte = feito && fio.de !== undefined && fio.versao ? fio : undefined
-  const { cap: livre, erro: semLivre, tentar } = useCapitulo(pedido?.l, pedido?.c)
-  // A parte foi escolhida no texto de uma versão. Se ele não abrir, fica o versículo inteiro na Bíblia Livre.
+  const { cap: principal, erro: semPrincipal, tentar } = useCapitulo(pedido?.l, pedido?.c)
+  // A parte foi escolhida no texto de uma versão. Se ele não abrir, fica o versículo inteiro na versão principal.
   const naOutra = useCapitulo(parte && pedido?.l, pedido?.c, parte?.versao)
-  const cap = fio === undefined || (parte && !naOutra.cap && !naOutra.erro) ? undefined : (naOutra.cap ?? livre)
+  const cap = fio === undefined || (parte && !naOutra.cap && !naOutra.erro) ? undefined : (naOutra.cap ?? principal)
   const verso = pedido && cap && acharVerso(cap, pedido.v)
-  const erro = semLivre && !verso
+  const erro = semPrincipal && !verso
   const escolha = naOutra.cap && parte
   const [explica, explicar] = useListras()
   const ref = pedido && verso ? { ...pedido, v: verso.v } : pedido
@@ -90,7 +91,7 @@ export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {
         </p>
         {!erro && (
           <div className={css.redondos}>
-            <BotaoIcone rotulo="Compartilhar" nome="envia" href={`/compartilhar?ref=${cod}${escolha && escolha.versao !== 'blivre' ? `&versao=${escolha.versao}` : ''}&de=inicio`} />
+            <BotaoIcone rotulo="Compartilhar" nome="envia" href={`/compartilhar?ref=${cod}${escolha && escolha.versao !== BASE ? `&versao=${escolha.versao}` : ''}&de=inicio`} />
             <BotaoIcone rotulo="Favoritar" nome="favorito" cheio={favorito} aria-pressed={favorito} onClick={mudarFavorito} />
           </div>
         )}

@@ -30,7 +30,7 @@ export function problemaNaRef(ref: string, max = 12): string | null {
   const t = lerTrecho(ref)
   if (!t || !t.vs.length || codigoTrecho(t) !== ref) return `referência não existe ou está fora do padrão: ${ref}`
   if (t.vs.length > max) return `referência com mais de ${max} versículos: ${ref}`
-  if (versosDoTrecho(capitulo(t.l, t.c), t).some((v) => !textoDe(v) || v.aviso)) return `versículo sem texto, cortado ou de outra revisão: ${ref}`
+  if (versosDoTrecho(capitulo(t.l, t.c), t).some((v) => !textoDe(v))) return `versículo sem texto: ${ref}`
   const presa = bloqueios.some((b) => {
     const de = lerCodigo(b.ref)!
     return b.valeEm.includes('jogos') && de.l === t.l && de.c === t.c && t.vs.some((v) => v >= de.v && v <= (b.ate ?? de.v))

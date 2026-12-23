@@ -26,7 +26,7 @@ export interface Pergunta {
   explicacao: string
   /** Código do trecho, como GEN.6.13-14. É para onde "Ler na Bíblia" leva. */
   referencia: string
-  /** Pedaço do texto da Bíblia Livre, dentro da referência, que comprova a resposta. */
+  /** Pedaço do texto da Nova Bíblia Viva, dentro da referência, que comprova a resposta. */
   evidencia: string
   /** O que a pergunta cobra, em poucas palavras. Duas perguntas nunca cobram o mesmo fato. */
   fato: string

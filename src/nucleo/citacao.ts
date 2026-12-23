@@ -1,6 +1,7 @@
 import { formatar, trechos } from './referencia'
 import { textoDe } from './texto'
 import type { Versiculo } from './tipos'
+import { BASE, infoVersao } from './versoes'
 
 /** "João 3:16-18, 20", com os números reais dos blocos escolhidos. */
 export function referenciaDe(l: string, c: number, versos: Versiculo[], curto = false): string {
@@ -9,7 +10,7 @@ export function referenciaDe(l: string, c: number, versos: Versiculo[], curto = 
 }
 
 /** Texto pronto para copiar ou enviar, com a referência e o nome da tradução. */
-export function citar(l: string, c: number, versos: Versiculo[], traducao = 'Bíblia Livre'): string {
+export function citar(l: string, c: number, versos: Versiculo[], traducao: string = infoVersao(BASE).curto): string {
   const o = [...versos].sort((a, b) => a.v - b.v)
   let texto = ''
   o.forEach((x, i) => {

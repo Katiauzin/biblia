@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Etiqueta } from '@/componentes/versoes/Etiqueta'
 import { enderecoLeitura, formatar, lerCodigo } from '@/nucleo/referencia'
 import type { AjusteDaVersao } from '@/nucleo/tipos'
-import { infoVersao, type IdExtra } from '@/nucleo/versoes'
+import { infoVersao, type IdVersao } from '@/nucleo/versoes'
 import daBpm from '../../../conteudo/ajustes-bpm.json'
 import daOnbv from '../../../conteudo/ajustes-onbv.json'
 import css from './sobre.module.css'
@@ -18,12 +18,12 @@ const EM_TODAS = [
   'Fora isso, só acertamos espaços. Nenhuma palavra foi trocada.',
 ]
 
-/** As versões além da Bíblia Livre: quem fez, a licença e o que mudou. O aviso da Biblica tem que aparecer como ela escreveu. */
-export const OutrasVersoes = () => (
-  <section id="versoes" className={`${css.bloco} ${css.versoes}`} aria-labelledby="outras-versoes">
+/** As versões do app: quem fez, a licença e o que mudou. O aviso da Biblica tem que aparecer como ela escreveu. */
+export const Versoes = () => (
+  <section id="versoes" className={`${css.bloco} ${css.versoes}`} aria-labelledby="texto">
     <VerSecao nome="versoes" />
-    <h2 id="outras-versoes">Outras versões da Bíblia</h2>
-    <p>Você troca de versão na etiqueta que fica em cima da leitura. Os jogos, a Trilha e o versículo do dia usam sempre a Bíblia Livre.</p>
+    <h2 id="texto">Texto bíblico</h2>
+    <p>As duas versões estão completas, com os 66 livros. Os jogos, a Trilha e o versículo do dia usam a Nova Bíblia Viva. Na leitura, você troca de versão na etiqueta que fica em cima do texto.</p>
 
     <Versao id="onbv" ajustes={daOnbv as AjusteDaVersao[]}>
       <div className={css.aviso}>
@@ -35,7 +35,7 @@ export const OutrasVersoes = () => (
       <dl className={css.ficha}>
         <dt>Licença</dt>
         <dd>
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional</a>. O texto que está no app, com as mudanças daqui de baixo, tem a mesma licença.
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional</a>. O texto que está no app, com as mudanças daqui de baixo, tem a mesma licença. Os trechos dele nos jogos, nas lições e nas imagens também.
         </dd>
         <dt>Obra original</dt>
         <dd>
@@ -69,7 +69,7 @@ export const OutrasVersoes = () => (
   </section>
 )
 
-function Versao({ id, ajustes, mais = [], children }: { id: IdExtra; ajustes: AjusteDaVersao[]; mais?: string[]; children: ReactNode }) {
+function Versao({ id, ajustes, mais = [], children }: { id: IdVersao; ajustes: AjusteDaVersao[]; mais?: string[]; children: ReactNode }) {
   const { nome, curto } = infoVersao(id)
   return (
     <article className={css.outra}>

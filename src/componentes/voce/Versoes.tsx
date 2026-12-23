@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { lerAjustes, useAjustes } from '@/dados/ajustes'
 import { carregarLivro } from '@/dados/biblia'
 import { apagarDoAparelho, iniciarDownload, pararDownload, trocarVersao, useSemInternet, verNoAparelho } from '@/dados/semInternet'
-import { EXTRAS, infoVersao, tamanhoDa, type IdExtra } from '@/nucleo/versoes'
+import { BASE, EXTRAS, infoVersao, tamanhoDa, type IdExtra } from '@/nucleo/versoes'
 import { avisar } from '../Avisos'
 import { Botao } from '../Botao'
 import { Etiqueta } from '../versoes/Etiqueta'
@@ -46,7 +46,7 @@ function Extra({ id, nome }: { id: IdExtra; nome: string }) {
   const apagar = async () => {
     const lia = lerAjustes().versao === id
     if (!(await apagarDoAparelho(id))) return avisar('Não deu para apagar. Tente de novo.')
-    avisar(`A ${nome} saiu do aparelho.${lia ? ' Agora você lê a Bíblia Livre.' : ''}`, {
+    avisar(`A ${nome} saiu do aparelho.${lia ? ` Agora você lê a ${infoVersao(BASE).curto}.` : ''}`, {
       rotulo: 'Desfazer',
       fazer: () => {
         void iniciarDownload(true, id)

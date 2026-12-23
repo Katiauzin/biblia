@@ -1,4 +1,5 @@
 'use client'
+import { BASE } from '@/nucleo/versoes'
 import { useEffect, useRef, type ReactNode, type Ref } from 'react'
 import { deCorDe, exercicioDe, licaoDe } from '@/dados/itensDeRever'
 import { porDeVolta, tirarDaLista } from '@/dados/rever'
@@ -185,7 +186,7 @@ function DeJogo(v: DaVez) {
 function DeCor(v: DaVez) {
   const { x, item, certa, mudarEsta, dar, pular, barra, retorno } = useVez(v)
   const onde = deCorDe(item)!
-  const { versao = 'blivre', ...parte } = x.r.decor ?? {}
+  const { versao = BASE, ...parte } = x.r.decor ?? {}
   const { cap, erro, tentar } = useCapitulo(onde.l, onde.c, versao)
   // Com o celular deitado, a resposta entra abaixo do fim da tela.
   useEffect(() => {

@@ -48,7 +48,7 @@ function depoisDeMostrar(f: () => void) {
 }
 
 /** A imagem do versículo, as escolhas e o envio. Só monta no aparelho, depois que o texto chega. */
-export function Imagem({ texto, referencia, versao, citacao, aviso, aoVoltar }: { texto: string; referencia: string; versao: IdVersao; citacao: string; aviso?: string; aoVoltar: () => void }) {
+export function Imagem({ texto, referencia, versao, citacao, aoVoltar }: { texto: string; referencia: string; versao: IdVersao; citacao: string; aoVoltar: () => void }) {
   const [escolha, setEscolha] = useState(lerEscolha)
   /** A escolha que está pintada. Vem um quadro depois: pintar pesa, e o botão tocado muda antes. */
   const [pintada, setPintada] = useState(escolha)
@@ -200,7 +200,6 @@ export function Imagem({ texto, referencia, versao, citacao, aviso, aoVoltar }: 
         ) : (
           <canvas ref={tela} className={css.tela} width={formato.w} height={formato.h} role="img" tabIndex={-1} aria-label={`Imagem com o texto: ${texto} ${referencia}, ${nomeDaVersao}.`} />
         )}
-        {aviso && <p>{aviso}</p>}
       </div>
       <div className={css.lado}>
         {cabeNoStatus !== null && (

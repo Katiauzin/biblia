@@ -7,7 +7,7 @@ import { infoLivro } from '@/nucleo/livros'
 import { lerCodigo } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
-import { infoVersao } from '@/nucleo/versoes'
+import { BASE, infoVersao } from '@/nucleo/versoes'
 import { Botao } from '../Botao'
 import { useCapitulo } from '../inicio/useCapitulo'
 import { Cortina } from '../jogo/Cortina'
@@ -43,14 +43,14 @@ export function FioDoDia() {
             O texto de hoje ainda não chegou
           </h1>
           <p role="alert">
-            {infoLivro(ref.l)!.nome} ainda não está neste aparelho{versao !== 'blivre' && `, na ${infoVersao(versao).curto}`}, e a internet não respondeu.
+            {infoLivro(ref.l)!.nome} ainda não está neste aparelho{versao !== BASE && `, na ${infoVersao(versao).curto}`}, e a internet não respondeu.
           </p>
           <Botao cheio onClick={tentar}>
             Tentar de novo
           </Botao>
-          {versao !== 'blivre' && (
-            <Botao variante="contorno" cheio onClick={() => trocarVersao('blivre')}>
-              Ler na Bíblia Livre
+          {versao !== BASE && (
+            <Botao variante="contorno" cheio onClick={() => trocarVersao(BASE)}>
+              Ler na {infoVersao(BASE).curto}
             </Botao>
           )}
         </div>

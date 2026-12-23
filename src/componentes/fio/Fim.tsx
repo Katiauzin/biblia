@@ -1,3 +1,4 @@
+import { BASE } from '@/nucleo/versoes'
 import { parteEscolhida } from '@/nucleo/fio'
 import { pesosDasPalavras, textoDe } from '@/nucleo/texto'
 import { codigoTrecho, lerTrecho, nomeTrecho } from '@/nucleo/trecho'
@@ -33,7 +34,7 @@ export function Fim({ hoje, verso, versao, parte, h1, topo, guardou }: DoPasso &
           <Botao variante="claro" cheio href={`/de-cor?ref=${ref}&de=fio`}>
             Guardar de cor
           </Botao>
-          <Botao variante="contorno" cheio href={`/compartilhar?ref=${ref}${versao === 'blivre' ? '' : `&versao=${versao}`}&de=fio`}>
+          <Botao variante="contorno" cheio href={`/compartilhar?ref=${ref}${versao === BASE ? '' : `&versao=${versao}`}&de=fio`}>
             Compartilhar
           </Botao>
           <Botao variante="contorno" cheio href="/">

@@ -1,10 +1,10 @@
-import blivre from '@/conteudo/blivre.json' with { type: 'json' }
+import base from '@/conteudo/onbv.json' with { type: 'json' }
 import { filtrarLivros } from './busca'
 import { infoLivro, LIVROS, type InfoLivro } from './livros'
 import { normalizar } from './texto'
 import type { Ref, Traducao } from './tipos'
 
-const FICHAS = new Map((blivre as Traducao).livros.map((l) => [l.id, l]))
+const FICHAS = new Map((base as Traducao).livros.map((l) => [l.id, l]))
 
 export const totalCapitulos = (l: string) => FICHAS.get(l)?.versiculos.length ?? 0
 export const totalVersiculos = (l: string, c: number) => FICHAS.get(l)?.versiculos[c - 1] ?? 0

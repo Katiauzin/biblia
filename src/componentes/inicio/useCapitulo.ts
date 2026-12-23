@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { carregarCapitulo } from '@/dados/biblia'
 import type { Capitulo } from '@/nucleo/tipos'
-import type { IdVersao } from '@/nucleo/versoes'
+import { BASE, type IdVersao } from '@/nucleo/versoes'
 
 /** Abre um capítulo. Se faltou internet, tenta de novo sozinho quando ela volta. */
-export function useCapitulo(l?: string, c?: number, versao: IdVersao = 'blivre') {
+export function useCapitulo(l?: string, c?: number, versao: IdVersao = BASE) {
   const chave = l && c ? `${versao}/${l}.${c}` : ''
   const [r, setR] = useState<{ chave: string; cap?: Capitulo }>()
   const [vez, setVez] = useState(0)
