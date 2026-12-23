@@ -52,7 +52,7 @@ export const Versoes = () => (
       <p>A Biblica não participou das mudanças abaixo nem deste app.</p>
     </Versao>
 
-    <Versao id="bpm" ajustes={daBpm as AjusteDaVersao[]} mais={['Os livros que não fazem parte dos 66, como Tobias e Macabeus, ficaram de fora.', 'As passagens parecidas que o texto cita aparecem pequenas, no meio do versículo.']}>
+    <Versao id="bpm" ajustes={daBpm as AjusteDaVersao[]} mais={['Os livros que não fazem parte dos 66, como Tobias e Macabeus, ficaram de fora.', 'As passagens parecidas que o texto cita aparecem pequenas, no meio do versículo.', 'As letras hebraicas do Salmo 119 vinham escritas só com maiúsculas.']}>
       <dl className={css.ficha}>
         <dt>Licença</dt>
         <dd>Domínio público: qualquer pessoa pode usar e copiar.</dd>

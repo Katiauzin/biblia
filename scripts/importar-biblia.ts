@@ -62,10 +62,10 @@ export function importar(id: IdVersao, fonte = abrirFonte(id), ajustes = lerAjus
     return a
   }
   const corrigir = (ref: string, texto: string) => {
-    const a = ajustes.find((x) => x.ref === ref && x.tipo === 'digitacao')
+    const a = ajustes.find((x) => x.ref === ref && (x.tipo === 'digitacao' || x.tipo === 'aspas'))
     if (!a) return texto
     if (texto.split(a.de!).length !== 2) throw new Error(`${id} ${ref}: “${a.de}” tinha que aparecer uma vez.`)
-    usar(ref, 'digitacao')
+    usar(ref, a.tipo)
     return texto.replace(a.de!, a.por!)
   }
   const livros: Livro[] = LIVROS.map((l) => {

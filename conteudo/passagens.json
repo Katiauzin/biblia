@@ -85,6 +85,21 @@
     ]
   },
   {
+    "nome": "Sodoma e Gomorra",
+    "outros": [
+      "a mulher de Ló"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.19.1-29",
+        "traz": [
+          "Sodoma e Gomorra",
+          "Ló"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "O sacrifício de Isaque",
     "onde": [
       {
@@ -93,6 +108,21 @@
           "abraao",
           "isaque",
           "sacrificio"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Abraão é chamado por Deus",
+    "outros": [
+      "o chamado de Abraão"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.12.1-9",
+        "traz": [
+          "Abrão",
+          "terra"
         ]
       }
     ]
@@ -160,6 +190,33 @@
     ]
   },
   {
+    "nome": "As dez pragas do Egito",
+    "outros": [
+      "as pragas do Egito",
+      "as sete pragas do Egito"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.7.14-25",
+        "traz": [
+          "sangue"
+        ]
+      },
+      {
+        "ref": "EXO.8",
+        "traz": [
+          "rãs"
+        ]
+      },
+      {
+        "ref": "EXO.12.29-36",
+        "traz": [
+          "Egito"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "A travessia do mar Vermelho",
     "outros": [
       "Moisés abre o mar"
@@ -171,6 +228,21 @@
           "moises",
           "mar",
           "terra seca"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O maná no deserto",
+    "outros": [
+      "o pão do céu"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.16",
+        "traz": [
+          "maná",
+          "pão"
         ]
       }
     ]
@@ -198,6 +270,21 @@
     ]
   },
   {
+    "nome": "O bezerro de ouro",
+    "outros": [
+      "o bezerro"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.32",
+        "traz": [
+          "ouro",
+          "bezerro"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "A bênção sacerdotal",
     "onde": [
       {
@@ -205,6 +292,27 @@
         "traz": [
           "os abencoe e proteja",
           "paz"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Seja forte e corajoso",
+    "outros": [
+      "não temas"
+    ],
+    "onde": [
+      {
+        "ref": "JOS.1.1-9",
+        "traz": [
+          "Seja forte e corajoso",
+          "medo"
+        ]
+      },
+      {
+        "ref": "ISA.41.8-13",
+        "traz": [
+          "medo"
         ]
       }
     ]
@@ -221,6 +329,37 @@
           "jerico",
           "muro",
           "cornetas"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Gideão e os trezentos",
+    "outros": [
+      "Gideão e os 300",
+      "os trezentos de Gideão"
+    ],
+    "onde": [
+      {
+        "ref": "JDG.7",
+        "traz": [
+          "Gideão",
+          "trezentos"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Sansão e Dalila",
+    "outros": [
+      "a força de Sansão"
+    ],
+    "onde": [
+      {
+        "ref": "JDG.16.4-22",
+        "traz": [
+          "Sansão",
+          "Dalila"
         ]
       }
     ]
@@ -253,6 +392,23 @@
     ]
   },
   {
+    "nome": "Elias e os profetas de Baal",
+    "outros": [
+      "Elias no monte Carmelo",
+      "fogo do céu"
+    ],
+    "onde": [
+      {
+        "ref": "1KI.18.20-40",
+        "traz": [
+          "Elias",
+          "Baal",
+          "fogo"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "Elias sobe ao céu",
     "outros": [
       "o carro de fogo de Elias"
@@ -264,6 +420,101 @@
           "elias",
           "carro de fogo",
           "ceu"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A cura de Naamã",
+    "outros": [
+      "Naamã",
+      "os sete mergulhos"
+    ],
+    "onde": [
+      {
+        "ref": "2KI.5.1-19",
+        "traz": [
+          "Naamã",
+          "Jordão"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O Senhor é o meu pastor",
+    "outros": [
+      "nada me faltará",
+      "vale da sombra da morte"
+    ],
+    "onde": [
+      {
+        "ref": "PSA.23",
+        "traz": [
+          "pastor"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Fiquem quietos e saibam que eu sou Deus",
+    "outros": [
+      "aquietai-vos",
+      "aquietai-vos e sabei"
+    ],
+    "onde": [
+      {
+        "ref": "PSA.46",
+        "traz": [
+          "fiquem quietos",
+          "refúgio"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O abrigo do Altíssimo",
+    "outros": [
+      "o esconderijo do Altíssimo",
+      "mil cairão ao teu lado"
+    ],
+    "onde": [
+      {
+        "ref": "PSA.91",
+        "traz": [
+          "Altíssimo",
+          "mil"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Lâmpada no caminho",
+    "outros": [
+      "lâmpada para os meus pés",
+      "luz para o meu caminho"
+    ],
+    "onde": [
+      {
+        "ref": "PSA.119.105-112",
+        "traz": [
+          "lâmpada",
+          "caminho"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "De onde virá o meu socorro",
+    "outros": [
+      "elevo os meus olhos para os montes",
+      "elevo os olhos para os montes"
+    ],
+    "onde": [
+      {
+        "ref": "PSA.121",
+        "traz": [
+          "montes",
+          "socorro"
         ]
       }
     ]
@@ -283,6 +534,21 @@
     ]
   },
   {
+    "nome": "Há tempo para tudo",
+    "outros": [
+      "tudo tem o seu tempo",
+      "tempo para tudo"
+    ],
+    "onde": [
+      {
+        "ref": "ECC.3.1-8",
+        "traz": [
+          "tempo certo"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "O servo sofredor",
     "onde": [
       {
@@ -290,6 +556,22 @@
         "traz": [
           "servo",
           "sofrimento"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Um futuro de paz",
+    "outros": [
+      "planos de paz",
+      "pensamentos de paz"
+    ],
+    "onde": [
+      {
+        "ref": "JER.29.10-14",
+        "traz": [
+          "planos",
+          "paz"
         ]
       }
     ]
@@ -321,6 +603,21 @@
           "mesaque",
           "abede nego",
           "fornalha"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A escrita na parede",
+    "outros": [
+      "a mão na parede"
+    ],
+    "onde": [
+      {
+        "ref": "DAN.5",
+        "traz": [
+          "parede",
+          "mão"
         ]
       }
     ]
@@ -499,6 +796,23 @@
     ]
   },
   {
+    "nome": "A Palavra se tornou carne",
+    "outros": [
+      "o verbo",
+      "o verbo se fez carne",
+      "no princípio era o verbo"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.1.1-18",
+        "traz": [
+          "princípio",
+          "Palavra"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "As bodas de Caná",
     "outros": [
       "Jesus transforma água em vinho"
@@ -511,6 +825,36 @@
           "cana",
           "agua",
           "vinho"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Nicodemos",
+    "outros": [
+      "nascer de novo",
+      "o novo nascimento"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.3.1-21",
+        "traz": [
+          "Nicodemos",
+          "nascer de novo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Deus amou o mundo",
+    "outros": [
+      "porque Deus amou o mundo de tal maneira"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.3.16-21",
+        "traz": [
+          "Deus amou tanto o mundo"
         ]
       }
     ]
@@ -598,6 +942,22 @@
     ]
   },
   {
+    "nome": "O sal da terra e a luz do mundo",
+    "outros": [
+      "o sal da terra",
+      "a luz do mundo"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.5.13-16",
+        "traz": [
+          "sal da terra",
+          "luz do mundo"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "O Pai Nosso",
     "outros": [
       "a oração do Pai Nosso"
@@ -615,6 +975,22 @@
         "traz": [
           "pai",
           "venha o seu reino"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os lírios do campo",
+    "outros": [
+      "buscai primeiro o reino de Deus",
+      "não andem ansiosos"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.6.25-34",
+        "traz": [
+          "lírios do campo",
+          "Reino de Deus"
         ]
       }
     ]
@@ -659,6 +1035,22 @@
     ]
   },
   {
+    "nome": "Descanso para os cansados",
+    "outros": [
+      "vinde a mim",
+      "vinde a mim os cansados"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.11.28-30",
+        "traz": [
+          "cansados",
+          "descanso"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "O semeador",
     "onde": [
       {
@@ -680,6 +1072,32 @@
         "traz": [
           "lavrador",
           "semente"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O grão de mostarda",
+    "outros": [
+      "a semente de mostarda"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.13.31-32",
+        "traz": [
+          "mostarda"
+        ]
+      },
+      {
+        "ref": "MRK.4.30-32",
+        "traz": [
+          "mostarda"
+        ]
+      },
+      {
+        "ref": "LUK.13.18-19",
+        "traz": [
+          "mostarda"
         ]
       }
     ]
@@ -912,6 +1330,21 @@
     ]
   },
   {
+    "nome": "O bom pastor",
+    "outros": [
+      "Jesus é o bom pastor"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.10.1-18",
+        "traz": [
+          "bom pastor",
+          "ovelhas"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "A ressurreição de Lázaro",
     "onde": [
       {
@@ -920,6 +1353,21 @@
           "lazaro",
           "marta",
           "ressurreicao"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O cego Bartimeu",
+    "outros": [
+      "o cego de Jericó"
+    ],
+    "onde": [
+      {
+        "ref": "MRK.10.46-52",
+        "traz": [
+          "Bartimeu",
+          "cego"
         ]
       }
     ]
@@ -935,6 +1383,21 @@
         "traz": [
           "zaqueu",
           "sicomoro"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O tanque de Betesda",
+    "outros": [
+      "Betesda",
+      "o paralítico de Betesda"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.5.1-15",
+        "traz": [
+          "Betesda"
         ]
       }
     ]
@@ -975,6 +1438,42 @@
           "mandamento",
           "ame",
           "proximo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "As dez virgens",
+    "outros": [
+      "as virgens prudentes"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.25.1-13",
+        "traz": [
+          "virgens",
+          "noivo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A oferta da viúva",
+    "outros": [
+      "a viúva pobre",
+      "as duas moedas da viúva"
+    ],
+    "onde": [
+      {
+        "ref": "MRK.12.41-44",
+        "traz": [
+          "viúva"
+        ]
+      },
+      {
+        "ref": "LUK.21.1-4",
+        "traz": [
+          "viúva"
         ]
       }
     ]
@@ -1084,6 +1583,20 @@
     ]
   },
   {
+    "nome": "O caminho, a verdade e a vida",
+    "outros": [
+      "eu sou o caminho"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.14.1-14",
+        "traz": [
+          "o Caminho, a Verdade e a Vida"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "Jesus no Getsêmani",
     "outros": [
       "o jardim das oliveiras"
@@ -1108,6 +1621,29 @@
         "traz": [
           "monte das oliveiras",
           "orem"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Judas trai Jesus",
+    "outros": [
+      "o beijo de Judas",
+      "a traição de Judas"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.26.47-56",
+        "traz": [
+          "Judas",
+          "beijou"
+        ]
+      },
+      {
+        "ref": "LUK.22.47-53",
+        "traz": [
+          "Judas",
+          "beijou"
         ]
       }
     ]
@@ -1153,7 +1689,9 @@
     "nome": "A crucificação de Jesus",
     "outros": [
       "a morte de Jesus",
-      "sexta-feira santa"
+      "sexta-feira santa",
+      "o calvário",
+      "o gólgota"
     ],
     "onde": [
       {
@@ -1284,6 +1822,23 @@
     ]
   },
   {
+    "nome": "O Dia de Pentecoste",
+    "outros": [
+      "pentecostes",
+      "a vinda do Espírito Santo",
+      "as línguas de fogo"
+    ],
+    "onde": [
+      {
+        "ref": "ACT.2.1-13",
+        "traz": [
+          "Pentecoste",
+          "línguas de fogo"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "A conversão de Paulo",
     "outros": [
       "a estrada de Damasco",
@@ -1300,6 +1855,36 @@
     ]
   },
   {
+    "nome": "Paulo e Silas na prisão",
+    "outros": [
+      "o carcereiro de Filipos"
+    ],
+    "onde": [
+      {
+        "ref": "ACT.16.16-40",
+        "traz": [
+          "Paulo e Silas",
+          "prisão"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Tudo contribui para o bem",
+    "outros": [
+      "todas as coisas cooperam para o bem",
+      "tudo coopera para o bem"
+    ],
+    "onde": [
+      {
+        "ref": "ROM.8.28-39",
+        "traz": [
+          "bem"
+        ]
+      }
+    ]
+  },
+  {
     "nome": "O hino ao amor",
     "outros": [
       "o hino do amor",
@@ -1311,6 +1896,51 @@
         "traz": [
           "amor",
           "paciente"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O fruto do Espírito",
+    "outros": [
+      "os frutos do Espírito"
+    ],
+    "onde": [
+      {
+        "ref": "GAL.5.16-26",
+        "traz": [
+          "fruto",
+          "alegria",
+          "paz"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A armadura de Deus",
+    "outros": [
+      "o capacete da salvação"
+    ],
+    "onde": [
+      {
+        "ref": "EPH.6.10-18",
+        "traz": [
+          "armadura de Deus"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A força que Cristo dá",
+    "outros": [
+      "tudo posso naquele que me fortalece"
+    ],
+    "onde": [
+      {
+        "ref": "PHP.4.10-13",
+        "traz": [
+          "Cristo",
+          "força"
         ]
       }
     ]
@@ -1341,6 +1971,22 @@
           "vermelho",
           "negro",
           "amarelo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Um novo céu e uma nova terra",
+    "outros": [
+      "a nova Jerusalém",
+      "novos céus e nova terra"
+    ],
+    "onde": [
+      {
+        "ref": "REV.21.1-8",
+        "traz": [
+          "nova terra",
+          "novo céu"
         ]
       }
     ]

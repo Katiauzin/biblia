@@ -103,7 +103,13 @@ describe.each(IDS)('%s', (id) => {
     const ruins: string[] = []
     let lidos = 0
     for (const l of livros) {
-      const original = lerOriginal(fonte.get(l.id)!)
+      // A aspa virada é trocada no arquivo, onde ela está sozinha entre dois marcadores.
+      let bruto = fonte.get(l.id)!
+      for (const a of ajustes.filter((x) => x.tipo === 'aspas' && x.ref.startsWith(`${l.id}.`))) {
+        expect(bruto.split(a.de!), a.ref).toHaveLength(2)
+        bruto = bruto.replace(a.de!, a.por!)
+      }
+      const original = lerOriginal(bruto)
       // O que sobrou de um programa só sai do versículo que está registrado.
       for (const a of ajustes.filter((x) => x.tipo === 'sobra' && x.ref.startsWith(`${l.id}.`))) {
         const o = original.get(a.ref.slice(4))!
@@ -155,7 +161,9 @@ describe.each(IDS)('%s', (id) => {
         ...cap.versos.flatMap((v) => de('s', v.p).map((texto) => ({ c: i + 1, texto }))),
       ])
       const deles = lerRotulos(fonte.get(l.id)!)
-      expect(meus.map((r) => `${r.c} ${letras(r.texto)}`), l.id).toEqual(deles.map((r) => `${r.c} ${letras(r.texto)}`))
+      const linhas = (rs: { c: number; texto: string }[]) => rs.map((r) => `${r.c} ${letras(r.texto).toLowerCase()}`)
+      expect(linhas(meus), l.id).toEqual(linhas(deles))
+      expect(l.capitulos.flatMap((cap) => cap.versos.flatMap((v) => de('s', v.p))).filter((r) => r === r.toUpperCase()), l.id).toEqual([])
       const notas = l.capitulos.flatMap((cap) => [cap.titulo ?? [], ...cap.versos.map((v) => v.p)].flatMap((p) => de('n', p).map(letras)))
       for (const n of deles.flatMap((r) => r.notas)) expect(notas, l.id).toContain(letras(n))
     }
@@ -234,10 +242,11 @@ describe.each(IDS)('%s', (id) => {
   it('cada ajuste explica o motivo', () => {
     for (const a of ajustes) expect(a.motivo.length, a.ref).toBeGreaterThan(20)
     for (const a of ajustes.filter((x) => x.tipo === 'digitacao')) {
-      // Só entra erro que se vê na palavra: um hífen, um espaço ou uma letra.
-      expect(Math.abs(a.de!.length - a.por!.length), a.ref).toBeLessThan(3)
+      // Só entra erro que se vê na palavra: um hífen, um espaço, uma letra ou um "de" repetido.
+      expect(Math.abs(a.de!.length - a.por!.length), a.ref).toBeLessThan(4)
       expect(a.motivo, a.ref).toContain(`“${a.de}”. Ficou “${a.por}”.`)
     }
+    for (const a of ajustes.filter((x) => x.tipo === 'aspas')) expect(a.por!.replace(/”/g, '“'), a.ref).toBe(a.de)
   })
 })
 

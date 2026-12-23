@@ -92,5 +92,26 @@
     "ref": "LUK.7.50",
     "tipo": "sobra",
     "motivo": "No fim do versículo havia um recado do programa que fez a tradução. Saiu o recado, e o texto não mudou."
+  },
+  {
+    "ref": "REV.1.8",
+    "tipo": "aspas",
+    "de": "\\f*\\wj “\\wj* diz",
+    "por": "\\f*\\wj ”\\wj* diz",
+    "motivo": "Uma aspa que fecha a fala estava virada. As palavras não mudaram."
+  },
+  {
+    "ref": "JHN.8.58",
+    "tipo": "aspas",
+    "de": "\\x*\\wj “\\wj*",
+    "por": "\\x*\\wj ”\\wj*",
+    "motivo": "Uma aspa que fecha a fala estava virada. As palavras não mudaram."
+  },
+  {
+    "ref": "LUK.14.24",
+    "tipo": "aspas",
+    "de": "\\wj '“\\wj*",
+    "por": "\\wj '”\\wj*",
+    "motivo": "Uma aspa que fecha a fala estava virada. As palavras não mudaram."
   }
 ]

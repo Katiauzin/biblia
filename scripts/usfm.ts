@@ -97,7 +97,10 @@ export function partes(texto: string, onde: string): Parte[] {
 function rotular(resto: string) {
   const nota = resto.indexOf('\\f ')
   const [nome, depois] = nota < 0 ? [resto, ''] : [resto.slice(0, nota), resto.slice(nota)]
-  return `\\rot ${nome.trim()}\\rot* ${depois}`
+  // A Bíblia Portuguesa Mundial grita as letras hebraicas do Salmo 119: "SIN E SHIN".
+  const rotulo = nome.trim()
+  const calmo = rotulo === rotulo.toUpperCase() ? rotulo.charAt(0) + rotulo.slice(1).toLowerCase() : rotulo
+  return `\\rot ${calmo}\\rot* ${depois}`
 }
 
 /** Lê um livro inteiro. `ajustar` recebe o texto bruto de cada versículo e pode trocá-lo. */

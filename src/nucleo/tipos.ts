@@ -62,8 +62,8 @@ export interface AjusteDaVersao {
    * `numero`: foi para a numeração do app, em conteudo/numeracao.json. `troca`: os dois versículos trocaram de lugar, pela mesma razão. `sobra`: havia um sinal que não é texto.
    * `so-na-nota`: a fonte não traz o texto. `nota`: o texto é o mesmo, e a nota explica a diferença de ordem. `digitacao`: um erro claro de digitação, como um hífen que faltava.
    */
-  tipo: 'numero' | 'troca' | 'sobra' | 'so-na-nota' | 'nota' | 'digitacao'
-  /** Como a palavra estava na fonte e como ficou, no erro de digitação. */
+  tipo: 'numero' | 'troca' | 'sobra' | 'so-na-nota' | 'nota' | 'digitacao' | 'aspas'
+  /** Como estava na fonte e como ficou, no erro de digitação e na aspa virada. */
   de?: string
   por?: string
   /** Para onde foi. */
