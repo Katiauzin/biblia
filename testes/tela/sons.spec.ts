@@ -34,6 +34,12 @@ async function responder(page: Page) {
   return (await page.getByText('Não foi essa').count()) ? QUASE : CERTO
 }
 
+/** Um toque colado na resposta é tratado como toque duplo, e o app o ignora. */
+async function proxima(page: Page) {
+  await page.waitForTimeout(400)
+  await page.getByRole('button', { name: 'Próxima', exact: true }).click()
+}
+
 test('cada resposta toca um som só, o do resultado', async ({ page }) => {
   const erros: string[] = []
   page.on('pageerror', (e) => erros.push(String(e)))
@@ -44,7 +50,7 @@ test('cada resposta toca um som só, o do resultado', async ({ page }) => {
   await page.waitForTimeout(1500)
   const antes = (await tocados(page)).length
   for (let i = 0; i < 3; i++) {
-    await page.getByRole('button', { name: 'Próxima', exact: true }).click()
+    await proxima(page)
     const som = await responder(page)
     await expect.poll(async () => (await tocados(page)).slice(antes)).toHaveLength(i + 1)
     expect((await tocados(page)).at(-1)).toBe(som)
@@ -56,7 +62,7 @@ test('com os sons desligados, nada toca e nada baixa', async ({ page }) => {
   const pedidos = await escutar(page, { sons: false })
   await page.goto('/verdadeiro-ou-falso')
   await responder(page)
-  await page.getByRole('button', { name: 'Próxima', exact: true }).click()
+  await proxima(page)
   await responder(page)
   await page.waitForTimeout(800)
   expect(await tocados(page)).toEqual([])

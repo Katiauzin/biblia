@@ -72,7 +72,8 @@ export function Missoes({ hoje }: { hoje: Date | null }) {
               <Link href={c?.href ?? '/'} onClick={c?.aoIr}>
                 <span>
                   <b>{NOME_DA_MISSAO[m]}</b>
-                  <span className="sub">{c?.onde}</span>
+                  {/* Feita, a linha já mostraria o próximo, como se fosse o que a pessoa acabou de fazer. */}
+                  {!feita && <span className="sub">{c?.onde}</span>}
                 </span>
                 {feita ? (
                   <span className={css.feita}>
