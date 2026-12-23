@@ -53,6 +53,11 @@ const REPROVADOS_NA_LEITURA: Record<string, string> = {
   'HAB.2.14': 'explica uma sentença anterior e fala do fim dos tempos',
   'PRO.17.17': 'nesta redação, parece que o irmão nasce para sofrer',
   '1TI.6.7': 'lembra enterro e depende do 6 e do 8 para consolar',
+  // Estes quatro já foram o versículo do dia. Com a passagem em volta, no Fio do dia, não serviram.
+  'PRO.31.9': 'a passagem manda dar vinho a quem está amargurado',
+  'NAM.1.7': 'em volta, só furor e destruição',
+  '2TH.3.16': 'mesma passagem de 2TH.3.13, com a ordem de se afastar de quem não obedece',
+  'LUK.12.6': 'a passagem fala em ser lançado no inferno',
   'MRK.11.25': 'perdão com condição, seguido de ameaça no 26, que falta em parte dos manuscritos',
 }
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import perguntas from '../../conteudo/perguntas-abertas.json'
+import dias from '../../conteudo/versiculos-do-dia.json'
+import { falhasDaPassagem } from '../../scripts/conferir-fio'
+import { PASSAGENS } from '@/dados/fioDoDia'
 import { diaCorrido } from '@/nucleo/calendario'
 import { fioDoDia, fioQueFica, parteEscolhida, type Fio, type Passagem } from '@/nucleo/fio'
 
@@ -43,5 +46,19 @@ describe('o Fio do dia', () => {
     expect(fioQueFica(fio({ passo: 'pronto', em: 1 }), fio({ passo: 'pensar', em: 9 })).passo).toBe('pronto')
     expect(fioQueFica(fio({ passo: 'pensar', em: 1 }), fio({ passo: 'orar', em: 0 })).passo).toBe('orar')
     expect(fioQueFica(fio({ de: 1, ate: 2, em: 1 }), fio({ de: 3, ate: 4, em: 9 }))).toMatchObject({ de: 3 })
+  })
+})
+
+describe('as 90 passagens', () => {
+  it('são as dos versículos do dia, na mesma ordem', () => expect(PASSAGENS.map((p) => p.ref)).toEqual(dias))
+  it.each(PASSAGENS.map((p) => [p.trecho, p] as const))('%s contém o versículo, começa e termina em frase inteira e não toca em trecho bloqueado', (_, p) => expect(falhasDaPassagem(p).erros).toEqual([]))
+  it('a regra pega o que não pode', () => {
+    const erros = (ref: string, trecho: string) => falhasDaPassagem({ ref, trecho, tipo: 'ensino' }).erros
+    expect(erros('JHN.3.16', 'JHN.4.1-6')).toContain('fora do capítulo do versículo')
+    expect(erros('JHN.3.16', 'JHN.3.16-17')).toContain('tem menos de 3 ou mais de 12 versículos')
+    expect(erros('JHN.8.9', 'JHN.8.7-11')).toContain('toca em trecho bloqueado')
+    expect(erros('PHP.1.4', 'PHP.1.4-6')).toContain('começa no meio de uma frase')
+    expect(erros('PHP.1.4', 'PHP.1.3-5')).toEqual([])
+    expect(erros('ISA.55.10', 'ISA.55.8-10')).toContain('o último versículo não termina a frase')
   })
 })
