@@ -168,6 +168,8 @@ for (const { quando, outra, semInternet, porta } of [
       for (const href of await linksDaTela(page)) {
         // As abas do menu, iguais em toda tela, só são seguidas nas primeiras.
         if (seguidos > 40 && ['/', '/trilha', '/biblia', '/jogar', '/voce'].includes(href) && tela !== '/jogar') continue
+        // O Sair do treino volta no histórico para a tela de antes, que aqui é a última que o teste abriu. de-cor.spec.ts confere esse caminho.
+        if (tela.startsWith('/de-cor?') && href === '/de-cor') continue
         const antes = page.url()
         cargas = 0
         const link = page.locator(`a[href="${href}"]:visible`).first()

@@ -202,7 +202,7 @@ test('quem sai do resultado encontra outra partida ao voltar', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1, name: 'Você descobriu os três' })).toBeVisible()
   await respiro(page)
   await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
-  await page.getByRole('link', { name: 'Quem sou eu?' }).click()
+  await page.getByRole('region', { name: 'Perguntas' }).getByRole('link', { name: 'Quem sou eu?' }).click()
   await expect(mais(page)).toBeVisible()
   expect(quem).not.toContain((await daVez(page)).q.nome)
   expect(await noBanco(page, 'partidas')).toHaveLength(1)
@@ -303,7 +303,9 @@ for (const animacoes of ['auto', 'reduzir'])
 
 test('a capa em Jogar é pano inteira, sem faixa lisa', async ({ page }) => {
   await page.goto('/jogar')
-  const capa = (await page.getByRole('link', { name: /Quem sou eu/ }).locator('svg').first().boundingBox())!
+  const desenho = page.getByRole('link', { name: /Quem sou eu/ }).locator('svg').first()
+  await desenho.scrollIntoViewIfNeeded()
+  const capa = (await desenho.boundingBox())!
   // Um pedaço de dentro da primeira listra, à esquerda do busto.
   const foto = await page.screenshot({ clip: { x: capa.x + 6, y: capa.y + (capa.width / 166) * 16, width: 40, height: 6 } })
   /** Os fios da trama clareiam e escurecem de um ponto para o vizinho. Em faixa lisa, só as dobras mudam o tom, bem aos poucos. */

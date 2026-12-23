@@ -113,8 +113,9 @@ describe.each(IDS)('%s', (id) => {
       // O erro de digitação também: uma palavra só, e nada mais do versículo muda.
       for (const a of ajustes.filter((x) => x.tipo === 'digitacao' && x.ref.startsWith(`${l.id}.`))) {
         const o = original.get(a.ref.slice(4))!
-        expect(o.texto.split(a.de!), a.ref).toHaveLength(2)
+        expect([o.texto, ...o.notas].join(' ').split(a.de!), a.ref).toHaveLength(2)
         o.texto = o.texto.replace(a.de!, a.por!)
+        o.notas = o.notas.map((n) => n.replace(a.de!, a.por!))
       }
       const mudou = ajustes.filter((a) => (a.tipo === 'numero' || a.tipo === 'troca') && a.ref.startsWith(`${l.id}.`))
       const destinos = new Set(mudou.filter((a) => a.tipo === 'numero').map((a) => a.para!))
@@ -235,7 +236,7 @@ describe.each(IDS)('%s', (id) => {
     for (const a of ajustes.filter((x) => x.tipo === 'digitacao')) {
       // Só entra erro que se vê na palavra: um hífen, um espaço ou uma letra.
       expect(Math.abs(a.de!.length - a.por!.length), a.ref).toBeLessThan(3)
-      expect(a.motivo, a.ref).toBe(`Estava “${a.de}”. Ficou “${a.por}”.`)
+      expect(a.motivo, a.ref).toContain(`“${a.de}”. Ficou “${a.por}”.`)
     }
   })
 })

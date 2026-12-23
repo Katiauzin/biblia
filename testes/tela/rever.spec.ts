@@ -153,6 +153,8 @@ test('os cinco de hoje: acerta, erra, vê quando cada um volta, e o fim conta o 
   expect(await contado(page)).toEqual([[HOJE], ['jogar']])
   await page.getByRole('link', { name: 'Voltar ao Início' }).last().click()
   await page.waitForURL((u) => u.pathname === '/')
+  // A partida só é esquecida quando a tela sai de verdade.
+  await expect(page.getByRole('heading', { name: 'Para hoje' })).toBeVisible({ timeout: 25_000 })
   await page.goto('/rever')
   await expect(h1(page, 'Nada para rever hoje')).toBeVisible({ timeout: 25_000 })
 })
@@ -181,6 +183,8 @@ test('sair no meio e voltar continua de onde parou, e recarregar não conta duas
   await respiro(page)
   await page.getByRole('link', { name: 'Voltar ao Início' }).click()
   await page.waitForURL((u) => u.pathname === '/')
+  // A partida só é esquecida quando a tela sai de verdade.
+  await expect(page.getByRole('heading', { name: 'Para hoje' })).toBeVisible({ timeout: 25_000 })
   await page.goto('/rever')
   await expect(page.getByText('2 de 3')).toBeVisible({ timeout: 25_000 })
   await tocarEm(page, comoPasso.vf)
@@ -217,6 +221,8 @@ test('no máximo cinco por dia, e o que saiu do app não aparece', async ({ page
   await respiro(page)
   await page.getByRole('link', { name: 'Voltar ao Início' }).last().click()
   await page.waitForURL((u) => u.pathname === '/')
+  // A partida só é esquecida quando a tela sai de verdade.
+  await expect(page.getByRole('heading', { name: 'Para hoje' })).toBeVisible({ timeout: 25_000 })
   await page.goto('/rever')
   // O sexto espera outro dia.
   await expect(h1(page, 'Nada para rever hoje')).toBeVisible({ timeout: 25_000 })

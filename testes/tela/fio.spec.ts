@@ -421,14 +421,24 @@ test('ouvir lê a passagem, marca o versículo da vez e para ao seguir', async (
   await botao(page, 'Ouvir').click()
   const { l, c, vs } = lerTrecho(HOJE.trecho)!
   const falas = () => page.evaluate(() => (window as unknown as { falas: string[] }).falas)
-  await expect.poll(async () => (await falas())[0]).toBe(versiculo(l, c, vs[0]))
-  await expect(page.locator('[data-realce="true"]')).toHaveAttribute('data-v', String(vs[0]))
-  await page.evaluate(() => {
-    const w = window as unknown as { atual: { onend?: () => void } | null }
-    const u = w.atual
-    w.atual = null
-    u?.onend?.()
-  })
+  const terminarFala = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { atual: { onend?: () => void } | null }
+      const u = w.atual
+      w.atual = null
+      u?.onend?.()
+    })
+  // O versículo comprido vai em pedaços, uma frase de cada vez, e continua marcado até o último.
+  const inteiro = versiculo(l, c, vs[0])
+  await expect.poll(async () => (await falas())[0]).toBeTruthy()
+  for (let n = 1; ; n++) {
+    await expect.poll(async () => (await falas()).length).toBe(n)
+    await expect(page.locator('[data-realce="true"]')).toHaveAttribute('data-v', String(vs[0]))
+    const dito = (await falas()).join(' ')
+    expect(inteiro.startsWith(dito), dito).toBe(true)
+    await terminarFala()
+    if (dito === inteiro) break
+  }
   await expect(page.locator('[data-realce="true"]')).toHaveAttribute('data-v', String(vs[1]))
   await respiro(page)
   await botao(page, 'Pausar').click()
