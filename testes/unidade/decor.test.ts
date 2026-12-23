@@ -74,7 +74,9 @@ describe('Guardar de cor', () => {
           const p = n > MAX_PALAVRAS ? partes(t) : [{ de: 0, ate: n - 1 }]
           const onde = `${l} ${c + 1} ${t.slice(0, 40)}`
           if (p.map((x) => daParte(t, x)).join(' ') !== palavrasDe(t).join(' ')) ruins.push(`não junta: ${onde}`)
-          if (p.some((x) => x.ate - x.de + 1 > MAX_PALAVRAS)) ruins.push(`comprida: ${onde}`)
+          // Um pedacinho que sobra se junta à vizinha: ela passa um pouco do que cabe.
+          if (p.some((x) => x.ate - x.de + 1 > MAX_PALAVRAS + 8)) ruins.push(`comprida: ${onde}`)
+          if (p.length > 1 && p.some((x) => x.ate - x.de + 1 < 6)) ruins.push(`curta: ${onde}`)
           if (p.some((x) => !faltas(daParte(t, x), comSemente(3)).length)) ruins.push(`nada para completar: ${onde}`)
         }
     expect(ruins).toEqual([])
@@ -86,6 +88,6 @@ describe('Guardar de cor', () => {
   })
   it('diz quando o versículo volta e qual é o próximo passo', () => {
     expect([0, 1, 7].map(quandoVolta)).toEqual(['Ele está na sua lista de rever hoje.', 'Ele volta amanhã, para você lembrar.', 'Ele volta daqui a 7 dias, para você lembrar.'])
-    expect([0, 1, 2, 3, 4].map(situacao)).toEqual(['Próximo passo: Completar', 'Próximo passo: Montar', 'Próximo passo: Primeira letra', 'Próximo passo: De cor', 'Guardado de cor'])
+    expect([0, 1, 2, 3, 4].map(situacao)).toEqual(['Próximo passo: 1 de 4', 'Próximo passo: 2 de 4', 'Próximo passo: 3 de 4', 'Próximo passo: 4 de 4', 'Guardado de cor'])
   })
 })

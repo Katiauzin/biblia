@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
 import { pontosDe } from '@/dados/progresso'
+import { quantosDeCor } from '@/dados/rever'
 import type { Leitura } from '@/nucleo/guardados'
 import { totalCapitulos } from '@/nucleo/referencia'
 import { Icone } from '../Icone'
@@ -24,7 +25,7 @@ const CAPITULOS = LIVROS.reduce((n, l) => n + l.versiculos.length, 0)
 /** O que a pessoa já fez: nível, leitura, dias, acertos e medalhas. O que se ajusta fica em /ajustes. */
 export function Voce() {
   const { dados, tentar } = useGuardado()
-  const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length, decor: dados.rever.filter((x) => x.decor).length })
+  const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length, decor: quantosDeCor(dados.rever) })
   useEnderecoAntigo()
   return (
     <div className={css.voce}>

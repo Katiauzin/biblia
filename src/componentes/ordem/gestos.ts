@@ -33,18 +33,21 @@ export function balancar(e: Element | null | undefined) {
 
 /**
  * Dois toques rápidos no mesmo ponto contam um só. Onde a peça ou o item sai debaixo do dedo, o segundo toque cairia em outra coisa.
- * O teclado não passa por aqui.
+ * O teclado não passa por aqui, nem o clique que o navegador repassa do texto de uma opção para a bolinha dela.
  */
 export function useUmToqueSo(janela = 350) {
   useEffect(() => {
     let antes = { t: -Infinity, x: 0, y: 0 }
+    let opcao: HTMLElement | null = null
     const olhar = (e: MouseEvent) => {
-      if (!e.detail) return
+      if (!e.detail || (opcao && e.target === opcao)) return void (opcao = null)
       const repetido = e.timeStamp - antes.t < janela && Math.hypot(e.clientX - antes.x, e.clientY - antes.y) < 24
       if (repetido) {
         e.preventDefault()
         e.stopPropagation()
       }
+      const rotulo = repetido ? null : (e.target as Element).closest('label')
+      opcao = rotulo?.control && rotulo.control !== e.target ? rotulo.control : null
       antes = { t: e.timeStamp, x: e.clientX, y: e.clientY }
     }
     addEventListener('click', olhar, true)

@@ -69,6 +69,10 @@ describe('versículo embaralhado', () => {
       }
   })
 
+  it('um pedaço só fica como está, sem procurar outra ordem para sempre', () => {
+    expect(embaralharPedacos({ cortes: [] })).toEqual([0])
+  })
+
   it('a partida tem 5, do fácil ao difícil, e evita os que a pessoa viu', () => {
     const vistos = new Map(ITENS.filter((_, i) => i % 2).map((e) => [e.id, 5]))
     const l = escolherEmbaralhados(ITENS, vistos, comSemente(1))

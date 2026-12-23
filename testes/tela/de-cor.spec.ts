@@ -171,7 +171,8 @@ test('completar: a palavra errada volta, e depois de dois enganos a certa ganha 
   await expect(soltas(page)).toHaveCount(n)
   await expect(page.locator('[data-dica="true"]')).toHaveCount(0)
   await dedo(errada)
-  await expect(page.getByText('A palavra deste espaço está com uma borda.')).toBeVisible()
+  // Quem ouve a tela não vê a borda: a frase diz qual é a palavra.
+  await expect(page.getByRole('status').filter({ hasText: `A palavra é “${certa}”. Ela está com uma borda.` })).toBeVisible()
   await expect(page.locator('[data-dica="true"]')).toHaveText(certa)
   // Espiar o versículo não muda nada do que já foi feito.
   await dedo(botao(page, 'Ver o versículo'))
@@ -211,15 +212,17 @@ test('parar no meio e voltar outro dia: continua do passo certo', async ({ page 
   // De volta à lista de onde veio, com o bordado e o passo.
   await expect(h1(page)).toHaveText('Guardar de cor')
   const meu = page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')
-  await expect(meu).toContainText('Próximo passo: Montar')
+  await expect(meu).toContainText('Próximo passo: 2 de 4')
   await expect(page.getByRole('region', { name: 'Para começar' }).getByRole('link')).toHaveCount(6)
 
   // Outro dia, a aba é outra.
   await page.evaluate(() => sessionStorage.clear())
   await page.reload()
   await meu.click({ timeout: 25_000 })
-  await expect(page.getByText('Você já passou por Completar. Agora vem Montar.')).toBeVisible()
+  await expect(page.getByText('Você já fez 1 dos 4 passos. Dá para continuar de onde parou.')).toBeVisible()
   await dedo(botao(page, 'Continuar'))
+  // O número é o mesmo que a pessoa vê no alto do passo.
+  await expect(page.getByText('Passo 2 de 4', { exact: true })).toBeVisible()
   await expect(h1(page)).toHaveText('Ponha o versículo na ordem')
 })
 
@@ -298,6 +301,40 @@ test('um versículo comprido vem em partes, e a escolhida fica guardada', async 
   await expect(page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')).toContainText(parte, { timeout: 25_000 })
 })
 
+test('cada parte de um versículo comprido tem o seu treino', async ({ page }) => {
+  const t = texto(COMPRIDO)
+  const p = partes(t)
+  await aLista(page)
+  await semear(page, [{ ...deCor(COMPRIDO, 4, p[0]), item: `decor/${COMPRIDO}/${p[0].de}-${p[0].ate}` }])
+  await abrir(page, COMPRIDO)
+  // A primeira já está guardada: a escolhida é a próxima.
+  await expect(page.getByRole('radio').nth(1)).toBeChecked()
+  await expect(page.locator('label').first()).toContainText('Guardado de cor')
+  // Tocar no texto da parte vale como tocar na bolinha.
+  await dedo(page.locator('label span').first())
+  await expect(page.getByRole('radio').first()).toBeChecked()
+  await expect(page.getByText('Esta parte você já guardou.')).toBeVisible()
+  await dedo(page.locator('label span').nth(1))
+  await dedo(botao(page, 'Começar'))
+  await completar(page)
+  await expect.poll(async () => (await guardados(page)).map((r) => r.decor?.feito).sort()).toEqual([1, 4])
+  // Na lista, as duas; cada uma abre no seu ponto.
+  await page.goto('/de-cor')
+  const meus = page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')
+  await expect(meus).toHaveCount(2, { timeout: 25_000 })
+  await meus.filter({ hasText: 'Guardado de cor' }).click()
+  await expect(page.getByRole('radio').first()).toBeChecked()
+  await expect(botao(page, 'Dizer de cor')).toBeVisible()
+})
+
+test('versículo com uma frase de uma palavra só: o passo de montar abre', async ({ page }) => {
+  await abrir(page, 'MAT.20.12')
+  await dedo(botao(page, 'Começar'))
+  await completar(page)
+  await dedo(botao(page, 'Próximo passo'))
+  await expect(page.getByText('Passo 2 de 4')).toBeVisible()
+})
+
 test('treina na versão que a pessoa lê, e continua nela', async ({ page }) => {
   await ajustes(page, { versao: OUTRA })
   await abrir(page, CURTO)
@@ -316,7 +353,14 @@ test('treina na versão que a pessoa lê, e continua nela', async ({ page }) => 
   await expect(botao(page, 'Continuar')).toBeVisible()
   await dedo(botao(page, /^Treinar na /))
   await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, BASE))
-  await expect(page.getByText('Você já treinou este versículo de outro jeito.')).toBeVisible()
+  await expect(page.getByText('Você já treinou este versículo em outra versão.')).toBeVisible()
+  // Começar e desistir não apaga o treino de antes.
+  await dedo(botao(page, 'Começar'))
+  await expect(page.getByText('Passo 1 de 4')).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(await guardados(page)).toMatchObject([{ decor: { feito: 1, versao: OUTRA } }])
+  await completar(page)
+  await expect.poll(() => guardados(page)).toMatchObject([{ decor: { feito: 1, versao: BASE } }])
 })
 
 test('guardado em uma versão que saiu do app: continua na lista, com o passo, no texto da principal', async ({ page }) => {
@@ -327,7 +371,7 @@ test('guardado em uma versão que saiu do app: continua na lista, com o passo, n
   await page.goto('/de-cor')
   const meus = page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')
   await expect(meus.filter({ hasText: 'Salmo 23:1' })).toContainText(texto(CURTO), { timeout: 25_000 })
-  await expect(meus.filter({ hasText: 'Salmo 23:1' })).toContainText('Próximo passo: Primeira letra')
+  await expect(meus.filter({ hasText: 'Salmo 23:1' })).toContainText('Próximo passo: 3 de 4')
   await expect(meus.filter({ hasText: 'Romanos 12:21' })).toContainText(texto('ROM.12.21'))
   await expect(meus.filter({ hasText: 'Romanos 12:21' })).toContainText('Guardado de cor')
   await abrir(page, CURTO)
@@ -342,7 +386,7 @@ test('a lista: os da pessoa primeiro, e seis sugestões que ela ainda não come�
   const meus = page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')
   await expect(meus).toHaveCount(2, { timeout: 25_000 })
   await expect(meus.first()).toContainText('Guardado de cor')
-  await expect(meus.last()).toContainText('Próximo passo: Primeira letra')
+  await expect(meus.last()).toContainText('Próximo passo: 3 de 4')
   const novos = page.getByRole('region', { name: 'Para começar' }).getByRole('link')
   await expect(novos).toHaveCount(6)
   const seis = sugestoes.filter((r) => r !== sugestoes[0] && r !== 'ROM.12.21').slice(0, 6)
@@ -409,7 +453,7 @@ test.describe('as entradas', () => {
     await expect(itens.first()).toContainText(texto(CURTO))
     await expect(itens.first()).toContainText('Guardado de cor')
     await expect(itens.last()).toContainText(texto('ROM.12.21', OUTRA))
-    await expect(itens.last()).toContainText('Próximo passo: Montar')
+    await expect(itens.last()).toContainText('Próximo passo: 2 de 4')
     await botao(page, 'Tirar Romanos 12:21 dos versículos de cor').click()
     await expect(itens).toHaveCount(1)
     await botao(page, 'Desfazer').click()

@@ -3,7 +3,7 @@ import { lerAjustes, useAjustes } from '@/dados/ajustes'
 import { carregarLivro } from '@/dados/biblia'
 import { banco, CORES, insistir, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
 import { useConsulta } from '@/dados/consulta'
-import { itemDeCor } from '@/dados/rever'
+import { itemDeCor, refDeCor } from '@/dados/rever'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
 import type { Revisao } from '@/nucleo/rever'
 import type { Capitulo, Livro, Ref } from '@/nucleo/tipos'
@@ -20,8 +20,8 @@ export interface Guardado {
   /** O que a pessoa anotou nele: primeiro só nele, depois em trechos maiores de que ele faz parte. */
   notas: readonly NotaDoCapitulo[]
 }
-/** Um versículo que a pessoa guarda de cor, e até onde ela chegou. */
-export type DeCor = { ref: string; onde: Ref } & NonNullable<Revisao['decor']>
+/** Um versículo que a pessoa guarda de cor, ou uma parte dele, e até onde ela chegou. */
+export type DeCor = { item: string; ref: string; onde: Ref } & NonNullable<Revisao['decor']>
 export interface Guardados {
   marcacoes: Guardado[]
   favoritos: Guardado[]
@@ -68,9 +68,9 @@ async function ler(): Promise<Guardados | 'erro'> {
     const decor = revisoes
       .sort((a, b) => b.em - a.em)
       .flatMap(({ item, decor }) => {
-        const ref = item.slice(itemDeCor('').length)
+        const ref = refDeCor(item)
         const onde = lerCodigo(ref)
-        return onde && decor ? [{ ref, onde, ...decor }] : []
+        return onde && decor ? [{ item, ref, onde, ...decor }] : []
       })
     return (ultimo = { marcacoes: montar(marcacoes), favoritos: montar(favoritos), notas, decor })
   } catch {

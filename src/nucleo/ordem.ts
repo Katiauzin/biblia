@@ -31,6 +31,8 @@ export const escolherEmbaralhados = (lista: readonly Embaralhado[], vistos: Read
 
 export function embaralharPedacos({ cortes, tambem }: Pick<Embaralhado, 'cortes' | 'tambem'>, acaso: Acaso = Math.random): number[] {
   const certos = conta(cortes.length + 1)
+  // Um pedaço só não tem outra ordem para sortear.
+  if (certos.length < 2) return certos
   for (;;) {
     const r = embaralhar(certos, acaso)
     if (!ordemCerta(r.map(String), certos.map(String), tambem)) return r

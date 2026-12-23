@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { banco } from '@/dados/banco'
 import { useConsulta } from '@/dados/consulta'
 import { hojeNoPlano, usePlanos } from '@/dados/planos'
+import { quantosDeCor } from '@/dados/rever'
 import { diaCorrido } from '@/nucleo/calendario'
 import { lerCodigo } from '@/nucleo/referencia'
 import { lerTrecho } from '@/nucleo/trecho'
@@ -14,7 +15,7 @@ const SEM_GUARDADOS = { marcacoes: 0, favoritos: 0, notas: 0, decor: 0 }
 async function contarGuardados() {
   const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => t.toCollection().primaryKeys())).catch(() => [[], [], []])
   const r = await banco.rever.toArray().catch(() => [])
-  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length, decor: r.filter((x) => x.decor).length }
+  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length, decor: quantosDeCor(r) }
 }
 
 /** Planos e Guardados, lado a lado. Na primeira visita, só depois que a pessoa guarda alguma coisa. */

@@ -4,8 +4,6 @@ import { miolo, palavrasDe } from './jogos'
 /** Guardar de cor: o mesmo versículo em quatro passos, cada um com menos apoio. */
 
 export const PASSOS_DE_COR = ['completar', 'montar', 'letras', 'decor'] as const
-export type PassoDeCor = (typeof PASSOS_DE_COR)[number]
-export const NOME_DO_PASSO: Record<PassoDeCor, string> = { completar: 'Completar', montar: 'Montar', letras: 'Primeira letra', decor: 'De cor' }
 /** Mais do que isto não cabe em uma sentada: a tela oferece uma parte. */
 export const MAX_PALAVRAS = 30
 
@@ -36,7 +34,7 @@ export interface Parte {
   de: number
   ate: number
 }
-/** Uma parte menor do que isto se junta à vizinha: "E disse:" sozinho não é o que alguém quer guardar. */
+/** Uma parte menor do que isto se junta à vizinha, mesmo passando um pouco do que cabe: "E disse:" sozinho não é o que alguém quer guardar. */
 const MIN_PALAVRAS = 6
 
 /** Um versículo comprido em frases que cabem em uma sentada. Juntas, elas são o versículo inteiro. */
@@ -46,7 +44,7 @@ export function partes(texto: string): Parte[] {
   const conta = (p: Parte) => p.ate - p.de + 1
   const por = (p: Parte) => {
     const antes = saida.at(-1)
-    if (antes && Math.min(conta(antes), conta(p)) < MIN_PALAVRAS && conta(antes) + conta(p) <= MAX_PALAVRAS) antes.ate = p.ate
+    if (antes && (conta(antes) < MIN_PALAVRAS || (conta(p) < MIN_PALAVRAS && conta(antes) + conta(p) <= MAX_PALAVRAS))) antes.ate = p.ate
     else saida.push(p)
   }
   for (let de = 0; de < palavras.length; ) {
@@ -63,6 +61,7 @@ export function partes(texto: string): Parte[] {
     por({ de, ate })
     de = ate + 1
   }
+  if (saida.length > 1 && conta(saida.at(-1)!) < MIN_PALAVRAS) saida.splice(-2, 2, { de: saida.at(-2)!.de, ate: palavras.length - 1 })
   return saida
 }
 
@@ -106,5 +105,5 @@ export const lembrou = (vistas: number, texto: string) => vistas * 10 <= palavra
 export const quandoVolta = (dias: number) =>
   dias <= 0 ? 'Ele está na sua lista de rever hoje.' : `Ele volta ${dias === 1 ? 'amanhã' : `daqui a ${dias} dias`}, para você lembrar.`
 
-/** Onde a pessoa está em um versículo, para as listas. `feito` é o último passo por que ela passou. */
-export const situacao = (feito: number) => (feito >= PASSOS_DE_COR.length ? 'Guardado de cor' : `Próximo passo: ${NOME_DO_PASSO[PASSOS_DE_COR[feito]]}`)
+/** Onde a pessoa está em um versículo, para as listas. `feito` é o último passo por que ela passou. O número é o que ela vê no alto de cada passo. */
+export const situacao = (feito: number) => (feito >= PASSOS_DE_COR.length ? 'Guardado de cor' : `Próximo passo: ${feito + 1} de ${PASSOS_DE_COR.length}`)

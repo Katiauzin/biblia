@@ -1,5 +1,6 @@
 import { diaCorrido } from '@/nucleo/calendario'
 import { deHoje, depois, errado, INTERVALOS, type Revisao } from '@/nucleo/rever'
+import type { Parte } from '@/nucleo/decor'
 import type { IdVersao } from '@/nucleo/versoes'
 import { banco, contarDia, cumprir, gravar, insistir } from './banco'
 import { useConsulta } from './consulta'
@@ -37,18 +38,15 @@ export const errou = (item: string) =>
     }),
   )
 
-/** O resultado de um item revisto. Devolve como ele ficou. `quando` é a hora da resposta: guardada de novo depois de recarregar, ela conta uma vez só. */
-export async function revisto(item: string, certa: boolean, quando = new Date()): Promise<Revisao | null> {
-  const dia = diaCorrido(quando)
-  let ficou: Revisao | null = null
-  await gravar(() =>
+/** O resultado de um item revisto. `quando` é a hora da resposta: guardada de novo depois de recarregar, ela conta uma vez só. */
+export const revisto = (item: string, certa: boolean, quando = new Date()) =>
+  gravar(() =>
     banco.transaction('rw', banco.rever, async () => {
+      const dia = diaCorrido(quando)
       const r = await banco.rever.get(item)
-      if (r) await banco.rever.put((ficou = r.visto === dia ? r : depois(r, certa, dia, quando.getTime())))
+      if (r && r.visto !== dia) await banco.rever.put(depois(r, certa, dia, quando.getTime()))
     }),
   )
-  return ficou
-}
 
 export const tirarDaLista = (item: string) => gravar(() => banco.rever.where('item').equals(item).modify({ fora: true, em: Date.now() }))
 /** Desfaz o de cima. */
@@ -71,15 +69,19 @@ export const contarRevisao = (quando: Date) =>
 
 /* ---------- guardar de cor ---------- */
 
-export const itemDeCor = (ref: string) => `decor/${ref}`
+/** Cada parte de um versículo comprido é um treino: `decor/JHN.15.16/10-35`. */
+export const itemDeCor = (ref: string, { de, ate }: Partial<Parte> = {}) => `decor/${ref}${de === undefined ? '' : `/${de}-${ate}`}`
+export const refDeCor = (item: string) => item.split('/')[1]
+/** Dois treinos em partes do mesmo versículo contam um versículo só. */
+export const quantosDeCor = (rs: readonly Revisao[]) => new Set(rs.filter((r) => r.decor).map((r) => refDeCor(r.item))).size
 
 /** Guarda até onde a pessoa chegou em um versículo. No quarto passo, ele entra na lista de rever e volta amanhã. */
-export const guardarPassoDeCor = (ref: string, feito: number, versao: IdVersao, parte: { de?: number; ate?: number } = {}) =>
+export const guardarPassoDeCor = (ref: string, feito: number, versao: IdVersao, parte: Partial<Parte> = {}) =>
   gravar(() =>
     banco.transaction('rw', banco.rever, async () => {
-      const item = itemDeCor(ref)
+      const item = itemDeCor(ref, parte)
       const ja = await banco.rever.get(item)
-      const mesma = ja?.decor?.versao === versao && ja.decor.de === parte.de && ja.decor.ate === parte.ate
+      const mesma = ja?.decor?.versao === versao
       const decor = { feito: mesma ? Math.max(ja!.decor!.feito, feito) : feito, versao, ...parte }
       const pronto = decor.feito === 4
       const jaRevia = mesma && ja!.decor!.feito === 4 && !ja!.fora

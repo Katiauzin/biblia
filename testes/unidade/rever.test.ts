@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { acabou, confere, mexer, nova, pular, responder, seguir, soDeCor, tirar } from '@/componentes/rever/partida'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { acabou, confere, guardar, mexer, nova, pular, responder, seguir, soDeCor, tirar } from '@/componentes/rever/partida'
 import { trechoDoItem, versoDoItem } from '@/componentes/rever/versos'
 import { opcoesDo } from '@/componentes/trilha/aula'
 import { banco } from '@/dados/banco'
 import { guardarFio } from '@/dados/fio'
 import { existe, exercicioDe } from '@/dados/itensDeRever'
-import { contarRevisao, errou, guardarPassoDeCor, lerDeHoje, porDeVolta, revisto, tirarDaLista } from '@/dados/rever'
+import { contarRevisao, errou, guardarPassoDeCor, lerDeHoje, porDeVolta, quantosDeCor, revisto, tirarDaLista } from '@/dados/rever'
 import { UNIDADES } from '@/dados/trilha'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
@@ -25,6 +25,15 @@ const HOJE = diaCorrido(new Date())
 const OUTRA = EXTRAS[0].id
 const r = (item: string, x: Partial<Revisao> = {}): Revisao => ({ item, passo: 0, vence: HOJE, em: 1, ...x })
 beforeEach(() => Promise.all(banco.tables.map((t) => t.clear())))
+afterEach(() => vi.restoreAllMocks())
+/** O aparelho sem espaço. Chame a função devolvida para ele voltar a guardar. */
+function semEspaco() {
+  const cheio = () => {
+    throw new DOMException('cheio', 'QuotaExceededError')
+  }
+  const espias = (['put', 'add'] as const).map((f) => vi.spyOn(IDBObjectStore.prototype, f).mockImplementation(cheio))
+  return () => espias.forEach((e) => e.mockRestore())
+}
 
 describe('o que volta outro dia', () => {
   it('acertando sempre, volta em 1, 3, 7, 15 e 30 dias e depois sai em silêncio', () => {
@@ -67,7 +76,8 @@ describe('no aparelho', () => {
     await banco.rever.update('vf/criacao-01', { vence: HOJE })
     expect((await lerDeHoje(() => true)).map((x) => x.item)).toEqual(['vf/criacao-01'])
     expect(await lerDeHoje(() => false)).toEqual([])
-    expect(await revisto('vf/criacao-01', true)).toMatchObject({ passo: 1, vence: HOJE + 3 })
+    expect(await revisto('vf/criacao-01', true)).toBe(true)
+    expect(await banco.rever.get('vf/criacao-01')).toMatchObject({ passo: 1, vence: HOJE + 3 })
   })
   it('quem tira da lista não vê mais, até errar de novo', async () => {
     await banco.rever.put(r('quiz/reis-001'))
@@ -88,6 +98,13 @@ describe('no aparelho', () => {
     // Em outra versão, as palavras são outras: começa de novo.
     await guardarPassoDeCor('JHN.3.16', 1, OUTRA)
     expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ fora: true, decor: { feito: 1, versao: OUTRA } })
+  })
+  it('de cor: cada parte de um versículo comprido tem o seu registro, e as duas contam um versículo só', async () => {
+    await guardarPassoDeCor('JHN.15.16', 4, BASE, { de: 0, ate: 9 })
+    await guardarPassoDeCor('JHN.15.16', 1, BASE, { de: 10, ate: 35 })
+    expect(await banco.rever.get('decor/JHN.15.16/0-9')).toMatchObject({ vence: HOJE + 1, decor: { feito: 4, de: 0, ate: 9 } })
+    expect(await banco.rever.get('decor/JHN.15.16/10-35')).toMatchObject({ fora: true, decor: { feito: 1 } })
+    expect(quantosDeCor(await banco.rever.toArray())).toBe(1)
   })
   it('o Fio do dia conta o dia e a missão de ler uma vez, só no fim', async () => {
     const f = { dia: HOJE, ref: 'JHN.3.16', versao: BASE as IdVersao }
@@ -152,6 +169,7 @@ describe('o conteúdo de cada item', () => {
     }
     for (const item of ['quiz/nenhuma-999', 'vf/x', 'licao/comeco-1-luz/99', 'licao/nenhuma/0', 'licao/comeco-1-luz', 'decor/JHN.3.99', 'decor/XXX.1.1', 'outro/1']) expect(existe(item), item).toBe(false)
     expect(existe('decor/JHN.3.16')).toBe(true)
+    expect(existe('decor/JHN.15.16/10-35')).toBe(true)
   })
   it('o versículo mostrado é o que decide a resposta, e cabe na tela', () => {
     const livros = new Map<string, Livro>()
@@ -206,6 +224,36 @@ describe('a partida de rever', () => {
     const so = pular(p)
     expect([so.atual, so.pontos.map((x) => x.r.item)]).toEqual([0, [DE_TUDO[0]]])
     expect(so.pontos[0].vez.certa).toBeUndefined()
+  })
+  it('diz quando o aparelho não deixou guardar, e guarda tudo quando ele volta a deixar', async () => {
+    const itens = DE_TUDO.slice(0, 2).map((item) => r(item))
+    await banco.rever.bulkPut(itens)
+    const um = responder(nova(itens, agora), true, {}, agora)
+    const deEspaco = semEspaco()
+    expect(await guardar(um)).toBe(false)
+    const dois = responder(seguir(um), false, {}, agora)
+    expect(await guardar(dois)).toBe(false)
+    deEspaco()
+    expect(await banco.rever.toArray()).toEqual(expect.arrayContaining(itens))
+    expect(await banco.dias.count()).toBe(0)
+
+    // Com a marca de que faltou guardar, a primeira resposta vai junto com a segunda.
+    expect(await guardar({ ...dois, guardou: false })).toBe(true)
+    expect(await banco.rever.get(DE_TUDO[0])).toMatchObject({ passo: 1, vence: HOJE + 3 })
+    expect(await banco.rever.get(DE_TUDO[1])).toMatchObject({ passo: 0, vence: HOJE + 1 })
+    expect((await banco.dias.toArray()).map((d) => d.dia)).toEqual([HOJE])
+  })
+  it('tirar da lista e pôr de volta também dizem se deu certo', async () => {
+    const itens = DE_TUDO.slice(0, 2).map((item) => r(item))
+    await banco.rever.bulkPut(itens)
+    const p = responder(nova(itens, agora), true, {}, agora)
+    expect(await guardar(tirar(p, true))).toBe(true)
+    expect(await banco.rever.get(DE_TUDO[0])).toMatchObject({ passo: 1, fora: true })
+    expect(await guardar(tirar(p, false))).toBe(true)
+    expect('fora' in (await banco.rever.get(DE_TUDO[0]))!).toBe(false)
+    const deEspaco = semEspaco()
+    expect(await guardar(tirar(p, true))).toBe(false)
+    deEspaco()
   })
   it('a aba só devolve o que ainda serve', () => {
     const deVolta = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown

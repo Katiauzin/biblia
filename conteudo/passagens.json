@@ -299,19 +299,14 @@
   {
     "nome": "Seja forte e corajoso",
     "outros": [
-      "não temas"
+      "esforça-te e tem bom ânimo",
+      "sê forte e corajoso"
     ],
     "onde": [
       {
         "ref": "JOS.1.1-9",
         "traz": [
           "Seja forte e corajoso",
-          "medo"
-        ]
-      },
-      {
-        "ref": "ISA.41.8-13",
-        "traz": [
           "medo"
         ]
       }
@@ -444,6 +439,7 @@
     "nome": "O Senhor é o meu pastor",
     "outros": [
       "nada me faltará",
+      "o Senhor é o meu pastor e nada me faltará",
       "vale da sombra da morte"
     ],
     "onde": [
@@ -544,6 +540,29 @@
         "ref": "ECC.3.1-8",
         "traz": [
           "tempo certo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Não tenha medo",
+    "outros": [
+      "não temas",
+      "não temas porque eu sou contigo",
+      "não temas porque eu estou contigo"
+    ],
+    "onde": [
+      {
+        "ref": "ISA.41.8-13",
+        "traz": [
+          "medo",
+          "ajudar"
+        ]
+      },
+      {
+        "ref": "ISA.43.1-4",
+        "traz": [
+          "medo"
         ]
       }
     ]

@@ -155,6 +155,11 @@
   font: 400 21px/1.4 var(--ler);
   cursor: pointer;
 }
+.partes small {
+  display: block;
+  margin-top: 6px;
+  font: 600 15px/1.3 var(--ui);
+}
 .partes label:has(:checked) {
   box-shadow: inset 0 0 0 3px var(--acafrao);
 }

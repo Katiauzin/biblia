@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useAjustes } from '@/dados/ajustes'
 import { telaDeAntes } from '@/dados/caminho'
 import { useNaAba } from '@/dados/naAba'
-import { guardarPassoDeCor, itemDeCor, useRever } from '@/dados/rever'
+import { guardarPassoDeCor, itemDeCor, refDeCor, useRever } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
 import { diaCorrido } from '@/nucleo/calendario'
 import { referenciaDe } from '@/nucleo/citacao'
@@ -66,14 +66,15 @@ export function Treino({ onde }: { onde: Ref }) {
   const router = useRouter()
   const { versao: lida } = useAjustes()
   const revisoes = useRever()
-  const revisao = revisoes?.find((r) => r.item === itemDeCor(cod))
-  const ja = revisao?.decor
+  // Um versículo comprido tem um treino para cada parte. O mais recente vem primeiro.
+  const treinos = (revisoes ?? []).filter((r) => r.decor && refDeCor(r.item) === cod).sort((a, b) => b.em - a.em)
+  const ultimo = treinos[0]?.decor
   const [t, mudar] = useNaAba<Estado | null>(chave, () => null, confere)
   const h1 = useTitulo()
 
   const abriu = t !== undefined && revisoes !== undefined
   // Continua no texto em que já treinou. O primeiro treino é na versão que a pessoa lê.
-  const e: Estado = t ?? { versao: ja?.versao ?? lida, parte: ja?.de === undefined ? undefined : { de: ja.de, ate: ja.ate! }, passo: ABERTURA, feito: 0 }
+  const e: Estado = t ?? { versao: ultimo?.versao ?? lida, passo: ABERTURA, feito: 0 }
   const { cap, erro, tentar } = useCapitulo(abriu ? onde.l : undefined, onde.c, e.versao)
 
   // O fim é de quem acabou de chegar a ele, ou foi ler e voltou. Quem abre o versículo outro dia começa pela abertura.
@@ -135,11 +136,17 @@ export function Treino({ onde }: { onde: Ref }) {
     )
 
   const total = palavrasDe(inteiro).length
-  const partes = total > MAX_PALAVRAS ? emPartes(inteiro) : []
-  const parte = partes.length ? (e.parte && e.parte.ate < total ? e.parte : partes[0]) : undefined
+  const cortado = total > MAX_PALAVRAS ? emPartes(inteiro) : []
+  const partes = cortado.length > 1 ? cortado : []
+  const doAparelho = (p?: Parte) => treinos.find((r) => r.decor!.versao === e.versao && r.decor!.de === p?.de && r.decor!.ate === p?.ate)
+  // Sem escolha, a parte que ficou no meio. Depois, a primeira que falta guardar.
+  const noMeio = ultimo && ultimo.versao === e.versao && ultimo.feito < FIM && ultimo.de !== undefined ? { de: ultimo.de, ate: ultimo.ate! } : undefined
+  const parte = partes.length ? ([e.parte, noMeio].find((p) => p && p.ate < total) ?? partes.find((p) => doAparelho(p)?.decor?.feito !== FIM) ?? partes[0]) : undefined
   const texto = daParte(inteiro, parte)
-  const mesmo = ja?.versao === e.versao && ja.de === parte?.de && ja.ate === parte?.ate
-  const feito = Math.max(e.feito, mesmo ? ja.feito : 0)
+  const revisao = doAparelho(parte)
+  const feito = Math.max(e.feito, revisao?.decor?.feito ?? 0)
+  // O mesmo treino em outra versão só sai quando este já tem um passo feito: quem desiste antes não perde nada.
+  const emOutra = revisao ? undefined : treinos.find((r) => r.item === itemDeCor(cod, parte))
 
   const guardar = (n: number) => void guardarPassoDeCor(cod, n, e.versao, parte).then((ok) => mudar((a) => a && { ...a, guardou: ok }))
   const ir = (passo: number) => {
@@ -155,16 +162,17 @@ export function Treino({ onde }: { onde: Ref }) {
     return (
       <Abertura
         {...{ barra: barra(), h1, referencia, texto: inteiro, partes, parte, feito }}
+        feitos={partes.map((p) => doAparelho(p)?.decor?.feito ?? 0)}
         versao={e.versao}
         outra={lida === e.versao ? undefined : lida}
         aoTrocar={(versao) => mudar({ versao, passo: ABERTURA, feito: 0 })}
         aoEscolher={(p) => mudar({ versao: e.versao, parte: p, passo: ABERTURA, feito: 0 })}
-        troca={Boolean(ja?.feito) && !mesmo}
+        troca={Boolean(emOutra?.decor?.feito)}
         comecar={(passo) => {
           som('toque')
           ir(passo)
           // Quem começou já encontra o versículo na lista dele.
-          if (!mesmo) guardar(0)
+          if (!revisao && !emOutra) guardar(0)
         }}
       />
     )
@@ -175,7 +183,7 @@ export function Treino({ onde }: { onde: Ref }) {
         versao={e.versao}
         ler={enderecoLeitura({ ...onde, de: 'de-cor' })}
         compartilhar={`/compartilhar?ref=${cod}${e.versao === BASE ? '' : `&versao=${e.versao}`}`}
-        volta={mesmo && ja.feito === FIM && !revisao!.fora ? quandoVolta(revisao!.vence - diaCorrido(new Date())) : undefined}
+        volta={revisao?.decor?.feito === FIM && !revisao.fora ? quandoVolta(revisao.vence - diaCorrido(new Date())) : undefined}
         guardou={e.guardou !== false}
       />
     )

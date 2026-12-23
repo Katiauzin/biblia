@@ -5,6 +5,7 @@ import { formatar } from '@/nucleo/referencia'
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { Botao, BotaoIcone } from '../Botao'
 import { Bordado } from '../decor/Bordado'
+import { abrirTreino } from '../decor/treinos'
 import { useVersos } from '../decor/useVersos'
 import css from './Guardados.module.css'
 import doItem from './Item.module.css'
@@ -26,12 +27,14 @@ export function DeCor({ todos, ordem }: { todos: Item[]; ordem?: string }) {
           const ref = formatar(x.onde)
           const t = texto(x)
           return (
-            <li key={x.ref} className={doItem.item} data-item={x.ref}>
+            <li key={x.item} className={doItem.item} data-item={x.item}>
               <div className={doItem.topo}>
                 <h2>
-                  <Link href={`/de-cor?ref=${x.ref}`}>{ref}</Link>
+                  <Link href={`/de-cor?ref=${x.ref}`} onClick={() => abrirTreino(x)}>
+                    {ref}
+                  </Link>
                 </h2>
-                <BotaoIcone className={doItem.apaga} rotulo={`Tirar ${ref} dos versículos de cor`} nome="apaga" onClick={(e) => void tirar(e, 'decor', x.ref)} />
+                <BotaoIcone className={doItem.apaga} rotulo={`Tirar ${ref} dos versículos de cor`} nome="apaga" onClick={(e) => void tirar(e, 'decor', x.item)} />
               </div>
               {t === '' ? <p className="sub">Este texto ainda não está no aparelho.</p> : <blockquote className={doItem.texto}>{t}</blockquote>}
               <div className={css.decor}>
