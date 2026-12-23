@@ -6,6 +6,7 @@ import { infoLivro, LIVROS } from '../../src/nucleo/livros'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
 import { bancoLento } from './lento'
 import { livrosDa, versiculo } from './texto'
+import { quieto } from './quieto'
 
 const HISTORIAS = JSON.parse(readFileSync('conteudo/jogos/linhas.json', 'utf8')) as Linha[]
 const ITENS = JSON.parse(readFileSync('conteudo/jogos/embaralhados.json', 'utf8')) as Embaralhado[]
@@ -269,10 +270,12 @@ test.describe('ordem dos livros', () => {
         await page.goto('/ordem-dos-livros')
         await expect(opcoes(page)).toHaveCount(6, { timeout: 25_000 })
         const lugares = () => page.locator('main :is([aria-label="Estante"], button)').evaluateAll((l) => (l as HTMLElement[]).map((e) => [e.offsetTop, e.offsetHeight].join()))
+        await quieto(page)
         const antes = await lugares()
         for (const l of livros.slice(1)) {
           await page.locator(`button[data-livro="${l}"]`).click()
           await expect(page.locator(`button[data-livro="${l}"]`)).toContainText('Ainda não')
+          await quieto(page)
           expect(await lugares(), l).toEqual(antes)
         }
         expect(await quebradas(page)).toEqual([])

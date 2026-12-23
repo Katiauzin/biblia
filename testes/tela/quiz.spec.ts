@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import type { Partida, Resposta } from '../../src/nucleo/guardados'
 import type { Pergunta } from '../../src/nucleo/perguntas'
 import { palavrasInteiras, respostaAVista, teclaNaChegada } from './palavras'
+import { quieto } from './quieto'
 
 const PERGUNTAS = JSON.parse(readFileSync('conteudo/perguntas.json', 'utf8')) as Pergunta[]
 const TARDE = new Date('2026-12-22T15:00:00-03:00')
@@ -620,6 +621,7 @@ test.describe('tamanhos', () => {
     await abrir(page)
     await escolher(page, 'Treino')
     await responder(page)
+    await quieto(page)
     const [caixa, faixa] = [await retorno(page).boundingBox(), await retorno(page).locator('> span').boundingBox()]
     expect(Math.abs(faixa!.y - caixa!.y)).toBeLessThan(1)
   })

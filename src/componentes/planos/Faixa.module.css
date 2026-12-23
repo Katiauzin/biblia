@@ -36,7 +36,7 @@
   transition:
     --lido 0.5s var(--mola),
     --hoje 0.5s var(--mola);
-  animation: tece 0.36s calc(var(--n) * 18ms) var(--mola) both;
+  animation: var(--tece) 0.36s calc(var(--n) * 18ms) var(--mola) both;
 }
 .faixa i:nth-child(even) {
   background: linear-gradient(to bottom, var(--acafrao) var(--lido), var(--claro) 0 var(--hoje), var(--falta) 0);

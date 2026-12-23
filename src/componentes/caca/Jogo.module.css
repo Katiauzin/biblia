@@ -74,7 +74,7 @@
 }
 /* as letras chegam em diagonal, do canto de cima para o de baixo */
 .pano [role='gridcell'] span {
-  animation: surge 0.24s calc(var(--n) * 16ms) backwards;
+  animation: var(--surge) 0.24s calc(var(--n) * 16ms) backwards;
 }
 .dica {
   fill: none;

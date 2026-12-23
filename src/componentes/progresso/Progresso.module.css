@@ -19,7 +19,7 @@
 }
 .trinta [data-foi='true'] {
   background: var(--trama) 0 0 / 40px var(--k);
-  animation: tece 0.36s calc(var(--i) * 12ms) var(--mola) both;
+  animation: var(--tece) 0.36s calc(var(--i) * 12ms) var(--mola) both;
 }
 .pontas {
   display: flex;

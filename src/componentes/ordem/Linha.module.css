@@ -158,7 +158,7 @@
   margin-top: 5px;
   color: var(--mate);
   font: 700 15px/1 var(--ui);
-  animation: surge 0.2s;
+  animation: var(--surge) 0.2s;
 }
 .peca small {
   display: block;

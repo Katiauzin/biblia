@@ -32,7 +32,7 @@
   font: 700 22px/1.2 var(--ui);
 }
 .estado svg {
-  animation: surge 0.2s both;
+  animation: var(--surge) 0.2s both;
 }
 .quadro a {
   display: grid;

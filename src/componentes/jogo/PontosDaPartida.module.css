@@ -23,7 +23,7 @@
   font-variant-numeric: tabular-nums;
 }
 .pontos[data-pronto='true'] .mais {
-  animation: surge 0.3s 0.5s both;
+  animation: var(--surge) 0.3s 0.5s both;
 }
 .barra {
   height: 14px;

@@ -24,7 +24,7 @@
 }
 /* tracejada: esta foi o app que mostrou. Sem fundo, para não cobrir as que a pessoa achou */
 .mostrada {
-  animation: surge 0.5s;
+  animation: var(--surge) 0.5s;
 }
 .mostrada .pano {
   fill: none;

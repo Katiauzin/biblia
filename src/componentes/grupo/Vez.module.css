@@ -2,7 +2,7 @@
   padding: 14px var(--margem) 24px;
   font-size: 34px;
   line-height: 1.08;
-  animation: sobe 0.26s var(--mola);
+  animation: var(--sobe) 0.26s var(--mola);
 }
 .pergunta[data-letras='poucas'] {
   font-size: 40px;

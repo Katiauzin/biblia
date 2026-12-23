@@ -72,7 +72,7 @@
 .nomes li {
   display: grid;
   grid-template-columns: 52px 1fr;
-  animation: surge 0.24s;
+  animation: var(--surge) 0.24s;
 }
 .amostra {
   border-radius: var(--raio) 0 0 var(--raio);

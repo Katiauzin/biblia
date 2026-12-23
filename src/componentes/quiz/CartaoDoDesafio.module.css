@@ -34,7 +34,7 @@
   flex: 4;
 }
 .fios [data-como] {
-  animation: tece 0.36s var(--mola) both;
+  animation: var(--tece) 0.36s var(--mola) both;
 }
 .fios [data-como='certa'] {
   background: var(--pau);
@@ -78,7 +78,7 @@
   visibility: hidden;
 }
 .desafio[data-lido='true'] :is(p, .acao) {
-  animation: surge 0.2s;
+  animation: var(--surge) 0.2s;
 }
 @media (min-width: 900px) {
   .dentro {

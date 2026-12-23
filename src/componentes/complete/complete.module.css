@@ -4,7 +4,7 @@
 }
 .pontos {
   display: inline-block;
-  animation: sobe 0.26s var(--mola);
+  animation: var(--sobe) 0.26s var(--mola);
 }
 .nivel {
   padding: 4px var(--margem) 0;
@@ -82,7 +82,7 @@
   flex: var(--w);
   margin-inline: -0.5px;
   background: var(--acafrao);
-  animation: tece 0.36s calc(var(--n) * 14ms) var(--mola) backwards;
+  animation: var(--tece) 0.36s calc(var(--n) * 14ms) var(--mola) backwards;
 }
 .pano i:nth-child(even) {
   background: var(--algodao);
@@ -115,7 +115,7 @@
 }
 .pano[data-cheio='true'] i[data-falta='true']::after {
   transform: none;
-  animation: tece 0.4s 0.3s var(--mola) backwards;
+  animation: var(--tece) 0.4s 0.3s var(--mola) backwards;
 }
 
 .sem {

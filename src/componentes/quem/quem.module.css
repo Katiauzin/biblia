@@ -102,7 +102,7 @@ a.dica:focus-visible {
 }
 .dica em {
   flex: none;
-  animation: surge 0.2s 0.2s backwards;
+  animation: var(--surge) 0.2s 0.2s backwards;
 }
 
 .mais {
@@ -123,7 +123,7 @@ a.dica:focus-visible {
   font: 600 18px/1.25 var(--ui);
   text-align: center;
   text-wrap: balance;
-  animation: surge 0.24s;
+  animation: var(--surge) 0.24s;
 }
 
 /* no fim: quem era */
@@ -137,7 +137,7 @@ a.dica:focus-visible {
   padding: 0 var(--margem) 20px;
   font-size: 19px;
   line-height: 1.35;
-  animation: surge 0.3s 0.2s backwards;
+  animation: var(--surge) 0.3s 0.2s backwards;
 }
 .jogo[data-fim='true'] .titulo {
   padding-bottom: 10px;

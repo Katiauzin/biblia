@@ -6,7 +6,7 @@
   padding: 20px var(--margem) calc(var(--margem) + var(--base-segura));
   background: var(--folha);
   color: var(--texto);
-  animation: sobe 0.24s var(--mola);
+  animation: var(--sobe) 0.24s var(--mola);
 }
 .retorno:focus {
   outline: 0;

@@ -210,6 +210,13 @@ main:focus {
   line-height: 1.35;
 }
 
+/* As três animações de todo o app. Em um .module.css o nome de uma animação ganha um prefixo do arquivo, e a
+   daqui não seria achada: por isso lá se escreve var(--sobe), var(--tece) e var(--surge), que ficam como estão. */
+:root {
+  --sobe: sobe;
+  --tece: tece;
+  --surge: surge;
+}
 @keyframes sobe {
   from {
     transform: translateY(28px);

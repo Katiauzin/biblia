@@ -289,7 +289,8 @@ test('quem sai do resultado pelo gesto de voltar encontra outra partida', async 
   await expect(titulo(page, 'Você acertou todas as 8')).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL(/\/jogar$/)
-  await page.getByRole('link', { name: 'Quem disse?' }).click()
+  // Quem acabou de jogar o encontra duas vezes: em Jogar de novo e na lista.
+  await page.getByRole('region', { name: 'Jogar de novo' }).getByRole('link', { name: 'Quem disse?' }).click()
   await expect(page.getByRole('img', { name: '0 de 8 respondidas' })).toBeVisible()
   expect(await noBanco(page, 'partidas')).toHaveLength(1)
 })

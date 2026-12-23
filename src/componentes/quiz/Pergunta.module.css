@@ -2,7 +2,7 @@
   padding: 14px var(--margem) 24px;
   font-size: 34px;
   line-height: 1.08;
-  animation: surge 0.24s both;
+  animation: var(--surge) 0.24s both;
 }
 .pergunta[data-tamanho='curta'] {
   font-size: 40px;

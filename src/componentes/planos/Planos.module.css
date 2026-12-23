@@ -82,7 +82,7 @@
   font: 600 18px/1.3 var(--ui);
 }
 .hoje svg {
-  animation: surge 0.2s both;
+  animation: var(--surge) 0.2s both;
 }
 .cartao .completo {
   font: 800 38px/1.02 var(--ui);

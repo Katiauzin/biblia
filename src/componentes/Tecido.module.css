@@ -41,7 +41,7 @@
   margin-inline: -0.5px;
 }
 .tece i {
-  animation: tece 0.36s calc(var(--n) * 18ms) var(--mola) both;
+  animation: var(--tece) 0.36s calc(var(--n) * 18ms) var(--mola) both;
 }
 /* primeiro as cores, depois os fios que prendem tudo */
 .tece::after {

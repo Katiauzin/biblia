@@ -27,7 +27,7 @@
   font-size: clamp(26px, calc(150cqi / var(--l)), 104px);
   line-height: 0.98;
   overflow-wrap: anywhere;
-  animation: sobe 0.32s 0.08s var(--mola) backwards;
+  animation: var(--sobe) 0.32s 0.08s var(--mola) backwards;
 }
 .dentro small {
   display: block;

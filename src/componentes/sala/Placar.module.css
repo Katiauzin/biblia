@@ -65,7 +65,7 @@
 }
 .pontos em {
   font: 700 16px/1 var(--ui);
-  animation: sobe 0.3s 0.1s var(--mola) backwards;
+  animation: var(--sobe) 0.3s 0.1s var(--mola) backwards;
 }
 /* uma tira de tecido do tamanho dos pontos */
 .faixa {

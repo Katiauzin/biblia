@@ -19,7 +19,7 @@
 .espera {
   padding: 18px var(--margem);
   color: var(--texto2);
-  animation: surge 0.25s 0.25s both;
+  animation: var(--surge) 0.25s 0.25s both;
 }
 
 /* A mesa tem sempre a mesma altura: trocar o formato não tira os botões do lugar. */

@@ -30,7 +30,7 @@
   background: var(--claro);
   color: var(--jenipapo);
   font: 600 16px/1.25 var(--ui);
-  animation: surge 0.2s;
+  animation: var(--surge) 0.2s;
 }
 @media (max-height: 640px) {
   .topo {

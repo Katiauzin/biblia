@@ -202,7 +202,7 @@
   padding: 0 var(--margem) calc(14px + var(--base-segura));
   background: var(--folha);
   box-shadow: 0 0 0 1px var(--apagado);
-  animation: sobe 0.22s var(--mola);
+  animation: var(--sobe) 0.22s var(--mola);
 }
 .fita {
   height: 6px;
@@ -290,7 +290,7 @@
 /* carregando: aparece só se demorar */
 .espera {
   padding: 18px var(--margem);
-  animation: surge 0.25s 0.25s both;
+  animation: var(--surge) 0.25s 0.25s both;
 }
 .espera i {
   display: block;

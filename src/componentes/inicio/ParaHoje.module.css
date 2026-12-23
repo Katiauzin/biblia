@@ -96,7 +96,7 @@
     linear-gradient(var(--k) 0 22%, var(--x) 0 30%, var(--k) 0 42%, var(--x) 0 58%, var(--k) 0 70%, var(--x) 0 78%, var(--k) 0);
   content: '';
   transform-origin: top;
-  animation: tece 0.42s calc(var(--i) * 90ms) var(--mola) both;
+  animation: var(--tece) 0.42s calc(var(--i) * 90ms) var(--mola) both;
 }
 
 /* a linha da vez: o mesmo pano, na largura da tela */

@@ -142,7 +142,7 @@
 .opcoes {
   padding-top: 22px;
   padding-bottom: var(--base-segura);
-  animation: sobe 0.26s var(--mola);
+  animation: var(--sobe) 0.26s var(--mola);
 }
 .opcoes .opcao,
 .saiu {

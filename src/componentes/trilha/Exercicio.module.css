@@ -88,7 +88,7 @@
 }
 .vao[data-cheio='true'] .palavra {
   visibility: visible;
-  animation: surge 0.24s;
+  animation: var(--surge) 0.24s;
 }
 .palavra[data-certo='true'] {
   background: #bfe8cf;

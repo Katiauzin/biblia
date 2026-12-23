@@ -13,7 +13,7 @@
 }
 .pontos {
   display: inline-block;
-  animation: sobe 0.26s var(--mola);
+  animation: var(--sobe) 0.26s var(--mola);
 }
 .jogo {
   display: flex;

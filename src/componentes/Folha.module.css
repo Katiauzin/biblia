@@ -21,11 +21,11 @@
 }
 .folha[open] {
   display: flex;
-  animation: sobe 0.22s var(--mola);
+  animation: var(--sobe) 0.22s var(--mola);
 }
 .folha::backdrop {
   background: rgb(8 24 30 / 0.42);
-  animation: surge 0.2s;
+  animation: var(--surge) 0.2s;
 }
 .fita {
   flex: none;

@@ -71,7 +71,7 @@
   animation: risca 0.3s 0.16s ease-out backwards;
 }
 .achada svg {
-  animation: surge 0.2s 0.34s backwards;
+  animation: var(--surge) 0.2s 0.34s backwards;
 }
 @keyframes risca {
   from {

@@ -61,7 +61,8 @@
   mask:
     linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat,
     var(--franja) 0 100% / 40px 11px repeat-x;
-  animation: tece 0.4s calc(var(--i) * 45ms) var(--mola) both;
+  transform-origin: top;
+  animation: var(--tece) 0.4s calc(var(--i) * 45ms) var(--mola) both;
 }
 /* hoje ainda por tecer: o mesmo contorno das medalhas que faltam */
 .semana [data-como='agora'] i {

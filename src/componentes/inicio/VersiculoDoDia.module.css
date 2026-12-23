@@ -45,7 +45,7 @@
   padding: 10px var(--lado) 0;
   font-size: 15px;
   opacity: 0.85;
-  animation: surge 0.3s both;
+  animation: var(--surge) 0.3s both;
 }
 .dia blockquote,
 .erro {
@@ -54,7 +54,7 @@
 }
 .dia blockquote {
   font: 400 max(27px, var(--letra)) / 1.32 var(--ler);
-  animation: surge 0.3s both;
+  animation: var(--surge) 0.3s both;
 }
 .dia blockquote[data-tamanho='medio'] {
   font-size: max(23px, var(--letra));

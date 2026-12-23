@@ -8,6 +8,7 @@ import { pesosDoCapitulo } from '../../src/nucleo/texto'
 import type { AjusteDaVersao } from '../../src/nucleo/tipos'
 import { BASE } from '../../src/nucleo/versoes'
 import { comBloco, DA_BASE, lerLivro, livrosDa, oVersiculo, versiculo } from './texto'
+import { quieto } from './quieto'
 
 const perguntas = JSON.parse(readFileSync('conteudo/perguntas-abertas.json', 'utf8')) as Perguntas
 
@@ -1414,6 +1415,7 @@ test.describe('tamanhos prontos', () => {
       await page.setViewportSize({ width, height })
       await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
       await abrirLetra(page)
+      await quieto(page)
       for (const nome of NOMES) {
         const cartao = page.locator('label', { has: pronto(page, nome) })
         await expect(cartao).toBeInViewport({ ratio: 1 })

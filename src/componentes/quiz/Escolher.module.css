@@ -93,7 +93,7 @@
   display: grid;
   gap: 16px;
   padding: 20px var(--margem) 0;
-  animation: surge 0.2s both;
+  animation: var(--surge) 0.2s both;
 }
 .grupo legend {
   padding: 0 0 8px;

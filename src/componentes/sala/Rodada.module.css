@@ -34,7 +34,7 @@
   padding: 14px var(--margem) 20px;
   font-size: 34px;
   line-height: 1.08;
-  animation: surge 0.24s both;
+  animation: var(--surge) 0.24s both;
 }
 .pergunta h1[data-tamanho='curta'] {
   font-size: 40px;
@@ -50,7 +50,7 @@
 .texto {
   padding: 0 var(--margem) 18px;
   font: 400 max(27px, var(--letra)) / 1.34 var(--ler);
-  animation: surge 0.24s both;
+  animation: var(--surge) 0.24s both;
 }
 .texto[data-longo] {
   font-size: max(23px, var(--letra));
@@ -71,7 +71,7 @@
   background: var(--claro);
   vertical-align: baseline;
   color: var(--jenipapo);
-  animation: surge 0.3s;
+  animation: var(--surge) 0.3s;
 }
 
 /* as dicas, nas tiras de Quem sou eu?: a fechada é um fio, a aberta tem o texto */
@@ -189,7 +189,7 @@
   border-image: linear-gradient(var(--folha), var(--folha)) fill 0 / 0 / 0 100vw;
   background: var(--folha);
   color: var(--texto);
-  animation: sobe 0.24s var(--mola);
+  animation: var(--sobe) 0.24s var(--mola);
 }
 .revelada:focus {
   outline: 0;

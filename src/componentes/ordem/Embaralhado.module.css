@@ -72,7 +72,7 @@
   padding: 10px var(--margem) 24px;
   font: 400 27px/1.36 var(--ler);
   text-wrap: pretty;
-  animation: surge 0.3s;
+  animation: var(--surge) 0.3s;
 }
 .tecido {
   display: flex;

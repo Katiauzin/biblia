@@ -78,7 +78,7 @@
 .mais {
   position: relative;
   padding: 2px var(--margem) 18px calc(var(--ponta) + 14px);
-  animation: surge 0.2s;
+  animation: var(--surge) 0.2s;
 }
 .mais p {
   font-size: 17px;
