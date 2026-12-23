@@ -26,7 +26,7 @@ const RESUMO = 'Leia a Bíblia inteira em português, faça lições curtas e jo
 
 export const metadata: Metadata = {
   // Quem recebe o link por mensagem vê a imagem só se o endereço dela for completo.
-  metadataBase: new URL(process.env.ENDERECO_DO_APP ?? 'https://grao-a-grao-three.vercel.app'),
+  metadataBase: new URL(process.env.ENDERECO_DO_APP ?? 'https://graoagrao.app'),
   title: { default: 'Grão a Grão', template: '%s | Grão a Grão' },
   description: RESUMO,
   applicationName: 'Grão a Grão',
