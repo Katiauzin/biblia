@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useSyncExternalStore } from 'react'
 import PLANOS from '@/conteudo/planos.json' with { type: 'json' }
 import { diaCorrido } from '@/nucleo/calendario'
@@ -9,6 +8,7 @@ import { sequencia } from '@/nucleo/sequencia'
 import { PONTOS_DE_REFAZER } from '@/nucleo/trilha'
 import { banco, insistir } from './banco'
 import { TRADUCAO } from './biblia'
+import { useConsulta } from './consulta'
 
 /** O que o progresso olha, de tudo o que a pessoa guardou. */
 export interface Base {
@@ -77,13 +77,14 @@ export function feitosDe(g: Base, hoje: number): Feitos {
 
 /** Os pontos de agora, e de novo a cada mudança. Sem valor enquanto lê, e nulo se o aparelho não deixou ler. */
 export const usePontos = (): number | null | undefined =>
-  useLiveQuery(
+  useConsulta<number | null, null>(
     () =>
       insistir(() => Promise.all([banco.leituras.toArray(), banco.partidas.toArray()])).then(
         ([leituras, partidas]) => pontosDe({ leituras, partidas }),
         () => null,
       ),
     [],
+    null,
   )
 
 /** Os feitos de agora, direto do aparelho. */

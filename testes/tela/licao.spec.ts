@@ -35,7 +35,7 @@ test('uma lição inteira: abrir, ler, errar, acertar de novo, guardar e seguir'
   // O primeiro sai errado e volta no fim.
   const errado = await responder(page, [L1], false)
   await expect(resposta(page)).toBeFocused()
-  await expect(resposta(page)).toContainText('Este exercício volta no fim da lição.')
+  await expect(resposta(page)).toContainText('Este exercício volta no fim.')
   await seguir(page)
   for (let i = 1; i < n; i++) {
     await expect(page.getByText('Vamos de novo nesta.')).toHaveCount(0)
@@ -110,7 +110,7 @@ for (const licao of cobrem)
       await seguir(page)
     }
     await expect(h1(page, 'Lição terminada')).toBeVisible()
-    await expect(page.getByText(`Você acertou 0 de ${licao.passos.length} de primeira, e mais um fio entrou no tecido. Você ganhou 40 pontos.`)).toBeVisible()
+    await expect(page.getByText(`Você fez os ${licao.passos.length} exercícios, e mais um fio entrou no tecido. Você ganhou 40 pontos.`)).toBeVisible()
   })
 
 test('sair, recarregar e ir ler no meio: a lição continua de onde estava', async ({ page }) => {

@@ -1,6 +1,6 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo } from 'react'
+import { useConsulta } from '@/dados/consulta'
 import { guardarPartida, itensVistos, marcarVistos, mostrarGuardada, partidaDoDia, procurarUltima } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
@@ -36,7 +36,7 @@ export function Palavra() {
   const hoje = agora && diaCorrido(agora)
   const [doDia, mudarDoDia] = useDoDia()
   const [treino, mudarTreino, esquecerTreino] = useNaAba<Rodada | null>(CHAVE_TREINO, () => null, doTreino)
-  const feita = useLiveQuery(async () => (hoje === null ? undefined : { dia: hoje, partida: await partidaDoDia(hoje, 'palavra') }), [hoje])
+  const feita = useConsulta(async () => (hoje === null ? undefined : { dia: hoje, partida: await partidaDoDia(hoje, 'palavra') }), [hoje], hoje === null ? undefined : { dia: hoje, partida: undefined })
   /** Antes da primeira letra não há nada para guardar, e a palavra acompanha a virada do dia. */
   const vazia = useMemo(() => agora && palavraDeHoje(agora), [agora])
   useUmToqueForaDasLetras()

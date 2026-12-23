@@ -1,10 +1,10 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { useState } from 'react'
 import { lerGuardado } from '@/dados/backup'
 import { reabrir } from '@/dados/banco'
 import { TRADUCAO } from '@/dados/biblia'
+import { useConsulta } from '@/dados/consulta'
 import { pontosDe } from '@/dados/progresso'
 import type { Leitura } from '@/nucleo/guardados'
 import { totalCapitulos } from '@/nucleo/referencia'
@@ -29,7 +29,7 @@ const CAPITULOS = LIVROS.reduce((n, l) => n + l.versiculos.length, 0)
 export function Voce({ amostra }: { amostra: Versiculo[] }) {
   const [vez, setVez] = useState(0)
   // Sem valor enquanto lê. Nulo se o aparelho não deixou ler.
-  const dados = useLiveQuery(() => lerGuardado().catch(() => null), [vez])
+  const dados = useConsulta(() => lerGuardado().catch(() => null), [vez], null)
   const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length })
   return (
     <div className={css.voce}>

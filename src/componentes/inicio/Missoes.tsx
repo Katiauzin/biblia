@@ -1,8 +1,8 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { useRef, type CSSProperties } from 'react'
 import { banco, insistir } from '@/dados/banco'
+import { useConsulta } from '@/dados/consulta'
 import { hojeNoPlano, usarPlano, usePlanos } from '@/dados/planos'
 import { revisaoQueFalta, UNIDADES, useLicoes } from '@/dados/trilha'
 import { diaCorrido } from '@/nucleo/calendario'
@@ -28,7 +28,7 @@ const CORES: Record<Missao, [pano: string, listra: string]> = { ler: ['anil', 'a
 /** Cada missão leva direto ao lugar dela. Sem valor enquanto lê o aparelho. */
 function useConvites(dia: number | null): Record<Missao, Convite> | undefined {
   const planos = usePlanos()
-  const parou = useLiveQuery(emAndamento, [])
+  const parou = useConsulta(emAndamento, [], [])
   const licoes = useLicoes()
   if (dia === null || !planos || !parou || !licoes) return undefined
 
@@ -51,7 +51,7 @@ function useConvites(dia: number | null): Record<Missao, Convite> | undefined {
 /** Três convites por dia, no Início. Os três juntos fazem um pano. Nenhum cobra: amanhã há outros. */
 export function Missoes({ hoje }: { hoje: Date | null }) {
   const dia = hoje && diaCorrido(hoje)
-  const partidas = useLiveQuery(async () => (dia === null ? undefined : insistir(() => banco.partidas.where('[jogo+dia]').equals(['missao', dia]).toArray()).catch(() => [])), [dia])
+  const partidas = useConsulta(async () => (dia === null ? undefined : insistir(() => banco.partidas.where('[jogo+dia]').equals(['missao', dia]).toArray()).catch(() => [])), [dia], [])
   const convites = useConvites(dia)
   const pronto = Boolean(partidas && convites)
   const feitas = partidas && dia !== null ? feitasNoDia(partidas, dia) : []

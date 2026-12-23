@@ -13,6 +13,14 @@
   left: 68px;
   font: 600 17px/64px var(--ui);
 }
+/* letra muito ampliada: ao lado dos pontos o nome não cabe */
+@media (max-width: 239px) {
+  .jogo h1 {
+    position: static;
+    margin: 0 16px 8px;
+    line-height: 1.2;
+  }
+}
 
 .grade {
   display: grid;

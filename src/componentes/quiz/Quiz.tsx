@@ -1,7 +1,7 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useConsulta } from '@/dados/consulta'
 import { useNaAba } from '@/dados/naAba'
 import { diaCorrido } from '@/nucleo/calendario'
 import { useAgora } from '../inicio/useAgora'
@@ -26,7 +26,7 @@ export function Quiz() {
   const agora = useAgora()
   const hoje = agora && diaCorrido(agora)
   const { rodada, revelada, jogar, tocar, adiante, fechar, sair, travado, largado, retomar } = usePartida(pedido, hoje)
-  const feito = useLiveQuery(async () => (hoje === null ? undefined : desafioFeito(hoje)), [hoje])
+  const feito = useConsulta(async () => (hoje === null ? undefined : desafioFeito(hoje)), [hoje], hoje === null ? undefined : false)
   const [guardada, escolher] = useNaAba<Escolha | null>(`${CHAVE}.escolha`, () => null, confereEscolha)
 
   const [querDia, setQuerDia] = useState(false)

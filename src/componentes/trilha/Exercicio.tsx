@@ -76,7 +76,7 @@ export function Exercicio({ a, parte, cap, h1, responder, mexer, seguir }: { a: 
           </Botao>
         }
       >
-        {certa ? 'Isso!' : 'Não foi essa.'} {texto} {!certa && <small className={css.volta}>Este exercício volta no fim da lição.</small>}
+        {certa ? 'Isso!' : 'Não foi essa.'} {texto} {!certa && <small className={css.volta}>Este exercício volta no fim.</small>}
       </Retorno>
     ),
     tela: (miolo, retorno) => (
@@ -297,7 +297,9 @@ function Pares({ item, vez, fios, h1, responder, mexer, seguir, tela, retorno, p
   const ligados = vez.ligados ?? []
   const respondeu = vez.certa !== undefined
   const [pego, setPego] = useState<{ lado: 'a' | 'b'; n: number }>()
-  const [disse, setDisse] = useState('')
+  // A conta muda a cada aviso: o mesmo texto duas vezes seguidas também é falado.
+  const [disse, mudarDisse] = useState({ n: 0, texto: '' })
+  const setDisse = (texto: string) => mudarDisse(({ n }) => ({ n: n + 1, texto }))
   const mesa = useRef<HTMLDivElement>(null)
   const marcar = useDesliza(mesa)
   const focar = useRef(false)
@@ -349,7 +351,7 @@ function Pares({ item, vez, fios, h1, responder, mexer, seguir, tela, retorno, p
         Ligue os que combinam
       </h1>
       <p role="status" className={css.dica}>
-        {respondeu ? '' : disse || 'Toque em um de cada lado.'}
+        {!respondeu && <span key={disse.n}>{disse.texto || 'Toque em um de cada lado.'}</span>}
       </p>
       <Urdume pesos={p.pares.flatMap((x) => pesosDasPalavras(`${x.a} ${x.b}`))} pronto={respondeu} cores={fios} />
       {ligados.length > 0 && (

@@ -9,7 +9,7 @@ import { TelaCapitulo, type Aberto } from '@/componentes/leitura/TelaCapitulo'
 import { versoDoHistorico } from '@/componentes/leitura/usePosicao'
 import { useDeOnde } from '@/componentes/leitura/VoltarAoJogo'
 import { useAjustes } from '@/dados/ajustes'
-import { banco, capitulosLidos, doCapitulo, insistir, useNaoGuarda, VAZIO } from '@/dados/banco'
+import { banco, capitulosLidos, doCapitulo, insistir, semEsperar, useNaoGuarda, VAZIO } from '@/dados/banco'
 import { carregarCapitulo } from '@/dados/biblia'
 import { anotarAntes } from '@/dados/caminho'
 import { trocarVersao } from '@/dados/semInternet'
@@ -18,9 +18,6 @@ import { enderecoLeitura, formatar, totalCapitulos } from '@/nucleo/referencia'
 import { acharVerso } from '@/nucleo/texto'
 import { versosDoTrecho } from '@/nucleo/trecho'
 import { infoVersao, type IdVersao } from '@/nucleo/versoes'
-
-/** A leitura nunca espera pelo que está guardado: sem resposta logo, segue sem. */
-const semEsperar = <T,>(p: Promise<T>, reserva: T) => Promise.race([p.catch(() => reserva), new Promise<T>((ok) => setTimeout(ok, 1500, reserva))])
 
 let jaAvisou = false
 

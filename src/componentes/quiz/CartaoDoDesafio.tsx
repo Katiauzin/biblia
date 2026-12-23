@@ -1,6 +1,6 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
+import { useConsulta } from '@/dados/consulta'
 import { partidaDoDia } from '@/dados/jogo'
 import { diaCorrido } from '@/nucleo/calendario'
 import { Botao } from '../Botao'
@@ -11,7 +11,7 @@ import css from './CartaoDoDesafio.module.css'
 /** O desafio do dia, na tela Jogar e no Início. `hoje` é nulo até a tela montar. */
 export function CartaoDoDesafio({ hoje }: { hoje: Date | null }) {
   const dia = hoje && diaCorrido(hoje)
-  const lido = useLiveQuery(async () => (dia === null ? undefined : { feita: await partidaDoDia(dia), metade: desafioNaAba(dia) }), [dia])
+  const lido = useConsulta(async () => (dia === null ? undefined : { feita: await partidaDoDia(dia), metade: desafioNaAba(dia) }), [dia], dia === null ? undefined : { feita: undefined, metade: desafioNaAba(dia) })
   // O quiz se abre por esta tela ou pela Jogar: quem chegou aqui já viu o resultado da última partida.
   useEffect(esquecerTerminada, [])
   const { feita, metade } = lido ?? {}

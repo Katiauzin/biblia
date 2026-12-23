@@ -1,10 +1,10 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useSyncExternalStore } from 'react'
 import conteudo from '../../conteudo/trilha.json'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Partida } from '@/nucleo/guardados'
 import { feitasNaTrilha, idDaRevisao, situacoes, type Licao, type Unidade } from '@/nucleo/trilha'
 import { banco, insistir } from './banco'
+import { useConsulta } from './consulta'
 import { guardarPartida } from './jogo'
 import { soNaMemoria } from './naAba'
 
@@ -54,7 +54,6 @@ const CHAVE = 'graoagrao.licoes'
 const ouvintes = new Set<() => void>()
 const naMemoria = () => soNaMemoria.get(CHAVE) ?? '[]'
 
-const semBanco = () => !globalThis.indexedDB
 const NENHUMA: Partida[] = []
 
 /** As lições e revisões já terminadas. Sem valor enquanto lê. */
@@ -67,10 +66,7 @@ export function useLicoes(): Partida[] | undefined {
     naMemoria,
     () => '[]',
   )
-  // Em um navegador sem banco nenhum, a consulta nunca responde: sem isto, a Trilha não abriria.
-  const vazia = useSyncExternalStore(() => () => {}, semBanco, () => false)
-  const lidas = useLiveQuery(() => insistir(() => banco.partidas.where('[jogo+em]').between(['licao', -Infinity], ['licao', Infinity]).toArray()).catch(() => []), [])
-  const guardadas = lidas ?? (vazia ? NENHUMA : undefined)
+  const guardadas = useConsulta(() => insistir(() => banco.partidas.where('[jogo+em]').between(['licao', -Infinity], ['licao', Infinity]).toArray()).catch(() => []), [], NENHUMA)
   return useMemo(() => guardadas && [...guardadas, ...(JSON.parse(memoria) as Partida[])], [guardadas, memoria])
 }
 

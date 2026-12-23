@@ -141,6 +141,8 @@ function Aula({ ponto, partidas, feitas }: { ponto: Ponto; partidas: readonly Pa
       responder={(certa, vez) => {
         if (a.vez.certa === undefined) som(certa ? 'certo' : 'quase')
         const nova = responder(a, certa, vez)
+        // A mesma lição pode ter terminado em outra aba desde o começo desta.
+        if (acabou(nova)) nova.jaFez ||= feitas.has(ponto.id)
         mudar(nova)
         // Guarda no último acerto, e não no botão seguinte: quem sai daqui para ler não perde a lição.
         if (acabou(nova)) guardar(nova)
@@ -243,7 +245,7 @@ function Fim({ a, ponto, partidas, feitas, cap, h1 }: { a: Estado; ponto: Ponto;
           {tudoCerto ? 'Tudo certo de primeira' : ponto.licao ? 'Lição terminada' : 'Revisão terminada'}
         </h1>
         <p>
-          {tudoCerto ? `Foram ${total} exercícios` : `Você acertou ${certas} de ${total} de primeira`}
+          {tudoCerto ? `Foram ${total} exercícios` : certas ? `Você acertou ${certas} de ${total} de primeira` : `Você fez os ${total} exercícios`}
           {a.jaFez ? `, o que dá ${FIOS[fios]}. Fazer de novo valeu` : `, e ${fios === 1 ? 'mais um fio entrou' : `mais ${FIOS[fios]} entraram`} no tecido. Você ganhou`} {pontos} pontos.
         </p>
         {melhor > fios && <p>Na Trilha continuam os {FIOS[melhor]} da sua melhor vez.</p>}

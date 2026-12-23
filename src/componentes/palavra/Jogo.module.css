@@ -90,6 +90,13 @@
     min-height: 48px;
   }
 }
+/* letra muito ampliada: ao lado dos pontos o nome não cabe */
+@media (max-width: 239px) {
+  .alto {
+    position: static;
+    height: auto;
+  }
+}
 /* deitado: as tentativas de um lado, o teclado do outro */
 @media (max-height: 480px) and (min-width: 560px) {
   .jogo {

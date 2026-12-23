@@ -1,10 +1,10 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import planos from '@/conteudo/planos.json' with { type: 'json' }
 import { COMECO } from '@/nucleo/backup'
 import { diaCorrido } from '@/nucleo/calendario'
 import { leituraDeHoje, manterData, noMeuRitmo, seguirDeHoje, type Hoje, type IdPlano, type Lidos, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { lerTrecho } from '@/nucleo/trecho'
 import { banco, contarDia, cumprir, descontarLeitura, DO_DIA, gravar, insistir, manha } from './banco'
+import { useConsulta } from './consulta'
 
 export const PLANOS_DE_LEITURA = planos as Plano[]
 const acharPlano = (id: IdPlano) => PLANOS_DE_LEITURA.find((p) => p.id === id)!
@@ -35,6 +35,7 @@ const agora = (lidos: Lidos): Lidos => new Map([...lidos].filter(([, em]) => em 
 const completo = (p: Plano, lidos: Lidos) => trechosDo(p).every((t) => lidos.has(t))
 const uso = ({ ativo, lidos }: Andamento) => Math.max(ativo.em, ...lidos.values())
 
+const NENHUM: MeusPlanos = { ativos: [], completos: new Set() }
 /** Fica entre uma visita e outra, para a tela já abrir com o plano. */
 let ultimos: MeusPlanos | undefined
 
@@ -50,12 +51,12 @@ export async function lerPlanos(): Promise<MeusPlanos> {
       completos: new Set(PLANOS_DE_LEITURA.filter((p) => completo(p, de(p))).map((p) => p.id)),
     })
   } catch {
-    return { ativos: [], completos: new Set() }
+    return NENHUM
   }
 }
 
 /** Sem valor só enquanto lê o aparelho pela primeira vez. */
-export const usePlanos = () => useLiveQuery(lerPlanos, [], ultimos)
+export const usePlanos = () => useConsulta(lerPlanos, [], NENHUM, ultimos)
 
 /** Quantos planos a pessoa já leu inteiros. Começar um deles de novo não diminui. */
 export const planosCompletos = async () => (await lerPlanos()).completos.size

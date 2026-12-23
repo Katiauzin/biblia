@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { diaCorrido } from '@/nucleo/calendario'
 import { JOGOS, type Jogo, type Partida } from '@/nucleo/guardados'
 import type { Pergunta } from '@/nucleo/perguntas'
-import { banco, contarDia, cumprir, gravar, insistir } from './banco'
+import { banco, contarDia, cumprir, gravar, insistir, semEsperar } from './banco'
 
 /** Tudo aqui funciona mesmo quando o aparelho não deixa guardar: a pessoa joga, e só o registro se perde. */
 
@@ -114,8 +114,8 @@ export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Dat
 /** Id da pergunta e a última vez em que ela foi respondida. */
 export async function perguntasVistas(): Promise<Map<string, number>> {
   const m = new Map<string, number>()
-  await insistir(() => banco.respostas.orderBy('em').each(({ id, em }) => m.set(id, em))).catch(() => {})
-  return m
+  await semEsperar<unknown>(insistir(() => banco.respostas.orderBy('em').each(({ id, em }) => m.set(id, em))), null)
+  return new Map(m)
 }
 
 /** A partida do desafio de um dia, ou da palavra do dia, se já foi feita. Vale a primeira. */
@@ -124,7 +124,7 @@ export const partidaDoDia = async (dia: number, jogo: Jogo = 'quiz'): Promise<Pa
 
 /** Os itens de um jogo que já apareceram, sem o nome do jogo na frente, e a última vez. */
 export async function itensVistos(jogo: Jogo): Promise<Map<string, number>> {
-  const l = await insistir(() => banco.vistos.where('item').startsWith(`${jogo}/`).toArray()).catch(() => [])
+  const l = await semEsperar(insistir(() => banco.vistos.where('item').startsWith(`${jogo}/`).toArray()), [])
   return new Map(l.map((x) => [x.item.slice(jogo.length + 1), x.em]))
 }
 

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { TRADUCAO } from '@/dados/biblia'
 import { doCapitulo, VAZIO } from '@/dados/banco'
+import { useConsulta } from '@/dados/consulta'
 import { infoLivro } from '@/nucleo/livros'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
 import { pesosDoCapitulo } from '@/nucleo/texto'
@@ -15,7 +16,7 @@ import { emAndamento, useNova, type Retomada } from './retomar'
 import { useCapitulo } from './useCapitulo'
 
 export function ContinuarLendo() {
-  const lista = useLiveQuery(emAndamento, [])
+  const lista = useConsulta(emAndamento, [], [])
   const nova = useNova()
   if (!lista || nova === undefined) return <div className={css.espera} />
   // Quem já faz lições ou joga não é apresentado ao app todo dia: as missões e a Trilha é que vêm primeiro.

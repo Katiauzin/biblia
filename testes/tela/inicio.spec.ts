@@ -63,7 +63,7 @@ test.describe('versículo do dia', () => {
   test('mostra o versículo da data da pessoa e troca quando o dia vira', async ({ page }) => {
     // 23h30 em São Paulo já é dia 23 em Londres. Vale a data daqui.
     await page.clock.setFixedTime(new Date('2026-12-22T23:30:00-03:00'))
-    await abrir(page)
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 400 }] })
     await expect(page.getByText('terça-feira, 22 de dezembro')).toBeVisible()
     await expect(page.getByText('Boa noite')).toBeVisible()
     await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
@@ -143,6 +143,21 @@ test.describe('versículo do dia', () => {
 })
 
 test.describe('continuar lendo', () => {
+  test('quem abre pela primeira vez vê o nome do app e o que há nele. Depois, a saudação e a data', async ({ page }) => {
+    await abrir(page)
+    await expect(page.getByText('Grão a Grão', { exact: true })).toBeVisible()
+    await expect(page.getByText('A Bíblia, lições e jogos, um pouco por dia')).toBeVisible()
+    await comDados(page, { leituras: [{ cap: 'JHN.3', em: 400 }] })
+    await expect(page.getByText('Bom dia', { exact: true })).toBeVisible()
+    await expect(page.getByText('Grão a Grão', { exact: true })).toHaveCount(0)
+  })
+
+  test('quem só joga ou faz lições não vê todo dia a apresentação dos livros', async ({ page }) => {
+    await comDados(page, { partidas: [{ jogo: 'vf', em: 400, dia: 1, pontos: 40, certas: 5, total: 10 }] })
+    await expect(page.getByRole('link', { name: 'Ler a Bíblia Escolha um livro para começar' })).toHaveAttribute('href', '/biblia')
+    await expect(page.getByText('Por onde começar')).toHaveCount(0)
+  })
+
   test('quem nunca leu vê por onde começar', async ({ page }) => {
     await abrir(page)
     await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible()

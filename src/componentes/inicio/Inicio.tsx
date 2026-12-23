@@ -1,6 +1,6 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { banco } from '@/dados/banco'
+import { useConsulta } from '@/dados/consulta'
 import { porExtenso, saudacao } from '@/nucleo/calendario'
 import { lerCodigo } from '@/nucleo/referencia'
 import { lerTrecho } from '@/nucleo/trecho'
@@ -52,13 +52,14 @@ export function Inicio() {
 }
 
 /** Só o que as listas vão mostrar: um código estragado não conta. */
+const SEM_GUARDADOS = { marcacoes: 0, favoritos: 0, notas: 0 }
 async function contarGuardados() {
   const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => t.toCollection().primaryKeys())).catch(() => [[], [], []])
   return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length }
 }
 
 function Guardados() {
-  const n = useLiveQuery(contarGuardados, [])
+  const n = useConsulta(contarGuardados, [], SEM_GUARDADOS)
   const { texto, href } = n ? resumirGuardados(n) : { href: '/guardados' }
   return (
     <LinhaDoInicio href={href} titulo="Guardados" apoio={n && (texto || 'Marque um versículo e ele fica aqui')} />

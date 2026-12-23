@@ -70,6 +70,9 @@ export async function insistir<T>(f: () => PromiseLike<T>): Promise<T> {
   }
 }
 
+/** O que está guardado ajuda, mas a tela não espera por ele: sem resposta logo, segue com a reserva. */
+export const semEsperar = <T,>(p: Promise<T>, reserva: T) => Promise.race([p.catch(() => reserva), new Promise<T>((ok) => setTimeout(ok, 1500, reserva))])
+
 let falhou = false
 const ouvintes = new Set<() => void>()
 export const naoGuarda = () => falhou

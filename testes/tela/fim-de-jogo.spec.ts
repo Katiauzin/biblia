@@ -32,6 +32,8 @@ async function jogarAntes(page: Page) {
   }
   await expect(nivel(page)).toHaveAttribute('data-pronto', 'true')
   await expect(nivel(page).getByText(/^\+\d/)).toBeVisible()
+  // Um toque colado na chegada do resultado é tratado como toque duplo.
+  await page.waitForTimeout(600)
   await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
   await expect(page).toHaveURL(/\/jogar$/)
 }
@@ -55,15 +57,16 @@ test('quem só pediu para ver as palavras não ganha os pontos do jogo de antes'
 
 test('a Palavra do dia aberta de novo mostra os pontos dela', async ({ page }) => {
   test.slow()
-  await jogarAntes(page)
   // A palavra de hoje já feita em outro aparelho, trazida por um backup.
+  await page.goto('/jogar')
+  await expect(page.locator('[aria-labelledby="palavra-do-dia"]')).toHaveAttribute('data-lido', 'true')
   await page.evaluate(
     () =>
       new Promise<void>((ok) => {
         const r = indexedDB.open('graoagrao')
         r.onsuccess = () => {
           const d = new Date()
-          const dia = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000)
+          const dia = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000
           const t = r.result.transaction('partidas', 'readwrite')
           t.objectStore('partidas').put({ jogo: 'palavra', em: Date.now() - 3_600_000, dia, modo: 'dia', pontos: 30, certas: 1, total: 1 })
           t.oncomplete = () => {
@@ -73,7 +76,8 @@ test('a Palavra do dia aberta de novo mostra os pontos dela', async ({ page }) =
         }
       }),
   )
-  await page.getByRole('link', { name: /palavra do dia/i }).first().click()
+  await jogarAntes(page)
+  await page.locator('[aria-labelledby="palavra-do-dia"]').getByRole('link').click()
   await expect(nivel(page)).toHaveAttribute('data-pronto', 'true', { timeout: 25_000 })
   await expect(nivel(page).getByText('+30', { exact: true })).toBeVisible()
 })

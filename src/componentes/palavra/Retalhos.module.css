@@ -154,3 +154,11 @@
     gap: 5px;
   }
 }
+/* no alto contraste, a cor do sistema em tudo o que não é certa nem perto */
+@media (forced-colors: active) {
+  .retalho:not([data-casa='certa'], [data-casa='perto']) {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+    forced-color-adjust: auto;
+  }
+}

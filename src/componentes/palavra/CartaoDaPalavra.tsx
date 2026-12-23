@@ -1,7 +1,8 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useConsulta } from '@/dados/consulta'
 import { partidaDoDia } from '@/dados/jogo'
 import { diaCorrido } from '@/nucleo/calendario'
+import type { Partida } from '@/nucleo/guardados'
 import { PONTOS, TENTATIVAS } from '@/nucleo/palavra'
 import { Botao } from '../Botao'
 import { useAgora } from '../inicio/useAgora'
@@ -14,13 +15,12 @@ export function CartaoDaPalavra({ hoje }: { hoje?: Date }) {
   const agora = useAgora()
   const data = hoje ?? agora
   const dia = data && diaCorrido(data)
-  const lido = useLiveQuery(async () => {
-    if (dia === null) return
+  const daAba = (guardada?: Partida) => {
     const minha = lerDoDia()
     const r = minha && diaDe(minha) === dia ? minha : null
-    const feita = (await partidaDoDia(dia, 'palavra')) ?? (r && completa(r) ? contas(r) : undefined)
-    return { feita, r }
-  }, [dia])
+    return { feita: guardada ?? (r && completa(r) ? contas(r) : undefined), r }
+  }
+  const lido = useConsulta(async () => (dia === null ? undefined : daAba(await partidaDoDia(dia, 'palavra'))), [dia], dia === null ? undefined : daAba())
   const { feita, r } = lido ?? {}
   const n = r?.tentativas.length ?? 0
   const texto = feita ? (feita.certas ? `Descoberta hoje, em ${PONTOS.indexOf(feita.pontos as (typeof PONTOS)[number]) + 1} de ${TENTATIVAS} tentativas. Amanhã tem outra.` : 'Feita hoje. Amanhã tem outra.') : n ? `Você já fez ${n} de ${TENTATIVAS} tentativas.` : '5 letras e 6 tentativas para descobrir.'

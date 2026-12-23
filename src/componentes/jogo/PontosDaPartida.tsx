@@ -1,6 +1,6 @@
 'use client'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState, type CSSProperties } from 'react'
+import { useConsulta } from '@/dados/consulta'
 import { useUltimaPartida } from '@/dados/jogo'
 import { ganhoDe, lerDosPontos, type Ganho } from '@/dados/nivel'
 import { pontosDe } from '@/dados/progresso'
@@ -18,7 +18,7 @@ const PACIENCIA = 700
  */
 export function PontosDaPartida() {
   const ultima = useUltimaPartida()
-  const dados = useLiveQuery(() => lerDosPontos().catch(() => null), [])
+  const dados = useConsulta(() => lerDosPontos().catch(() => null), [], null)
   const [esperou, setEsperou] = useState(false)
   const [ganho, setGanho] = useState<Ganho>()
   useEffect(() => {

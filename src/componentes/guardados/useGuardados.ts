@@ -1,8 +1,8 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useReducer, useState } from 'react'
 import { lerAjustes, useAjustes } from '@/dados/ajustes'
 import { carregarLivro } from '@/dados/biblia'
 import { banco, CORES, insistir, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
+import { useConsulta } from '@/dados/consulta'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
 import type { Capitulo, Livro, Ref } from '@/nucleo/tipos'
 import { compararTrechos, lerTrecho } from '@/nucleo/trecho'
@@ -66,7 +66,7 @@ async function ler(): Promise<Guardados | 'erro'> {
   }
 }
 
-export const useGuardados = (vez: number) => useLiveQuery(ler, [vez], ultimo)
+export const useGuardados = (vez: number) => useConsulta(ler, [vez], 'erro' as const, ultimo)
 
 /** O texto aparece na versão em que a pessoa lê: `onbv/JHN`. */
 const abertos = new Map<string, Livro>()
