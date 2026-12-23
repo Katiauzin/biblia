@@ -21,7 +21,8 @@ import { useListras } from './useListras'
 import css from './VersiculoDoDia.module.css'
 
 const FIOS = ['var(--acafrao)', 'var(--algodao)', 'var(--mate)', 'var(--urucum)']
-const tamanho = (letras: number) => (letras <= 120 ? 'curto' : letras <= 190 ? 'medio' : 'longo')
+/** A letra diminui antes de o versículo passar da altura guardada para ele, em um celular de 390. */
+const tamanho = (letras: number) => (letras <= 90 ? 'curto' : letras <= 140 ? 'medio' : 'longo')
 
 /** O versículo de hoje e o começo do fio dele: ler, pensar e orar. Depois de feito, fica à vista a parte que a pessoa escolheu. */
 export function VersiculoDoDia({ hoje }: { hoje: Date | null }) {

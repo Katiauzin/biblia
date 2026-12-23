@@ -96,6 +96,22 @@ test.describe('versículo do dia', () => {
     expect(await dia(page).boundingBox()).toEqual(antes)
   })
 
+  test('o bloco tem a mesma altura em todo dia, do versículo mais curto ao mais comprido', async ({ page }) => {
+    const dias = DIAS.map((_, i) => new Date(Date.UTC(2027, 0, 1 + i, 12)))
+    const letras = (d: Date) => doDia(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()).texto.length
+    dias.sort((a, b) => letras(a) - letras(b))
+    const alturas = new Set<number>()
+    // Um de cada dez, e os dez mais compridos, que são os que apertam.
+    for (const d of [...dias.filter((_, i) => i % 10 === 0), ...dias.slice(-10)]) {
+      await page.clock.setFixedTime(d)
+      await abrir(page)
+      // Nas primeiras visitas, a frase que explica as listras ocupa uma linha a mais.
+      const explica = await page.getByText('Cada listra é uma palavra do versículo.').isVisible()
+      alturas.add(Math.round((await dia(page).boundingBox())!.height) - (explica ? 28 : 0))
+    }
+    expect([...alturas]).toHaveLength(1)
+  })
+
   test('sem internet, explica e tenta de novo', async ({ page }) => {
     await page.route(livrosDa(), (r) => r.abort())
     await page.goto('/')

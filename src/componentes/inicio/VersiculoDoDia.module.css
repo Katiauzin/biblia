@@ -17,6 +17,10 @@
   position: relative;
   overflow: hidden;
 }
+/* nos versículos mais compridos, o tecido cede uma linha ao texto */
+.dia:has([data-tamanho='longo']) .fios {
+  flex-basis: 28px;
+}
 /* os fios do tear, à espera do texto */
 .fios:empty::before {
   position: absolute;
