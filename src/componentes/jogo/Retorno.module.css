@@ -41,7 +41,7 @@
   .retorno {
     /* solto, mas ainda a base da faixa da resposta certa, que fica no alto dele */
     position: relative;
-    padding-block: 12px;
+    padding-block: 12px calc(12px + var(--base-segura));
   }
   .acoes {
     margin-top: 8px;

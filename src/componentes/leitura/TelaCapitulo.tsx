@@ -1,6 +1,7 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { BotaoIcone } from '@/componentes/Botao'
 import { EscolherPassagem, type Passagem } from '@/componentes/EscolherPassagem'
 import { Folha } from '@/componentes/Folha'
 import { Tecido } from '@/componentes/Tecido'

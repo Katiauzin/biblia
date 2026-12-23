@@ -12,7 +12,7 @@ import type { Livro } from '@/nucleo/tipos'
 import { lerTrecho } from '@/nucleo/trecho'
 import perguntas from '../../conteudo/perguntas-abertas.json'
 
-const livro = (id: string) => JSON.parse(readFileSync(`public/biblia/blivre/${TRADUCAO.versao}/${id}.json`, 'utf8')) as Livro
+const livro = (id: string) => JSON.parse(readFileSync(`public/biblia/${TRADUCAO.id}/${TRADUCAO.versao}/${id}.json`, 'utf8')) as Livro
 
 describe('endereço da leitura', () => {
   it('aceita livro, capítulo e versículo', () => {
@@ -69,22 +69,6 @@ describe('texto em pedaços para a voz', () => {
     expect(dividir('uma parte comprida, outra parte comprida', 30)).toEqual(['uma parte comprida,', 'outra parte comprida'])
     expect(dividir('palavras sem nenhuma pontuacao aqui', 20)).toEqual(['palavras sem nenhuma', 'pontuacao aqui'])
     expect(dividir('')).toEqual([])
-  })
-})
-
-describe('observação no fim das cartas', () => {
-  it('fecha o versículo: depois dela só vem a nota que fala dela', () => {
-    let quantas = 0
-    for (const { id } of TRADUCAO.livros)
-      for (const cap of livro(id).capitulos)
-        for (const x of cap.versos) {
-          const i = x.p.findIndex((p) => typeof p === 'object' && 'o' in p)
-          if (i < 0) continue
-          quantas++
-          expect(x).toBe(cap.versos.at(-1))
-          expect(x.p.slice(i + 1).every((p) => typeof p === 'object' && 'n' in p)).toBe(true)
-        }
-    expect(quantas).toBe(14)
   })
 })
 
@@ -323,7 +307,7 @@ describe('tempo de leitura', () => {
   const letras = (id: string, c: number) => pesosDoCapitulo(livro(id).capitulos[c - 1]).reduce((a, b) => a + b, 0)
   it('diz uns minutos, sem fingir que é exato', () => {
     expect(tempoDeLeitura(letras('JHN', 3))).toBe('Uns 4 minutos de leitura')
-    expect(tempoDeLeitura(letras('PSA', 119))).toBe('Uns 14 minutos de leitura')
+    expect(tempoDeLeitura(letras('PSA', 119))).toBe('Uns 18 minutos de leitura')
     expect(tempoDeLeitura(letras('PSA', 23))).toBe('Mais ou menos 1 minuto de leitura')
     expect(tempoDeLeitura(letras('PSA', 117))).toBe('Menos de 1 minuto de leitura')
   })

@@ -1,264 +1,349 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LIVROS } from '@/nucleo/livros'
-import { acharVerso, numeroDe, textoDasPartes, textoDe } from '@/nucleo/texto'
-import type { Livro, Parte } from '@/nucleo/tipos'
+import { totalVersiculos } from '@/nucleo/referencia'
+import { acharVerso, observacaoDe, textoDasPartes, textoDe } from '@/nucleo/texto'
+import type { AjusteDaVersao, Livro, Parte } from '@/nucleo/tipos'
+import { BASE, IDS_VERSOES, type IdVersao } from '@/nucleo/versoes'
 import bloqueios from '../../conteudo/bloqueios.json'
-import { abrirFonte, importar, lerCorrecoes, lerDigitacao, RAIZ } from '../../scripts/importar-biblia'
+import { abrirFonte, fichaDaBase, fichaExtra, IDS, importar, lerAjustes, NUMERACAO, RAIZ, sha } from '../../scripts/importar-biblia'
 import { lerUsfm, partes } from '../../scripts/usfm'
 
-const { livros, arquivos, ficha } = importar()
-const consertados = new Set(lerDigitacao().map((d) => d.ref))
-const verso = (ref: string) => {
+const feitas = new Map(IDS.map((id) => [id, importar(id)]))
+const capitulo = (id: IdVersao, l: string, c: string | number) => feitas.get(id)!.livros.find((x) => x.id === l)!.capitulos[Number(c) - 1]
+const verso = (id: IdVersao, ref: string) => {
   const [l, c, v] = ref.split('.')
-  return acharVerso(livros.find((x) => x.id === l)!.capitulos[Number(c) - 1], Number(v))!
+  return acharVerso(capitulo(id, l, c), Number(v))!
 }
-const notas = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'n' in x ? [x.n] : []))
-const observacao = (p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && 'o' in x ? [x.o] : []))
-const palavras = (s: string): string[] => s.match(/\p{L}+/gu) ?? []
-const bloqueado = (ref: string) => {
-  const [l, c, v] = ref.split('.')
-  return bloqueios.some((b) => {
-    const [bl, bc, bv] = b.ref.split('.')
-    return bl === l && bc === c && Number(v) >= Number(bv) && Number(v) <= (b.ate ?? Number(bv))
-  })
+const cada = (id: IdVersao, f: (ref: string, p: Parte[]) => void) => {
+  for (const l of feitas.get(id)!.livros) l.capitulos.forEach((c, i) => c.versos.forEach((v) => f(`${l.id}.${i + 1}.${v.v}`, v.p)))
 }
-const cada = (f: (ref: string, texto: string, p: Parte[]) => void) => {
-  for (const l of livros) l.capitulos.forEach((c, i) => c.versos.forEach((v) => f(`${l.id}.${i + 1}.${v.v}`, textoDe(v), v.p)))
+const de = (chave: 'n' | 'r' | 's' | 'o', p: Parte[]) => p.flatMap((x) => (typeof x === 'object' && chave in x ? [(x as Record<string, string>)[chave]] : []))
+const letras = (s: string) => s.replace(/\s/g, '')
+const palavras = (s: string): string[] => s.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+/** O que um programa deixou no fim do versículo: um sinal ou um recado dele. */
+const SOBRA = /```\w*\s*$|Aqui está a tradução [^“”]*USFM[^“”]*:\s*$/
+
+/**
+ * Lê o arquivo original de outro jeito, sem usar nada do importador: corta nos `\v` e tira os marcadores.
+ * Devolve, de cada versículo do arquivo, o texto, as notas e as citações.
+ */
+function lerOriginal(bruto: string) {
+  const saida = new Map<string, { texto: string; notas: string[]; citacoes: string[] }>()
+  const semMarcas = (s: string) => s.replace(/\\\+?qs\*?/g, ' ').replace(/\\\+?[a-z]+\d?(?:\*| |$)/g, '')
+  bruto
+    .split(/^\\c /m)
+    .slice(1)
+    .forEach((cap) => {
+      const c = Number.parseInt(cap, 10)
+      for (const trecho of cap.split(/^\\v /m).slice(1)) {
+        const v = Number.parseInt(trecho, 10)
+        const linhas = trecho.replace(/^\d+/, '').split(/\r?\n/)
+        const corpo = linhas.filter((l) => !/^\\(?:sp|qa|s1|ms1|cl|d) /.test(l)).join('\n')
+        const notas = [...corpo.matchAll(/\\f (.*?)\\f\*/g)].map((m) => semMarcas(m[1].replace(/^\+ \\fr \S+ /, '')))
+        const citacoes = [...corpo.matchAll(/\\x (.*?)\\x\*/g)].map((m) => semMarcas(m[1].replace(/^\+ \\xo \S+ /, '')))
+        const texto = corpo.replace(/\\f .*?\\f\*/g, '').replace(/\\x .*?\\x\*/g, '')
+        saida.set(`${c}.${v}`, { texto: texto.split('\n').map(semMarcas).join(' '), notas, citacoes })
+      }
+    })
+  return saida
 }
 
-describe('texto importado', () => {
-  it('tem os 66 livros, na ordem, com 1.189 capítulos e 31.101 versículos marcados', () => {
+/** Quem fala, a letra hebraica, o título de um salmo ou de uma parte: o que a fonte escreve fora dos versículos. */
+function lerRotulos(bruto: string) {
+  let c = 0
+  return bruto.split(/\r?\n/).flatMap((linha) => {
+    if (linha.startsWith('\\c ')) c = Number.parseInt(linha.slice(3), 10)
+    const m = /^\\(?:sp|qa|s1|d) (.*)$/.exec(linha)
+    if (!m) return []
+    const semMarcas = (s: string) => s.replace(/\\\+?[a-z]+\d?(?:\*| |$)/g, '')
+    return [{ c, texto: semMarcas(m[1].replace(/\\f .*?\\f\*/g, '')), notas: [...m[1].matchAll(/\\f \+ \\fr \S+ (.*?)\\f\*/g)].map((n) => semMarcas(n[1])) }]
+  })
+}
+
+it('toda versão do app tem o arquivo original', () => {
+  expect([...IDS].sort()).toEqual([...IDS_VERSOES].sort())
+})
+
+// As marcas, os favoritos e as anotações de quem já usa o app são guardados por estes números. Se um mudar, elas passam para outro texto.
+it('a numeração do app é a mesma da primeira versão publicada, com 31.102 versículos', () => {
+  expect(sha(JSON.stringify(NUMERACAO)).slice(0, 16)).toBe('04ffe4d3066c0b95')
+  expect(Object.values(NUMERACAO).flat().reduce((a, n) => a + n, 0)).toBe(31102)
+})
+
+describe.each(IDS)('%s', (id) => {
+  const feita = feitas.get(id)!
+  const { livros, arquivos, versao } = feita
+  const ajustes = lerAjustes(id)
+
+  it('tem só os 66 livros, na ordem, com 1.189 capítulos e a numeração do app', () => {
     expect(livros.map((l) => l.id)).toEqual(LIVROS.map((l) => l.id))
     expect(livros.reduce((a, l) => a + l.capitulos.length, 0)).toBe(1189)
-    let n = 0
-    cada(() => n++)
-    expect(n).toBe(31101)
+    for (const l of livros) {
+      expect(l.capitulos.map((c) => c.versos.length), l.id).toEqual(NUMERACAO[l.id])
+      l.capitulos.forEach((c, i) => expect(c.versos.map((v) => v.v), `${l.id} ${i + 1}`).toEqual(Array.from({ length: totalVersiculos(l.id, i + 1) }, (_, k) => k + 1)))
+    }
   })
 
-  it('o que está no projeto é o que o importador gera', () => {
-    const pasta = join(RAIZ, 'public/biblia/blivre')
-    expect(readdirSync(pasta)).toEqual([ficha.versao])
-    for (const [id, json] of arquivos) expect(readFileSync(join(pasta, ficha.versao, `${id}.json`), 'utf8') === json, id).toBe(true)
-    expect(JSON.parse(readFileSync(join(RAIZ, 'src/conteudo/blivre.json'), 'utf8'))).toEqual(JSON.parse(JSON.stringify(ficha)))
+  it('o que está no projeto é o que o importador gera, e cada livro abre com o id certo', () => {
+    const pasta = join(RAIZ, 'public/biblia', id)
+    expect(readdirSync(pasta)).toEqual([versao])
+    expect(readdirSync(join(pasta, versao)).sort()).toEqual(LIVROS.map((l) => `${l.id}.json`).sort())
+    for (const [l, json] of arquivos) {
+      const arquivo = readFileSync(join(pasta, versao, `${l}.json`), 'utf8')
+      expect(arquivo === json, l).toBe(true)
+      expect((JSON.parse(arquivo) as Livro).id).toBe(l)
+    }
+    expect(JSON.parse(readFileSync(join(RAIZ, `src/conteudo/${id}.json`), 'utf8'))).toEqual(id === BASE ? fichaDaBase(feita) : fichaExtra(id, feita))
   })
 
-  it('nenhum versículo vazio, com marcador ou com sobra de nota', () => {
+  it('cada versículo tem as letras e as palavras do arquivo original, com as notas e as citações', () => {
+    const fonte = abrirFonte(id)
     const ruins: string[] = []
-    cada((ref, t, p) => {
-      if (t.length < 5 || /\\|\bN4\b|\bRP\b|\bSBL\b|\bNA\b|\bLit\.|trad\. alt|Comparar com|no início do versículo|[[\]{}]|\d/.test(t) || p.some((x) => typeof x === 'object' && 'a' in x && /^ou:/i.test(x.a))) ruins.push(`${ref} ${t}`)
+    let lidos = 0
+    for (const l of livros) {
+      const original = lerOriginal(fonte.get(l.id)!)
+      // O que sobrou de um programa só sai do versículo que está registrado.
+      for (const a of ajustes.filter((x) => x.tipo === 'sobra' && x.ref.startsWith(`${l.id}.`))) {
+        const o = original.get(a.ref.slice(4))!
+        expect(o.texto, a.ref).toMatch(SOBRA)
+        o.texto = o.texto.replace(SOBRA, '')
+      }
+      // O erro de digitação também: uma palavra só, e nada mais do versículo muda.
+      for (const a of ajustes.filter((x) => x.tipo === 'digitacao' && x.ref.startsWith(`${l.id}.`))) {
+        const o = original.get(a.ref.slice(4))!
+        expect(o.texto.split(a.de!), a.ref).toHaveLength(2)
+        o.texto = o.texto.replace(a.de!, a.por!)
+      }
+      const mudou = ajustes.filter((a) => (a.tipo === 'numero' || a.tipo === 'troca') && a.ref.startsWith(`${l.id}.`))
+      const destinos = new Set(mudou.filter((a) => a.tipo === 'numero').map((a) => a.para!))
+      // O que mudou de número é conferido no lugar novo, com o que já estava lá.
+      const juntos = new Map<string, string[]>()
+      for (const chave of original.keys()) {
+        const a = mudou.find((x) => x.ref === `${l.id}.${chave}` || (x.tipo === 'troca' && x.para === `${l.id}.${chave}`))
+        const para = a ? (a.ref === `${l.id}.${chave}` ? a.para! : a.ref).slice(4) : chave
+        juntos.set(para, [...(juntos.get(para) ?? []), chave])
+      }
+      for (const [chave, pedacos] of juntos) {
+        const [c, v] = chave.split('.')
+        const p = acharVerso(l.capitulos[Number(c) - 1], Number(v))!.p
+        const texto = pedacos.map((x) => original.get(x)!.texto).sort((a, b) => Number(!a.trim()) - Number(!b.trim())).join(' ')
+        const notas = pedacos.flatMap((x) => original.get(x)!.notas)
+        lidos += pedacos.length
+        const ref = `${l.id}.${chave}`
+        if (letras(texto) !== letras(textoDasPartes(p))) ruins.push(`${ref} letras`)
+        if (palavras(texto).join(' ') !== palavras(textoDasPartes(p)).join(' ')) ruins.push(`${ref} palavras`)
+        // A nota de um rótulo é conferida com os rótulos.
+        const semRotulos = p.filter((_, i) => !(p[i - 1] && de('s', [p[i - 1]]).length))
+        const minhas = de('n', semRotulos).filter((n) => !ajustes.some((a) => a.nota === n) && !/^Na numeração desta versão, este é o versículo \d+\.$/.test(n))
+        if (minhas.map(letras).sort().join('|') !== notas.map(letras).sort().join('|')) ruins.push(`${ref} notas`)
+        if (de('r', p).map(letras).join('|') !== pedacos.flatMap((x) => original.get(x)!.citacoes).map(letras).join('|')) ruins.push(`${ref} citações`)
+        if (!destinos.has(ref) && pedacos.length > 1) ruins.push(`${ref} juntou sem registro`)
+      }
+    }
+    expect(ruins).toEqual([])
+    expect(lidos).toBeGreaterThan(31000)
+  })
+
+  it('os títulos e os rótulos do arquivo estão todos, na ordem, com a nota', () => {
+    const fonte = abrirFonte(id)
+    for (const l of livros) {
+      const meus = l.capitulos.flatMap((cap, i) => [
+        ...(cap.titulo ? [{ c: i + 1, texto: textoDasPartes(cap.titulo) }] : []),
+        ...cap.versos.flatMap((v) => de('s', v.p).map((texto) => ({ c: i + 1, texto }))),
+      ])
+      const deles = lerRotulos(fonte.get(l.id)!)
+      expect(meus.map((r) => `${r.c} ${letras(r.texto)}`), l.id).toEqual(deles.map((r) => `${r.c} ${letras(r.texto)}`))
+      const notas = l.capitulos.flatMap((cap) => [cap.titulo ?? [], ...cap.versos.map((v) => v.p)].flatMap((p) => de('n', p).map(letras)))
+      for (const n of deles.flatMap((r) => r.notas)) expect(notas, l.id).toContain(letras(n))
+    }
+  })
+
+  it('espaços no lugar certo, sem marcador', () => {
+    const ruins: string[] = []
+    cada(id, (ref, p) => {
+      const t = textoDasPartes(p)
+      if (/\s{2}|[^\S ]|\s[,.;:!?)”’]|[“‘(]\s|[,;:.!?][a-zà-ú(]|[a-zà-ú] -[a-zà-ú]|[a-zà-ú]- [a-zà-ú]|[[\]\\`{}]|^\s|\s$/i.test(t)) ruins.push(`${ref} ${t}`)
+      for (const x of [...de('n', p), ...de('r', p), ...de('s', p)]) if (!x || /\s{2}|[\\`{}]|^\s|\s$/.test(x)) ruins.push(`${ref} nota ${x}`)
     })
     expect(ruins).toEqual([])
   })
 
-  // Em Mateus 27:35 e Lucas 9:56 o fim da nota aparecia de novo depois dela; em outros quatro, só o parêntese.
+  // Quatro versículos da Bíblia Portuguesa Mundial terminam com a fala do programa que a traduziu.
+  it('nenhum versículo com recado de programa no lugar do texto', () => {
+    const ruins: string[] = []
+    cada(id, (ref, p) => {
+      if (SOBRA.test(textoDasPartes(p)) || /\bUSFM\b|português brasileiro|tradução (?:solicitada|do texto)/i.test(textoDasPartes(p))) ruins.push(ref)
+    })
+    expect(ruins).toEqual([])
+  })
+
   it('nenhum pedaço de nota logo depois da nota', () => {
     const ruins: string[] = []
-    cada((ref, _, p) => {
+    cada(id, (ref, p) => {
       p.forEach((x, i) => {
         const depois = p[i + 1]
         if (typeof x !== 'object' || !('n' in x) || typeof depois !== 'string') return
         const seguinte = palavras(depois).slice(0, 4).join(' ')
         const antes = textoDasPartes(p.slice(0, i))
         const repete = palavras(depois).length > 3 && [antes, x.n].every((s) => palavras(s).join(' ').includes(seguinte))
-        if (repete || /^\s*[)\]”’]/.test(depois)) ruins.push(`${ref} ${depois}`)
+        // O parêntese que fecha logo depois da nota tem que ter aberto antes dela.
+        const solto = /^\s*\)/.test(depois) && antes.split('(').length <= antes.split(')').length
+        if (repete || solto) ruins.push(`${ref} ${depois}`)
       })
     })
     expect(ruins).toEqual([])
   })
 
-  it('espaços no lugar certo', () => {
-    const ruins: string[] = []
-    cada((ref, t) => {
-      if (/ {2}| [,.;:!?)”’]|[“‘(] |[,;:.!?][a-zà-ú(]|[a-zà-ú] -[a-zà-ú]|[a-zà-ú]- [a-zà-ú]/i.test(t)) ruins.push(`${ref} ${t}`)
+  it('versículo sem texto só quando está registrado, e a nota dele diz o que há', () => {
+    const vazios: string[] = []
+    cada(id, (ref, p) => {
+      if (textoDasPartes(p).length < 5) vazios.push(ref)
     })
-    expect(ruins).toEqual([])
-  })
-
-  it('só mexe em espaços: as letras são as mesmas do original, fora das correções e dos consertos de digitação', () => {
-    const corrigidas = new Set(lerCorrecoes().map((c) => c.ref))
-    const fonte = abrirFonte()
-    const so = (s: string) => s.replace(/\s/g, '')
-    const ruins: string[] = []
-    const { livros } = importar(fonte, undefined, [])
-    for (const l of livros) {
-      let c = 0
-      for (const linha of fonte.get(l.id)!.split(/\r?\n/)) {
-        if (linha.startsWith('\\c ')) c++
-        const m = /^\\v (\d+) (.*)$/.exec(linha)
-        if (!m) continue
-        const ref = `${l.id}.${c}.${m[1]}`
-        if (corrigidas.has(ref)) continue
-        const cru = m[2].replace(/\\(f|rq) .*?\\\1\*/g, '').replace(/\\add\*?/g, '')
-        const { p } = acharVerso(l.capitulos[c - 1], Number(m[1]))!
-        if (so(cru) !== so(textoDasPartes(p) + observacao(p).join(''))) ruins.push(ref)
-      }
+    expect(vazios.sort()).toEqual(ajustes.filter((a) => a.tipo === 'so-na-nota').map((a) => a.ref).sort())
+    for (const ref of vazios) {
+      expect(textoDe(verso(id, ref))).toBe('')
+      // Só a observação e a nota: sem elas, a leitura mostraria um número sozinho.
+      expect(verso(id, ref).p, ref).toHaveLength(2)
+      expect(observacaoDe(verso(id, ref))).toBe('Nesta versão, este versículo está só na nota.')
+      expect(de('n', verso(id, ref).p)).toHaveLength(1)
     }
-    expect(ruins).toEqual([])
+    const comObservacao: string[] = []
+    cada(id, (ref, p) => void (de('o', p).length && comObservacao.push(ref)))
+    expect(comObservacao.sort()).toEqual(vazios)
   })
-})
 
-describe('correções', () => {
-  it.each(['MRK.12.36', 'LUK.7.28', 'LUK.14.4', 'LUK.14.5', 'LUK.21.1', 'ACT.2.38', 'COL.2.2', 'ACT.28.29'])('%s vem da revisão anterior, com nota', (ref) => {
-    const v = verso(ref)
-    expect(v.aviso).toBe('revisao')
-    expect(textoDe(v)).toMatch(/[.?]$/)
-    expect(notas(v.p).at(-1)).toMatch(/Texto da revisão anterior da Bíblia Livre\.$/)
+  it('para se faltar ou sobrar registro, ou se o arquivo mudar', () => {
+    // Sem o registro de uma troca, de uma nota ou de um recado, o texto entra como está na fonte. Quem acusa são os testes de cima.
+    const sinal = ({ ref }: AjusteDaVersao) => lerOriginal(abrirFonte(id).get(ref.slice(0, 3))!).get(ref.slice(4))!.texto.includes('`')
+    for (const a of ajustes.filter((x) => ['numero', 'so-na-nota'].includes(x.tipo) || (x.tipo === 'sobra' && sinal(x)))) expect(() => importar(id, undefined, ajustes.filter((x) => x !== a)), a.ref).toThrow()
+    const demais = (a: AjusteDaVersao) => () => importar(id, undefined, [...ajustes, a])
+    expect(demais({ ref: 'GEN.1.1', tipo: 'sobra', motivo: 'não há nada para tirar' })).toThrow(/não serviram: GEN\.1\.1/)
+    expect(demais({ ref: 'GEN.1.1', tipo: 'so-na-nota', motivo: 'este versículo tem texto' })).toThrow(/não serviram: GEN\.1\.1/)
+    expect(demais({ ref: 'GEN.1.1', tipo: 'digitacao', de: 'palavra que não há', por: 'outra', motivo: 'não há o que acertar' })).toThrow(/GEN\.1\.1: “palavra que não há” tinha que aparecer uma vez/)
+    expect(demais({ ref: 'GEN.1.99', tipo: 'numero', para: 'GEN.1.31', motivo: 'não existe' })).toThrow(/não achei o versículo/)
+    const fonte = new Map(abrirFonte(id))
+    fonte.set('JUD', fonte.get('JUD')!.replace('\\v 25', '\\v 26'))
+    expect(() => importar(id, fonte)).toThrow(/esperava o versículo/)
+    fonte.set('JUD', abrirFonte(id).get('JUD')!.replace(/\\v 25[^\\]*/, ''))
+    expect(() => importar(id, fonte)).toThrow(/os versículos não são os da numeração do app/)
   })
-  it.each(['DEU.5.14', '1KI.12.32', '2CH.28.9'])('%s fica como está, com aviso', (ref) => {
-    const v = verso(ref)
-    expect(v.aviso).toBe('cortado')
-    expect(notas(v.p).at(-1)).toMatch(/está cortado/)
-  })
-  it.each([
-    ['DEU.28.26', 'E o teu será por alimento', 'E o teu corpo morto será por alimento'],
-    ['JOS.5.6', 'a seus pais que não as daria, terra', 'a seus pais que nos daria, terra'],
-    ['1SA.27.9', 'Davi aquela terra', 'Davi atacava aquela terra'],
-    ['1KI.7.2', 'cinco côvados de comprimento', 'cem côvados de comprimento'],
-    ['PSA.4.3', 'separou para o fiel', 'separou para si o fiel'],
-    ['PSA.143.7', 'não escondas de mim', 'não escondas tua face de mim'],
-    ['JER.14.10', 'e detiveram seus pés', 'e não detiveram seus pés'],
-    ['JER.52.11', 'Mas Zedequias porém cegou os olhos', 'Mas a Zedequias cegou os olhos'],
-    ['JHN.14.8', 'mostra-nos ao Pai', 'mostra-nos o Pai'],
-  ])('%s: troca só as palavras que mudavam o sentido, com nota', (ref, de, para) => {
-    const c = ficha.correcoes.find((c) => c.ref === ref)!
-    expect(c.tipo).toBe('sentido')
-    expect(c.antes.split(de)).toHaveLength(2)
-    expect(c.depois).toBe(c.antes.replace(de, para))
-    expect(textoDe(verso(ref))).toContain(para)
-    expect(verso(ref).aviso).toBeUndefined()
-    expect(notas(verso(ref).p)).toEqual([expect.stringMatching(/^No arquivo original desta edição, (está|faltam?) .*“.+”\.$/)])
-  })
-  it('notas que entraram no texto voltaram para o lugar delas', () => {
-    expect(textoDe(verso('ROM.5.1'))).toMatch(/^Portanto, visto que somos justificados pela fé, temos paz com Deus,/)
-    expect(textoDe(verso('MAT.5.44'))).toMatch(/orai pelos que vos maltratam e vos perseguem,$/)
-    expect(textoDe(verso('1CO.13.10'))).toBe('Mas quando vier o que é completo, então o que é em parte será aniquilado.')
-    expect(notas(verso('1CO.13.10').p)).toEqual(['Ou: perfeito'])
-    expect(textoDe(verso('1TI.5.17'))).toMatch(/^Os presbíteros que lideram bem /)
-    expect(notas(verso('1TI.5.17').p)).toEqual(['Ou: anciãos'])
-    expect(textoDe(verso('LUK.9.56'))).toMatch(/mas sim para salvá-las\. E foram para outra aldeia\.$/)
-    expect(notas(verso('LUK.9.56').p)[0]).toMatch(/salvá-las\.” no início do versículo$/)
-    expect(textoDe(verso('MAT.27.35')).match(/lançaram sortes/g)).toHaveLength(1)
-    expect(verso('MAT.27.35').p.at(-1)).toEqual({ r: 'Salmos 22:18' })
-  })
-  it.each(['JER.17.5', 'JER.17.23', 'LAM.1.19', 'EZK.22.10'])('%s: o parêntese voltou para a nota', (ref) => {
-    expect(textoDe(verso(ref))).not.toContain(')')
-    expect(notas(verso(ref).p)[0]).toMatch(/\([^()]+\)$/)
-  })
-  it('o versículo corrigido fica fora de quiz, jogos e versículo do dia', () => {
-    expect(lerCorrecoes().filter((c) => !bloqueado(c.ref)).map((c) => c.ref)).toEqual([])
-  })
-  it('Marcos 5:19 abre no bloco 18-19', () => {
-    expect(verso('MRK.5.19')).toBe(verso('MRK.5.18'))
-    expect(numeroDe(verso('MRK.5.19'))).toBe('18-19')
-    expect(ficha.livros.find((l) => l.id === 'MRK')!.versiculos[4]).toBe(43)
-  })
-  it('para se a fonte mudar ou se sobrar correção', () => {
-    const c = lerCorrecoes()
-    expect(() => importar(undefined, [{ ...c[0], de: 'outro texto' }, ...c.slice(1)])).toThrow(/não bate/)
-    expect(() => importar(undefined, [...c, { ...c[0], ref: 'GEN.1.999' }])).toThrow(/sem versículo/)
-  })
-  it('a lista publicada mostra antes e depois', () => {
-    expect(ficha.correcoes).toHaveLength(33)
-    for (const c of ficha.correcoes) expect(c.motivo.length).toBeGreaterThan(20)
-  })
-})
 
-describe('erros de digitação do original', () => {
-  const sem = importar(undefined, undefined, []).livros
-  const textos = (ls: Livro[]) => new Map(ls.flatMap((l) => l.capitulos.flatMap((c, i) => c.versos.map((v) => [`${l.id}.${i + 1}.${v.v}`, textoDe(v)] as const))))
-  it('só os versículos da lista mudam', () => {
-    const [antes, depois] = [textos(sem), textos(livros)]
-    expect([...antes].filter(([ref, t]) => depois.get(ref) !== t).map(([ref]) => ref).sort()).toEqual([...consertados].sort())
-  })
-  it('cada conserto é curto e nunca troca o versículo', () => {
-    for (const { ref, de, para } of lerDigitacao()) {
-      expect(Math.abs(palavras(de).length - palavras(para).length), ref).toBeLessThanOrEqual(4)
-      expect(de.length, ref).toBeLessThanOrEqual(80)
+  it('cada ajuste explica o motivo', () => {
+    for (const a of ajustes) expect(a.motivo.length, a.ref).toBeGreaterThan(20)
+    for (const a of ajustes.filter((x) => x.tipo === 'digitacao')) {
+      // Só entra erro que se vê na palavra: um hífen, um espaço ou uma letra.
+      expect(Math.abs(a.de!.length - a.por!.length), a.ref).toBeLessThan(3)
+      expect(a.motivo, a.ref).toBe(`Estava “${a.de}”. Ficou “${a.por}”.`)
     }
   })
-  it('troca só o pedaço, mesmo em palavra acrescentada, e para se ele não aparecer uma vez só', () => {
-    const um = (de: string, para: string) => importar(undefined, undefined, [{ ref: 'GEN.1.1', de, para }]).livros[0].capitulos[0].versos[0]
-    const original = textoDe(sem[0].capitulos[0].versos[0])
-    const palavra = palavras(original)[0]!
-    expect(textoDe(um(palavra, 'XX'))).toBe(original.replace(palavra, 'XX'))
-    expect(() => um('não está aqui', 'x')).toThrow(/uma vez só/)
-    expect(() => um('e', 'x')).toThrow(/uma vez só/)
-    expect(() => importar(undefined, undefined, [{ ref: 'GEN.1.999', de: 'a', para: 'b' }])).toThrow(/sem versículo/)
+})
+
+describe('onde a numeração não bate com a do app', () => {
+  it.each(['JDG.5.31', '1SA.20.42', '3JN.1.14'])('Nova Bíblia Viva, %s: o versículo a mais entrou inteiro no fim, com nota', (ref) => {
+    const a = lerAjustes('onbv').find((x) => x.para === ref)!
+    const inicio = /“(.+?)”/.exec(a.nota!)![1]
+    expect(textoDe(verso('onbv', ref))).toContain(` ${inicio}`)
+    expect(de('n', verso('onbv', ref).p)).toContain(a.nota)
+  })
+  it('Bíblia Portuguesa Mundial: o fim de Romanos 14 está em Romanos 16:25-27', () => {
+    expect(capitulo('bpm', 'ROM', 14).versos).toHaveLength(23)
+    expect(capitulo('bpm', 'ROM', 16).versos).toHaveLength(27)
+    expect(de('n', verso('bpm', 'ROM.16.25').p)[0]).toContain('14:24-26')
+  })
+  it('os pares que cada versão traz na ordem contrária dizem isso em uma nota', () => {
+    const nota = (id: IdVersao, ref: string) => de('n', verso(id, ref).p).at(-1)
+    expect(textoDasPartes(verso('bpm', 'MAT.23.13').p)).toContain('fecham o Reino dos Céus')
+    expect(textoDasPartes(verso('bpm', 'MAT.23.14').p)).toContain('casas das viúvas')
+    expect([nota('bpm', 'MAT.23.13'), nota('bpm', 'MAT.23.14')]).toEqual(['Na numeração desta versão, este é o versículo 14.', 'Na numeração desta versão, este é o versículo 13.'])
+    expect([nota('onbv', 'PHP.1.16'), nota('onbv', 'PHP.1.17')]).toEqual(['Outras traduções trazem esta parte no versículo 17.', 'Outras traduções trazem esta parte no versículo 16.'])
   })
 })
 
-describe('observação no fim das cartas', () => {
-  const cartas = bloqueios.filter((b) => b.motivo.includes('observação sobre a carta')).map((b) => b.ref)
-  it('está nas 14 cartas da lista de bloqueios, e só nelas', () => {
-    const achadas: string[] = []
-    cada((ref, _, p) => observacao(p).length && achadas.push(ref))
-    expect(achadas).toEqual(cartas)
-    expect(cartas).toHaveLength(14)
+describe('o que não é do versículo', () => {
+  it('quem fala em Cântico dos Cânticos e a letra do Salmo 119 ficam fora do texto', () => {
+    for (const id of IDS) {
+      const salmo = capitulo(id, 'PSA', 119).versos.filter((v) => de('s', v.p).length)
+      expect(salmo.map((v) => v.v), id).toEqual(Array.from({ length: 22 }, (_, i) => i * 8 + 1))
+      for (const v of salmo) expect(textoDe(v)).not.toContain(de('s', v.p)[0])
+      expect(capitulo(id, 'SNG', 1).versos.flatMap((v) => de('s', v.p)).length).toBeGreaterThan(2)
+    }
   })
-  it.each(cartas)('%s: aparece na leitura, mas não é do versículo', (ref) => {
-    const { p } = verso(ref)
-    expect(observacao(p)).toHaveLength(1)
-    expect(observacao(p)[0]).toMatch(/escrita (de|da|em) /i)
-    expect(textoDe(verso(ref))).not.toMatch(/escrita|enviada/i)
-    expect(textoDe(verso(ref))).toMatch(/[.!]$/)
+  it('o título do salmo fica no título', () => {
+    for (const id of IDS) expect(textoDasPartes(capitulo(id, 'PSA', 3).titulo!), id).toMatch(/^Salmo de Davi/)
   })
-  it('para se a observação sumir do original', () => {
-    const fonte = abrirFonte()
-    fonte.set('2CO', fonte.get('2CO')!.replace(/\\add A Segunda Carta[^\\]*\\add\*/, ''))
-    expect(() => importar(fonte)).toThrow(/2CO\.13\.14.*observação/)
+})
+
+describe('o recado que um programa deixou no fim do versículo', () => {
+  const DEPOIS_DE = '\n\\v 1 Um. '
+  const RECADO = 'Aqui está a tradução do texto para o português brasileiro, seguindo as suas diretrizes de estilo, tom e formatação USFM:'
+  /** O livro de Judas com o recado colado no versículo 1. */
+  const comRecado = () => {
+    const fonte = new Map(abrirFonte(BASE))
+    fonte.set('JUD', fonte.get('JUD')!.replace(/\n\\v 1 [^\n]*/, `${DEPOIS_DE}${RECADO}`))
+    return fonte
+  }
+  const judas = (ajustes: AjusteDaVersao[]) => importar(BASE, comRecado(), ajustes).livros.find((l) => l.id === 'JUD')!.capitulos[0].versos[0]
+  it('sai inteiro quando está registrado, e só ele', () => {
+    expect(textoDe(judas(lerAjustes(BASE)))).toBe(`Um. ${RECADO}`)
+    expect(textoDe(judas([...lerAjustes(BASE), { ref: 'JUD.1.1', tipo: 'sobra', motivo: 'recado do programa no fim do versículo' }]))).toBe('Um.')
   })
 })
 
 describe('trechos que não estão em todos os manuscritos', () => {
-  /** Quantas palavras do versículo a nota diz que faltam em parte dos manuscritos. */
-  const faltam = (texto: string, p: Parte[]) =>
-    notas(p).reduce((soma, n) => {
-      if (/não contém (todo )?o versículo/.test(n)) return soma + palavras(texto).length
-      for (const [, q] of n.matchAll(/não cont[éê]m:? “([^”]+)”/g)) {
-        const [de, ate] = q.replace(/[[\]]/g, '').split(' (...) ')
-        soma += palavras(ate ? texto.slice(texto.indexOf(de)) : de).length
-      }
-      return soma
-    }, 0)
-  it('todo versículo com metade ou mais nessa situação está na lista de bloqueios', () => {
-    const livres: string[] = []
-    cada((ref, t, p) => {
-      if (faltam(t, p) * 2 >= palavras(t).length && !bloqueado(ref)) livres.push(ref)
+  const bloqueado = (ref: string) => {
+    const [l, c, v] = ref.split('.')
+    return bloqueios.some((b) => {
+      const [bl, bc, bv] = b.ref.split('.')
+      return bl === l && bc === c && Number(v) >= Number(bv) && Number(v) <= (b.ate ?? Number(bv))
     })
-    expect(livres).toEqual([])
+  }
+  it('todo versículo que a nota diz faltar em parte dos manuscritos fica fora do quiz, dos jogos e do versículo do dia', () => {
+    const achados = new Set<string>()
+    for (const id of IDS) {
+      // No par trocado, a nota fala do número que o versículo tem na versão. O teste seguinte cuida dele.
+      const trocados = lerAjustes(id).flatMap((a) => (a.tipo === 'troca' ? [a.ref, a.para!] : []))
+      cada(id, (ref, p) => {
+        if (trocados.includes(ref)) return
+        const v = ref.split('.')[2]
+        const falta = new RegExp(`(?:não (?:trazem|contêm)|omitem?) (?:este versículo|esse versículo|o v\\. ${v}\\b|o versículo ${v}\\b)`)
+        if (de('o', p).length || de('n', p).some((n) => falta.test(n))) achados.add(ref)
+      })
+    }
+    expect([...achados].filter((ref) => !bloqueado(ref))).toEqual([])
+    expect(achados.size).toBeGreaterThan(12)
   })
-  it.each(['ACT.15.34', 'LUK.9.55', 'LUK.9.56', 'LUK.20.30'])('%s está na lista', (ref) => expect(bloqueado(ref)).toBe(true))
+  it.each(['MAT.23.14', 'ACT.15.34', 'LUK.9.55', 'LUK.9.56', 'LUK.20.30', 'MRK.16.9', 'JHN.8.1'])('%s está na lista', (ref) => expect(bloqueado(ref)).toBe(true))
 })
 
 describe('leitor de USFM', () => {
   const cab = '\\id GEN\n\\h Gênesis\n'
-  it('separa texto, acréscimo, nota e citação', () => {
-    expect(partes('disse -lhes : \\add Ele \\add* veio \\f + \\fr 1:1 \\fk veio \\ft lit. foi \\f* , sim. \\rq Isaías 7:14 \\rq*', 'x')).toEqual([
-      'disse-lhes: ',
-      { a: 'Ele' },
-      ' veio',
-      { n: 'lit. foi', k: 'veio' },
+  it('separa texto, palavra acrescentada, nota e citação', () => {
+    expect(partes('Ele \\add disse \\add* \\f + \\fr 1:1 \\fk disse \\ft Ou: falou \\f* , sim. \\x + \\xo 1:1 \\xt Isaías 7:14 \\x*', 'x')).toEqual([
+      'Ele ',
+      { a: 'disse' },
+      { n: 'Ou: falou', k: 'disse' },
       ', sim.',
       { r: 'Isaías 7:14' },
     ])
-    expect(textoDasPartes(partes('retê \\add -la \\add* ; eu “ vou ”', 'x'))).toBe('retê-la; eu “vou”')
-    expect(textoDasPartes(partes('Vem!E vai.(Fim) ao meio- dia, vendo- \\add o \\add* , diz - e fica', 'x'))).toBe('Vem! E vai. (Fim) ao meio-dia, vendo-o, diz - e fica')
+    expect(textoDasPartes(partes('eu “ vou ” ( já ) , \\nd Senhor\\nd* ; e  fico', 'x'))).toBe('eu “vou” (já), Senhor; e fico')
+  })
+  it('junta as linhas de poesia e guarda o rótulo de cima, com a nota dele', () => {
+    const { capitulos } = lerUsfm('\\id SNG\n\\c 1\n\\sp Ela \\f + \\fr 1:1 \\ft Uma nota \\f*\n\\q1\n\\v 1 Um,\n\\q2 dois.\n')
+    expect(capitulos).toEqual([{ versos: [{ v: 1, p: [{ s: 'Ela' }, { n: 'Uma nota' }, 'Um, dois.'] }] }])
   })
   it.each([
-    ['marcador novo', cab + '\\c 1\n\\q1 texto'],
+    ['marcador novo', cab + '\\c 1\n\\qm1 texto'],
+    ['marcador novo no meio do versículo', cab + '\\c 1\n\\v 1 a \\rq Isaías 7:14 \\rq*'],
     ['capítulo fora de ordem', cab + '\\c 2\n\\v 1 a'],
     ['versículo faltando', cab + '\\c 1\n\\p\n\\v 1 a\n\\v 3 b'],
     ['nota aberta', cab + '\\c 1\n\\v 1 a \\f + \\fr 1:1 \\ft b'],
     ['texto solto', cab + '\\c 1\ntexto'],
+    ['texto antes do primeiro versículo', cab + '\\c 1\n\\q1 texto'],
   ])('para com %s', (_, t) => expect(() => lerUsfm(t)).toThrow())
-})
-
-it('todo arquivo do livro abre como JSON com o id certo', () => {
-  for (const { id } of LIVROS) {
-    const f = join(RAIZ, 'public/biblia/blivre', ficha.versao, `${id}.json`)
-    expect(existsSync(f)).toBe(true)
-    expect((JSON.parse(readFileSync(f, 'utf8')) as Livro).id).toBe(id)
-  }
+  it('para com rótulo solto ou citação em outro formato', () => {
+    expect(() => lerUsfm('\\id SNG\n\\c 1\n\\sp Amada\n')).toThrow(/rótulo sem texto/)
+    expect(() => lerUsfm('\\id MAT\n\\c 1\n\\v 1 texto\\x + \\xt Salmos 1:1\\x*\n')).toThrow(/citação em formato/)
+  })
 })

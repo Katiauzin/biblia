@@ -2,7 +2,7 @@ import { LIVROS, infoLivro, type InfoLivro } from './livros'
 import { normalizar, textoDe } from './texto'
 import type { Livro } from './tipos'
 
-/** Um resultado: o versículo (ou o bloco unido, como Marcos 5:18-19) e o texto dele. */
+/** Um resultado: o versículo (ou o bloco unido, como 18-19) e o texto dele. */
 export interface Achado {
   l: string
   c: number

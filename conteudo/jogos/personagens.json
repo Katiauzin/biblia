@@ -88,7 +88,7 @@
         "ref": "JOS.2.15"
       },
       {
-        "texto": "Amarrei à janela um cordão de escarlate, o sinal combinado com os espias.",
+        "texto": "Deixei na janela uma corda vermelha, o sinal combinado com os espiões.",
         "ref": "JOS.2.18-21"
       }
     ],
@@ -99,7 +99,7 @@
       "Zípora",
       "Débora"
     ],
-    "resumo": "Moradora de Jericó, escondeu os dois espias enviados por Josué. Quando a cidade caiu, ela e sua família foram poupadas."
+    "resumo": "Moradora de Jericó, escondeu os dois espiões enviados por Josué. Quando a cidade caiu, ela e sua família foram poupadas."
   },
   {
     "id": "debora",
@@ -156,7 +156,7 @@
         "ref": "RUT.2.3"
       },
       {
-        "texto": "Eu disse à minha sogra: “Teu povo será meu povo, e teu Deus meu Deus”.",
+        "texto": "Eu disse à minha sogra: “O seu povo será o meu povo e o seu Deus será o meu Deus!”",
         "ref": "RUT.1.14-16"
       }
     ],
@@ -235,14 +235,14 @@
       "Ester",
       "Raquel"
     ],
-    "resumo": "Mulher de bom entendimento, levou comida a Davi e o impediu de se vingar. Depois da morte de Nabal, casou-se com Davi."
+    "resumo": "Mulher bonita e inteligente, levou comida a Davi e o impediu de se vingar. Depois da morte de Nabal, casou-se com Davi."
   },
   {
     "id": "ester",
     "nome": "Ester",
     "dicas": [
       {
-        "texto": "Morei na casa de um rei.",
+        "texto": "Morei no palácio de um rei.",
         "ref": "EST.2.16"
       },
       {
@@ -269,7 +269,7 @@
       "Bate-Seba",
       "Rainha de Sabá"
     ],
-    "resumo": "Judia criada pelo primo Mardoqueu, tornou-se rainha. Arriscou a vida para pedir ao rei que salvasse seu povo."
+    "resumo": "Judia criada pelo primo Mordecai, tornou-se rainha. Arriscou a vida para pedir ao rei que salvasse seu povo."
   },
   {
     "id": "isabel",
@@ -292,7 +292,7 @@
         "ref": "LUK.1.5,22"
       },
       {
-        "texto": "Quando Maria me saudou, meu filho saltou de alegria no meu ventre.",
+        "texto": "Quando Maria me saudou, meu bebê se mexeu de alegria no meu ventre.",
         "ref": "LUK.1.41-44"
       }
     ],
@@ -322,7 +322,7 @@
         "ref": "JHN.11.39-44"
       },
       {
-        "texto": "Eu disse a Jesus: “Eu creio que tu és o Cristo, o Filho de Deus”.",
+        "texto": "Eu disse a Jesus: “Eu creio que o Senhor é o Cristo, o Filho de Deus”.",
         "ref": "JHN.11.27"
       },
       {
@@ -335,7 +335,7 @@
       "Maria Madalena",
       "Joana",
       "Salomé",
-      "Susana"
+      "Suzana"
     ],
     "resumo": "Recebeu Jesus em sua casa e cuidou do serviço. Quando seu irmão, Lázaro, morreu, ela declarou que Jesus é o Cristo."
   },
@@ -353,20 +353,20 @@
       },
       {
         "texto": "Fui ao sepulcro bem cedo, no primeiro dia da semana.",
-        "ref": "MRK.16.1-2"
+        "ref": "JHN.20.1"
       },
       {
         "texto": "Fui curada quando sete demônios saíram de mim.",
         "ref": "LUK.8.2"
       },
       {
-        "texto": "Pensei que Jesus fosse o jardineiro, até ele me chamar pelo nome.",
+        "texto": "Pensei que Jesus fosse o homem que cuidava do jardim, até ele me chamar pelo nome.",
         "ref": "JHN.20.15-16"
       }
     ],
     "outros": [
       "Joana",
-      "Susana",
+      "Suzana",
       "Salomé",
       "Maria, mãe de Tiago",
       "Marta"
@@ -378,7 +378,7 @@
     "nome": "Lídia",
     "dicas": [
       {
-        "texto": "Eu servia a Deus.",
+        "texto": "Eu adorava a Deus.",
         "ref": "ACT.16.14"
       },
       {
@@ -394,7 +394,7 @@
         "ref": "ACT.16.15"
       },
       {
-        "texto": "Eu vendia púrpura e era da cidade de Tiatira.",
+        "texto": "Eu vendia tecido de púrpura e era da cidade de Tiatira.",
         "ref": "ACT.16.14"
       }
     ],
@@ -405,7 +405,7 @@
       "Dorcas",
       "Eunice"
     ],
-    "resumo": "Vendedora de púrpura, ouviu Paulo em um lugar de oração fora da cidade e foi batizada com as pessoas de sua casa. Depois hospedou Paulo e seus companheiros."
+    "resumo": "Vendedora de tecido de púrpura, ouviu Paulo em um lugar de oração fora da cidade e foi batizada com as pessoas de sua casa. Depois hospedou Paulo e seus companheiros."
   },
   {
     "id": "noe",
@@ -416,7 +416,7 @@
         "ref": "GEN.6.9"
       },
       {
-        "texto": "Eu andava com Deus.",
+        "texto": "Eu vivia de acordo com a vontade de Deus.",
         "ref": "GEN.6.9"
       },
       {
@@ -439,7 +439,7 @@
       "Abraão",
       "Jó"
     ],
-    "resumo": "Construiu a arca, como Deus mandou, e sua família foi salva do dilúvio. O arco nas nuvens ficou como sinal da aliança de Deus."
+    "resumo": "Construiu a arca, como Deus mandou, e sua família foi salva do dilúvio. O arco-íris ficou como sinal da aliança de Deus."
   },
   {
     "id": "jose-filho-de-jaco",
@@ -458,7 +458,7 @@
         "ref": "GEN.41.15-16,25"
       },
       {
-        "texto": "Ganhei do meu pai uma roupa de diversas cores.",
+        "texto": "Ganhei do meu pai uma túnica longa, de diversas cores.",
         "ref": "GEN.37.3"
       },
       {
@@ -496,7 +496,7 @@
         "ref": "EXO.3.2-3"
       },
       {
-        "texto": "A filha de Faraó me encontrou em uma cesta, à beira do rio, e me adotou.",
+        "texto": "A filha do faraó me encontrou em um cesto, à beira do rio, e me adotou.",
         "ref": "EXO.2.5-10"
       }
     ],
@@ -507,7 +507,7 @@
       "Davi",
       "Arão"
     ],
-    "resumo": "Adotado pela filha de Faraó, foi chamado por Deus no meio de uma sarça em chamas. Conduziu o povo de Israel para fora do Egito."
+    "resumo": "Adotado pela filha do faraó, foi chamado por Deus no meio de uma sarça em chamas. Conduziu o povo de Israel para fora do Egito."
   },
   {
     "id": "calebe",
@@ -526,7 +526,7 @@
         "ref": "NUM.14.6-9"
       },
       {
-        "texto": "Recebi Hebrom como herança, entre os filhos de Judá.",
+        "texto": "Recebi Hebrom como herança, no território de Judá.",
         "ref": "JOS.15.13"
       },
       {
@@ -700,7 +700,7 @@
         "ref": "1KI.17.6"
       },
       {
-        "texto": "Um carro de fogo apareceu, e subi ao céu em um turbilhão.",
+        "texto": "Um carro de fogo apareceu, e subi ao céu em um redemoinho.",
         "ref": "2KI.2.11"
       }
     ],
@@ -711,7 +711,7 @@
       "Micaías",
       "Samuel"
     ],
-    "resumo": "Profeta no tempo do rei Acabe. Deus o sustentou durante a seca e o levou ao céu em um turbilhão."
+    "resumo": "Profeta no tempo do rei Acabe. Deus o sustentou durante a seca e o levou ao céu em um redemoinho."
   },
   {
     "id": "naama",
@@ -756,7 +756,7 @@
         "ref": "2KI.22.1"
       },
       {
-        "texto": "Fiz o que era correto aos olhos do Senhor.",
+        "texto": "Fiz o que era bom aos olhos do Senhor.",
         "ref": "2KI.22.2"
       },
       {
@@ -764,11 +764,11 @@
         "ref": "2KI.22.1"
       },
       {
-        "texto": "Fiz uma páscoa como não se via desde os dias de Samuel.",
+        "texto": "Celebrei uma Páscoa como não se via desde o tempo de Samuel.",
         "ref": "2CH.35.18"
       },
       {
-        "texto": "Ouvi a leitura do livro da lei achado no templo e rasguei minhas roupas.",
+        "texto": "Ouvi a leitura do Livro da Lei achado no templo e rasguei minhas roupas.",
         "ref": "2KI.22.8-11"
       }
     ],
@@ -779,7 +779,7 @@
       "Josafá",
       "Manassés"
     ],
-    "resumo": "Começou a reinar aos oito anos. Quando o livro da lei foi achado no templo, humilhou-se diante de Deus e se comprometeu a seguir seus mandamentos."
+    "resumo": "Começou a reinar aos oito anos. Quando o Livro da Lei foi achado no templo, humilhou-se diante de Deus e se comprometeu a seguir seus mandamentos."
   },
   {
     "id": "daniel",
@@ -844,7 +844,7 @@
       "Esdras",
       "Zorobabel",
       "Daniel",
-      "Mardoqueu",
+      "Mordecai",
       "Ageu"
     ],
     "resumo": "Copeiro do rei Artaxerxes, pediu para ir a Jerusalém e liderou a reconstrução do muro. A obra terminou em cinquenta e dois dias."
@@ -888,7 +888,7 @@
     "nome": "Pedro",
     "dicas": [
       {
-        "texto": "Fui um dos doze apóstolos.",
+        "texto": "Fui um dos doze discípulos de Jesus.",
         "ref": "MAT.10.2"
       },
       {
@@ -915,7 +915,7 @@
       "Mateus",
       "Tomé"
     ],
-    "resumo": "Pescador chamado por Jesus, negou conhecê-lo e chorou amargamente. Depois, ouviu de Jesus: “Alimenta as minhas ovelhas”."
+    "resumo": "Pescador chamado por Jesus, negou conhecê-lo e chorou amargamente. Depois, Jesus pediu que ele cuidasse das suas ovelhas."
   },
   {
     "id": "joao-batista",
@@ -934,7 +934,7 @@
         "ref": "MAT.3.4"
       },
       {
-        "texto": "Eu comia gafanhotos e mel silvestre.",
+        "texto": "Eu comia gafanhotos e mel do campo.",
         "ref": "MAT.3.4"
       },
       {
@@ -964,7 +964,7 @@
         "ref": "LUK.19.1-5"
       },
       {
-        "texto": "Eu era publicano, ou seja, cobrava impostos.",
+        "texto": "Eu era cobrador de impostos.",
         "ref": "LUK.19.2"
       },
       {
@@ -983,7 +983,7 @@
       "Nicodemos",
       "Jairo"
     ],
-    "resumo": "Rico e chefe dos publicanos, recebeu Jesus em casa com alegria. Disse que daria aos pobres a metade de seus bens."
+    "resumo": "Cobrador de impostos rico e influente, recebeu Jesus em casa com alegria. Disse que daria aos pobres a metade de sua riqueza."
   },
   {
     "id": "nicodemos",
@@ -995,7 +995,7 @@
       },
       {
         "texto": "Eu era fariseu.",
-        "ref": "JHN.3.1"
+        "ref": "JHN.7.47-50"
       },
       {
         "texto": "Ajudei a sepultar Jesus.",
@@ -1032,11 +1032,11 @@
         "ref": "JHN.20.24"
       },
       {
-        "texto": "Passei uma noite pescando no mar de Tiberíades sem pegar nada.",
+        "texto": "Passei uma noite pescando no mar da Galileia sem pegar nada.",
         "ref": "JHN.21.1-3"
       },
       {
-        "texto": "Eu disse aos outros: “Vamos nós também, para morrermos com ele”.",
+        "texto": "Eu disse aos outros: “Vamos até lá para morrermos com o Mestre”.",
         "ref": "JHN.11.16"
       },
       {
@@ -1051,7 +1051,7 @@
       "João, filho de Zebedeu",
       "André"
     ],
-    "resumo": "Um dos doze, disse que só creria se visse as marcas em Jesus. Quando o viu, respondeu: “Senhor meu, e Deus meu!”"
+    "resumo": "Um dos doze, disse que só creria se visse as marcas em Jesus. Quando o viu, respondeu: “Meu Senhor e meu Deus!”"
   },
   {
     "id": "paulo",
@@ -1070,7 +1070,7 @@
         "ref": "ACT.16.25"
       },
       {
-        "texto": "Uma víbora mordeu minha mão, e não sofri nenhum mal.",
+        "texto": "Uma cobra venenosa se prendeu à minha mão, e não sofri nenhum mal.",
         "ref": "ACT.28.3-5"
       },
       {
@@ -1108,7 +1108,7 @@
         "ref": "ACT.9.26-27"
       },
       {
-        "texto": "Os apóstolos me deram um nome que quer dizer “filho da consolação”.",
+        "texto": "Eu era de Chipre e me chamava José, mas os apóstolos me deram outro nome.",
         "ref": "ACT.4.36"
       }
     ],
@@ -1142,7 +1142,7 @@
         "ref": "ACT.16.1"
       },
       {
-        "texto": "A mesma fé viveu primeiro em minha avó, Loide, e em minha mãe, Eunice.",
+        "texto": "A mesma fé viveu primeiro em minha avó, Lóide, e em minha mãe, Eunice.",
         "ref": "2TI.1.5"
       }
     ],
@@ -1206,7 +1206,7 @@
         "ref": "GEN.3.21"
       },
       {
-        "texto": "Comi do fruto que Deus tinha proibido.",
+        "texto": "Comi da fruta que Deus tinha proibido.",
         "ref": "GEN.3.11-12"
       },
       {
@@ -1228,11 +1228,11 @@
     "nome": "Abraão",
     "dicas": [
       {
-        "texto": "Eu vivia em tendas.",
-        "ref": "GEN.12.8"
+        "texto": "Morei em tendas.",
+        "ref": "HEB.11.9"
       },
       {
-        "texto": "Deus me disse: “Não temas”.",
+        "texto": "Deus me disse que não tivesse medo.",
         "ref": "GEN.15.1"
       },
       {
@@ -1259,7 +1259,7 @@
   },
   {
     "id": "agar",
-    "nome": "Agar",
+    "nome": "Hagar",
     "dicas": [
       {
         "texto": "Vivi longe da terra onde nasci.",
@@ -1289,14 +1289,14 @@
       "Lia",
       "Zípora"
     ],
-    "resumo": "Serva egípcia de Sara e mãe de Ismael. No deserto, um anjo do Senhor falou com ela junto a uma fonte."
+    "resumo": "Serva egípcia de Sara e mãe de Ismael. No deserto, o Anjo do Senhor falou com ela junto a uma fonte."
   },
   {
     "id": "isaque",
     "nome": "Isaque",
     "dicas": [
       {
-        "texto": "Tive muitas ovelhas e vacas.",
+        "texto": "Tive muitas ovelhas e bois.",
         "ref": "GEN.26.14"
       },
       {
@@ -1478,11 +1478,11 @@
         "ref": "NUM.13.16-17"
       },
       {
-        "texto": "Ouvi que devia tirar os sapatos, porque o lugar era santo.",
+        "texto": "Ouvi que devia tirar as sandálias, porque o lugar era santo.",
         "ref": "JOS.5.15"
       },
       {
-        "texto": "Falei com Deus, e o sol se deteve em Gibeão.",
+        "texto": "Orei ao Senhor, e o sol parou sobre Gibeom.",
         "ref": "JOS.10.12-13"
       }
     ],
@@ -1682,7 +1682,7 @@
         "ref": "1SA.14.49"
       },
       {
-        "texto": "Meu pai ofereceu a Davi que se casasse comigo.",
+        "texto": "Meu pai propôs a Davi que se casasse comigo.",
         "ref": "1SA.18.21"
       },
       {
@@ -1716,11 +1716,11 @@
         "ref": "1KI.11.42"
       },
       {
-        "texto": "Compus muitos versos.",
+        "texto": "Compus provérbios e canções.",
         "ref": "1KI.4.32"
       },
       {
-        "texto": "Levei sete anos para construir a casa do Senhor.",
+        "texto": "Levei sete anos para construir o templo do Senhor.",
         "ref": "1KI.6.38"
       }
     ],
@@ -1788,7 +1788,7 @@
         "ref": "2KI.4.32-36"
       },
       {
-        "texto": "Pus farinha em uma sopa que fazia mal, e todos puderam comer.",
+        "texto": "Pus farinha em um ensopado que fazia mal, e todos puderam comer.",
         "ref": "2KI.4.38-41"
       }
     ],
@@ -1810,11 +1810,11 @@
         "ref": "2KI.18.2"
       },
       {
-        "texto": "Fiz o que era correto aos olhos do Senhor.",
+        "texto": "Fiz o que era bom aos olhos do Senhor.",
         "ref": "2KI.18.3"
       },
       {
-        "texto": "Mandei consertar a casa do Senhor.",
+        "texto": "Mandei consertar as portas do templo.",
         "ref": "2CH.29.3"
       },
       {
@@ -1822,7 +1822,7 @@
         "ref": "2CH.30.1"
       },
       {
-        "texto": "Fiz um aqueduto que levou água para dentro da cidade.",
+        "texto": "Fiz um túnel que levou água para dentro da cidade.",
         "ref": "2KI.20.20"
       }
     ],
@@ -1856,7 +1856,7 @@
         "ref": "ISA.6.1-2"
       },
       {
-        "texto": "Eu disse a Deus: “Eis-me aqui! Envia-me!”",
+        "texto": "Eu disse a Deus: “Eu irei, Senhor. Envie-me!”",
         "ref": "ISA.6.8"
       }
     ],
@@ -1916,8 +1916,8 @@
         "ref": "EZK.1.1"
       },
       {
-        "texto": "Vivi na terra dos babilônios.",
-        "ref": "EZK.1.3"
+        "texto": "Vivi na Babilônia, entre o povo levado de Judá.",
+        "ref": "EZK.11.24"
       },
       {
         "texto": "Fiquei um tempo sem conseguir falar.",
@@ -1935,7 +1935,7 @@
       "Zacarias, o profeta",
       "Ageu"
     ],
-    "resumo": "Sacerdote levado para a terra dos babilônios, onde Deus falou com ele. Em uma visão, viu ossos secos voltarem a viver."
+    "resumo": "Sacerdote levado para a Babilônia, onde Deus falou com ele. Em uma visão, viu ossos secos voltarem a viver."
   },
   {
     "id": "nabucodonosor",
@@ -1966,7 +1966,7 @@
       "Belsazar",
       "Dario",
       "Ciro",
-      "Assuero",
+      "Xerxes",
       "Artaxerxes"
     ],
     "resumo": "Rei da Babilônia que tomou Jerusalém. Daniel explicou os sonhos dele, e o rei acabou louvando a Deus."
@@ -1977,7 +1977,7 @@
     "dicas": [
       {
         "texto": "Vivi em uma terra estrangeira.",
-        "ref": "EZR.7.6"
+        "ref": "EZR.8.1"
       },
       {
         "texto": "Com a permissão de um rei, fui para Jerusalém.",
@@ -2000,21 +2000,21 @@
       "Neemias",
       "Zorobabel",
       "Ageu",
-      "Mardoqueu",
+      "Mordecai",
       "Daniel"
     ],
     "resumo": "Sacerdote e escriba, conhecia bem a lei de Deus. Saiu da Babilônia com um grupo e foi ensinar o povo em Jerusalém."
   },
   {
     "id": "mardoqueu",
-    "nome": "Mardoqueu",
+    "nome": "Mordecai",
     "dicas": [
       {
         "texto": "Vivi longe de Jerusalém.",
         "ref": "EST.2.5-6"
       },
       {
-        "texto": "Estive na fortaleza de Susã.",
+        "texto": "Estive na cidadela de Susã.",
         "ref": "EST.2.5"
       },
       {
@@ -2022,7 +2022,7 @@
         "ref": "EST.6.10-11"
       },
       {
-        "texto": "O rei Assuero me deu o anel dele.",
+        "texto": "O rei Xerxes me deu o anel dele.",
         "ref": "EST.8.2"
       },
       {
@@ -2044,11 +2044,11 @@
     "nome": "Jó",
     "dicas": [
       {
-        "texto": "Tive muitos animais e muitos servos.",
+        "texto": "Tive muitos animais e muitos empregados.",
         "ref": "JOB.1.3"
       },
       {
-        "texto": "Ofereci holocaustos a Deus.",
+        "texto": "Ofereci sacrifícios a Deus.",
         "ref": "JOB.1.5"
       },
       {
@@ -2060,7 +2060,7 @@
         "ref": "JOB.42.10"
       },
       {
-        "texto": "Perdi quase tudo e disse: “O SENHOR deu, e o SENHOR tomou”.",
+        "texto": "Perdi quase tudo e disse: “O Senhor me deu, o Senhor tomou de volta”.",
         "ref": "JOB.1.20-21"
       }
     ],
@@ -2162,7 +2162,7 @@
         "ref": "LUK.2.36"
       },
       {
-        "texto": "Cheguei quando o menino Jesus estava no Templo e falei dele a quem esperava a redenção.",
+        "texto": "Cheguei quando o menino Jesus estava no templo e falei dele a quem esperava o Salvador.",
         "ref": "LUK.2.37-38"
       }
     ],
@@ -2173,14 +2173,14 @@
       "Noemi",
       "Ana, mulher de Elcana"
     ],
-    "resumo": "Profetisa da tribo de Aser, não se afastava do Templo e servia a Deus noite e dia. Deu graças quando o menino Jesus foi levado lá."
+    "resumo": "Profetisa da tribo de Aser, não se afastava do templo e servia a Deus noite e dia. Deu graças quando o menino Jesus foi levado lá."
   },
   {
     "id": "andre",
     "nome": "André",
     "dicas": [
       {
-        "texto": "Fui um dos doze apóstolos.",
+        "texto": "Fui um dos doze discípulos de Jesus.",
         "ref": "MAT.10.2"
       },
       {
@@ -2196,7 +2196,7 @@
         "ref": "JHN.1.41-42"
       },
       {
-        "texto": "Falei a Jesus de um menino que tinha cinco pães e dois peixinhos.",
+        "texto": "Falei a Jesus de um rapaz que tinha cinco pães e dois peixes.",
         "ref": "JHN.6.8-9"
       }
     ],
@@ -2226,11 +2226,11 @@
         "ref": "JHN.1.45-47"
       },
       {
-        "texto": "Eu disse a Jesus: “Tu és o Filho de Deus”.",
+        "texto": "Eu disse a Jesus: “Mestre, o Senhor é o Filho de Deus, o Rei de Israel!”",
         "ref": "JHN.1.49"
       },
       {
-        "texto": "Perguntei: “Pode vir algo bom de Nazaré?”",
+        "texto": "Quando ouvi falar de Nazaré, perguntei: “Pode vir alguma coisa boa de lá?”",
         "ref": "JHN.1.46"
       }
     ],
@@ -2248,7 +2248,7 @@
     "nome": "Mateus",
     "dicas": [
       {
-        "texto": "Fui um dos doze apóstolos.",
+        "texto": "Fui um dos doze discípulos de Jesus.",
         "ref": "MAT.10.2-3"
       },
       {
@@ -2256,11 +2256,11 @@
         "ref": "ACT.1.12-14"
       },
       {
-        "texto": "Jesus me disse: “Segue-me”.",
+        "texto": "Jesus me chamou para ser discípulo dele.",
         "ref": "MAT.9.9"
       },
       {
-        "texto": "Eu era publicano, ou seja, cobrava impostos.",
+        "texto": "Eu era cobrador de impostos.",
         "ref": "MAT.10.3"
       },
       {
@@ -2275,7 +2275,7 @@
       "André",
       "Filipe"
     ],
-    "resumo": "Publicano, deixou a coletoria para seguir Jesus e se tornou um dos doze. Um dos quatro evangelhos tem o seu nome."
+    "resumo": "Cobrador de impostos, deixou a coletoria para seguir Jesus e se tornou um dos doze. Um dos quatro evangelhos tem o seu nome."
   },
   {
     "id": "lazaro",
@@ -2307,7 +2307,7 @@
       "Simão, o leproso",
       "Êutico",
       "Epafrodito",
-      "Enéas"
+      "Eneias"
     ],
     "resumo": "Jesus o amava e chorou a caminho de seu sepulcro. Depois, chamou-o para fora, e ele saiu vivo."
   },
@@ -2332,7 +2332,7 @@
         "ref": "JHN.11.32"
       },
       {
-        "texto": "Ungi os pés de Jesus com perfume e os enxuguei com os meus cabelos.",
+        "texto": "Derramei perfume nos pés de Jesus e os enxuguei com os meus cabelos.",
         "ref": "JHN.12.3"
       }
     ],
@@ -2340,7 +2340,7 @@
       "Marta",
       "Maria Madalena",
       "Joana",
-      "Susana",
+      "Suzana",
       "Salomé"
     ],
     "resumo": "Irmã de Marta e de Lázaro. Sentou-se aos pés de Jesus para ouvir sua palavra enquanto a irmã cuidava do serviço."
@@ -2400,7 +2400,7 @@
         "ref": "ACT.6.1-5"
       },
       {
-        "texto": "Diante do conselho, viram o meu rosto como o de um anjo.",
+        "texto": "Diante do Sinédrio, viram que o meu rosto parecia o de um anjo.",
         "ref": "ACT.6.15"
       }
     ],
@@ -2430,7 +2430,7 @@
         "ref": "ACT.21.8"
       },
       {
-        "texto": "Fui um dos sete escolhidos para servir às mesas em Jerusalém.",
+        "texto": "Fui um dos sete escolhidos para cuidar da distribuição de alimentos em Jerusalém.",
         "ref": "ACT.6.2-5"
       },
       {
@@ -2479,14 +2479,14 @@
       "Félix",
       "Filipe, o evangelista"
     ],
-    "resumo": "Homem que orava sempre e dava muitas esmolas. Reuniu parentes e amigos em casa para ouvir o que Pedro ia dizer."
+    "resumo": "Homem que orava sempre e ajudava quem precisava. Reuniu parentes e amigos em casa para ouvir o que Pedro ia dizer."
   },
   {
     "id": "dorcas",
     "nome": "Dorcas",
     "dicas": [
       {
-        "texto": "Eu era discípula de Jesus.",
+        "texto": "Eu era seguidora de Jesus.",
         "ref": "ACT.9.36"
       },
       {
@@ -2502,7 +2502,7 @@
         "ref": "ACT.9.40"
       },
       {
-        "texto": "As viúvas choraram por mim e mostraram as túnicas que eu tinha feito.",
+        "texto": "As viúvas choraram por mim e mostraram as roupas que eu tinha feito para elas.",
         "ref": "ACT.9.39"
       }
     ],
@@ -2513,7 +2513,7 @@
       "Rode",
       "Dâmaris"
     ],
-    "resumo": "Discípula de Jope, também chamada Tabita. Adoeceu e morreu, mas Pedro orou, e ela abriu os olhos e se levantou."
+    "resumo": "Morava em Jope e também era chamada Tabita. Adoeceu e morreu, mas Pedro orou, e ela abriu os olhos e se levantou."
   },
   {
     "id": "priscila",
@@ -2558,16 +2558,16 @@
         "ref": "ACT.12.25"
       },
       {
-        "texto": "Paulo escreveu que eu era útil para ele.",
-        "ref": "2TI.4.11"
-      },
-      {
         "texto": "Também viajei com Barnabé.",
         "ref": "ACT.15.39"
       },
       {
         "texto": "O nome da minha mãe está na Bíblia.",
         "ref": "ACT.12.12"
+      },
+      {
+        "texto": "Em uma carta, Paulo pediu que me levassem até ele.",
+        "ref": "2TI.4.11"
       },
       {
         "texto": "Deixei uma viagem no meio, e depois Paulo não quis me levar em outra.",
@@ -2588,7 +2588,7 @@
     "nome": "Tito",
     "dicas": [
       {
-        "texto": "Fui cooperador de Paulo.",
+        "texto": "Fui companheiro e auxiliar de Paulo.",
         "ref": "2CO.8.23"
       },
       {

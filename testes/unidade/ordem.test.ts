@@ -3,15 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { comSemente } from '@/nucleo/acaso'
 import { ordemCerta, palavrasDe, pedacos, pontosDaLinha, TRECHOS_DE_LIVROS, type Embaralhado } from '@/nucleo/jogos'
 import { comecoCerto, ehOrdem, embaralharLinha, embaralharPedacos, escolherEmbaralhados, mover, novoGrupo, pontosDoEmbaralhado, saldoDosLivros, tocarLivro } from '@/nucleo/ordem'
-import type { Livro, Traducao } from '@/nucleo/tipos'
 import { lerTrecho, textoDoTrecho } from '@/nucleo/trecho'
+import { lerLivro } from '../tela/texto'
 
-const { versao } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
 const ITENS = JSON.parse(readFileSync('conteudo/jogos/embaralhados.json', 'utf8')) as Embaralhado[]
 const texto = (ref: string) => {
   const t = lerTrecho(ref)!
-  const livro = JSON.parse(readFileSync(`public/biblia/blivre/${versao}/${t.l}.json`, 'utf8')) as Livro
-  return textoDoTrecho(livro.capitulos[t.c - 1], t)
+  return textoDoTrecho(lerLivro(t.l).capitulos[t.c - 1], t)
 }
 
 describe('mover na lista', () => {

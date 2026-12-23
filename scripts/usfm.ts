@@ -1,6 +1,6 @@
 import type { Capitulo, Livro, Parte } from '../src/nucleo/tipos'
 
-/** Os marcadores que existem nas fontes do app. Um marcador novo para a importação. */
+/** Os marcadores que existem nas fontes do app, e o `\add` das palavras que o tradutor acrescentou, comum em outras traduções. Um marcador novo para a importação. */
 /** Identificação, nomes do livro e a divisão dos Salmos em cinco livros: não são do texto. */
 const CABECALHO = new Set(['id', 'ide', 'h', 'toc1', 'toc2', 'toc3', 'mt1', 'mt2', 'mt3', 'cl', 'ms1'])
 /** Parágrafo, verso de poesia e item de lista. O app mostra um versículo por linha: daqui sai só o texto. */
@@ -27,7 +27,7 @@ function fatia(comLetras: string, onde: string): Bruto[] {
     }
     if (j > i) saida.push({ t: texto.slice(i, j) })
     // `\rot` não existe no USFM: é o que este arquivo põe em volta de um rótulo.
-    const m = /^\\(add|rot|f|x|rq)\b/.exec(texto.slice(j))
+    const m = /^\\(add|rot|f|x)\b/.exec(texto.slice(j))
     if (!m) throw new Error(`${onde}: marcador desconhecido perto de "${texto.slice(j, j + 20)}"`)
     const fecha = `\\${m[1]}*`
     const fim = texto.indexOf(fecha, j)
@@ -36,8 +36,6 @@ function fatia(comLetras: string, onde: string): Bruto[] {
     if (m[1] === 'add' || m[1] === 'rot') {
       if (dentro.includes('\\')) throw new Error(`${onde}: marcador dentro de \\${m[1]}`)
       saida.push(m[1] === 'add' ? { a: dentro } : { s: junta(dentro).trim() })
-    } else if (m[1] === 'rq') {
-      saida.push({ r: junta(dentro).trim() })
     } else if (m[1] === 'x') {
       const x = /^\s*\+\s*\\xo\s+[\d:.-]+\s*\\xt\s([^\\]*)$/.exec(dentro)
       if (!x) throw new Error(`${onde}: citação em formato inesperado: ${dentro}`)
@@ -57,12 +55,8 @@ function fatia(comLetras: string, onde: string): Bruto[] {
 
 const FECHA = /^[,.;:!?)”’\]]/
 const ABRE = /[“‘([]$/
-/** O original separa o pronome do verbo ("disse -lhes"). */
-const PRONOME = /^-(?:me|te|se|lhes?|[oa]s?|l[oa]s?|n[oa]s?|vos)(?![a-zà-ú])/i
-/** E parte palavras logo depois do hífen ("meio- dia", "vendo- o"). */
-const HIFEN = /[a-zà-ú]-$/i
 
-/** Acerta só os espaços: um entre palavras e depois de pontuação, nenhum antes dela nem em volta do hífen de uma palavra. */
+/** Acerta só os espaços: um entre as palavras, nenhum antes da pontuação nem do lado de dentro das aspas e dos parênteses. */
 export function partes(texto: string, onde: string): Parte[] {
   const saida: Parte[] = []
   let espaco = false
@@ -74,15 +68,12 @@ export function partes(texto: string, onde: string): Parte[] {
     }
     const bruto = junta('t' in b ? b.t : b.a)
     if (bruto.startsWith(' ')) espaco = true
-    let nucleo = bruto.trim()
-    if (!nucleo) continue
-    nucleo = nucleo
+    const nucleo = bruto
+      .trim()
       .replace(/ ([,.;:!?)”’\]])/g, '$1')
       .replace(/([“‘([]) /g, '$1')
-      .replace(/([,;:.!?])(?=[a-zà-ú(])/gi, '$1 ')
-      .replace(/([a-zà-ú]-) (?=[a-zà-ú])/gi, '$1')
-      .replace(/([a-zà-ú]) (-[a-zà-ú]+)/gi, (tudo, letra, resto) => (PRONOME.test(resto) ? letra + resto : tudo))
-    const cola = !ultimo || FECHA.test(nucleo) || ABRE.test(ultimo) || PRONOME.test(nucleo) || HIFEN.test(ultimo)
+    if (!nucleo) continue
+    const cola = !ultimo || FECHA.test(nucleo) || ABRE.test(ultimo)
     const sep = espaco && !cola ? ' ' : ''
     if ('t' in b) {
       const antes = saida.at(-1)
@@ -110,14 +101,10 @@ function rotular(resto: string) {
 }
 
 /** Lê um livro inteiro. `ajustar` recebe o texto bruto de cada versículo e pode trocá-lo. */
-export function lerUsfm(
-  texto: string,
-  ajustar: (ref: string, bruto: string) => string = (_, bruto) => bruto,
-): Livro & { nome: string } {
+export function lerUsfm(texto: string, ajustar: (ref: string, bruto: string) => string = (_, bruto) => bruto): Livro {
   const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/)
   const capitulos: Capitulo[] = []
   let id = ''
-  let nome = ''
   let atual: Capitulo | undefined
   let verso: { v: number; bruto: string } | undefined
   let rotulo = ''
@@ -138,7 +125,6 @@ export function lerUsfm(
     const [, marca, resto] = m
     if (CABECALHO.has(marca)) {
       if (marca === 'id') id = resto.slice(0, 3)
-      if (marca === 'h') nome = resto.trim()
     } else if (marca === 'c') {
       fechar()
       semRotulo()
@@ -173,5 +159,5 @@ export function lerUsfm(
   }
   fechar()
   semRotulo()
-  return { id, nome, capitulos }
+  return { id, capitulos }
 }

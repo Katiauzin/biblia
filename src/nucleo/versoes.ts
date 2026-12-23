@@ -16,7 +16,7 @@ export const VERSOES = [
     sigla: 'BPM',
     nome: 'Bíblia Portuguesa Mundial',
     curto: 'Bíblia Portuguesa Mundial',
-    frase: 'Fica perto do original, em português de hoje. Ainda é um rascunho em revisão, e alguma frase pode mudar.',
+    frase: 'Fica perto do original, em português de hoje. Ainda é um rascunho, com sinais de tradução feita por inteligência artificial.',
     megas: 4.7,
   },
 ] as const

@@ -237,9 +237,9 @@
 .linhas > .rotulo {
   padding-left: calc(var(--letra) * var(--recuo));
 }
-/* a nota do rótulo segue na linha dele */
-.rotulo:has(+ .sinal) {
-  display: inline-block;
+/* a letra do rótulo é menor, mas o sinal da nota tem o tamanho dos outros */
+.rotulo .sinal {
+  font-size: 1.25em;
 }
 .semTexto {
   color: var(--texto2);

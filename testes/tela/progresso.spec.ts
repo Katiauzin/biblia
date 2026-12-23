@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import type { Traducao } from '../../src/nucleo/tipos'
 import { MEDALHAS } from '../../src/nucleo/progresso'
+import { livrosDa, TRADUCAO } from './texto'
 
-const LIVROS = (JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao).livros
+const LIVROS = TRADUCAO.livros
 // Uma sexta-feira.
 const AGORA = new Date('2026-12-25T09:00:00-03:00')
 const HOJE = Date.UTC(2026, 11, 25) / 86_400_000
@@ -38,7 +37,7 @@ const mexer = (page: Page, dados: Dados, apagar = false) =>
 
 /** Os livros não importam aqui. Sem eles, a tela não muda durante o teste. */
 async function abrir(page: Page, rota: '/' | '/voce' | '/ajustes', dados?: Dados) {
-  await page.route('**/biblia/blivre/**', (r) => r.abort())
+  await page.route(livrosDa(), (r) => r.abort())
   const pronta = async () => {
     await page.goto(rota)
     await expect(page.locator({ '/': '#missoes', '/voce': '#medalhas', '/ajustes': '#backup' }[rota])).toBeVisible({ timeout: 25_000 })

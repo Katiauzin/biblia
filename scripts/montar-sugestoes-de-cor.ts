@@ -6,7 +6,6 @@ import { palavrasDe } from '../src/nucleo/jogos'
 import { lerCodigo } from '../src/nucleo/referencia'
 import { acharVerso, textoDe } from '../src/nucleo/texto'
 import type { Livro } from '../src/nucleo/tipos'
-import type { Unidade } from '../src/nucleo/trilha'
 import { problemaNaRef, textoDaRef } from './conferir-jogos'
 
 const ARQUIVO = 'src/conteudo/sugestoes-de-cor.json'
@@ -14,16 +13,16 @@ const MAX = 20
 
 /** Escolhidas à mão, lendo cada uma sozinha. Seis por assunto. */
 const ASSUNTOS: Record<string, string> = {
-  confiança: 'PSA.23.1 PRO.3.5 JHN.10.11 HEB.13.8 PRO.16.9 ISA.40.8',
-  amor: '1CO.13.4 JHN.15.13 1JN.4.8 1CO.16.14 JHN.15.9 1JN.3.18',
-  descanso: 'MAT.11.28 PSA.4.8 NUM.6.26 PSA.34.18 LAM.3.26 JHN.14.18',
-  palavras: 'PRO.15.1 ROM.12.21 MAT.5.9 LUK.6.37 EPH.4.3 PRO.12.25',
-  alegria: 'PHP.4.4 LUK.2.14 PSA.118.24 PSA.126.5 1TH.5.18 PSA.103.2',
-  coração: 'PSA.51.10 MAT.5.8 JER.17.14 PRO.4.23 PSA.90.12 1JN.1.9',
-  coragem: 'EXO.14.14 PSA.46.1 PHP.4.13 NAM.1.7 JOL.2.21 PSA.121.2',
-  companhia: 'PRO.17.17 ECC.4.9 GAL.6.2 ROM.12.15 PSA.133.1 HEB.13.2',
-  oração: 'JAS.5.13 COL.4.2 ISA.55.6 1CH.16.11 ROM.12.12 JER.33.3',
-  mundo: 'GEN.1.1 ECC.3.1 JOB.12.13 PSA.19.1 MAT.5.14 1TH.5.21',
+  confiança: 'PSA.23.1 ISA.26.4 2SA.22.31 HEB.13.8 PRO.16.9 MRK.13.31',
+  amor: 'PRO.10.12 JHN.15.12 1JN.4.11 JUD.1.2 HEB.13.1 1JN.3.18',
+  descanso: 'ISA.32.17 PSA.62.1 ISA.26.12 PSA.34.18 LAM.3.26 JHN.14.18',
+  palavras: 'PRO.15.1 ROM.12.21 MAT.5.9 LUK.6.31 EPH.4.3 PRO.12.25',
+  alegria: 'PHP.4.4 LUK.2.14 PSA.118.24 PSA.126.5 PSA.103.2 2CO.9.15',
+  coração: 'PSA.51.10 MAT.5.8 LUK.6.36 PRO.4.23 PRO.3.3 MAT.6.12',
+  coragem: 'HEB.10.35 PSA.46.1 2SA.22.33 JER.32.27 2CO.4.16 PSA.121.2',
+  companhia: '1TH.5.15 ECC.4.9 GAL.6.2 ROM.12.15 PSA.133.1 HEB.13.2',
+  oração: 'MAT.6.10 COL.4.2 PSA.86.5 1CH.16.11 ROM.12.12 JER.29.13',
+  mundo: 'GEN.1.1 GEN.8.22 JOB.33.4 PSA.19.1 ISA.12.5 REV.22.13',
 }
 
 /** Uma de cada assunto por vez, para seis seguidas nunca falarem da mesma coisa. */
@@ -33,11 +32,6 @@ export function montarSugestoes(): string[] {
 }
 
 const ler = <T>(arquivo: string) => JSON.parse(readFileSync(arquivo, 'utf8')) as T
-const noApp = new Set([
-  ...ler<string[]>('conteudo/versiculos-do-dia.json'),
-  ...ler<Unidade[]>('conteudo/trilha.json').flatMap((u) => u.licoes.map((l) => l.levar)),
-  ...['embaralhados', 'lacunas'].flatMap((j) => ler<{ ref: string }[]>(`conteudo/jogos/${j}.json`).map((x) => x.ref)),
-])
 /** O mesmo versículo nas outras versões do app: a pessoa treina na que ela lê. */
 const nasOutras = (ref: string) =>
   ['bpm', 'onbv'].map((v) => {
@@ -53,7 +47,6 @@ export function falhasDaSugestao(ref: string): string[] {
   const texto = textoDaRef(ref)
   const regras: [string, boolean][] = [
     [`tem mais de ${MAX} palavras`, palavrasDe(texto).length > MAX],
-    ['o app ainda não usa este versículo', !noApp.has(ref)],
     ['começa no meio da conversa', !/^[“‘]?\p{Lu}/u.test(texto) || /^(E|Mas|Pois|Porque|Portanto|Porém|Então|Assim|Ora|Logo|Mesmo assim|Em vez disso)\b/.test(texto)],
     ['não termina a frase', !/[.!?][”’]*$/.test(texto)],
     ...nasOutras(ref).map(({ v, n }): [string, boolean] => [`na versão ${v} falta ou passa de ${MAX_PALAVRAS} palavras`, !n || n > MAX_PALAVRAS]),

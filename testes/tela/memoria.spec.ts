@@ -15,6 +15,8 @@ function onde(ref: string) {
 }
 type Carta = { par: string; lado: 'personagem' | 'acontecimento'; texto: string }
 
+/** O jogo na lista de Jogar. Quem já jogou também tem ele em "Jogar de novo". */
+const oJogo = (page: Page) => page.getByRole('region', { name: 'Memória e ordem' }).getByRole('link', { name: 'Memória' })
 const cartas = (page: Page) => page.getByRole('button', { name: /^Carta \d/ })
 const carta = (page: Page, i: number) => cartas(page).nth(i)
 /** O nome da carta aberta diz tudo o que está escrito nela. */
@@ -166,14 +168,14 @@ test('sair do resultado para outra tela começa outra partida na volta', async (
   await achar(page, await mesaDe(page), ids(await mesaDe(page)))
   await page.getByRole('button', { name: 'Ver resultado' }).click()
   await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
-  await page.getByRole('link', { name: 'Memória' }).click({ timeout: 25_000 })
+  await oJogo(page).click({ timeout: 25_000 })
   await expect(fechadas(page)).toHaveCount(12)
 })
 
 for (const resultado of [true, false])
   test(`com o voltar do aparelho ${resultado ? 'no resultado' : 'com os 6 pares na mesa'}, o jogo abre outra partida`, async ({ page }) => {
     await page.goto('/jogar')
-    const jogo = page.getByRole('link', { name: 'Memória' })
+    const jogo = oJogo(page)
     await jogo.click({ timeout: 25_000 })
     await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
     await achar(page, await mesaDe(page), ids(await mesaDe(page)))
@@ -188,7 +190,7 @@ for (const resultado of [true, false])
 test('em aparelho lento, sair antes de a partida ser guardada também leva a outra partida', async ({ page }) => {
   await bancoLento(page)
   await page.goto('/jogar')
-  const jogo = page.getByRole('link', { name: 'Memória' })
+  const jogo = oJogo(page)
   await jogo.click({ timeout: 25_000 })
   await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
   await achar(page, await mesaDe(page), ids(await mesaDe(page)))
@@ -201,7 +203,7 @@ test('em aparelho lento, sair antes de a partida ser guardada também leva a out
 
 test('pelo teclado, o jogo abre com o foco no título', async ({ page }) => {
   await page.goto('/jogar')
-  await page.getByRole('link', { name: 'Memória' }).press('Enter', { timeout: 25_000 })
+  await oJogo(page).press('Enter', { timeout: 25_000 })
   await expect(fechadas(page)).toHaveCount(12, { timeout: 25_000 })
   await expect(page.getByRole('heading', { level: 1, name: 'Ache os 6 pares' })).toBeFocused()
 })
@@ -217,7 +219,7 @@ test('sair do jogo com os 6 pares na mesa: na volta, outra partida', async ({ pa
   await abrir(page)
   await achar(page, await mesaDe(page), ids(await mesaDe(page)))
   await page.getByRole('link', { name: 'Sair do jogo' }).click()
-  await page.getByRole('link', { name: 'Memória' }).click({ timeout: 25_000 })
+  await oJogo(page).click({ timeout: 25_000 })
   await expect(fechadas(page)).toHaveCount(12)
   expect(await tabela(page, 'partidas')).toHaveLength(1)
 })
@@ -227,7 +229,7 @@ test('sair no meio: a mesa espera', async ({ page }) => {
   const m = await mesaDe(page)
   await achar(page, m, ids(m).slice(0, 1))
   await page.getByRole('link', { name: 'Sair do jogo' }).click()
-  await page.getByRole('link', { name: 'Memória' }).click({ timeout: 25_000 })
+  await oJogo(page).click({ timeout: 25_000 })
   await expect(fechadas(page)).toHaveCount(10)
   expect(await mesaDe(page)).toEqual(m)
 })

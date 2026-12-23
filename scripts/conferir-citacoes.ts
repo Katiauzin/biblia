@@ -12,7 +12,7 @@ const solto = (s: string) => ` ${normalizar(s).replace(/[^\p{L}\p{N}]+/gu, ' ').
 /** Os campos que já têm conferência própria, letra por letra. */
 const FORA = new Set(['evidencia', 'id', 'fato', 'ref', 'referencia', 'refs', 'levar'])
 
-/** As citações que não estão em nenhum capítulo das referências do próprio item. */
+/** As citações que não estão em nenhum capítulo das referências do próprio item. Onde há um corte (...) ou uma lacuna (___), confere cada lado. */
 export function citacoesSoltas(item: object): string[] {
   const textos: string[] = []
   const refs: string[] = []
@@ -27,15 +27,16 @@ export function citacoesSoltas(item: object): string[] {
     const cap = capitulo(l, Number(c))
     return solto([textoDasPartes(cap.titulo ?? []), ...cap.versos.map(textoDe)].join(' '))
   })
-  return textos.flatMap((t) => [...t.matchAll(/“([^”]+)”/g)].map((m) => m[1])).filter((c) => palavrasDe(c).length >= MINIMO && !c.split(/\s*(?:\[?\.\.\.\]?|…)\s*/).every((p) => !p || caps.some((x) => x.includes(solto(p)))))
+  return textos.flatMap((t) => [...t.matchAll(/“([^”]+)”/g)].map((m) => m[1])).filter((c) => palavrasDe(c).length >= MINIMO && !c.split(/\s*(?:\[?\.\.\.\]?|…|_{2,})\s*/).every((p) => !p || caps.some((x) => x.includes(solto(p)))))
 }
 
-const ler = (arquivo: string) => JSON.parse(readFileSync(arquivo, 'utf8'))
-export function conferirCitacoes(arquivos: readonly string[]): Achado[] {
-  return arquivos.flatMap((a) =>
-    (ler(a) as { id?: string; palavra?: string; licoes?: { id: string }[] }[]).flatMap((x) => x.licoes ?? [x]).flatMap((x) => citacoesSoltas(x).map((c) => ({ id: `${a.split('/').at(-1)} ${x.id ?? ('palavra' in x ? x.palavra : '')}`, motivo: `“${c}” não está no texto` }))),
+type Item = { id?: string; palavra?: string; licoes?: Item[] }
+export const conferirCitacoes = (arquivos: readonly string[]): Achado[] =>
+  arquivos.flatMap((a) =>
+    (JSON.parse(readFileSync(a, 'utf8')) as Item[])
+      .flatMap((x) => x.licoes ?? [x])
+      .flatMap((x) => citacoesSoltas(x).map((c) => ({ id: `${a.split('/').at(-1)} ${x.id ?? x.palavra}`, motivo: `“${c}” não está no texto` }))),
   )
-}
 export const COM_CITACOES = ['conteudo/perguntas.json', 'conteudo/trilha.json', ...['personagens', 'linhas', 'pares', 'afirmacoes', 'falas', 'pistas', 'quadros'].map((x) => `conteudo/jogos/${x}.json`)]
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

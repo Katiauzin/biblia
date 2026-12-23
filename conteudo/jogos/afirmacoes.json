@@ -2,29 +2,29 @@
   {
     "id": "vf-psa-121-2",
     "nivel": "facil",
-    "texto": "O Salmo 121 diz que o Guardião de Israel não dorme nem cochila.",
+    "texto": "O Salmo 121 diz que o protetor de Israel não cochila nem dorme.",
     "verdade": true,
-    "explicacao": "O salmo começa lembrando que o socorro vem do Senhor, que fez o céu e a terra.",
+    "explicacao": "O salmo começa lembrando que o socorro vem do Senhor, que criou os céus e a terra.",
     "ref": "PSA.121.2-4",
-    "evidencia": "não cochilará nem dormirá o Guardião de Israel"
+    "evidencia": "O protetor de Israel não cochila nem dorme"
   },
   {
     "id": "vf-gen-2-21",
     "nivel": "facil",
     "texto": "Em Gênesis, a mulher é feita de uma costela do homem.",
     "verdade": true,
-    "explicacao": "Deus tomou uma costela de Adão, fez a mulher e a levou até ele.",
+    "explicacao": "O homem dormia quando Deus tirou a costela. Depois, Deus levou a mulher até ele.",
     "ref": "GEN.2.21-22",
-    "evidencia": "da costela que o SENHOR Deus tomou do homem, fez uma mulher"
+    "evidencia": "Dessa costela o Senhor Deus fez uma mulher e a levou ao homem"
   },
   {
     "id": "vf-gen-7-13",
     "nivel": "facil",
     "texto": "Os três filhos de Noé se chamavam Sem, Cam e Jafé.",
     "verdade": true,
-    "explicacao": "Os três entraram na arca com Noé, com a mãe e com as esposas.",
+    "explicacao": "Os três entraram na arca com o pai, a mãe e as esposas.",
     "ref": "GEN.7.13",
-    "evidencia": "entrou Noé, e Sem, e Cam e Jafé, filhos de Noé"
+    "evidencia": "Noé e seus filhos, Sem, Cam e Jafé"
   },
   {
     "id": "vf-gen-7-12",
@@ -33,16 +33,16 @@
     "verdade": true,
     "explicacao": "Depois disso, as águas ainda cobriram a terra por muito tempo.",
     "ref": "GEN.7.12",
-    "evidencia": "houve chuva sobre a terra quarenta dias e quarenta noites"
+    "evidencia": "forte chuva sobre a terra durante quarenta dias e quarenta noites"
   },
   {
     "id": "vf-gen-19-26",
     "nivel": "facil",
-    "texto": "A mulher de Ló olhou para trás e se tornou uma estátua de sal.",
+    "texto": "A mulher de Ló olhou para trás e foi transformada em uma estátua de sal.",
     "verdade": true,
     "explicacao": "Foi na fuga de Sodoma.",
     "ref": "GEN.19.26",
-    "evidencia": "se tornou estátua de sal"
+    "evidencia": "a mulher de Ló olhou para trás e foi transformada numa estátua de sal"
   },
   {
     "id": "vf-gen-37-9",
@@ -51,43 +51,43 @@
     "verdade": true,
     "explicacao": "José contou o sonho aos irmãos, e eles ficaram com inveja.",
     "ref": "GEN.37.9-11",
-    "evidencia": "o sol e a lua e onze estrelas se inclinavam a mim"
+    "evidencia": "o sol, a lua e onze estrelas se inclinavam diante de mim"
   },
   {
     "id": "vf-gen-41-29",
     "nivel": "facil",
     "texto": "José avisou que o Egito teria sete anos de fartura e depois sete anos de fome.",
     "verdade": true,
-    "explicacao": "Era o sentido dos sonhos de Faraó. José guardou mantimento nos anos bons.",
+    "explicacao": "Era o sentido dos sonhos do faraó. José guardou cereais nos anos bons.",
     "ref": "GEN.41.29-30",
-    "evidencia": "vêm sete anos de grande fartura em toda a terra do Egito"
+    "evidencia": "Virão sete anos de muita fartura em toda a terra do Egito, mas depois vamos ter sete anos de fome"
   },
   {
     "id": "vf-gen-13-5",
     "nivel": "facil",
-    "texto": "Abrão e Ló se separaram porque tinham animais demais para morar no mesmo lugar.",
+    "texto": "Abrão e Ló se separaram porque a região ficou pequena para os bens dos dois.",
     "verdade": true,
-    "explicacao": "Os pastores dos dois já estavam brigando.",
+    "explicacao": "Os dois tinham muitos animais, e os pastores deles já estavam brigando.",
     "ref": "GEN.13.5-7",
-    "evidencia": "a terra não os podia sustentar para que habitassem juntos"
+    "evidencia": "tinham tantos bens que não havia sustento para ambos"
   },
   {
     "id": "vf-exo-4-3",
     "nivel": "facil",
-    "texto": "A vara de Moisés virou uma cobra, e ele fugiu dela.",
+    "texto": "A vara de Moisés virou uma serpente, e ele fugiu dela.",
     "verdade": true,
-    "explicacao": "Quando Moisés pegou a cobra pela cauda, ela voltou a ser vara.",
+    "explicacao": "Quando Moisés pegou a serpente pela cauda, ela voltou a ser vara.",
     "ref": "EXO.4.3-4",
-    "evidencia": "tornou-se uma cobra: e Moisés fugia dela"
+    "evidencia": "a vara transformou-se numa serpente. E Moisés fugiu dela"
   },
   {
     "id": "vf-exo-7-20",
     "nivel": "facil",
-    "texto": "A água do rio do Egito virou sangue diante de Faraó.",
+    "texto": "A água do rio do Egito virou sangue diante do faraó.",
     "verdade": true,
     "explicacao": "Os peixes morreram, e os egípcios não podiam beber daquela água.",
     "ref": "EXO.7.20-21",
-    "evidencia": "todas as águas que havia no rio se converteram em sangue"
+    "evidencia": "toda a água do rio transformou-se em sangue"
   },
   {
     "id": "vf-exo-13-21",
@@ -96,16 +96,16 @@
     "verdade": true,
     "explicacao": "Eram a coluna de nuvem e a coluna de fogo. Assim, o povo podia andar de dia e de noite.",
     "ref": "EXO.13.21",
-    "evidencia": "de noite em uma coluna de fogo para iluminá-los"
+    "evidencia": "De dia, o Senhor ia numa coluna de nuvem, e de noite, numa coluna de fogo"
   },
   {
     "id": "vf-exo-16-35",
     "nivel": "facil",
     "texto": "O povo de Israel comeu maná por quarenta anos.",
     "verdade": true,
-    "explicacao": "Foi até o povo chegar ao limite da terra de Canaã.",
+    "explicacao": "Foi até o povo chegar às fronteiras de Canaã.",
     "ref": "EXO.16.35",
-    "evidencia": "comeram maná por quarenta anos"
+    "evidencia": "comeram maná durante 40 anos"
   },
   {
     "id": "vf-exo-20-12",
@@ -114,16 +114,16 @@
     "verdade": true,
     "explicacao": "O mandamento fala também de vida longa na terra que Deus daria ao povo.",
     "ref": "EXO.20.12",
-    "evidencia": "Honra a teu pai e a tua mãe"
+    "evidencia": "Honre seu pai e sua mãe"
   },
   {
     "id": "vf-exo-32-19",
     "nivel": "facil",
     "texto": "Moisés quebrou as tábuas da lei ao ver o bezerro de ouro.",
     "verdade": true,
-    "explicacao": "Ele viu o bezerro e as danças, ficou irado e quebrou as tábuas ao pé do monte.",
+    "explicacao": "Ele viu o bezerro e as danças, ficou furioso e quebrou as tábuas ao pé do monte.",
     "ref": "EXO.32.19",
-    "evidencia": "lançou as tábuas de suas mãos, e quebrou-as ao pé do monte"
+    "evidencia": "Ele jogou as duas tábuas de pedra no chão, quebrando-as ao pé do monte"
   },
   {
     "id": "vf-num-13-23",
@@ -132,61 +132,61 @@
     "verdade": true,
     "explicacao": "Eles eram dos que Moisés enviou para conhecer a terra. Trouxeram também romãs e figos.",
     "ref": "NUM.13.23",
-    "evidencia": "um cacho de uvas, o qual dois homens trouxeram com uma vara"
+    "evidencia": "um cacho de uvas tão grande que foram necessários dois homens para carregá-lo, pendurado numa vara"
   },
   {
     "id": "vf-deu-34-1",
     "nivel": "facil",
     "texto": "Moisés viu a terra prometida do alto de um monte, mas não entrou nela.",
     "verdade": true,
-    "explicacao": "Ele subiu ao monte Nebo e viu a terra. Morreu em Moabe, do outro lado do Jordão.",
+    "explicacao": "Ele subiu ao monte Nebo e viu a terra. Morreu ali, na terra dos moabitas.",
     "ref": "DEU.34.1-5",
-    "evidencia": "Eu a fiz ver com teus olhos, mas não passarás ali"
+    "evidencia": "Eu permiti que você visse a terra com os seus próprios olhos, mas você não vai entrar nela"
   },
   {
     "id": "vf-jos-4-5",
     "nivel": "facil",
-    "texto": "O povo tirou doze pedras do meio do rio Jordão para lembrar a travessia.",
+    "texto": "Doze homens tiraram doze pedras do meio do rio Jordão para lembrar a travessia.",
     "verdade": true,
     "explicacao": "Era uma pedra para cada tribo de Israel.",
-    "ref": "JOS.4.5-8",
-    "evidencia": "levantaram doze pedras do meio do Jordão"
+    "ref": "JOS.4.4-8",
+    "evidencia": "pegaram doze pedras no meio do rio Jordão"
   },
   {
     "id": "vf-psa-119-105",
     "nivel": "facil",
-    "texto": "O Salmo 119 compara a palavra de Deus a uma lâmpada para os pés.",
+    "texto": "O Salmo 119 compara a palavra de Deus a uma lâmpada.",
     "verdade": true,
-    "explicacao": "O versículo diz ainda que ela é luz para o caminho.",
+    "explicacao": "Ela ilumina o caminho de quem anda.",
     "ref": "PSA.119.105",
-    "evidencia": "Tua palavra é lâmpada para os meus pés"
+    "evidencia": "A sua palavra é uma lâmpada que ilumina o caminho por onde eu ando"
   },
   {
     "id": "vf-mat-5-14",
     "nivel": "facil",
     "texto": "Jesus disse aos discípulos que eles eram a luz do mundo.",
     "verdade": true,
-    "explicacao": "Ele disse também que não se pode esconder uma cidade que fica sobre um monte.",
+    "explicacao": "Ele disse também que uma cidade sobre um monte não pode ser escondida.",
     "ref": "MAT.5.14",
-    "evidencia": "Vós sois a luz do mundo"
+    "evidencia": "Vocês são a luz do mundo"
   },
   {
     "id": "vf-1sa-17-40",
     "nivel": "facil",
-    "texto": "Antes de enfrentar Golias, Davi pegou cinco pedras lisas no ribeiro.",
+    "texto": "Antes de enfrentar Golias, Davi pegou cinco pedras lisas em um riacho.",
     "verdade": true,
-    "explicacao": "Ele guardou as pedras no saco de pastor e foi com a funda na mão.",
+    "explicacao": "Ele guardou as pedras na bolsa de pastor e foi com a funda na mão.",
     "ref": "1SA.17.40",
-    "evidencia": "escolheu para si cinco pedras lisas do ribeiro"
+    "evidencia": "apanhou cinco pedras lisas de um riacho"
   },
   {
     "id": "vf-2sa-6-12",
     "nivel": "facil",
-    "texto": "O rei Davi saltava com toda a força quando a arca de Deus ia para Jerusalém.",
+    "texto": "O rei Davi dançava com todas as forças quando a arca de Deus ia para Jerusalém.",
     "verdade": true,
-    "explicacao": "Ele estava vestido com um éfode de linho.",
+    "explicacao": "Ele estava vestido com um colete sacerdotal de linho.",
     "ref": "2SA.6.12-14",
-    "evidencia": "Davi saltava com toda sua força diante do SENHOR"
+    "evidencia": "dançava diante do Senhor com todas as suas forças"
   },
   {
     "id": "vf-mat-1-6",
@@ -195,61 +195,61 @@
     "verdade": true,
     "explicacao": "A lista de Mateus mostra os dois entre os antepassados de Jesus.",
     "ref": "MAT.1.6",
-    "evidencia": "o rei Davi gerou Salomão"
+    "evidencia": "Davi foi o pai de Salomão"
   },
   {
     "id": "vf-1ki-19-5",
     "nivel": "facil",
     "texto": "Um anjo acordou o profeta Elias e mandou que ele comesse.",
     "verdade": true,
-    "explicacao": "Perto da cabeça de Elias havia uma torta cozida e um vaso de água.",
+    "explicacao": "Ali perto havia um pão, assado sobre pedras quentes, e um jarro de água.",
     "ref": "1KI.19.5-6",
-    "evidencia": "um anjo que lhe tocou, e lhe disse: Levanta-te, come"
+    "evidencia": "um anjo o tocou e disse: “Levante-se e coma!”"
   },
   {
     "id": "vf-est-7-10",
     "nivel": "facil",
-    "texto": "Hamã morreu na forca que tinha preparado para Mardoqueu.",
+    "texto": "Hamã morreu na forca que tinha preparado para Mordecai.",
     "verdade": true,
     "explicacao": "O rei soube do plano de Hamã contra os judeus e deu a ordem.",
     "ref": "EST.7.10",
-    "evidencia": "enforcaram a Hamã na forca que ele tinha mandado preparar para Mardoqueu"
+    "evidencia": "Hamã morreu na forca que ele tinha preparado para Mordecai"
   },
   {
     "id": "vf-job-42-10",
     "nivel": "facil",
     "texto": "No fim da história, Jó recebeu o dobro do que tinha antes.",
     "verdade": true,
-    "explicacao": "Isso aconteceu quando ele orava pelos amigos.",
+    "explicacao": "Isso aconteceu depois que ele orou pelos amigos.",
     "ref": "JOB.42.10",
-    "evidencia": "acrescentou a Jó o dobro de tudo quanto ele antes possuía"
+    "evidencia": "Deus deu a Jó duas vezes mais do que ele tinha antes"
   },
   {
     "id": "vf-psa-150-3",
     "nivel": "facil",
-    "texto": "O último salmo termina pedindo que tudo o que respira louve o Senhor.",
+    "texto": "O último salmo termina pedindo que todos os seres vivos louvem o Senhor.",
     "verdade": true,
-    "explicacao": "É o Salmo 150. Ele fala também de trombeta, harpa e flauta.",
+    "explicacao": "É o Salmo 150. Ele fala também de trombetas, harpas e flautas.",
     "ref": "PSA.150.3-6",
-    "evidencia": "Tudo o que respira louve o SENHOR! Aleluia!"
+    "evidencia": "Todos os seres vivos louvem o Senhor!"
   },
   {
     "id": "vf-psa-1-2",
     "nivel": "facil",
-    "texto": "O Salmo 1 compara quem ama a lei de Deus a uma árvore junto a ribeiros.",
+    "texto": "O Salmo 1 compara quem ama a lei de Deus a uma árvore plantada perto da água.",
     "verdade": true,
-    "explicacao": "A árvore dá fruto no tempo certo, e suas folhas não caem.",
+    "explicacao": "A árvore fica à margem de um rio. Ela dá fruto no tempo certo, e suas folhas não murcham.",
     "ref": "PSA.1.2-3",
-    "evidencia": "será como a árvore, plantada junto a ribeiros de águas"
+    "evidencia": "Ele é como uma árvore plantada junto à margem de um rio"
   },
   {
     "id": "vf-isa-40-31",
     "nivel": "facil",
-    "texto": "Isaías diz que quem confia no Senhor subirá com asas como águias.",
+    "texto": "Isaías diz que quem espera no Senhor sobe voando como as águias.",
     "verdade": true,
-    "explicacao": "O texto diz também que eles correrão e não se cansarão.",
+    "explicacao": "O texto diz também que eles correm e não se cansam.",
     "ref": "ISA.40.31",
-    "evidencia": "subirão com asas como águias"
+    "evidencia": "os que esperam no Senhor sempre renovam suas energias. Sobem, voando como águias"
   },
   {
     "id": "vf-mat-1-20",
@@ -258,88 +258,88 @@
     "verdade": true,
     "explicacao": "O anjo disse que José não tivesse medo de receber Maria.",
     "ref": "MAT.1.20-24",
-    "evidencia": "um anjo do Senhor lhe apareceu em sonho"
+    "evidencia": "teve um sonho; viu um anjo do Senhor de pé ao seu lado que disse. “José, filho de Davi, não tenha medo em tomar Maria como sua esposa"
   },
   {
     "id": "vf-mat-2-9",
     "nivel": "facil",
-    "texto": "A estrela foi adiante dos magos até o lugar onde Jesus estava.",
+    "texto": "A estrela foi adiante dos sábios do Oriente até o lugar onde Jesus estava.",
     "verdade": true,
-    "explicacao": "Eles a tinham visto no oriente e se alegraram muito ao vê-la de novo.",
+    "explicacao": "Eles já tinham visto a estrela no Oriente e se alegraram muito ao vê-la de novo.",
     "ref": "MAT.2.9-10",
-    "evidencia": "a estrela que tinham visto no oriente ia adiante deles"
+    "evidencia": "foi adiante deles e parou acima do lugar onde estava o menino"
   },
   {
     "id": "vf-mat-13-1",
     "nivel": "facil",
-    "texto": "Jesus contou parábolas sentado em um barco, com a multidão na praia.",
+    "texto": "Jesus contou parábolas de dentro de um barco, com a multidão na praia.",
     "verdade": true,
     "explicacao": "Muita gente tinha chegado para ouvir. A primeira parábola daquele dia foi a do semeador.",
     "ref": "MAT.13.1-3",
-    "evidencia": "entrando num barco, assentou-se; e toda a multidão ficou na praia"
+    "evidencia": "ele entrou num barco e ensinava dali, enquanto o povo ouvia da praia"
   },
   {
     "id": "vf-mrk-6-49",
     "nivel": "facil",
-    "texto": "Ao ver Jesus andando sobre o mar, os discípulos pensaram que era um fantasma.",
+    "texto": "Ao ver Jesus andando sobre a água, os discípulos pensaram que era um fantasma.",
     "verdade": true,
-    "explicacao": "Eles gritaram de medo, e Jesus disse: “Sou eu, não temais”.",
-    "ref": "MRK.6.49-50",
-    "evidencia": "pensaram que era uma fantasma"
+    "explicacao": "Eles gritaram de medo, e Jesus disse: “Sou eu! Não tenham medo”.",
+    "ref": "MRK.6.48-50",
+    "evidencia": "pensando que fosse um fantasma"
   },
   {
     "id": "vf-jhn-11-35",
     "nivel": "facil",
     "texto": "Jesus chorou antes de chamar Lázaro do sepulcro.",
     "verdade": true,
-    "explicacao": "O versículo tem só duas palavras: “Jesus chorou”.",
-    "ref": "JHN.11.35",
+    "explicacao": "Ele ficou comovido ao ver Maria e os outros chorando. Depois foi ao sepulcro e mandou Lázaro sair.",
+    "ref": "JHN.11.33-43",
     "evidencia": "Jesus chorou."
   },
   {
     "id": "vf-mat-21-8",
     "nivel": "facil",
-    "texto": "Na entrada de Jesus em Jerusalém, muita gente estendeu as roupas no caminho.",
+    "texto": "Na entrada de Jesus em Jerusalém, muita gente estendeu os mantos no caminho.",
     "verdade": true,
     "explicacao": "Outros cortaram ramos das árvores e também os espalharam ali.",
     "ref": "MAT.21.8",
-    "evidencia": "estendia suas roupas pelo caminho"
+    "evidencia": "Uma grande multidão estendeu seus mantos ao longo da estrada"
   },
   {
     "id": "vf-mat-27-24",
     "nivel": "facil",
     "texto": "Pilatos lavou as mãos diante da multidão no julgamento de Jesus.",
     "verdade": true,
-    "explicacao": "Ele disse que era inocente do sangue daquele justo.",
+    "explicacao": "Ele disse que era inocente do sangue de Jesus.",
     "ref": "MAT.27.24",
-    "evidencia": "pegou água, lavou as mãos diante da multidão"
+    "evidencia": "lavou as mãos diante da multidão"
   },
   {
     "id": "vf-jhn-19-2",
     "nivel": "facil",
     "texto": "Os soldados puseram uma coroa de espinhos na cabeça de Jesus.",
     "verdade": true,
-    "explicacao": "Também o vestiram com uma roupa púrpura para zombar dele.",
+    "explicacao": "Também o vestiram com um manto, como se fosse um rei, para zombar dele.",
     "ref": "JHN.19.2-3",
-    "evidencia": "entrelaçando uma coroa de espinhos, puseram-na sobre a cabeça dele"
+    "evidencia": "fizeram uma coroa de espinhos, puseram na cabeça dele"
   },
   {
     "id": "vf-mat-27-50",
     "nivel": "facil",
-    "texto": "Quando Jesus morreu, o véu do Templo se rasgou em dois.",
+    "texto": "Quando Jesus morreu, a cortina do Templo se rasgou de cima até embaixo.",
     "verdade": true,
-    "explicacao": "Mateus conta também que a terra tremeu e as rochas se fenderam.",
+    "explicacao": "Mateus conta também que a terra tremeu e as rochas se partiram.",
     "ref": "MAT.27.50-51",
-    "evidencia": "o véu do Templo se rasgou em dois"
+    "evidencia": "a cortina que separava o Lugar Santíssimo do Templo foi rasgada de cima até embaixo"
   },
   {
     "id": "vf-1pe-5-7",
     "nivel": "facil",
-    "texto": "A Primeira Carta de Pedro manda lançar sobre Deus toda a ansiedade.",
+    "texto": "A Primeira Carta de Pedro diz para deixar com Deus todas as ansiedades.",
     "verdade": true,
-    "explicacao": "O motivo vem logo depois: “porque ele tem cuidado de vós”.",
+    "explicacao": "O motivo vem logo depois: “pois ele está sempre cuidando de vocês”.",
     "ref": "1PE.5.6-7",
-    "evidencia": "lançando sobre ele toda a vossa ansiedade"
+    "evidencia": "Deixem com ele todas as suas preocupações e ansiedades"
   },
   {
     "id": "vf-gen-4-25",
@@ -348,16 +348,16 @@
     "verdade": false,
     "explicacao": "Depois da morte de Abel, nasceu Sete.",
     "ref": "GEN.4.25",
-    "evidencia": "a qual deu à luz um filho, e chamou seu nome Sete"
+    "evidencia": "ela deu à luz outro filho, a quem chamou Sete"
   },
   {
     "id": "vf-gen-8-4",
     "nivel": "facil",
     "texto": "Depois do dilúvio, a arca de Noé parou no monte Sinai.",
     "verdade": false,
-    "explicacao": "A arca parou sobre os montes de Ararate.",
+    "explicacao": "A arca parou nas montanhas de Ararate.",
     "ref": "GEN.8.4",
-    "evidencia": "sobre os montes de Ararate"
+    "evidencia": "a embarcação tocou no alto das montanhas de Ararate"
   },
   {
     "id": "vf-gen-25-24",
@@ -366,7 +366,7 @@
     "verdade": false,
     "explicacao": "Esaú nasceu primeiro. Jacó veio logo depois, segurando o calcanhar do irmão.",
     "ref": "GEN.25.24-26",
-    "evidencia": "depois saiu seu irmão, pegando com sua mão o calcanhar de Esaú"
+    "evidencia": "O primeiro a sair veio todo coberto de pelos e cabelos ruivos; por isso deram a ele o nome de Esaú"
   },
   {
     "id": "vf-gen-24-67",
@@ -375,7 +375,7 @@
     "verdade": false,
     "explicacao": "Rebeca foi mulher de Isaque. Jacó era filho dos dois.",
     "ref": "GEN.24.67",
-    "evidencia": "tomou a Rebeca por mulher; e amou-a"
+    "evidencia": "Isaque levou a moça para a tenda de sua mãe Sara, e Rebeca tornou-se a sua mulher"
   },
   {
     "id": "vf-gen-29-16",
@@ -384,7 +384,7 @@
     "verdade": false,
     "explicacao": "Lia era a mais velha, e Raquel era a mais nova. As duas eram filhas de Labão.",
     "ref": "GEN.29.16",
-    "evidencia": "o nome da mais velha era Lia, e o nome da mais nova, Raquel"
+    "evidencia": "o nome da mais velha era Lia, e o da mais nova, Raquel"
   },
   {
     "id": "vf-exo-4-14",
@@ -393,61 +393,61 @@
     "verdade": false,
     "explicacao": "Arão era irmão de Moisés e falava ao povo por ele.",
     "ref": "EXO.4.14-16",
-    "evidencia": "teu irmão Arão, levita"
+    "evidencia": "O levita Arão não é o seu irmão?"
   },
   {
     "id": "vf-exo-34-29",
     "nivel": "facil",
     "texto": "Moisés desceu do monte Sinai com sete tábuas de pedra.",
     "verdade": false,
-    "explicacao": "Eram duas tábuas. O rosto dele brilhava quando desceu.",
-    "ref": "EXO.34.29",
-    "evidencia": "com as duas tábuas do testemunho em sua mão"
+    "explicacao": "Eram duas tábuas, escritas dos dois lados.",
+    "ref": "EXO.32.15-16",
+    "evidencia": "Moisés desceu do monte, levando nas mãos as duas tábuas da Lei"
   },
   {
     "id": "vf-exo-25-10",
     "nivel": "facil",
-    "texto": "A arca da aliança era coberta de prata.",
+    "texto": "A arca da aliança era revestida de prata.",
     "verdade": false,
-    "explicacao": "Ela era de madeira de acácia, coberta de ouro puro por dentro e por fora.",
+    "explicacao": "Ela era de madeira de acácia, revestida de ouro puro por dentro e por fora.",
     "ref": "EXO.25.10-11",
-    "evidencia": "a cobrirás de ouro puro; por dentro e por fora a cobrirás"
+    "evidencia": "Ela precisará ser revestida de ouro puro, por dentro e por fora"
   },
   {
     "id": "vf-num-21-9",
     "nivel": "facil",
-    "texto": "No deserto, Moisés fez uma serpente de ouro e a pôs em uma haste.",
+    "texto": "No deserto, Moisés fez uma serpente de ouro e a pôs no alto de um poste.",
     "verdade": false,
     "explicacao": "A serpente era de bronze. Quem tinha sido mordido olhava para ela e vivia.",
     "ref": "NUM.21.9",
-    "evidencia": "Moisés fez uma serpente de bronze, e a pôs sobre a haste"
+    "evidencia": "Moisés fez uma serpente de bronze e a colocou no alto de um poste"
   },
   {
     "id": "vf-jos-6-3",
     "nivel": "facil",
-    "texto": "O povo de Israel deu voltas ao redor de Jericó por trinta dias.",
+    "texto": "O exército de Israel deu voltas ao redor de Jericó por trinta dias.",
     "verdade": false,
     "explicacao": "Foram sete dias: uma volta por dia em seis dias e sete voltas no sétimo.",
     "ref": "JOS.6.3-4",
-    "evidencia": "ao sétimo dia dareis sete voltas à cidade"
+    "evidencia": "No sétimo dia, as tropas marcharão em volta da cidade sete vezes"
   },
   {
     "id": "vf-jdg-14-5",
     "nivel": "facil",
-    "texto": "Sansão venceu um urso sem ter nada na mão.",
+    "texto": "Sansão venceu um urso só com as mãos.",
     "verdade": false,
-    "explicacao": "Era um leão jovem, perto das vinhas de Timna.",
+    "explicacao": "Era um leão novo, perto das plantações de uva de Timna.",
     "ref": "JDG.14.5-6",
-    "evidencia": "um leão jovem que vinha bramando até ele"
+    "evidencia": "de repente veio um leão novo rugindo contra ele"
   },
   {
     "id": "vf-1sa-10-23",
     "nivel": "facil",
     "texto": "Saul era mais baixo que o resto do povo.",
     "verdade": false,
-    "explicacao": "Era o contrário. Ele passava dos outros do ombro para cima.",
+    "explicacao": "Era o contrário. Os mais altos do povo só chegavam aos ombros dele.",
     "ref": "1SA.10.23",
-    "evidencia": "desde o ombro acima era mais alto que todo o povo"
+    "evidencia": "ele era maior do que todos do povo"
   },
   {
     "id": "vf-gen-17-4",
@@ -456,7 +456,7 @@
     "verdade": false,
     "explicacao": "Ele se chamava Abrão. Deus mudou o nome dele quando fez a aliança.",
     "ref": "GEN.17.4-5",
-    "evidencia": "não se chamará mais teu nome Abrão, mas sim que será teu nome Abraão"
+    "evidencia": "mudo o seu nome de Abrão para Abraão"
   },
   {
     "id": "vf-1sa-17-12",
@@ -465,7 +465,7 @@
     "verdade": false,
     "explicacao": "Jessé tinha oito filhos, e Davi era o mais novo.",
     "ref": "1SA.17.12-14",
-    "evidencia": "E Davi era o mais novo"
+    "evidencia": "Davi era o filho mais moço"
   },
   {
     "id": "vf-1sa-17-4",
@@ -474,7 +474,7 @@
     "verdade": false,
     "explicacao": "Golias era filisteu, da cidade de Gate.",
     "ref": "1SA.17.4",
-    "evidencia": "se chamava Golias, de Gate"
+    "evidencia": "Golias, um guerreiro filisteu de Gate"
   },
   {
     "id": "vf-1ki-10-6",
@@ -483,16 +483,16 @@
     "verdade": false,
     "explicacao": "Foi o contrário. Ela disse que não tinham contado nem a metade.",
     "ref": "1KI.10.6-7",
-    "evidencia": "nem ainda a metade foi o que se me disse"
+    "evidencia": "não me contaram nem a metade"
   },
   {
     "id": "vf-est-3-2",
     "nivel": "facil",
-    "texto": "Mardoqueu se inclinava diante de Hamã, como todos os servos do rei.",
+    "texto": "Mordecai se curvava diante de Hamã, como todos os oficiais do rei.",
     "verdade": false,
-    "explicacao": "Mardoqueu não se inclinava, e isso encheu Hamã de furor.",
+    "explicacao": "Mordecai não se curvava, e isso deixou Hamã furioso.",
     "ref": "EST.3.2-5",
-    "evidencia": "Mardoqueu não se inclinava nem se prostrava"
+    "evidencia": "Porém, Mordecai não se curvava diante dele"
   },
   {
     "id": "vf-job-2-11",
@@ -501,7 +501,7 @@
     "verdade": false,
     "explicacao": "Eram três amigos: Elifaz, Bildade e Zofar.",
     "ref": "JOB.2.11",
-    "evidencia": "três amigos de Jó, Elifaz temanita, Bildade suíta, e Zofar naamita"
+    "evidencia": "Três amigos de Jó ouviram sobre todos os males que o haviam atingido"
   },
   {
     "id": "vf-pro-6-6",
@@ -510,25 +510,25 @@
     "verdade": false,
     "explicacao": "É para a formiga, que junta seu alimento no verão.",
     "ref": "PRO.6.6-8",
-    "evidencia": "Vai até a formiga, preguiçoso"
+    "evidencia": "Preguiçoso, observe bem as formigas"
   },
   {
     "id": "vf-dan-3-20",
     "nivel": "facil",
-    "texto": "Sadraque, Mesaque e Abednego foram lançados na cova dos leões.",
+    "texto": "Sadraque, Mesaque e Abede-Nego foram jogados na cova dos leões.",
     "verdade": false,
-    "explicacao": "Eles foram lançados na fornalha de fogo. Quem foi para a cova dos leões foi Daniel.",
+    "explicacao": "Eles foram jogados na fornalha em chamas. Quem foi para a cova dos leões foi Daniel.",
     "ref": "DAN.3.20-21",
-    "evidencia": "foram lançados dentro da fornalha de fogo ardente"
+    "evidencia": "jogados dentro da grande fornalha"
   },
   {
     "id": "vf-psa-100-1",
     "nivel": "facil",
-    "texto": "O Salmo 100 convida toda a terra a servir ao Senhor em silêncio.",
+    "texto": "O Salmo 100 convida todos a entrar em silêncio na presença do Senhor.",
     "verdade": false,
-    "explicacao": "O convite é para servir com alegria e chegar diante dele com cântico.",
+    "explicacao": "O convite é para chegar com alegria, com música e canções.",
     "ref": "PSA.100.1-2",
-    "evidencia": "Servi vós ao SENHOR com alegria; vinde perante sua presença com cântico"
+    "evidencia": "entrem na sua presença com música e canções alegres"
   },
   {
     "id": "vf-jon-2-10",
@@ -537,34 +537,34 @@
     "verdade": false,
     "explicacao": "O peixe deixou Jonas em terra firme.",
     "ref": "JON.2.10",
-    "evidencia": "vomitou a Jonas em terra firme"
+    "evidencia": "o Senhor ordenou ao peixe que vomitasse Jonas em terra firme, e assim aconteceu"
   },
   {
     "id": "vf-mat-2-1",
     "nivel": "facil",
     "texto": "Jesus nasceu no tempo do rei Salomão.",
     "verdade": false,
-    "explicacao": "Ele nasceu em Belém, nos dias do rei Herodes.",
+    "explicacao": "Ele nasceu em Belém, durante o reinado do rei Herodes.",
     "ref": "MAT.2.1",
-    "evidencia": "nos dias do rei Herodes"
+    "evidencia": "durante o reinado do rei Herodes"
   },
   {
     "id": "vf-luk-2-8",
     "nivel": "facil",
     "texto": "Os pastores de Belém souberam do nascimento de Jesus por uma estrela.",
     "verdade": false,
-    "explicacao": "Um anjo apareceu a eles e deu a notícia. A estrela guiou os magos.",
+    "explicacao": "Um anjo apareceu a eles e deu a notícia. A estrela guiou os sábios do Oriente.",
     "ref": "LUK.2.8-11",
-    "evidencia": "um anjo do Senhor lhes apareceu"
+    "evidencia": "um anjo do Senhor apareceu ao redor deles"
   },
   {
     "id": "vf-mat-27-65",
     "nivel": "facil",
-    "texto": "Pilatos não deixou ninguém vigiar o sepulcro de Jesus.",
+    "texto": "Pilatos não deixou ninguém vigiar o túmulo de Jesus.",
     "verdade": false,
-    "explicacao": "Ele permitiu a vigia. A pedra foi selada, e uma guarda ficou no sepulcro.",
+    "explicacao": "Ele permitiu a vigia. A pedra foi lacrada, e guardas ficaram protegendo o túmulo.",
     "ref": "MAT.27.65-66",
-    "evidencia": "Vós tendes uma guarda. Ide, vigiai como entendeis"
+    "evidencia": "Guardem o sepulcro como acharem melhor"
   },
   {
     "id": "vf-mat-2-21",
@@ -573,7 +573,7 @@
     "verdade": false,
     "explicacao": "Eles foram morar em Nazaré, na Galileia.",
     "ref": "MAT.2.21-23",
-    "evidencia": "foi morar na cidade chamada Nazaré"
+    "evidencia": "foram morar numa cidade chamada Nazaré"
   },
   {
     "id": "vf-mat-13-55",
@@ -582,7 +582,7 @@
     "verdade": false,
     "explicacao": "Ele era carpinteiro. O povo chamava Jesus de filho do carpinteiro.",
     "ref": "MAT.13.55",
-    "evidencia": "Não é este o filho do carpinteiro?"
+    "evidencia": "Não é ele apenas o filho do carpinteiro?"
   },
   {
     "id": "vf-mat-9-9",
@@ -591,7 +591,7 @@
     "verdade": false,
     "explicacao": "Ele estava sentado no lugar onde se cobravam impostos.",
     "ref": "MAT.9.9",
-    "evidencia": "sentado na coletoria de impostos, chamado Mateus"
+    "evidencia": "um cobrador de impostos, chamado Mateus, sentado na coletoria"
   },
   {
     "id": "vf-luk-6-13",
@@ -600,7 +600,7 @@
     "verdade": false,
     "explicacao": "Foram doze. Lucas traz a lista com o nome de cada um.",
     "ref": "LUK.6.13-16",
-    "evidencia": "escolheu doze deles, a quem também chamou de apóstolos"
+    "evidencia": "escolheu doze deles"
   },
   {
     "id": "vf-mat-10-2",
@@ -609,7 +609,7 @@
     "verdade": false,
     "explicacao": "O irmão de Pedro era André. João era irmão de Tiago.",
     "ref": "MAT.10.2",
-    "evidencia": "Simão, chamado Pedro, e seu irmão André"
+    "evidencia": "André, irmão de Pedro; Tiago, filho de Zebedeu, e João, irmão de Tiago"
   },
   {
     "id": "vf-jhn-11-1",
@@ -617,17 +617,17 @@
     "texto": "Lázaro era pai de Marta e Maria.",
     "verdade": false,
     "explicacao": "Ele era irmão das duas. Eles moravam em Betânia.",
-    "ref": "JHN.11.1-2",
-    "evidencia": "o irmão dela, Lázaro, era o que estava doente"
+    "ref": "JHN.11.18-21",
+    "evidencia": "Se o Senhor estivesse aqui, meu irmão não teria morrido"
   },
   {
     "id": "vf-mat-27-1",
     "nivel": "facil",
     "texto": "Pôncio Pilatos era o sumo sacerdote dos judeus.",
     "verdade": false,
-    "explicacao": "Ele era o governador. O sumo sacerdote era Caifás.",
+    "explicacao": "Ele era o governador romano. O sumo sacerdote era Caifás.",
     "ref": "MAT.27.1-2",
-    "evidencia": "o entregaram a Pôncio Pilatos, o governador"
+    "evidencia": "Pilatos, o governador romano"
   },
   {
     "id": "vf-mat-26-15",
@@ -643,9 +643,9 @@
     "nivel": "facil",
     "texto": "Depois de ressuscitar, Jesus apareceu aos apóstolos durante um só dia.",
     "verdade": false,
-    "explicacao": "Eles o viram durante quarenta dias.",
+    "explicacao": "Ele apareceu a eles várias vezes, durante quarenta dias.",
     "ref": "ACT.1.3",
-    "evidencia": "sendo visto por eles durante quarenta dias"
+    "evidencia": "Durante os 40 dias depois do seu sofrimento ele apareceu aos apóstolos diversas vezes"
   },
   {
     "id": "vf-act-9-8",
@@ -654,7 +654,7 @@
     "verdade": false,
     "explicacao": "Foram três dias. Nesse tempo, ele não comeu nem bebeu.",
     "ref": "ACT.9.8-9",
-    "evidencia": "esteve três dias sem ver"
+    "evidencia": "esteve lá três dias cego"
   },
   {
     "id": "vf-mat-25-14",
@@ -663,7 +663,7 @@
     "verdade": false,
     "explicacao": "O primeiro recebe cinco talentos, o segundo recebe dois, e o terceiro, um.",
     "ref": "MAT.25.14-15",
-    "evidencia": "a um deu cinco talentos, a outro dois, e ao terceiro um"
+    "evidencia": "A um deu cinco talentos, a outro dois, e a outro um"
   },
   {
     "id": "vf-gen-21-5",
@@ -672,43 +672,43 @@
     "verdade": false,
     "explicacao": "Abraão já tinha cem anos.",
     "ref": "GEN.21.5",
-    "evidencia": "Abraão era de cem anos quando lhe nasceu seu filho Isaque"
+    "evidencia": "Abraão tinha cem anos de idade quando nasceu seu filho Isaque"
   },
   {
     "id": "vf-exo-12-34",
     "nivel": "medio",
-    "texto": "Na saída do Egito, o povo levou nos ombros a massa do pão ainda sem crescer.",
+    "texto": "Na saída do Egito, o povo levou nos ombros a massa do pão ainda sem fermento.",
     "verdade": true,
-    "explicacao": "A massa ia enrolada nas mantas.",
+    "explicacao": "A massa ia amarrada em trouxas com as roupas.",
     "ref": "EXO.12.34",
-    "evidencia": "levou o povo sua massa antes que se levedasse"
+    "evidencia": "a massa de pão sem fermento e as roupas. Em seguida colocaram as trouxas sobre os ombros"
   },
   {
     "id": "vf-lev-19-9",
     "nivel": "medio",
     "texto": "A lei de Moisés mandava deixar uma parte da colheita para os pobres.",
     "verdade": true,
-    "explicacao": "O canto da plantação e as uvas caídas ficavam para o pobre e para o estrangeiro.",
+    "explicacao": "Os cantos da plantação e as uvas caídas ficavam para o necessitado e para o estrangeiro.",
     "ref": "LEV.19.9-10",
-    "evidencia": "para o pobre e para o estrangeiro os deixarás"
+    "evidencia": "Elas são para o necessitado e para o estrangeiro"
   },
   {
     "id": "vf-gen-21-20",
     "nivel": "medio",
-    "texto": "Ismael, filho de Abraão, cresceu no deserto e se tornou atirador de arco.",
+    "texto": "Ismael, filho de Abraão, cresceu no deserto e se tornou flecheiro.",
     "verdade": true,
-    "explicacao": "O texto diz que Deus estava com ele.",
+    "explicacao": "Antes disso, Deus tinha mostrado um poço à mãe dele, e o menino pôde beber água.",
     "ref": "GEN.21.20",
-    "evidencia": "habitou no deserto, e foi atirador de arco"
+    "evidencia": "Ele cresceu e viveu no deserto, e tornou-se um flecheiro"
   },
   {
     "id": "vf-gen-25-9",
     "nivel": "medio",
-    "texto": "Isaque e Ismael sepultaram juntos o pai, Abraão.",
+    "texto": "Isaque e Ismael enterraram juntos o pai, Abraão.",
     "verdade": true,
     "explicacao": "Foi na caverna de Macpela, onde Sara também estava.",
     "ref": "GEN.25.9-10",
-    "evidencia": "sepultaram-no Isaque e Ismael seus filhos"
+    "evidencia": "Seus filhos, Isaque e Ismael, enterraram o pai"
   },
   {
     "id": "vf-gen-29-20",
@@ -717,16 +717,16 @@
     "verdade": true,
     "explicacao": "O texto explica o motivo: ele a amava.",
     "ref": "GEN.29.20",
-    "evidencia": "pareceram-lhe como poucos dias, porque a amava"
+    "evidencia": "Ele a amava tanto que os sete anos pareceram poucos dias"
   },
   {
     "id": "vf-gen-41-46",
     "nivel": "medio",
-    "texto": "José tinha trinta anos quando foi levado a Faraó.",
+    "texto": "José tinha trinta anos quando se apresentou ao faraó.",
     "verdade": true,
     "explicacao": "Ele tinha saído da prisão para explicar os sonhos do rei.",
     "ref": "GEN.41.46",
-    "evidencia": "era José de idade de trinta anos"
+    "evidencia": "José tinha trinta anos quando se apresentou ao faraó"
   },
   {
     "id": "vf-gen-47-28",
@@ -735,7 +735,7 @@
     "verdade": true,
     "explicacao": "Ele morreu com cento e quarenta e sete anos.",
     "ref": "GEN.47.28",
-    "evidencia": "viveu Jacó na terra do Egito dezessete anos"
+    "evidencia": "Depois de chegar ao Egito, Jacó viveu mais dezessete anos"
   },
   {
     "id": "vf-rut-4-13",
@@ -744,7 +744,7 @@
     "verdade": true,
     "explicacao": "O filho dela, Obede, foi pai de Jessé, e Jessé foi pai de Davi.",
     "ref": "RUT.4.13-22",
-    "evidencia": "Obede gerou a Jessé, e Jessé gerou a Davi"
+    "evidencia": "Obede gerou Jessé; e Jessé gerou Davi"
   },
   {
     "id": "vf-exo-13-19",
@@ -753,34 +753,34 @@
     "verdade": true,
     "explicacao": "José tinha feito os israelitas jurarem isso muito tempo antes.",
     "ref": "EXO.13.19",
-    "evidencia": "Tomou também consigo Moisés os ossos de José"
+    "evidencia": "Moisés levou os ossos de José"
   },
   {
     "id": "vf-exo-16-31",
     "nivel": "medio",
-    "texto": "O livro de Êxodo conta que o maná tinha sabor de bolo com mel.",
+    "texto": "O livro de Êxodo conta que o maná tinha gosto de bolo de mel.",
     "verdade": true,
     "explicacao": "Ele era branco e parecia semente de coentro.",
     "ref": "EXO.16.31",
-    "evidencia": "seu sabor como de bolos com mel"
+    "evidencia": "tinha gosto de bolo de mel"
   },
   {
     "id": "vf-exo-32-2",
     "nivel": "medio",
-    "texto": "O bezerro de ouro foi feito com os pendentes que o povo usava nas orelhas.",
+    "texto": "O bezerro de ouro foi feito com as argolas que o povo usava nas orelhas.",
     "verdade": true,
-    "explicacao": "Arão pediu as peças, e o povo as entregou.",
+    "explicacao": "Arão pediu as argolas, e o povo as entregou.",
     "ref": "EXO.32.2-4",
-    "evidencia": "todo o povo separou os pendentes de ouro que tinham em suas orelhas"
+    "evidencia": "todo o povo tirou das orelhas as argolas de ouro e as trouxeram a Arão"
   },
   {
     "id": "vf-exo-34-30",
     "nivel": "medio",
-    "texto": "Moisés cobria o rosto com um véu depois de falar com o povo.",
+    "texto": "Moisés cobriu o rosto com um véu depois de falar com o povo.",
     "verdade": true,
-    "explicacao": "A pele do rosto dele resplandecia, e as pessoas tiveram medo de chegar perto.",
+    "explicacao": "O rosto dele brilhava, e as pessoas tiveram medo de chegar perto.",
     "ref": "EXO.34.30-33",
-    "evidencia": "pôs um véu sobre seu rosto"
+    "evidencia": "Quando Moisés acabou de falar com eles, cobriu o rosto com um véu"
   },
   {
     "id": "vf-exo-36-5",
@@ -789,7 +789,7 @@
     "verdade": true,
     "explicacao": "Já havia material de sobra para toda a obra.",
     "ref": "EXO.36.5-7",
-    "evidencia": "O povo traz muito mais do que é necessário"
+    "evidencia": "Foi preciso proibir o povo de dar mais ofertas"
   },
   {
     "id": "vf-num-11-5",
@@ -798,34 +798,34 @@
     "verdade": true,
     "explicacao": "Eles também se lembravam do peixe, das cebolas e dos alhos.",
     "ref": "NUM.11.5",
-    "evidencia": "dos pepinos, dos melões"
+    "evidencia": "Lembramo-nos dos peixes que comíamos de graça no Egito, além dos pepinos, dos melões"
   },
   {
     "id": "vf-1ki-4-32",
     "nivel": "medio",
-    "texto": "O rei Salomão compôs mais de mil versos.",
+    "texto": "O rei Salomão escreveu mais de mil canções.",
     "verdade": true,
-    "explicacao": "O texto conta mil e cinco. Ele falava também de árvores, animais, aves e peixes.",
+    "explicacao": "O texto conta mil e cinco. Fala também do interesse dele por árvores, animais, pássaros e peixes.",
     "ref": "1KI.4.32-33",
-    "evidencia": "seus versos foram mil e cinco"
+    "evidencia": "escreveu mil e cinco canções"
   },
   {
     "id": "vf-jos-9-3",
     "nivel": "medio",
-    "texto": "Um povo usou pão mofado e sapatos velhos para enganar Josué.",
+    "texto": "Um povo usou pão mofado e sandálias velhas para enganar Josué.",
     "verdade": true,
-    "explicacao": "Eram os moradores de Gibeão. Eles fingiram vir de muito longe.",
+    "explicacao": "Eram os moradores de Gibeom. Eles fingiram vir de muito longe.",
     "ref": "JOS.9.3-6",
-    "evidencia": "sapatos velhos e remendados em seus pés"
+    "evidencia": "Os homens calçavam sandálias gastas e remendadas e usavam roupas velhas. O pão que levavam estava duro e bolorento"
   },
   {
     "id": "vf-est-8-10",
     "nivel": "medio",
     "texto": "As cartas a favor dos judeus, no tempo de Ester, seguiram em cavalos velozes.",
     "verdade": true,
-    "explicacao": "Elas foram escritas em nome do rei Assuero e seladas com o anel dele.",
+    "explicacao": "Mordecai escreveu as cartas em nome do rei e as selou com o anel dele.",
     "ref": "EST.8.10",
-    "evidencia": "correios a cavalo, que cavalgavam sobre velozes cavalos"
+    "evidencia": "as enviou por meio de mensageiros montados em cavalos velozes"
   },
   {
     "id": "vf-jdg-15-4",
@@ -834,7 +834,7 @@
     "verdade": true,
     "explicacao": "As tochas foram presas entre as caudas das raposas.",
     "ref": "JDG.15.4-5",
-    "evidencia": "agarrou trezentas raposas"
+    "evidencia": "tocou fogo nas tochas e soltou as raposas no meio das lavouras dos filisteus"
   },
   {
     "id": "vf-1sa-10-21",
@@ -843,25 +843,25 @@
     "verdade": true,
     "explicacao": "O povo o procurou e não o achou. Deus mostrou onde ele estava.",
     "ref": "1SA.10.21-23",
-    "evidencia": "ele está escondido entre a bagagem"
+    "evidencia": "Saul está escondido no meio da bagagem"
   },
   {
     "id": "vf-2sa-5-5",
     "nivel": "medio",
     "texto": "Davi reinou em Hebrom antes de reinar em Jerusalém.",
     "verdade": true,
-    "explicacao": "Foram sete anos e seis meses em Hebrom e trinta e três anos em Jerusalém.",
+    "explicacao": "Foram sete anos e meio em Hebrom e trinta e três anos em Jerusalém.",
     "ref": "2SA.5.5",
-    "evidencia": "Em Hebrom reinou sobre Judá sete anos e seis meses"
+    "evidencia": "Em Hebrom, reinou sobre Judá sete anos e meio. Depois reinou trinta e três anos em Jerusalém"
   },
   {
     "id": "vf-1ki-7-1",
     "nivel": "medio",
-    "texto": "Salomão demorou mais para construir sua própria casa do que o templo.",
+    "texto": "Salomão levou treze anos para construir o próprio palácio.",
     "verdade": true,
-    "explicacao": "A casa dele levou treze anos, e o templo levou sete.",
+    "explicacao": "O templo levou menos tempo: sete anos, como conta 1 Reis 6:38.",
     "ref": "1KI.7.1",
-    "evidencia": "edificou Salomão sua própria casa em treze anos"
+    "evidencia": "levou treze anos para terminar a construção"
   },
   {
     "id": "vf-1ki-18-45",
@@ -870,25 +870,25 @@
     "verdade": true,
     "explicacao": "Foi no dia em que a chuva voltou, depois da longa seca.",
     "ref": "1KI.18.45-46",
-    "evidencia": "veio correndo diante de Acabe até chegar a Jezreel"
+    "evidencia": "correu à frente do carro de Acabe até a entrada da cidade de Jezreel"
   },
   {
     "id": "vf-neh-6-2",
     "nivel": "medio",
-    "texto": "Neemias recusou quatro vezes o convite de Sambalate e Gesém para uma reunião.",
+    "texto": "Neemias recusou quatro vezes o convite dos inimigos para um encontro.",
     "verdade": true,
     "explicacao": "Eles queriam fazer mal a ele. Neemias respondeu que não podia parar a obra do muro.",
-    "ref": "NEH.6.2-4",
-    "evidencia": "mandaram a mesma mensagem a mim quatro vezes"
+    "ref": "NEH.6.1-4",
+    "evidencia": "Quatro vezes eles mandaram o mesmo recado, e sempre dei a mesma resposta"
   },
   {
     "id": "vf-2ki-5-25",
     "nivel": "medio",
-    "texto": "Geazi, criado de Eliseu, ficou leproso depois de mentir ao profeta.",
+    "texto": "Geazi, servo de Eliseu, ficou leproso depois de mentir ao profeta.",
     "verdade": true,
     "explicacao": "Ele tinha pedido presentes a Naamã sem Eliseu mandar.",
     "ref": "2KI.5.25-27",
-    "evidencia": "saiu de diante dele leproso, branco como a neve"
+    "evidencia": "viu que seu corpo estava coberto de lepra"
   },
   {
     "id": "vf-psa-137-1",
@@ -897,16 +897,16 @@
     "verdade": true,
     "explicacao": "O povo estava longe de sua terra e chorava com saudade de Sião.",
     "ref": "PSA.137.1-2",
-    "evidencia": "Sobre os salgueiros que há no meio dela havíamos pendurado nossas harpas"
+    "evidencia": "as harpas e as liras, nos galhos dos salgueiros"
   },
   {
     "id": "vf-dan-5-29",
     "nivel": "medio",
-    "texto": "O rei Belsazar mandou vestir Daniel de púrpura e pôr nele uma corrente de ouro.",
+    "texto": "O rei Belsazar mandou pôr uma corrente de ouro no pescoço de Daniel.",
     "verdade": true,
-    "explicacao": "Daniel tinha acabado de explicar a escrita na parede.",
+    "explicacao": "Daniel tinha acabado de explicar a escrita na parede. Ele recebeu também roupas reais.",
     "ref": "DAN.5.29",
-    "evidencia": "vestiram a Daniel de púrpura, puseram uma corrente de ouro em seu pescoço"
+    "evidencia": "No seu pescoço foi colocada uma corrente de ouro"
   },
   {
     "id": "vf-isa-6-2",
@@ -915,7 +915,7 @@
     "verdade": true,
     "explicacao": "Com duas asas eles cobriam o rosto, com duas cobriam os pés e com duas voavam.",
     "ref": "ISA.6.2",
-    "evidencia": "cada um tinha seis asas"
+    "evidencia": "Cada um deles tinha seis asas"
   },
   {
     "id": "vf-mat-4-21",
@@ -924,25 +924,25 @@
     "verdade": true,
     "explicacao": "O pai deles se chamava Zebedeu. Os três estavam em um barco.",
     "ref": "MAT.4.21-22",
-    "evidencia": "num barco, com seu pai Zebedeu, consertando suas redes"
+    "evidencia": "Tiago e João, sentados num barco com Zebedeu, o pai deles, consertando as suas redes"
   },
   {
     "id": "vf-jhn-4-39",
     "nivel": "medio",
     "texto": "Jesus ficou dois dias com os samaritanos, a pedido deles.",
     "verdade": true,
-    "explicacao": "Foi depois da conversa dele com a mulher samaritana junto à fonte.",
+    "explicacao": "Foi depois da conversa dele com a mulher samaritana junto ao poço.",
     "ref": "JHN.4.39-40",
-    "evidencia": "ele ficou ali dois dias"
+    "evidencia": "os samaritanos rogaram-lhe que ficasse com eles, e ele ficou dois dias"
   },
   {
     "id": "vf-act-20-17",
     "nivel": "medio",
-    "texto": "Os anciãos da igreja de Éfeso choraram ao se despedir de Paulo.",
+    "texto": "Os presbíteros da igreja de Éfeso choraram ao se despedir de Paulo.",
     "verdade": true,
-    "explicacao": "Paulo tinha dito que eles não veriam mais o rosto dele. Todos foram com ele até o navio.",
+    "explicacao": "Paulo tinha dito que eles não veriam mais o rosto dele. Eles o acompanharam até o navio.",
     "ref": "ACT.20.17,36-38",
-    "evidencia": "houve um grande pranto de todos"
+    "evidencia": "Todos choraram em voz alta enquanto abraçavam Paulo"
   },
   {
     "id": "vf-act-28-30",
@@ -951,43 +951,43 @@
     "verdade": true,
     "explicacao": "Ele recebia ali todos os que vinham visitá-lo.",
     "ref": "ACT.28.30-31",
-    "evidencia": "Paulo ficou dois anos inteiros em sua própria casa alugada"
+    "evidencia": "Paulo morou durante dois anos na casa que alugou"
   },
   {
     "id": "vf-luk-8-1",
     "nivel": "medio",
-    "texto": "Joana e Susana ajudavam Jesus com os próprios bens.",
+    "texto": "Joana e Suzana ajudavam Jesus com os próprios recursos.",
     "verdade": true,
     "explicacao": "Elas iam com Jesus e os doze de cidade em cidade.",
     "ref": "LUK.8.1-3",
-    "evidencia": "que o serviam com seus bens"
+    "evidencia": "Joana, esposa de Cuza, administrador do rei Herodes e que estava a cargo do palácio e dos seus negócios domésticos, Suzana, e muitas outras que contribuíam com seus recursos próprios para o sustento de Jesus"
   },
   {
     "id": "vf-1co-9-24",
     "nivel": "medio",
-    "texto": "Paulo lembra que, em uma corrida, todos correm, mas só um leva o prêmio.",
+    "texto": "Paulo lembra que, em uma corrida, todos correm, mas só um ganha o prêmio.",
     "verdade": true,
     "explicacao": "Ele usa o exemplo para animar os cristãos de Corinto a correr bem.",
     "ref": "1CO.9.24",
-    "evidencia": "todos correm, mas somente um leva o prêmio"
+    "evidencia": "todos correm, porém só uma pessoa ganha o prêmio"
   },
   {
     "id": "vf-jhn-21-7",
     "nivel": "medio",
-    "texto": "Pedro se lançou ao mar quando soube que era Jesus na praia.",
+    "texto": "Pedro saltou na água quando soube que era Jesus na praia.",
     "verdade": true,
     "explicacao": "Os outros discípulos foram de barco, puxando a rede cheia.",
     "ref": "JHN.21.7-8",
-    "evidencia": "lançou-se ao mar"
+    "evidencia": "saltou na água e nadou até a praia"
   },
   {
     "id": "vf-gal-6-11",
     "nivel": "medio",
-    "texto": "No fim da Carta aos Gálatas, Paulo escreve com letras grandes, de próprio punho.",
+    "texto": "No fim da Carta aos Gálatas, Paulo escreve com a própria mão, em letras grandes.",
     "verdade": true,
     "explicacao": "Ele mesmo chama a atenção dos leitores para isso.",
     "ref": "GAL.6.11",
-    "evidencia": "como são grandes as letras que vos escrevi da minha mão"
+    "evidencia": "com a minha própria mão. Vejam as letras grandes que estou escrevendo!"
   },
   {
     "id": "vf-mat-28-2",
@@ -996,25 +996,25 @@
     "verdade": true,
     "explicacao": "A roupa dele era branca como a neve, e os guardas tremeram de medo.",
     "ref": "MAT.28.2-4",
-    "evidencia": "rolou a pedra para fora da entrada, e ficou assentado sobre ela"
+    "evidencia": "rolou a pedra da entrada e se sentou sobre ela"
   },
   {
     "id": "vf-act-8-27",
     "nivel": "medio",
     "texto": "Filipe conversou com um etíope que lia o profeta Isaías na carruagem.",
     "verdade": true,
-    "explicacao": "O etíope administrava todos os tesouros da rainha do seu povo.",
+    "explicacao": "O etíope cuidava dos tesouros da rainha Candace.",
     "ref": "ACT.8.27-31",
-    "evidencia": "assentado em sua carruagem, lia o profeta Isaías"
+    "evidencia": "Agora estava voltando na sua carruagem, lendo em voz alta o livro do profeta Isaías"
   },
   {
     "id": "vf-act-9-36",
     "nivel": "medio",
-    "texto": "Dorcas, da cidade de Jope, fazia túnicas e outras roupas.",
+    "texto": "Dorcas, da cidade de Jope, fazia vestidos e outras roupas.",
     "verdade": true,
     "explicacao": "Quando ela morreu, as viúvas mostraram a Pedro o que ela tinha feito.",
     "ref": "ACT.9.36-39",
-    "evidencia": "mostrando as túnicas e roupas que Dorcas havia feito"
+    "evidencia": "mostravam-lhe os vestidos e outras roupas que Dorcas tinha feito"
   },
   {
     "id": "vf-mrk-5-41",
@@ -1023,7 +1023,7 @@
     "verdade": true,
     "explicacao": "Jesus pegou a mão da menina, e ela se levantou e andou.",
     "ref": "MRK.5.41-42",
-    "evidencia": "já tinha doze anos"
+    "evidencia": "a menina, que tinha doze anos de idade"
   },
   {
     "id": "vf-jas-3-4",
@@ -1032,43 +1032,43 @@
     "verdade": true,
     "explicacao": "Tiago usa esse exemplo para falar do poder da língua.",
     "ref": "JAS.3.4-5",
-    "evidencia": "são manobrados com um pequeníssimo leme"
+    "evidencia": "um leme minúsculo faz com que um navio enorme se volte para qualquer lado"
   },
   {
     "id": "vf-gen-6-16",
     "nivel": "medio",
-    "texto": "A arca de Noé tinha um só piso.",
+    "texto": "A arca de Noé tinha um só andar.",
     "verdade": false,
-    "explicacao": "Deus mandou fazer três pisos, uma janela e uma porta ao lado.",
+    "explicacao": "Deus mandou fazer três andares e uma porta na lateral.",
     "ref": "GEN.6.16",
-    "evidencia": "lhe farás piso abaixo, segundo e terceiro"
+    "evidencia": "No interior haverá três andares"
   },
   {
     "id": "vf-num-13-25",
     "nivel": "medio",
-    "texto": "Os espias enviados por Moisés voltaram de Canaã depois de sete dias.",
+    "texto": "Os espiões enviados por Moisés voltaram de Canaã depois de sete dias.",
     "verdade": false,
     "explicacao": "Eles voltaram depois de quarenta dias.",
     "ref": "NUM.13.25",
-    "evidencia": "voltaram de reconhecer a terra ao fim de quarenta dias"
+    "evidencia": "Ao fim de quarenta dias, voltaram de espionar a terra"
   },
   {
     "id": "vf-gen-13-10",
     "nivel": "medio",
     "texto": "Ao se separar de Abrão, Ló escolheu morar nas montanhas de Canaã.",
     "verdade": false,
-    "explicacao": "Ló escolheu a planície do Jordão, que era bem regada.",
+    "explicacao": "Ló escolheu a planície do Jordão, que era bem irrigada.",
     "ref": "GEN.13.10-11",
-    "evidencia": "Ló escolheu para si toda a planície do Jordão"
+    "evidencia": "Ló escolheu toda a planície do Jordão"
   },
   {
     "id": "vf-gen-25-28",
     "nivel": "medio",
     "texto": "Entre os dois filhos, Rebeca preferia Esaú.",
     "verdade": false,
-    "explicacao": "Rebeca amava Jacó. Quem preferia Esaú era Isaque, que gostava da caça dele.",
+    "explicacao": "O favorito de Rebeca era Jacó. Quem preferia Esaú era Isaque, que gostava da caça dele.",
     "ref": "GEN.25.28",
-    "evidencia": "mas Rebeca amava a Jacó"
+    "evidencia": "o filho favorito de Rebeca era Jacó"
   },
   {
     "id": "vf-gen-33-4",
@@ -1077,16 +1077,16 @@
     "verdade": false,
     "explicacao": "Esaú correu ao encontro dele, o abraçou e o beijou. Os dois choraram.",
     "ref": "GEN.33.4",
-    "evidencia": "Esaú correu a seu encontro, e abraçou-lhe"
+    "evidencia": "Esaú correu ao seu encontro e o abraçou"
   },
   {
     "id": "vf-gen-40-23",
     "nivel": "medio",
-    "texto": "O copeiro do rei falou de José a Faraó assim que saiu da prisão.",
+    "texto": "O copeiro do rei falou de José ao faraó assim que saiu da prisão.",
     "verdade": false,
-    "explicacao": "Ele se esqueceu de José. Só falou dele dois anos depois, quando Faraó sonhou.",
+    "explicacao": "Ele se esqueceu de José. Só falou dele dois anos depois, quando o faraó sonhou.",
     "ref": "GEN.40.23",
-    "evidencia": "não se lembrou de José"
+    "evidencia": "o chefe dos copeiros não se lembrou de José"
   },
   {
     "id": "vf-gen-42-24",
@@ -1095,16 +1095,16 @@
     "verdade": false,
     "explicacao": "Quem ficou preso foi Simeão.",
     "ref": "GEN.42.24",
-    "evidencia": "tomou dentre eles a Simeão, e aprisionou-lhe"
+    "evidencia": "algemou Simeão diante deles"
   },
   {
     "id": "vf-jas-5-17",
     "nivel": "medio",
     "texto": "Na Carta de Tiago, Elias ora, e fica um ano sem chover.",
     "verdade": false,
-    "explicacao": "Foram três anos e seis meses. Depois ele orou outra vez, e o céu deu chuva.",
+    "explicacao": "Foram três anos e meio. Depois ele orou outra vez, e a chuva desceu.",
     "ref": "JAS.5.17-18",
-    "evidencia": "não choveu sobre a terra por três anos e seis meses"
+    "evidencia": "não choveu durante três anos e meio"
   },
   {
     "id": "vf-gen-50-26",
@@ -1113,43 +1113,43 @@
     "verdade": false,
     "explicacao": "A idade está certa, mas José morreu no Egito.",
     "ref": "GEN.50.26",
-    "evidencia": "foi posto num caixão no Egito"
+    "evidencia": "colocado num caixão no Egito"
   },
   {
     "id": "vf-exo-1-15",
     "nivel": "medio",
-    "texto": "As parteiras das hebreias obedeceram à ordem cruel do rei do Egito.",
+    "texto": "As parteiras hebreias obedeceram à ordem cruel do rei do Egito.",
     "verdade": false,
     "explicacao": "Elas temeram a Deus e salvaram a vida dos meninos.",
     "ref": "EXO.1.15-17",
-    "evidencia": "não fizeram como o rei do Egito lhes mandara"
+    "evidencia": "as parteiras temiam a Deus e não obedeceram às ordens do rei do Egito"
   },
   {
     "id": "vf-exo-7-7",
     "nivel": "medio",
-    "texto": "Moisés tinha trinta anos quando falou com Faraó pela libertação do povo.",
+    "texto": "Moisés tinha trinta anos quando falou com o faraó pela libertação do povo.",
     "verdade": false,
     "explicacao": "Moisés tinha oitenta anos, e Arão tinha oitenta e três.",
     "ref": "EXO.7.7",
-    "evidencia": "era Moisés de idade de oitenta anos"
+    "evidencia": "Moisés tinha oitenta anos de idade"
   },
   {
     "id": "vf-exo-7-10",
     "nivel": "medio",
-    "texto": "Diante de Faraó, as varas dos encantadores devoraram a vara de Arão.",
+    "texto": "Diante do faraó, as serpentes dos mágicos devoraram a serpente de Arão.",
     "verdade": false,
-    "explicacao": "Foi o contrário. A vara de Arão devorou as varas deles.",
+    "explicacao": "Foi o contrário. A vara de Arão tinha virado serpente e devorou as outras.",
     "ref": "EXO.7.10-12",
-    "evidencia": "a vara de Arão devorou as varas deles"
+    "evidencia": "a serpente de Arão devorou as serpentes deles"
   },
   {
     "id": "vf-exo-10-22",
     "nivel": "medio",
     "texto": "Na praga das trevas, os israelitas também ficaram três dias no escuro.",
     "verdade": false,
-    "explicacao": "O Egito ficou no escuro, mas os israelitas tinham luz em suas casas.",
+    "explicacao": "O Egito ficou no escuro, mas os israelitas tinham luz onde moravam.",
     "ref": "EXO.10.22-23",
-    "evidencia": "todos os filhos de Israel tinham luz em suas habitações"
+    "evidencia": "onde os israelitas moravam não faltou luz"
   },
   {
     "id": "vf-jhn-20-24",
@@ -1158,16 +1158,16 @@
     "verdade": false,
     "explicacao": "Tomé não estava com eles naquele dia. Ele viu Jesus oito dias depois.",
     "ref": "JHN.20.24-28",
-    "evidencia": "oito dias depois, os discípulos estavam outra vez dentro, e com eles Tomé"
+    "evidencia": "Oito dias depois os discípulos estavam juntos novamente, e desta vez Tomé estava com eles"
   },
   {
     "id": "vf-exo-17-10",
     "nivel": "medio",
-    "texto": "Na luta contra Amaleque, Josué e Calebe seguraram as mãos de Moisés.",
+    "texto": "Na luta contra os amalequitas, Josué e Calebe seguraram as mãos de Moisés.",
     "verdade": false,
     "explicacao": "Foram Arão e Hur. Josué estava na batalha.",
     "ref": "EXO.17.10-12",
-    "evidencia": "Arão e Hur sustentavam suas mãos"
+    "evidencia": "Arão e Hur ficaram sustentando as mãos dele"
   },
   {
     "id": "vf-num-12-10",
@@ -1176,7 +1176,7 @@
     "verdade": false,
     "explicacao": "Quem ficou leprosa foi Miriã. Moisés orou por ela.",
     "ref": "NUM.12.10-13",
-    "evidencia": "Miriã era leprosa como a neve"
+    "evidencia": "Miriã de repente ficou com lepra"
   },
   {
     "id": "vf-luk-1-3",
@@ -1185,7 +1185,7 @@
     "verdade": false,
     "explicacao": "Ele escreveu a Teófilo. O livro de Atos também começa falando com ele.",
     "ref": "LUK.1.3",
-    "evidencia": "escrevesse-as em ordem a ti, ó excelentíssimo Teófilo"
+    "evidencia": "mandar-lhe este resumo, querido amigo Teófilo"
   },
   {
     "id": "vf-1sa-9-3",
@@ -1194,7 +1194,7 @@
     "verdade": false,
     "explicacao": "Ele procurava as jumentas do pai, que tinham se perdido.",
     "ref": "1SA.9.3",
-    "evidencia": "haviam-se perdido as asnas de Quis, pai de Saul"
+    "evidencia": "as jumentas de Quis, pai de Saul, se perderam"
   },
   {
     "id": "vf-2sa-9-6",
@@ -1203,7 +1203,7 @@
     "verdade": false,
     "explicacao": "Ele era filho de Jônatas e neto de Saul.",
     "ref": "2SA.9.6-7",
-    "evidencia": "Mefibosete, filho de Jônatas filho de Saul"
+    "evidencia": "Mefibosete, filho de Jônatas e neto de Saul"
   },
   {
     "id": "vf-act-10-9",
@@ -1212,7 +1212,7 @@
     "verdade": false,
     "explicacao": "Ele tinha subido ao terraço de uma casa para orar.",
     "ref": "ACT.10.9-12",
-    "evidencia": "Pedro subiu ao terraço para orar"
+    "evidencia": "Pedro subiu ao terraço da casa dele para orar"
   },
   {
     "id": "vf-1ki-18-20",
@@ -1221,7 +1221,7 @@
     "verdade": false,
     "explicacao": "Eram quatrocentos e cinquenta.",
     "ref": "1KI.18.20-22",
-    "evidencia": "dos profetas de Baal há quatrocentos e cinquenta homens"
+    "evidencia": "Baal tem quatrocentos e cinquenta profetas"
   },
   {
     "id": "vf-2ki-5-15",
@@ -1230,16 +1230,16 @@
     "verdade": false,
     "explicacao": "Eliseu não quis nada, mesmo com a insistência de Naamã.",
     "ref": "2KI.5.15-16",
-    "evidencia": "Naamã insistiu-lhe que aceitasse, mas ele recusou"
+    "evidencia": "não aceitarei presente algum"
   },
   {
     "id": "vf-ecc-4-12",
     "nivel": "medio",
-    "texto": "Eclesiastes diz que o cordão de três dobras se rompe com facilidade.",
+    "texto": "Eclesiastes diz que a corda de três fios arrebenta com facilidade.",
     "verdade": false,
-    "explicacao": "O texto diz o contrário. O cordão de três dobras não se rompe tão depressa.",
+    "explicacao": "O texto diz o contrário. A corda trançada com três fios não arrebenta facilmente.",
     "ref": "ECC.4.12",
-    "evidencia": "o cordão de três dobras não se rompe tão depressa"
+    "evidencia": "Uma corda trançada com três fios não arrebenta facilmente"
   },
   {
     "id": "vf-sng-2-15",
@@ -1248,16 +1248,16 @@
     "verdade": false,
     "explicacao": "São as raposas e as raposinhas.",
     "ref": "SNG.2.15",
-    "evidencia": "Tomai-nos as raposas, as raposinhas, que danificam as vinhas"
+    "evidencia": "As raposinhas estão acabando com as plantações de uvas"
   },
   {
     "id": "vf-jer-38-11",
     "nivel": "medio",
-    "texto": "Jeremias saiu da cisterna por uma escada.",
+    "texto": "Jeremias saiu do poço por uma escada.",
     "verdade": false,
-    "explicacao": "Ele foi puxado com cordas. Trapos velhos protegeram seus braços.",
+    "explicacao": "Ele foi puxado com cordas. Antes, pôs trapos debaixo dos braços para não se machucar.",
     "ref": "JER.38.11-13",
-    "evidencia": "tiraram a Jeremias com as cordas"
+    "evidencia": "foi puxado para cima, por meio de cordas"
   },
   {
     "id": "vf-job-1-2",
@@ -1266,61 +1266,61 @@
     "verdade": false,
     "explicacao": "Era o contrário. Ele tinha sete filhos e três filhas.",
     "ref": "JOB.1.2",
-    "evidencia": "nasceram-lhe sete filhos e três filhas"
+    "evidencia": "com sete filhos e três filhas"
   },
   {
     "id": "vf-mat-8-5",
     "nivel": "medio",
-    "texto": "O centurião de Cafarnaum pediu a Jesus a cura de sua mãe.",
+    "texto": "Em Cafarnaum, um capitão do exército romano pediu a Jesus a cura de sua mãe.",
     "verdade": false,
-    "explicacao": "Ele pediu a cura de seu servo, que estava em casa, paralítico.",
+    "explicacao": "Ele pediu a cura do seu servo, que estava em casa, paralítico.",
     "ref": "MAT.8.5-6",
-    "evidencia": "meu servo jaz em casa, paralítico"
+    "evidencia": "meu servo está em casa de cama, paralítico"
   },
   {
     "id": "vf-mic-5-2",
     "nivel": "medio",
-    "texto": "O profeta Miqueias falou de um governador que sairia de Jericó.",
+    "texto": "O profeta Miqueias falou de um rei de Israel que viria de Jericó.",
     "verdade": false,
-    "explicacao": "Ele falou de Belém Efrata, pequena entre as famílias de Judá.",
+    "explicacao": "Ele falou de Belém Efrata, uma vila pequena.",
     "ref": "MIC.5.2",
-    "evidencia": "Porém tu, Belém Efrata"
+    "evidencia": "Ó Belém Efrata, você é apenas uma pequena vila da Judeia, mas será o lugar onde vai nascer o rei de Israel"
   },
   {
     "id": "vf-luk-2-36",
     "nivel": "medio",
-    "texto": "A profetisa Ana, que falou do menino Jesus no Templo, era bem jovem.",
+    "texto": "A profetisa Ana, que falou do menino Jesus no templo, era bem jovem.",
     "verdade": false,
-    "explicacao": "Ela já tinha idade avançada, era viúva e não se afastava do Templo.",
+    "explicacao": "Ela era muito idosa e viúva, e nunca saía do templo.",
     "ref": "LUK.2.36-38",
-    "evidencia": "Ela já tinha idade avançada"
+    "evidencia": "era muito idosa"
   },
   {
     "id": "vf-jhn-21-1",
     "nivel": "medio",
     "texto": "Depois de ressuscitar, Jesus deu peixe e pão aos discípulos à beira do rio Jordão.",
     "verdade": false,
-    "explicacao": "Foi à beira do mar de Tiberíades. Havia brasas acesas na praia.",
+    "explicacao": "Foi à beira do mar da Galileia. Havia uma fogueira acesa, com peixe e pão.",
     "ref": "JHN.21.1,9-13",
-    "evidencia": "junto ao mar de Tiberíades"
+    "evidencia": "na beira do mar da Galileia"
   },
   {
     "id": "vf-luk-7-11",
     "nivel": "medio",
-    "texto": "Na cidade de Naim, Jesus fez viver a filha de uma viúva.",
+    "texto": "Na cidade de Naim, Jesus ressuscitou a filha de uma viúva.",
     "verdade": false,
     "explicacao": "Era um filho, o único que ela tinha.",
     "ref": "LUK.7.11-15",
-    "evidencia": "filho único de sua mãe, que era viúva"
+    "evidencia": "O rapaz que havia morrido era o único filho de uma viúva"
   },
   {
     "id": "vf-jhn-2-6",
     "nivel": "medio",
-    "texto": "No casamento em Caná, a água que virou vinho estava em dez vasos.",
+    "texto": "No casamento em Caná, a água que virou vinho estava em dez talhas.",
     "verdade": false,
-    "explicacao": "Eram seis vasos de pedra.",
+    "explicacao": "Eram seis talhas de pedra.",
     "ref": "JHN.2.6-9",
-    "evidencia": "seis vasos de pedra"
+    "evidencia": "Havia ali seis talhas de pedra"
   },
   {
     "id": "vf-jhn-11-6",
@@ -1329,7 +1329,7 @@
     "verdade": false,
     "explicacao": "Jesus ainda ficou dois dias no lugar onde estava.",
     "ref": "JHN.11.6",
-    "evidencia": "ficou ainda dois dias no lugar onde estava"
+    "evidencia": "ele ainda ficou mais dois dias onde estava"
   },
   {
     "id": "vf-jhn-12-1",
@@ -1338,25 +1338,25 @@
     "verdade": false,
     "explicacao": "Foi Maria, irmã de Marta. Ela enxugou os pés de Jesus com os cabelos.",
     "ref": "JHN.12.1-3",
-    "evidencia": "Maria, tomando uma libra de óleo perfumado"
+    "evidencia": "Maria tomou um frasco de perfume caro feito de essência de nardo e derramou-o sobre os pés de Jesus"
   },
   {
     "id": "vf-jhn-18-10",
     "nivel": "medio",
-    "texto": "Na prisão de Jesus, João puxou a espada e feriu um servo.",
+    "texto": "Quando foram prender Jesus, João puxou uma espada e feriu um servo.",
     "verdade": false,
     "explicacao": "Foi Pedro. O servo se chamava Malco.",
     "ref": "JHN.18.10",
-    "evidencia": "Simão Pedro, que tinha espada, puxou-a"
+    "evidencia": "Simão Pedro puxou uma espada e cortou a orelha direita de Malco"
   },
   {
     "id": "vf-jhn-19-23",
     "nivel": "medio",
     "texto": "Os soldados rasgaram a túnica de Jesus em quatro partes.",
     "verdade": false,
-    "explicacao": "A túnica não foi rasgada, porque não tinha costura. Eles lançaram sortes sobre ela.",
+    "explicacao": "A túnica não foi rasgada, porque não tinha costura. Eles tiraram a sorte para ver quem ficava com ela.",
     "ref": "JHN.19.23-24",
-    "evidencia": "Não a rasguemos, mas lancemos sortes sobre ela"
+    "evidencia": "“Não vamos rasgar a túnica dele”, porque era sem costura"
   },
   {
     "id": "vf-2ti-4-10",
@@ -1365,7 +1365,7 @@
     "verdade": false,
     "explicacao": "Quem estava com ele era Lucas. Tito tinha ido para a Dalmácia.",
     "ref": "2TI.4.10-11",
-    "evidencia": "Só Lucas está comigo"
+    "evidencia": "Apenas Lucas está comigo"
   },
   {
     "id": "vf-act-11-26",
@@ -1374,7 +1374,7 @@
     "verdade": false,
     "explicacao": "Foi na cidade de Antioquia.",
     "ref": "ACT.11.26",
-    "evidencia": "em Antioquia os discípulos foram pela primeira vez chamados de cristãos"
+    "evidencia": "Foi ali em Antioquia que os discípulos foram chamados de “cristãos” pela primeira vez"
   },
   {
     "id": "vf-act-15-37",
@@ -1383,7 +1383,7 @@
     "verdade": false,
     "explicacao": "A discussão foi sobre João Marcos. Barnabé queria levá-lo, e Paulo não.",
     "ref": "ACT.15.37-39",
-    "evidencia": "Barnabé aconselhou para que tomassem consigo a João, chamado Marcos"
+    "evidencia": "foi tão sério que se separaram. Barnabé levou Marcos consigo"
   },
   {
     "id": "vf-rev-1-9",
@@ -1392,7 +1392,7 @@
     "verdade": false,
     "explicacao": "Ele estava na ilha de Patmos.",
     "ref": "REV.1.9",
-    "evidencia": "estava na ilha chamada Patmos"
+    "evidencia": "Eu estava na ilha de Patmos"
   },
   {
     "id": "vf-deu-22-8",
@@ -1401,7 +1401,7 @@
     "verdade": true,
     "explicacao": "Era para ninguém cair de lá.",
     "ref": "DEU.22.8",
-    "evidencia": "Quando edificares casa nova, farás parapeito em teu terraço"
+    "evidencia": "Toda casa nova deve ser guarnecida com um parapeito em torno do terraço"
   },
   {
     "id": "vf-gen-31-34",
@@ -1410,16 +1410,16 @@
     "verdade": true,
     "explicacao": "Labão procurou por toda a tenda e não achou nada.",
     "ref": "GEN.31.34",
-    "evidencia": "os pôs em uma albarda de um camelo, e sentou-se sobre eles"
+    "evidencia": "tinha colocado os ídolos na sela do seu camelo e estava sentada em cima deles"
   },
   {
     "id": "vf-exo-15-27",
     "nivel": "dificil",
     "texto": "Em Elim, o povo de Israel achou doze fontes e setenta palmeiras.",
     "verdade": true,
-    "explicacao": "O povo acampou ali, junto às águas.",
+    "explicacao": "O povo acampou ali.",
     "ref": "EXO.15.27",
-    "evidencia": "doze fontes de águas, e setenta palmeiras"
+    "evidencia": "doze fontes de água e setenta palmeiras"
   },
   {
     "id": "vf-lev-11-22",
@@ -1428,16 +1428,16 @@
     "verdade": true,
     "explicacao": "A lista de Levítico traz também o grilo.",
     "ref": "LEV.11.22",
-    "evidencia": "o gafanhoto migrador segundo sua espécie"
+    "evidencia": "Desses vocês poderão comer os seguintes: toda variedade de locusta, toda variedade de gafanhoto devorador"
   },
   {
     "id": "vf-deu-22-6",
     "nivel": "dificil",
     "texto": "A lei de Moisés mandava deixar livre a ave que estivesse no ninho com os filhotes.",
     "verdade": true,
-    "explicacao": "Quem achasse o ninho não podia pegar a mãe com os passarinhos.",
+    "explicacao": "Quem achasse o ninho não podia pegar a mãe com os filhotes.",
     "ref": "DEU.22.6-7",
-    "evidencia": "não tomes a mãe com os filhos"
+    "evidencia": "não pegue a mãe com os filhotes"
   },
   {
     "id": "vf-deu-10-6",
@@ -1446,52 +1446,52 @@
     "verdade": true,
     "explicacao": "Deuteronômio conta isso ao lembrar a viagem pelo deserto.",
     "ref": "DEU.10.6",
-    "evidencia": "em lugar seu teve o sacerdócio seu filho Eleazar"
+    "evidencia": "Eleazar, o filho de Arão, foi o seu sucessor no sacerdócio"
   },
   {
     "id": "vf-deu-24-5",
     "nivel": "dificil",
     "texto": "Pela lei de Moisés, o homem recém-casado ficava um ano sem ir à guerra.",
     "verdade": true,
-    "explicacao": "Ele devia ficar livre em casa para alegrar sua mulher.",
+    "explicacao": "Ele podia ficar em casa para alegrar a esposa.",
     "ref": "DEU.24.5",
-    "evidencia": "livre estará em sua casa por um ano"
+    "evidencia": "O homem recém-casado não será enviado para a guerra, nem precisa assumir responsabilidades especiais. Durante um ano inteiro poderá ficar em casa"
   },
   {
     "id": "vf-1sa-13-19",
     "nivel": "dificil",
     "texto": "No tempo do rei Saul, os israelitas afiavam suas ferramentas com os filisteus.",
     "verdade": true,
-    "explicacao": "Não havia ferreiro em Israel. Os filisteus não queriam que os hebreus fizessem espadas.",
+    "explicacao": "Não havia ferreiro em Israel. Os filisteus não queriam que os hebreus tivessem espadas.",
     "ref": "1SA.13.19-21",
-    "evidencia": "em toda a terra de Israel não se achava ferreiro"
+    "evidencia": "era preciso levar essas ferramentas aos ferreiros filisteus"
   },
   {
     "id": "vf-1sa-5-2",
     "nivel": "dificil",
     "texto": "A estátua do deus Dagom caiu diante da arca do Senhor.",
     "verdade": true,
-    "explicacao": "Os filisteus tinham levado a arca para a casa de Dagom, em Asdode.",
+    "explicacao": "Os filisteus tinham levado a arca para o templo de Dagom, em Asdode.",
     "ref": "1SA.5.2-3",
-    "evidencia": "eis Dagom prostrado em terra diante da arca do SENHOR"
+    "evidencia": "a estátua de Dagom estava caída, com o rosto voltado para o chão, diante da arca do Senhor"
   },
   {
     "id": "vf-1sa-21-8",
     "nivel": "dificil",
     "texto": "Um sacerdote entregou a Davi a espada que tinha sido de Golias.",
     "verdade": true,
-    "explicacao": "A espada estava embrulhada em um véu. O sacerdote era Aimeleque.",
+    "explicacao": "A espada estava enrolada em um pano. O sacerdote era Aimeleque.",
     "ref": "1SA.21.8-9",
-    "evidencia": "A espada de Golias o filisteu, que tu venceste no vale de Elá, está aqui"
+    "evidencia": "Tenho a espada de Golias, o filisteu"
   },
   {
     "id": "vf-2sa-17-17",
     "nivel": "dificil",
     "texto": "Dois mensageiros de Davi se esconderam em um poço para não serem pegos.",
     "verdade": true,
-    "explicacao": "Uma mulher cobriu o poço com uma manta e espalhou grãos por cima.",
+    "explicacao": "Uma mulher cobriu o poço com um pano e espalhou grãos por cima.",
     "ref": "2SA.17.17-19",
-    "evidencia": "tinha um poço em seu pátio, dentro do qual se meteram"
+    "evidencia": "um homem os escondeu dentro de um poço"
   },
   {
     "id": "vf-1ki-6-7",
@@ -1500,7 +1500,7 @@
     "verdade": true,
     "explicacao": "As pedras já chegavam prontas ao lugar da obra.",
     "ref": "1KI.6.7",
-    "evidencia": "nem martelos nem machados se ouviram na casa"
+    "evidencia": "sem que se ouvisse o som de martelo"
   },
   {
     "id": "vf-1ch-23-2",
@@ -1509,16 +1509,16 @@
     "verdade": true,
     "explicacao": "Foi quando ele organizou o trabalho dos levitas. Ele disse que tinha feito os instrumentos.",
     "ref": "1CH.23.2-5",
-    "evidencia": "quatro mil para louvar ao SENHOR, disse Davi, com os instrumentos que fiz"
+    "evidencia": "quatro mil vão louvar o Senhor com os instrumentos de música"
   },
   {
     "id": "vf-est-1-3",
     "nivel": "dificil",
-    "texto": "O rei Assuero mostrou suas riquezas em uma festa de cento e oitenta dias.",
+    "texto": "No livro de Ester, o rei mostrou suas riquezas em uma festa que durou seis meses.",
     "verdade": true,
-    "explicacao": "A festa foi para os príncipes e os servos do rei.",
+    "explicacao": "A festa foi para os governadores, os auxiliares e os oficiais do exército.",
     "ref": "EST.1.3-4",
-    "evidencia": "por muitos dias: cento e oitenta dias"
+    "evidencia": "A comemoração durou seis meses, e ele mostrou a imensa riqueza de seu reino"
   },
   {
     "id": "vf-2ki-7-3",
@@ -1527,43 +1527,43 @@
     "verdade": true,
     "explicacao": "Eles contaram a boa notícia na cidade, que estava passando fome.",
     "ref": "2KI.7.3-9",
-    "evidencia": "chegando aos primeiros abrigos dos sírios, não havia ali homem"
+    "evidencia": "Quando chegaram ao acampamento, viram que não havia ninguém"
   },
   {
     "id": "vf-neh-3-12",
     "nivel": "dificil",
     "texto": "Mulheres também ajudaram a reconstruir o muro de Jerusalém.",
     "verdade": true,
-    "explicacao": "Salum trabalhou na obra com suas filhas.",
+    "explicacao": "Salum consertou uma parte do muro com as filhas dele.",
     "ref": "NEH.3.12",
-    "evidencia": "ele e suas filhas"
+    "evidencia": "Salum, filho de Haloês, e as filhas dele consertaram a parte seguinte"
   },
   {
     "id": "vf-est-9-24",
     "nivel": "dificil",
-    "texto": "A festa de Purim tem esse nome por causa da palavra Pur, que quer dizer sorte.",
+    "texto": "A festa de Purim tem esse nome por causa do sorteio que Hamã fez contra os judeus.",
     "verdade": true,
-    "explicacao": "Hamã tinha lançado a sorte para escolher o dia de destruir os judeus.",
+    "explicacao": "Hamã tirou a sorte para escolher o dia de destruir os judeus. O nome da festa vem da palavra pur.",
     "ref": "EST.9.24-26",
-    "evidencia": "aqueles dias foram chamados Purim, por causa do nome Pur"
+    "evidencia": "escolhendo o dia da destruição por meio de jogo de dados. Mas quando Ester foi dizer isso ao rei, o plano maligno de Hamã se virou contra ele mesmo, e ele e os seus filhos foram pendurados numa forca. Por isso essa festa tem o nome de “Purim”"
   },
   {
     "id": "vf-jer-51-60",
     "nivel": "dificil",
-    "texto": "Jeremias mandou amarrar um livro a uma pedra e jogar no rio Eufrates.",
+    "texto": "Jeremias mandou amarrar um rolo escrito a uma pedra e jogar no rio Eufrates.",
     "verdade": true,
-    "explicacao": "O livro falava do mal que viria sobre a Babilônia. Quem o levou foi Seraías.",
+    "explicacao": "O rolo falava das desgraças que viriam sobre a Babilônia. Quem o levou foi Seraías.",
     "ref": "JER.51.60-64",
-    "evidencia": "tu o atarás a uma pedra, e o lançarás no meio do Eufrates"
+    "evidencia": "amarre o rolo a uma pedra, jogue tudo no rio Eufrates"
   },
   {
     "id": "vf-jer-13-1",
     "nivel": "dificil",
-    "texto": "Deus mandou Jeremias esconder um cinto de linho na fenda de uma rocha.",
+    "texto": "Deus mandou Jeremias esconder um cinto de linho em um buraco entre as pedras.",
     "verdade": true,
-    "explicacao": "Muitos dias depois, o cinto estava podre e não servia para nada.",
+    "explicacao": "Muito tempo depois, o cinto estava podre e não servia para nada.",
     "ref": "JER.13.1-7",
-    "evidencia": "ali o escondes na fenda de uma rocha"
+    "evidencia": "Leve o cinto que você comprou e está usando, vá até Perate e esconda-o ali num buraco entre as pedras"
   },
   {
     "id": "vf-jer-35-6",
@@ -1572,34 +1572,34 @@
     "verdade": true,
     "explicacao": "Eles seguiam a ordem de um antepassado, Jonadabe.",
     "ref": "JER.35.6-10",
-    "evidencia": "Não beberemos vinho; porque Jonadabe filho de Recabe"
+    "evidencia": "Temos vivido em tendas até hoje e obedecido a todas as ordens do nosso antepassado Jonadabe"
   },
   {
     "id": "vf-neh-8-2",
     "nivel": "dificil",
-    "texto": "Esdras leu a lei para o povo em cima de uma plataforma de madeira.",
+    "texto": "Esdras leu a lei para o povo em cima de um estrado de madeira.",
     "verdade": true,
-    "explicacao": "A plataforma tinha sido feita para isso. Esdras ficou mais alto que todo o povo.",
+    "explicacao": "O estrado tinha sido feito para aquele dia. Todos podiam ver Esdras, porque ele estava mais alto.",
     "ref": "NEH.8.2-5",
-    "evidencia": "o escriba Esdras estava sobre uma plataforma de madeira"
+    "evidencia": "O escriba Esdras ficou em pé, num estrado de madeira"
   },
   {
     "id": "vf-hab-2-2",
     "nivel": "dificil",
-    "texto": "Deus mandou Habacuque escrever a visão em tábuas, para ser lida até por quem corre.",
+    "texto": "Deus mandou o profeta Habacuque escrever em tábuas a mensagem que recebeu.",
     "verdade": true,
-    "explicacao": "A ordem era escrever de um jeito bem claro.",
+    "explicacao": "Era para escrever de um jeito bem claro, fácil de ler.",
     "ref": "HAB.2.2",
-    "evidencia": "Escreve a visão, e a põe claramente em tábuas"
+    "evidencia": "Escreva a minha resposta em tábuas"
   },
   {
     "id": "vf-act-28-11",
     "nivel": "dificil",
-    "texto": "Paulo saiu da ilha de Malta em um navio com o símbolo dos gêmeos Castor e Pólux.",
+    "texto": "Paulo saiu da ilha de Malta em um navio com a figura dos gêmeos Cástor e Pólux.",
     "verdade": true,
     "explicacao": "O navio era de Alexandria e tinha passado o inverno na ilha.",
     "ref": "ACT.28.11",
-    "evidencia": "tinha como símbolo os gêmeos Castor e Pólux"
+    "evidencia": "tinha na proa a figura dos deuses gêmeos Cástor e Pólux"
   },
   {
     "id": "vf-act-23-16",
@@ -1608,7 +1608,7 @@
     "verdade": true,
     "explicacao": "Ele avisou Paulo, que foi levado de noite para longe dali.",
     "ref": "ACT.23.16",
-    "evidencia": "o filho da irmã de Paulo, tendo ouvido esta cilada"
+    "evidencia": "o sobrinho de Paulo, filho de sua irmã, ficou sabendo do plano deles"
   },
   {
     "id": "vf-act-27-37",
@@ -1617,34 +1617,34 @@
     "verdade": true,
     "explicacao": "O navio encalhou perto de Malta, e todos chegaram vivos à terra.",
     "ref": "ACT.27.37,41-44",
-    "evidencia": "éramos todos no navio duzentas e setenta e seis almas"
+    "evidencia": "Estavam a bordo duzentas e setenta e seis pessoas"
   },
   {
-    "id": "vf-pro-30-24",
+    "id": "vf-pro-30-27",
     "nivel": "dificil",
-    "texto": "Provérbios fala de lagartixas que vivem nos palácios dos reis.",
+    "texto": "Provérbios diz que os gafanhotos não têm líder, mas seguem juntos em bandos.",
     "verdade": true,
-    "explicacao": "Elas estão na lista das quatro coisas pequenas e muito sábias.",
+    "explicacao": "Eles estão em uma lista de quatro animais pequenos que mostram sabedoria. O primeiro é a formiga.",
     "ref": "PRO.30.24-28",
-    "evidencia": "As lagartixas podem ser pegas com as mãos, e mesmo assim estão nos palácios dos reis"
+    "evidencia": "os gafanhotos, que não têm líder, mas voam juntos, em grandes bandos"
   },
   {
     "id": "vf-phm-1-22",
     "nivel": "dificil",
-    "texto": "Na Carta a Filemom, Paulo pede que lhe preparem um lugar para ficar.",
+    "texto": "Na Carta a Filemom, Paulo pede que deixem um quarto pronto para ele.",
     "verdade": true,
-    "explicacao": "Ele estava preso e esperava ser solto.",
+    "explicacao": "Paulo estava preso e esperava poder visitar Filemom logo.",
     "ref": "PHM.1.22",
-    "evidencia": "me prepara um lugar para eu ficar"
+    "evidencia": "conserve um quarto de hóspedes pronto para mim"
   },
   {
     "id": "vf-gen-14-14",
     "nivel": "dificil",
     "texto": "Para salvar Ló, Abrão saiu com mil homens.",
     "verdade": false,
-    "explicacao": "Foram trezentos e dezoito criados da casa dele.",
+    "explicacao": "Foram trezentos e dezoito homens treinados, nascidos na casa dele.",
     "ref": "GEN.14.14",
-    "evidencia": "os criados de sua casa, trezentos e dezoito"
+    "evidencia": "juntou os 318 homens treinados, nascidos na sua casa"
   },
   {
     "id": "vf-gen-26-20",
@@ -1653,7 +1653,7 @@
     "verdade": false,
     "explicacao": "Os poços das brigas foram Eseque e Sitna. Em Reobote não houve briga.",
     "ref": "GEN.26.20-22",
-    "evidencia": "não brigaram sobre ele: e chamou seu nome Reobote"
+    "evidencia": "como ninguém brigou por causa dele, chamou-o de Reobote"
   },
   {
     "id": "vf-gen-35-18",
@@ -1662,34 +1662,34 @@
     "verdade": false,
     "explicacao": "Ela o chamou de Benoni. O nome Benjamim foi dado pelo pai, Jacó.",
     "ref": "GEN.35.18",
-    "evidencia": "chamou seu nome Benoni; mas seu pai o chamou Benjamim"
+    "evidencia": "dar-lhe o nome de Benoni. Porém, o seu pai deu-lhe o nome de Benjamim"
   },
   {
     "id": "vf-gen-48-14",
     "nivel": "dificil",
     "texto": "Ao abençoar os netos, Jacó pôs a mão direita sobre Manassés, o mais velho.",
     "verdade": false,
-    "explicacao": "Ele cruzou as mãos de propósito e pôs a direita sobre Efraim, o mais novo.",
+    "explicacao": "Ele cruzou os braços e pôs a mão direita sobre Efraim, o mais novo.",
     "ref": "GEN.48.14",
-    "evidencia": "estendeu sua mão direita, e a pôs sobre a cabeça de Efraim"
+    "evidencia": "Israel estendeu a mão direita e a pôs sobre a cabeça de Efraim"
   },
   {
     "id": "vf-exo-10-13",
     "nivel": "dificil",
-    "texto": "Um vento do ocidente trouxe os gafanhotos ao Egito.",
+    "texto": "Um vento do oeste trouxe os gafanhotos ao Egito.",
     "verdade": false,
-    "explicacao": "Foi o vento oriental que os trouxe. O vento do ocidente depois os levou para o mar.",
+    "explicacao": "Foi um vento do leste que os trouxe. O vento do oeste depois os levou para o mar.",
     "ref": "EXO.10.13-19",
-    "evidencia": "o vento oriental trouxe os gafanhotos"
+    "evidencia": "o Senhor fez soprar um vento do leste durante todo o dia e toda a noite. Pela manhã, o vento tinha trazido os gafanhotos"
   },
   {
     "id": "vf-exo-28-33",
     "nivel": "dificil",
     "texto": "Havia sinos de prata na borda do manto de Arão.",
     "verdade": false,
-    "explicacao": "Os sinos eram de ouro. O som era ouvido quando ele entrava no santuário.",
+    "explicacao": "Os sinos eram de ouro. O som era ouvido quando ele entrava no Lugar Santo.",
     "ref": "EXO.28.33-35",
-    "evidencia": "sinos de ouro ao redor"
+    "evidencia": "Os sinos de ouro e as romãs devem se alternar por toda a volta da borda do manto"
   },
   {
     "id": "vf-num-10-2",
@@ -1698,7 +1698,7 @@
     "verdade": false,
     "explicacao": "As trombetas eram de prata.",
     "ref": "NUM.10.2",
-    "evidencia": "duas trombetas de prata"
+    "evidencia": "Faça duas trombetas de prata batida"
   },
   {
     "id": "vf-num-35-6",
@@ -1707,7 +1707,7 @@
     "verdade": false,
     "explicacao": "Eram seis cidades de refúgio, entre as que foram dadas aos levitas.",
     "ref": "NUM.35.6",
-    "evidencia": "seis cidades serão de refúgio"
+    "evidencia": "Seis das cidades que vocês darão aos levitas serão cidades de refúgio"
   },
   {
     "id": "vf-lev-25-10",
@@ -1716,7 +1716,7 @@
     "verdade": false,
     "explicacao": "Era no ano cinquenta, com liberdade para todos os moradores da terra.",
     "ref": "LEV.25.10",
-    "evidencia": "santificareis o ano cinquenta"
+    "evidencia": "Consagrem o ano cinquenta"
   },
   {
     "id": "vf-jos-24-29",
@@ -1725,7 +1725,7 @@
     "verdade": false,
     "explicacao": "Ele morreu com cento e dez anos. Quem viveu cento e vinte foi Moisés.",
     "ref": "JOS.24.29",
-    "evidencia": "sendo de cento e dez anos"
+    "evidencia": "aos cento e dez anos de idade"
   },
   {
     "id": "vf-jdg-10-3",
@@ -1734,16 +1734,16 @@
     "verdade": false,
     "explicacao": "Eles montavam trinta jumentos.",
     "ref": "JDG.10.3-4",
-    "evidencia": "trinta filhos que cavalgavam sobre trinta asnos"
+    "evidencia": "costumavam montar trinta jumentos"
   },
   {
     "id": "vf-hag-1-1",
     "nivel": "dificil",
     "texto": "O profeta Ageu começou a falar no tempo do rei Nabucodonosor.",
     "verdade": false,
-    "explicacao": "Foi no segundo ano do rei Dario.",
+    "explicacao": "Foi no segundo ano do reinado de Dario.",
     "ref": "HAG.1.1",
-    "evidencia": "No segundo ano do rei Dario"
+    "evidencia": "do segundo ano do reinado de Dario I"
   },
   {
     "id": "vf-2sa-14-26",
@@ -1752,7 +1752,7 @@
     "verdade": false,
     "explicacao": "Ele cortava o cabelo uma vez por ano, porque pesava muito.",
     "ref": "2SA.14.26",
-    "evidencia": "o qual fazia ao fim de cada ano"
+    "evidencia": "Ele cortava o cabelo uma vez por ano"
   },
   {
     "id": "vf-2sa-6-10",
@@ -1761,7 +1761,7 @@
     "verdade": false,
     "explicacao": "Foram três meses, e Deus abençoou aquela casa.",
     "ref": "2SA.6.10-11",
-    "evidencia": "na casa de Obede-Edom geteu três meses"
+    "evidencia": "A arca do Senhor ficou na casa dele por três meses"
   },
   {
     "id": "vf-1ki-1-38",
@@ -1770,16 +1770,16 @@
     "verdade": false,
     "explicacao": "Ele foi montado na mula do rei Davi até Giom.",
     "ref": "1KI.1.38-39",
-    "evidencia": "fizeram subir a Salomão na mula do rei Davi"
+    "evidencia": "Salomão ia montado na mula que pertencia ao rei Davi"
   },
   {
     "id": "vf-1ki-7-23",
     "nivel": "dificil",
-    "texto": "O mar de bronze do templo de Salomão ficava apoiado sobre doze leões.",
+    "texto": "O grande tanque de bronze do templo de Salomão ficava apoiado sobre doze leões.",
     "verdade": false,
     "explicacao": "Eram doze bois, três voltados para cada lado.",
     "ref": "1KI.7.23-25",
-    "evidencia": "estava assentado sobre doze bois"
+    "evidencia": "Esse tanque estava colocado sobre doze bois feitos de bronze"
   },
   {
     "id": "vf-2ki-2-16",
@@ -1788,16 +1788,16 @@
     "verdade": false,
     "explicacao": "Eles procuraram três dias, mas não o acharam.",
     "ref": "2KI.2.16-17",
-    "evidencia": "o buscaram três dias, mas não o acharam"
+    "evidencia": "os cinquenta homens procuraram por Elias durante três dias, sem resultado"
   },
   {
     "id": "vf-2ki-2-18",
     "nivel": "dificil",
-    "texto": "Eliseu sarou as águas de Jericó com azeite.",
+    "texto": "Eliseu purificou a água de Jericó com azeite.",
     "verdade": false,
-    "explicacao": "Ele lançou sal na nascente das águas.",
+    "explicacao": "Ele jogou sal na fonte.",
     "ref": "2KI.2.18-22",
-    "evidencia": "lançou dentro o sal"
+    "evidencia": "foi até a fonte e ali despejou o sal"
   },
   {
     "id": "vf-2ki-18-1",
@@ -1806,7 +1806,7 @@
     "verdade": false,
     "explicacao": "Foi o rei Ezequias, filho de Acaz, que reinou em Jerusalém.",
     "ref": "2KI.18.1-4",
-    "evidencia": "fez pedaços a serpente de bronze que havia feito Moisés"
+    "evidencia": "despedaçou a serpente de bronze que Moisés tinha feito"
   },
   {
     "id": "vf-ezr-1-7",
@@ -1815,7 +1815,7 @@
     "verdade": false,
     "explicacao": "Ele devolveu os utensílios, e Sesbazar levou tudo para Jerusalém.",
     "ref": "EZR.1.7-11",
-    "evidencia": "o rei Ciro tirou os utensílios da casa do SENHOR"
+    "evidencia": "Ao todo foram entregues 5.400 objetos de ouro e de prata a Sesbazar"
   },
   {
     "id": "vf-job-1-1",
@@ -1824,12 +1824,12 @@
     "verdade": false,
     "explicacao": "Ele morava na terra de Uz.",
     "ref": "JOB.1.1",
-    "evidencia": "Havia um homem na terra de Uz"
+    "evidencia": "Na terra de Uz vivia um homem chamado Jó"
   },
   {
     "id": "vf-isa-6-1",
     "nivel": "dificil",
-    "texto": "Isaías viu o Senhor em um alto trono no ano em que o rei Ezequias morreu.",
+    "texto": "Isaías viu o Senhor em um trono alto no ano em que o rei Ezequias morreu.",
     "verdade": false,
     "explicacao": "Foi no ano em que morreu o rei Uzias.",
     "ref": "ISA.6.1",
@@ -1838,11 +1838,11 @@
   {
     "id": "vf-ezk-1-1",
     "nivel": "dificil",
-    "texto": "Ezequiel viu os céus se abrirem junto ao rio Jordão.",
+    "texto": "Ezequiel viu o céu se abrir junto ao rio Jordão.",
     "verdade": false,
-    "explicacao": "Foi junto ao rio Quebar, na terra dos caldeus, no meio dos exilados.",
+    "explicacao": "Foi junto ao rio Quebar, onde ele estava no meio dos exilados.",
     "ref": "EZK.1.1-3",
-    "evidencia": "junto ao rio Quebar, os céus se abriram"
+    "evidencia": "junto ao rio Quebar. E aconteceu que o céu se abriu de repente"
   },
   {
     "id": "vf-amo-1-1",
@@ -1851,7 +1851,7 @@
     "verdade": false,
     "explicacao": "Foi dois anos antes do terremoto.",
     "ref": "AMO.1.1",
-    "evidencia": "dois anos antes do terremoto"
+    "evidencia": "dois anos antes de acontecer o terremoto"
   },
   {
     "id": "vf-zec-4-2",
@@ -1860,7 +1860,7 @@
     "verdade": false,
     "explicacao": "Eram duas oliveiras, uma de cada lado.",
     "ref": "ZEC.4.2-3",
-    "evidencia": "duas oliveiras junto a ele"
+    "evidencia": "há duas oliveiras junto ao vaso, uma à direita e outra à esquerda"
   },
   {
     "id": "vf-mat-15-36",
@@ -1869,24 +1869,24 @@
     "verdade": false,
     "explicacao": "Sobraram sete cestos. Os doze cestos foram na vez dos cinco pães.",
     "ref": "MAT.15.36-38",
-    "evidencia": "sete cestos cheios"
+    "evidencia": "havia sete cestos cheios de comida"
   },
   {
     "id": "vf-jhn-11-18",
     "nivel": "dificil",
     "texto": "Betânia, a aldeia de Lázaro, ficava a três dias de viagem de Jerusalém.",
     "verdade": false,
-    "explicacao": "Era perto, a cerca de quinze estádios. Muitos judeus foram até lá consolar Marta e Maria.",
+    "explicacao": "Era perto, a cerca de três quilômetros. Muita gente foi até lá consolar Marta e Maria.",
     "ref": "JHN.11.18-19",
-    "evidencia": "Betânia era a cerca de quinze estádios de Jerusalém"
+    "evidencia": "Betânia ficava a cerca de 3 quilômetros de Jerusalém"
   },
   {
     "id": "vf-act-18-1",
     "nivel": "dificil",
     "texto": "Paulo ficou só uma semana em Corinto.",
     "verdade": false,
-    "explicacao": "Ele ficou ali um ano e seis meses, ensinando a palavra de Deus.",
+    "explicacao": "Ele ficou ali um ano e meio, ensinando a palavra de Deus.",
     "ref": "ACT.18.1-11",
-    "evidencia": "ficou ali por um ano e seis meses"
+    "evidencia": "Paulo permaneceu ali um ano e meio"
   }
 ]

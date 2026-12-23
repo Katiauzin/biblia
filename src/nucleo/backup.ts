@@ -6,7 +6,7 @@ import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
 import { PLANOS, type IdPlano, type PlanoAtivo } from './planos'
 import { diasDasLeituras, MEDALHAS } from './progresso'
 import { codigo, lerCodigo } from './referencia'
-import { INTERVALOS, ITEM, qualFica } from './rever'
+import { INTERVALOS, ITEM, naVersaoDoApp, qualFica } from './rever'
 import { codigoTrecho, lerTrecho } from './trecho'
 import { IDS_VERSOES, type IdVersao } from './versoes'
 
@@ -239,9 +239,9 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
       const x = objeto(r.decor)
       // Um dia que nunca chegaria esconderia o item para sempre.
       const vence = inteiro(r.vence, COMECO / DIA, Math.ceil(teto / DIA) + INTERVALOS.at(-1)!) ? r.vence : doDia(em)
-      const decor = x && inteiro(x.feito, 0, 4) && IDS_VERSOES.includes(x.versao as IdVersao) && { feito: x.feito, versao: x.versao as IdVersao, ...palavras(x) }
+      const decor = x && inteiro(x.feito, 0, 4) && typeof x.versao === 'string' && { feito: x.feito, versao: x.versao as IdVersao, ...palavras(x) }
       if (r.item.startsWith('decor/') && !decor) return null
-      return { item: r.item, passo: r.passo, vence, ...(decor && { decor }), ...(r.fora === true && { fora: true as const }) }
+      return naVersaoDoApp({ item: r.item, passo: r.passo, vence, em, ...(decor && { decor }), ...(r.fora === true && { fora: true as const }) })
     }),
   }
   // Um item repetido no arquivo segue as mesmas regras de juntar.

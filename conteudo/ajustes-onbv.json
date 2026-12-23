@@ -1,35 +1,34 @@
 [
-  {
-    "ref": "JDG.5.32",
-    "tipo": "numero",
-    "para": "JDG.5.31",
-    "nota": "Nesta versão, “Depois dessas coisas” começa o versículo 32.",
-    "motivo": "Este capítulo termina no versículo 31 na numeração do app. O versículo 32 ficou inteiro no fim do 31."
-  },
-  {
-    "ref": "1SA.20.43",
-    "tipo": "numero",
-    "para": "1SA.20.42",
-    "nota": "Nesta versão, “Assim eles se separaram” começa o versículo 43.",
-    "motivo": "Este capítulo termina no versículo 42 na numeração do app. O versículo 43 ficou inteiro no fim do 42."
-  },
-  {
-    "ref": "3JN.1.15",
-    "tipo": "numero",
-    "para": "3JN.1.14",
-    "nota": "Nesta versão, “A paz esteja com você” começa o versículo 15.",
-    "motivo": "Esta carta termina no versículo 14 na numeração do app. O versículo 15 ficou inteiro no fim do 14."
-  },
-  {
-    "ref": "PHP.1.16",
-    "tipo": "nota",
-    "nota": "Outras traduções trazem esta parte no versículo 17.",
-    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 16."
-  },
-  {
-    "ref": "PHP.1.17",
-    "tipo": "nota",
-    "nota": "Outras traduções trazem esta parte no versículo 16.",
-    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 17."
-  }
+  {"ref": "JDG.5.32", "tipo": "numero", "para": "JDG.5.31", "nota": "Nesta versão, “Depois dessas coisas” começa o versículo 32.", "motivo": "Este capítulo termina no versículo 31 na numeração do app. O versículo 32 ficou inteiro no fim do 31."},
+  {"ref": "1SA.20.43", "tipo": "numero", "para": "1SA.20.42", "nota": "Nesta versão, “Assim eles se separaram” começa o versículo 43.", "motivo": "Este capítulo termina no versículo 42 na numeração do app. O versículo 43 ficou inteiro no fim do 42."},
+  {"ref": "3JN.1.15", "tipo": "numero", "para": "3JN.1.14", "nota": "Nesta versão, “A paz esteja com você” começa o versículo 15.", "motivo": "Esta carta termina no versículo 14 na numeração do app. O versículo 15 ficou inteiro no fim do 14."},
+  {"ref": "PHP.1.16", "tipo": "nota", "nota": "Outras traduções trazem esta parte no versículo 17.", "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 16."},
+  {"ref": "PHP.1.17", "tipo": "nota", "nota": "Outras traduções trazem esta parte no versículo 16.", "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à de outras traduções. O texto não mudou: só entrou uma nota no 17."},
+  {"ref": "GEN.43.27", "tipo": "digitacao", "de": "Come ele vai?", "por": "Como ele vai?", "motivo": "Estava “Come ele vai?”. Ficou “Como ele vai?”."},
+  {"ref": "SNG.2.12", "tipo": "digitacao", "de": "de Os pássaros", "por": "de os pássaros", "motivo": "Estava “de Os pássaros”. Ficou “de os pássaros”."},
+  {"ref": "1CH.21.24", "tipo": "digitacao", "de": "comprálo", "por": "comprá-lo", "motivo": "Estava “comprálo”. Ficou “comprá-lo”."},
+  {"ref": "1KI.8.7", "tipo": "digitacao", "de": "transportála", "por": "transportá-la", "motivo": "Estava “transportála”. Ficou “transportá-la”."},
+  {"ref": "1SA.10.4", "tipo": "digitacao", "de": "oferecerlhe", "por": "oferecer-lhe", "motivo": "Estava “oferecerlhe”. Ficou “oferecer-lhe”."},
+  {"ref": "1SA.10.14", "tipo": "digitacao", "de": "encontrálas", "por": "encontrá-las", "motivo": "Estava “encontrálas”. Ficou “encontrá-las”."},
+  {"ref": "1SA.31.3", "tipo": "digitacao", "de": "agravouse", "por": "agravou-se", "motivo": "Estava “agravouse”. Ficou “agravou-se”."},
+  {"ref": "1SA.31.4", "tipo": "digitacao", "de": "atravesseme", "por": "atravesse-me", "motivo": "Estava “atravesseme”. Ficou “atravesse-me”."},
+  {"ref": "2CH.13.12", "tipo": "digitacao", "de": "guiarnos", "por": "guiar-nos", "motivo": "Estava “guiarnos”. Ficou “guiar-nos”."},
+  {"ref": "2SA.12.20", "tipo": "digitacao", "de": "penteouse", "por": "penteou-se", "motivo": "Estava “penteouse”. Ficou “penteou-se”."},
+  {"ref": "2SA.20.6", "tipo": "digitacao", "de": "prejudicarnos", "por": "prejudicar-nos", "motivo": "Estava “prejudicarnos”. Ficou “prejudicar-nos”."},
+  {"ref": "DEU.2.33", "tipo": "digitacao", "de": "entregouo", "por": "entregou-o", "motivo": "Estava “entregouo”. Ficou “entregou-o”."},
+  {"ref": "DEU.14.17", "tipo": "digitacao", "de": "corvomarinho", "por": "corvo-marinho", "motivo": "Estava “corvomarinho”. Ficou “corvo-marinho”."},
+  {"ref": "ECC.10.17", "tipo": "digitacao", "de": "embriagarse", "por": "embriagar-se", "motivo": "Estava “embriagarse”. Ficou “embriagar-se”."},
+  {"ref": "EST.4.11", "tipo": "digitacao", "de": "poupandolhe", "por": "poupando-lhe", "motivo": "Estava “poupandolhe”. Ficou “poupando-lhe”."},
+  {"ref": "EXO.30.30", "tipo": "digitacao", "de": "consagreos", "por": "consagre-os", "motivo": "Estava “consagreos”. Ficou “consagre-os”."},
+  {"ref": "EXO.40.15", "tipo": "digitacao", "de": "Unjaos", "por": "Unja-os", "motivo": "Estava “Unjaos”. Ficou “Unja-os”."},
+  {"ref": "GEN.19.17", "tipo": "digitacao", "de": "arriscamse", "por": "arriscam-se", "motivo": "Estava “arriscamse”. Ficou “arriscam-se”."},
+  {"ref": "GEN.47.15", "tipo": "digitacao", "de": "dános", "por": "dá-nos", "motivo": "Estava “dános”. Ficou “dá-nos”."},
+  {"ref": "ISA.55.6", "tipo": "digitacao", "de": "achálo", "por": "achá-lo", "motivo": "Estava “achálo”. Ficou “achá-lo”."},
+  {"ref": "LEV.11.42", "tipo": "digitacao", "de": "quatros", "por": "quatro", "motivo": "Estava “quatros”. Ficou “quatro”."},
+  {"ref": "MAT.14.19", "tipo": "digitacao", "de": "cincos", "por": "cinco", "motivo": "Estava “cincos”. Ficou “cinco”."},
+  {"ref": "NEH.1.4", "tipo": "digitacao", "de": "senteime", "por": "sentei-me", "motivo": "Estava “senteime”. Ficou “sentei-me”."},
+  {"ref": "NEH.12.30", "tipo": "digitacao", "de": "consagraramse", "por": "consagraram-se", "motivo": "Estava “consagraramse”. Ficou “consagraram-se”."},
+  {"ref": "NUM.31.2", "tipo": "digitacao", "de": "Vinguese", "por": "Vingue-se", "motivo": "Estava “Vinguese”. Ficou “Vingue-se”."},
+  {"ref": "JHN.4.41", "tipo": "digitacao", "de": "crerem", "por": "creram", "motivo": "Estava “crerem”. Ficou “creram”."},
+  {"ref": "PSA.51.2", "tipo": "digitacao", "de": "Purifiqueme", "por": "Purifique-me", "motivo": "Estava “Purifiqueme”. Ficou “Purifique-me”."}
 ]

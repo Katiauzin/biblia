@@ -4,7 +4,7 @@ App de Bíblia em português do Brasil. A pessoa lê, busca, marca e anota a Bí
 
 - **Sem login:** tudo o que a pessoa guarda fica no aparelho dela, com backup em arquivo.
 - **Instalável:** funciona como aplicativo no celular e no computador.
-- **Texto:** três versões completas, com 66 livros cada uma. A Bíblia Livre (CC BY 3.0 Brasil) é a dos jogos e vem para o aparelho sozinha. A Biblica® Open Nova Bíblia Viva 2007 (CC BY-SA 4.0) e a Bíblia Portuguesa Mundial (domínio público) vêm quando a pessoa pede. As fontes e licenças estão em `conteudo/fontes/`.
+- **Texto:** duas versões completas, com 66 livros cada uma. A Biblica® Open Nova Bíblia Viva 2007 (CC BY-SA 4.0) é a dos jogos e vem para o aparelho sozinha. A Bíblia Portuguesa Mundial (domínio público) vem quando a pessoa pede. As fontes e licenças estão em `conteudo/fontes/`.
 
 ## Rodar
 
@@ -40,7 +40,7 @@ npm run build && npm run testar:tela
 
 | Pasta | O que tem |
 |---|---|
-| `conteudo/` | texto original, correções, trechos bloqueados e versículos do dia |
+| `conteudo/` | texto original, ajustes de cada versão, numeração, trechos bloqueados, perguntas, jogos e versículos do dia |
 | `scripts/` | importação da Bíblia, ícones e uso sem internet |
 | `public/biblia/` | texto gerado, um arquivo por livro |
 | `src/nucleo/` | regras sem tela: referências, busca, backup |
@@ -51,8 +51,8 @@ npm run build && npm run testar:tela
 
 ## Texto bíblico
 
-O texto nunca é digitado à mão. `npm run biblia` lê `conteudo/fontes/blivre/porbr2018_usfm.zip`, aplica as correções de `conteudo/correcoes-blivre.json` e gera os arquivos. Cada correção guarda o texto de antes, o de depois e o motivo, e aparece na tela Sobre. Se o original mudar, a importação para em vez de adivinhar.
+O texto nunca é digitado à mão. `npm run biblia` lê o arquivo original de cada versão em `conteudo/fontes/` e gera os arquivos do app. A importação só acerta espaços. O que tem número diferente do que o app usa (`conteudo/numeracao.json`), ou sobrou no original, está em `conteudo/ajustes-*.json` com o motivo, e também aparece na tela Sobre. Se o original mudar, a importação para em vez de adivinhar.
 
-As outras versões passam por `scripts/importar-outras.ts`, que só acerta espaços. O que tem número diferente do da Bíblia Livre, ou sobrou no original, está em `conteudo/ajustes-*.json` com o motivo, e também aparece na tela Sobre.
+O que as perguntas, os jogos e a Trilha põem entre aspas tem que estar na Nova Bíblia Viva, palavra por palavra. `npm run citacoes` confere.
 
-Para somar outra tradução, inclua a fonte em `conteudo/fontes/`, com a licença, e o nome dela em `scripts/importar-outras.ts`, `src/nucleo/versoes.ts` e `src/dados/biblia.ts`. A importação gera uma pasta própria em `public/biblia/` e uma ficha em `src/conteudo/`. Marcações e anotações usam só livro, capítulo e versículo, então valem para qualquer tradução. Não inclua texto protegido sem autorização.
+Para somar outra tradução, inclua a fonte em `conteudo/fontes/`, com a licença, e o nome dela em `scripts/importar-biblia.ts` (`FONTES`), `src/nucleo/versoes.ts` e `src/dados/biblia.ts`. A importação gera uma pasta própria em `public/biblia/` e uma ficha em `src/conteudo/`. Marcações e anotações usam só livro, capítulo e versículo, então valem para qualquer tradução. Não inclua texto protegido sem autorização.

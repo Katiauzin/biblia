@@ -43,8 +43,8 @@ export function abrirFonte(id: IdVersao): Map<string, string> {
 export const lerAjustes = (id: IdVersao): AjusteDaVersao[] => JSON.parse(readFileSync(join(RAIZ, `conteudo/ajustes-${id}.json`), 'utf8'))
 
 const SO_NOTA = 'Nesta versão, este versículo está só na nota.'
-/** Sobra de um programa de computador no fim de uma linha. */
-const SOBRA = /\s*```\w*\s*$/
+/** O que o programa que traduziu a Bíblia Portuguesa Mundial deixou no fim de alguns versículos: um sinal ou um recado dele. */
+const SOBRA = /\s*(?:```\w*|Aqui está a tradução [^“”]*USFM[^“”]*:)\s*$/
 
 export interface Importacao {
   livros: Livro[]
@@ -61,14 +61,23 @@ export function importar(id: IdVersao, fonte = abrirFonte(id), ajustes = lerAjus
     falta.delete(a)
     return a
   }
+  const corrigir = (ref: string, texto: string) => {
+    const a = ajustes.find((x) => x.ref === ref && x.tipo === 'digitacao')
+    if (!a) return texto
+    if (texto.split(a.de!).length !== 2) throw new Error(`${id} ${ref}: “${a.de}” tinha que aparecer uma vez.`)
+    usar(ref, 'digitacao')
+    return texto.replace(a.de!, a.por!)
+  }
   const livros: Livro[] = LIVROS.map((l) => {
     const bruto = fonte.get(l.id)
     if (!bruto) throw new Error(`${id}: falta o livro ${l.id}.`)
-    const { capitulos, id: lido } = lerUsfm(bruto, (ref, texto) => {
-      if (!texto.includes('`')) return texto
-      usar(ref, 'sobra')
-      return texto.replace(SOBRA, '')
-    })
+    const semSobra = (ref: string, texto: string) => {
+      if (!texto.includes('`') && !ajustes.some((a) => a.ref === ref && a.tipo === 'sobra')) return texto
+      const limpo = texto.replace(SOBRA, '')
+      if (limpo !== texto) usar(ref, 'sobra')
+      return limpo
+    }
+    const { capitulos, id: lido } = lerUsfm(bruto, (ref, texto) => corrigir(ref, semSobra(ref, texto)))
     if (lido !== l.id) throw new Error(`${id}: esperava ${l.id} e veio ${lido}.`)
     return { id: l.id, capitulos }
   })
@@ -83,8 +92,8 @@ export function importar(id: IdVersao, fonte = abrirFonte(id), ajustes = lerAjus
     usar(a.ref, a.tipo)
     const de = daVersao(a.ref)
     const para = daVersao(a.para!)
+    if (de.i < 0) throw new Error(`${id} ${a.ref}: não achei o versículo.`)
     const [saiu] = de.versos.splice(de.i, 1)
-    if (!saiu) throw new Error(`${id} ${a.ref}: não achei o versículo.`)
     const la = para.versos[para.i] as Versiculo | undefined
     const nota: Parte[] = a.nota ? [{ n: a.nota }] : []
     if (la && textoDasPartes(la.p)) la.p.push(...depois(saiu.p), ...nota)

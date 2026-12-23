@@ -1,10 +1,11 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { continuar, sair, useSala } from '@/dados/sala'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
 import { useUmToque } from '../quem/toques'
+import { useTelaAcesa } from '../useTelaAcesa'
 import { Contagem } from './Contagem'
 import { Entrada } from './Entrada'
 import { Espera } from './Espera'
@@ -14,25 +15,10 @@ import { Moldura } from './Moldura'
 import { Rodada } from './Rodada'
 import css from './Sala.module.css'
 
-/** O celular não apaga a tela sozinho enquanto a partida corre: as perguntas passam sem ninguém tocar. */
-function useTelaAcesa(partida: boolean) {
-  useEffect(() => {
-    if (!partida) return
-    let trava: WakeLockSentinel | undefined
-    let acabou = false
-    const acender = async () => {
-      if (document.hidden) return
-      trava = await navigator.wakeLock?.request('screen').catch(() => undefined)
-      if (acabou) void trava?.release()
-    }
-    void acender()
-    document.addEventListener('visibilitychange', acender)
-    return () => {
-      acabou = true
-      document.removeEventListener('visibilitychange', acender)
-      void trava?.release()
-    }
-  }, [partida])
+/** As perguntas passam sem ninguém tocar: durante a partida, o celular não apaga a tela sozinho. */
+function TelaAcesa() {
+  useTelaAcesa()
+  return null
 }
 
 /** Jogar com amigos pela internet. O servidor diz em que ponto a sala está, e a tela mostra. */
@@ -49,7 +35,6 @@ export function Sala() {
     router.push('/jogar')
   }
   const noMeio = Boolean(lugar && sala && !['espera', 'fim'].includes(sala.momento.fase))
-  useTelaAcesa(noMeio)
   const tela = () => {
     if (!pronta)
       return (
@@ -81,6 +66,7 @@ export function Sala() {
   return (
     <div {...umToque} className={css.palco} data-sem-avisos={noMeio || undefined}>
       {tela()}
+      {noMeio && <TelaAcesa />}
       {noMeio && sala && saindo === sala.partida && (
         <Folha titulo="Sair da partida?" aoFechar={() => setSaindo(undefined)}>
           <p>Os outros continuam jogando. Os pontos que você já fez entram no seu nível quando a partida termina. Para isso, entre de novo com o código {sala.codigo}.</p>

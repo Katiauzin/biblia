@@ -21,6 +21,8 @@ const fontes = new Map<IdVersao, Promise<Fonte>>([[BASE, Promise.resolve(PRINCIP
 function fonteDe(id: IdVersao): Promise<Fonte> {
   const tem = fontes.get(id)
   if (tem) return tem
+  // O aparelho ainda pode pedir uma versão que saiu do app: o Fio de hoje, por exemplo, guarda em qual foi feito.
+  if (!(id in FICHAS)) return Promise.reject(new Error(`A versão ${id} não está no app`))
   const p = FICHAS[id as IdExtra]().then(({ default: f }) => ({ id, versao: f.versao, bytes: new Map(Object.entries(f.bytes)) }))
   fontes.set(id, p)
   p.catch(() => fontes.delete(id))

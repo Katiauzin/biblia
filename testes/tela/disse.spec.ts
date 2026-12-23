@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { falaSolta, type Fala } from '../../src/nucleo/jogos'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
 import { palavrasInteiras, respostaAVista, semSobraDeLado, teclaNaChegada } from './palavras'
-import { versiculo } from './texto'
+import { livrosDa, versiculo } from './texto'
 
 const TODAS = JSON.parse(readFileSync('conteudo/jogos/falas.json', 'utf8')) as Fala[]
 const PONTOS = { facil: 10, medio: 15, dificil: 20 }
@@ -313,7 +313,7 @@ test('partida estragada na aba: começa outra', async ({ page }) => {
 
 test('sem o livro e sem internet, explica e tenta de novo', async ({ page }) => {
   let cortada = true
-  await page.route('**/biblia/blivre/**', (r) => (cortada ? r.abort() : r.continue()))
+  await page.route(livrosDa(), (r) => (cortada ? r.abort() : r.continue()))
   await page.goto('/quem-disse')
   await expect(titulo(page, 'Falta baixar o texto deste jogo')).toBeVisible({ timeout: 25_000 })
   await expect(page.getByRole('link', { name: 'Escolher outro jogo' })).toBeVisible()

@@ -19,6 +19,7 @@ import { useCapitulo } from '../inicio/useCapitulo'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Retorno } from '../jogo/Retorno'
+import { mostrarRetorno } from '../quem/toques'
 import { useTitulo } from '../ordem/useTitulo'
 import { Abertura } from './Abertura'
 import { Completar } from './Completar'
@@ -80,6 +81,12 @@ export function Treino({ onde }: { onde: Ref }) {
   useEffect(() => {
     if (velho && history.state?.guardado !== cod) mudar((a) => (a?.guardou === false ? { ...a, passo: ABERTURA } : null))
   }, [velho, cod, mudar])
+
+  // Com o celular deitado, o retorno entra abaixo do fim da tela.
+  const pronto = t?.pronto
+  useEffect(() => {
+    if (pronto) mostrarRetorno()
+  }, [pronto])
 
   /** Para a tela de onde a pessoa veio, que pode ser a lista daqui mesmo. Quem abriu o endereço direto vai para a lista. */
   const sair = (ev?: { preventDefault(): void }) => {

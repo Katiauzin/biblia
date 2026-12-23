@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { completa, confere, contas, descobriu, ficouParaTras, type Rodada } from '@/componentes/palavra/guardada'
 import { apagar, conhecida, escrever, idDe, outraPalavra, PALAVRAS, palavraDeHoje, tentar } from '@/componentes/palavra/partida'
@@ -8,8 +7,8 @@ import { diaCorrido } from '@/nucleo/calendario'
 import { naGrade } from '@/nucleo/jogos'
 import { conferir, doDia, LETRAS, letrasConhecidas, ordemDosDias, PONTOS, TENTATIVAS, textoDoResultado } from '@/nucleo/palavra'
 import { textoDe } from '@/nucleo/texto'
-import type { Livro, Traducao } from '@/nucleo/tipos'
 import { deCincoLetras, textoCorrido } from '../../scripts/montar-palavras'
+import { lerLivro } from '../tela/texto'
 
 const sinais = (t: string, p: string) => conferir(t, p).map((c) => ({ certa: 'c', perto: 'p', fora: '-' })[c]).join('')
 const HOJE = new Date('2026-12-22T09:00:00')
@@ -67,12 +66,8 @@ describe('palavras aceitas', () => {
     expect(PALAVRAS.filter((x) => !conhecida(naGrade(x.palavra)) || naGrade(x.palavra).length !== LETRAS)).toEqual([])
   })
   it('todas as de 5 letras da Bíblia do app valem', () => {
-    const { versao } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
     for (const l of ['GEN', 'PSA', 'JHN']) {
-      const arquivo = `public/biblia/blivre/${versao}/${l}.json`
-      expect(existsSync(arquivo)).toBe(true)
-      const livro = JSON.parse(readFileSync(arquivo, 'utf8')) as Livro
-      const palavras = livro.capitulos.flatMap((c) => c.versos.flatMap((v) => deCincoLetras(textoDe(v))))
+      const palavras = lerLivro(l).capitulos.flatMap((c) => c.versos.flatMap((v) => deCincoLetras(textoDe(v))))
       expect(palavras.length).toBeGreaterThan(500)
       expect(palavras.filter((x) => !conhecida(x))).toEqual([])
     }

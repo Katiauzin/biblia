@@ -1,16 +1,14 @@
-import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { LIVROS } from '../../src/nucleo/livros'
-import type { Livro, Traducao } from '../../src/nucleo/tipos'
-import { versiculo } from './texto'
+import { BASE } from '../../src/nucleo/versoes'
+import { comBloco, lerLivro, TRADUCAO, versiculo } from './texto'
 
-const { versao, livros: fichas } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
-const capitulos = new Map(fichas.map((l) => [l.id, l.versiculos.length]))
+const capitulos = new Map(TRADUCAO.livros.map((l) => [l.id, l.versiculos.length]))
 
 /** As palavras de cada versículo, lidas do JSON sem passar pela busca do app. */
 const palavras = LIVROS.flatMap((l) =>
-  (JSON.parse(readFileSync(`public/biblia/blivre/${versao}/${l.id}.json`, 'utf8')) as Livro).capitulos.flatMap((c) =>
+  lerLivro(l.id).capitulos.flatMap((c) =>
     c.versos.map((v) => ({
       testamento: l.testamento,
       l: l.id,
@@ -423,27 +421,28 @@ test.describe('buscar', () => {
   })
 
   test('diz quantos têm a palavra igual e quantos só começam assim', async ({ page }) => {
-    // "Fê-lo" é outra palavra: não conta como "fé" nem vem antes dela.
-    const iguais = palavras.filter(({ texto }) => /(?<!\p{L})fé(?!\p{L})/iu.test(texto)).length
-    expect(iguais).toBeLessThan(palavras.filter(({ w }) => w.includes('fe')).length)
-    expect(iguais).toBeLessThan(conta('fe').length)
-    await page.goto('/biblia?q=fé')
-    await expect(estado(page)).toHaveText(total(conta('fe').length))
-    await expect(page.getByText(`${iguais} com a palavra “fé”. Os outros têm palavras que começam assim.`)).toBeVisible()
-    for (const t of await achados(page).locator('mark').allTextContents()) expect(t).not.toMatch(/^fê/i)
+    // "Pais" é outra palavra: não conta como "país" nem vem antes dela.
+    const iguais = palavras.filter(({ texto }) => /(?<!\p{L})país(?!\p{L})/iu.test(texto)).length
+    expect(iguais).toBeLessThan(palavras.filter(({ w }) => w.includes('pais')).length)
+    expect(iguais).toBeLessThan(conta('pais').length)
+    await page.goto('/biblia?q=país')
+    await expect(estado(page)).toHaveText(total(conta('pais').length))
+    await expect(page.getByText(`${iguais} com a palavra “país”. Os outros têm palavras que começam assim.`)).toBeVisible()
+    for (const t of await achados(page).locator('mark').allTextContents()) expect(t).toMatch(/^país$/i)
     // quando todos são iguais, o total já diz tudo
     await campo(page).fill('"reino de Deus"')
-    await expect(estado(page)).not.toHaveText(total(conta('fe').length))
+    await expect(estado(page)).not.toHaveText(total(conta('pais').length))
     await expect(page.getByText('começam assim')).toHaveCount(0)
   })
 
   test('Marcos 5:19 abre o bloco unido, que aparece uma vez só na busca', async ({ page }) => {
+    const bloco = await comBloco(page, 'MRK', 5, 18)
     await page.goto('/biblia')
     await campo(page).fill('Marcos 5:19')
     await campo(page).press('Enter')
     await expect(page).toHaveURL(/\/ler\?l=MRK&c=5&v=19$/)
     await page.goto('/biblia')
-    await campo(page).fill(`"${versiculo('MRK', 5, 19).replace(/["“”]/g, ' ').split(/\s+/).slice(-6).join(' ')}"`)
+    await campo(page).fill(`"${bloco.replace(/["“”]/g, ' ').split(/\s+/).slice(-6).join(' ')}"`)
     await expect(estado(page)).toHaveText('1 versículo')
     await expect(achados(page)).toContainText('Marcos 5:18-19')
   })
@@ -600,7 +599,7 @@ test.describe('buscar', () => {
   })
 
   test('sem nenhum livro, explica e deixa tentar de novo', async ({ page }) => {
-    const soltar = await semLivros(page, /\/biblia\/blivre\//, 'GEN')
+    const soltar = await semLivros(page, new RegExp(`/biblia/${BASE}/`), 'GEN')
     await page.goto('/biblia?q=luz')
     await expect(page.getByRole('heading', { name: 'A Bíblia ainda não está neste aparelho' })).toBeVisible()
     await soltar()

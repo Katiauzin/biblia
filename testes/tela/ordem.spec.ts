@@ -5,7 +5,7 @@ import { pedacos, TRECHOS_DE_LIVROS, type Embaralhado, type Linha } from '../../
 import { infoLivro, LIVROS } from '../../src/nucleo/livros'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
 import { bancoLento } from './lento'
-import { versiculo } from './texto'
+import { livrosDa, versiculo } from './texto'
 
 const HISTORIAS = JSON.parse(readFileSync('conteudo/jogos/linhas.json', 'utf8')) as Linha[]
 const ITENS = JSON.parse(readFileSync('conteudo/jogos/embaralhados.json', 'utf8')) as Embaralhado[]
@@ -476,10 +476,10 @@ test.describe('versículo embaralhado', () => {
 
   test('sem o livro no aparelho e sem internet: explica e tenta de novo', async ({ page }) => {
     await comPartida(page, 'embaralhado', partida())
-    await page.route('**/biblia/blivre/**', (r) => r.abort())
+    await page.route(livrosDa(), (r) => r.abort())
     await page.goto('/embaralhado')
     await expect(page.getByText(/ainda não está no aparelho/)).toBeVisible({ timeout: 25_000 })
-    await page.unroute('**/biblia/blivre/**')
+    await page.unroute(livrosDa())
     await page.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(banco(page)).toHaveCount(4)
   })

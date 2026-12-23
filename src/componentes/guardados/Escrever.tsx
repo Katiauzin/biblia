@@ -23,7 +23,7 @@ export function Escrever({ alvo, notas, aoEscolher, aoFechar }: { alvo: Alvo; no
   const escolher = async ({ l, c, v, ate = v }: Passagem) => {
     if (!v) return aoEscolher({ l, c, vs: [] })
     const vs = Array.from({ length: ate! - v + 1 }, (_, i) => v + i)
-    // Um bloco unido, como Marcos 5:18-19, entra inteiro.
+    // Um bloco unido, como 18-19, entra inteiro.
     const versos = await carregarCapitulo(l, c, lerAjustes().versao)
       .then((cap) => vs.flatMap((x) => acharVerso(cap, x) ?? []))
       .catch(() => [])

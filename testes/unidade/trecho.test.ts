@@ -1,11 +1,8 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { TRADUCAO } from '@/dados/biblia'
 import { LIVROS } from '@/nucleo/livros'
-import type { Livro } from '@/nucleo/tipos'
+import type { Capitulo } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, nomeTrecho, ondeTermina, trechoDe, versosDoTrecho } from '@/nucleo/trecho'
-
-const livro = (l: string) => JSON.parse(readFileSync(`public/biblia/blivre/${TRADUCAO.versao}/${l}.json`, 'utf8')) as Livro
 
 describe('trecho anotado', () => {
   it.each([
@@ -34,9 +31,10 @@ describe('trecho anotado', () => {
     for (const { id } of LIVROS) for (const c of [1, TRADUCAO.livros.find((l) => l.id === id)!.versiculos.length]) expect(codigoTrecho(lerTrecho(`${id}.${c}`)!)).toBe(`${id}.${c}`)
   })
 
+  // Nenhuma versão de hoje une versículos, mas outra pode trazer.
   it('bloco unido entra inteiro, e o sinal fica nele', () => {
-    const cap = livro('MRK').capitulos[4]
-    const bloco = cap.versos.find((x) => x.v === 18)!
+    const cap: Capitulo = { versos: [{ v: 17, p: ['Um.'] }, { v: 18, ate: 19, p: ['Dois e três.'] }, { v: 20, p: ['Quatro.'] }] }
+    const bloco = cap.versos[1]
     const t = trechoDe('MRK', 5, [bloco])
     expect(codigoTrecho(t)).toBe('MRK.5.18-19')
     expect(versosDoTrecho(cap, t)).toEqual([bloco])

@@ -6,7 +6,7 @@ import type { PlanoAtivo } from '@/nucleo/planos'
 import { aoCumprir, type Missao } from '@/nucleo/missoes'
 import { diasDasLeituras } from '@/nucleo/progresso'
 import { codigo } from '@/nucleo/referencia'
-import { errosDoQuiz, type Revisao } from '@/nucleo/rever'
+import { errosDoQuiz, naVersaoDoApp, type Revisao } from '@/nucleo/rever'
 import type { Ref } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
 import { juntarTextos, NOTA_MAX, type Cor, type DiaAtivo, type Favorito, type Leitura, type LidoNoPlano, type Marcacao, type Nota, type Partida, type Posicao, type Resposta, type Visto } from '@/nucleo/guardados'
@@ -51,6 +51,9 @@ class Banco extends Dexie {
       .stores({ fios: 'dia', rever: 'item, vence' })
       // As perguntas do quiz que a pessoa errou por último já são o começo da lista de rever.
       .upgrade(async (t) => t.table('rever').bulkPut(errosDoQuiz(await t.table<Resposta>('respostas').toArray(), diaCorrido(new Date()))))
+    // Vale para toda leitura, e assim nenhuma tela procura o texto de uma versão que não existe mais.
+    // O Dexie também chama com nada, quando o item pedido não existe.
+    this.rever.hook('reading', (r?: Revisao) => r && naVersaoDoApp(r))
   }
 }
 

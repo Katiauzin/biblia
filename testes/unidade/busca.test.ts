@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import blivre from '@/conteudo/blivre.json'
+import { TRADUCAO } from '@/dados/biblia'
 import { buscar, destacar, filtrarLivros, montarIndice, podeBuscar, termosDe } from '@/nucleo/busca'
 import { LIVROS } from '@/nucleo/livros'
 import type { Livro } from '@/nucleo/tipos'
 
-const livros = LIVROS.map((l) => JSON.parse(readFileSync(`public/biblia/blivre/${blivre.versao}/${l.id}.json`, 'utf8')) as Livro)
+const livros = LIVROS.map((l) => JSON.parse(readFileSync(`public/biblia/${TRADUCAO.id}/${TRADUCAO.versao}/${l.id}.json`, 'utf8')) as Livro)
 const indice = livros.flatMap(montarIndice)
 
 /** Contagem feita por outro caminho: lê o JSON direto e procura as palavras no texto com acento separado. */
@@ -34,7 +34,7 @@ const marcados = (texto: string, busca: string) =>
 
 describe('buscar na Bíblia inteira', () => {
   it('monta o índice com todos os versículos', () => {
-    expect(indice).toHaveLength(31101)
+    expect(indice).toHaveLength(TRADUCAO.livros.flatMap((l) => l.versiculos).reduce((a, n) => a + n, 0))
     expect(new Set(indice.map((e) => e.l)).size).toBe(66)
   })
 
@@ -76,16 +76,17 @@ describe('buscar na Bíblia inteira', () => {
     const achados = buscar(indice, 'Absalão', 'PSA', 999).itens
     expect(achados.some((x) => x.c === 3)).toBe(false)
     expect(versos.length).toBeGreaterThan(0)
-    const comNota = livros[0].capitulos.flatMap((c) => c.versos).find((v) => v.p.some((p) => typeof p === 'object' && 'n' in p))
-    expect(comNota).toBeDefined()
-    // "Lit." abre centenas de notas e nunca aparece no texto
-    expect(buscar(indice, '"lit"').total).toBe(0)
+    // "manuscritos" aparece em dezenas de notas e nunca no texto
+    const notas = livros.flatMap((l) => l.capitulos.flatMap((c) => c.versos.flatMap((v) => v.p.flatMap((p) => (typeof p === 'object' && 'n' in p ? [p.n] : [])))))
+    expect(notas.filter((n) => n.includes('manuscritos')).length).toBeGreaterThan(20)
+    expect(buscar(indice, 'manuscritos').total).toBe(0)
   })
 
-  it('o bloco unido de Marcos 5:18-19 aparece uma vez', () => {
-    const bloco = indice.find((e) => e.l === 'MRK' && e.c === 5 && e.v === 18)!
-    const r = buscar(indice, `"${bloco.texto.replace(/["“”]/g, ' ')}"`)
-    expect(r.itens).toEqual([{ l: 'MRK', c: 5, v: 18, ate: 19, texto: bloco.texto }])
+  // Nenhuma versão de hoje une versículos, mas outra pode trazer. Texto inventado para o teste.
+  it('um bloco unido, como 18-19, aparece uma vez, com os dois números', () => {
+    const bloco = montarIndice({ id: 'MRK', capitulos: [{ versos: [{ v: 17, p: ['O barco saiu.'] }, { v: 18, ate: 19, p: ['O barco voltou', { n: 'nota' }, ' cheio.'] }] }] })
+    expect(buscar(bloco, 'cheio').itens).toEqual([{ l: 'MRK', c: 1, v: 18, ate: 19, texto: 'O barco voltou cheio.' }])
+    expect(buscar(bloco, 'barco').total).toBe(2)
   })
 
   it('filtra por testamento e por livro, e a contagem por livro não muda', () => {
@@ -117,18 +118,21 @@ describe('buscar na Bíblia inteira', () => {
     for (const ate of [1, exatos.length - 1, exatos.length, exatos.length + 1]) expect(buscar(indice, 'amor', '', ate).itens).toEqual(r.itens.slice(0, ate))
   })
 
-  it('com acento, a palavra exata tem o mesmo acento, e "fê-lo" não é "fé"', () => {
+  it('com acento, a palavra exata tem o mesmo acento, e "vê-lo" não é "vê"', () => {
     const palavras = (t: string): string[] => t.toLowerCase().match(/[\p{L}-]+/gu) ?? []
     const com = (w: string) => indice.filter((e) => palavras(e.texto).includes(w)).length
     const fe = buscar(indice, 'fé', '', 9999)
     expect(com('fé')).toBeGreaterThan(200)
     expect(fe.exatos).toBe(com('fé'))
     expect(fe.itens.slice(0, fe.exatos).every((x) => palavras(x.texto).includes('fé'))).toBe(true)
-    const [felo] = indice.filter((e) => palavras(e.texto).includes('fê-lo'))
-    expect(fe.itens.findIndex((x) => x.texto === felo.texto)).toBeGreaterThanOrEqual(fe.exatos)
-    // o total não muda, e sem acento vale qualquer um
+    // sem acento vale qualquer um
     expect(buscar(indice, 'fe', '', 9999)).toEqual(fe)
-    expect(buscar(indice, 'fê-lo').itens[0].texto).toMatch(/fê-lo/i)
+    const ve = buscar(indice, 'vê', '', 9999)
+    const velo = indice.filter((e) => palavras(e.texto).includes('vê-lo') && !palavras(e.texto).includes('vê'))
+    expect(velo.length).toBeGreaterThan(5)
+    expect(ve.exatos).toBe(com('vê'))
+    for (const e of velo) expect(ve.itens.findIndex((x) => x.l === e.l && x.c === e.c && x.v === e.v)).toBeGreaterThanOrEqual(ve.exatos)
+    expect(buscar(indice, 'vê-lo').itens[0].texto).toMatch(/vê-lo/i)
     // "é" não é "e"
     expect(buscar(indice, 'Deus é amor').exatos).toBeLessThan(buscar(indice, 'Deus e amor').exatos)
     // acento pela metade ou de antes da reforma não esconde a palavra

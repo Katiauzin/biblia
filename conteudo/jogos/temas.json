@@ -8,8 +8,8 @@
         "ref": "GEN.1.1"
       },
       {
-        "texto": "trevas",
-        "ref": "GEN.1.2"
+        "texto": "escuridão",
+        "ref": "GEN.1.5"
       },
       {
         "texto": "águas",
@@ -20,8 +20,8 @@
         "ref": "GEN.1.5"
       },
       {
-        "texto": "manhã",
-        "ref": "GEN.1.5"
+        "texto": "plantas",
+        "ref": "GEN.1.11"
       },
       {
         "texto": "terra",
@@ -32,15 +32,15 @@
         "ref": "GEN.1.10"
       },
       {
-        "texto": "árvore",
+        "texto": "árvores",
         "ref": "GEN.1.11"
       },
       {
-        "texto": "semente",
+        "texto": "sementes",
         "ref": "GEN.1.11"
       },
       {
-        "texto": "luminares",
+        "texto": "luzes",
         "ref": "GEN.1.14"
       },
       {
@@ -52,12 +52,12 @@
         "ref": "GEN.1.20"
       },
       {
-        "texto": "gado",
+        "texto": "animais",
         "ref": "GEN.1.25"
       },
       {
         "texto": "peixes",
-        "ref": "GEN.1.26"
+        "ref": "GEN.1.20"
       },
       {
         "texto": "imagem",
@@ -70,7 +70,7 @@
     "titulo": "Êxodo",
     "palavras": [
       {
-        "texto": "cesta",
+        "texto": "cesto",
         "ref": "EXO.2.3"
       },
       {
@@ -82,7 +82,7 @@
         "ref": "EXO.3.2"
       },
       {
-        "texto": "Faraó",
+        "texto": "faraó",
         "ref": "EXO.5.1"
       },
       {
@@ -114,7 +114,7 @@
         "ref": "EXO.15.20"
       },
       {
-        "texto": "pandeiro",
+        "texto": "tamborim",
         "ref": "EXO.15.20"
       },
       {
@@ -173,7 +173,7 @@
       },
       {
         "texto": "Mical",
-        "ref": "1SA.19.12"
+        "ref": "1SA.19.11"
       },
       {
         "texto": "manto",
@@ -227,10 +227,10 @@
       },
       {
         "texto": "andorinha",
-        "ref": "PSA.84.3"
+        "ref": "PRO.26.2"
       },
       {
-        "texto": "formiga",
+        "texto": "formigas",
         "ref": "PRO.6.6"
       },
       {
@@ -382,7 +382,7 @@
         "ref": "JHN.20.28"
       },
       {
-        "texto": "Cleofas",
+        "texto": "Cléopas",
         "ref": "LUK.24.18"
       },
       {
@@ -529,14 +529,14 @@
     "palavras": [
       {
         "texto": "arca",
-        "ref": "GEN.6.14"
+        "ref": "GEN.6.16"
       },
       {
         "texto": "madeira",
         "ref": "GEN.6.14"
       },
       {
-        "texto": "betume",
+        "texto": "piche",
         "ref": "GEN.6.14"
       },
       {
@@ -556,7 +556,7 @@
         "ref": "GEN.7.12"
       },
       {
-        "texto": "montes",
+        "texto": "montanhas",
         "ref": "GEN.8.4"
       },
       {
@@ -590,7 +590,7 @@
     "titulo": "José no Egito",
     "palavras": [
       {
-        "texto": "roupa",
+        "texto": "túnica",
         "ref": "GEN.37.3"
       },
       {
@@ -602,11 +602,11 @@
         "ref": "GEN.37.7"
       },
       {
-        "texto": "cisterna",
+        "texto": "poço",
         "ref": "GEN.37.24"
       },
       {
-        "texto": "copeiro",
+        "texto": "copeiros",
         "ref": "GEN.40.1"
       },
       {
@@ -630,7 +630,7 @@
         "ref": "GEN.41.42"
       },
       {
-        "texto": "trigo",
+        "texto": "cereal",
         "ref": "GEN.42.3"
       },
       {
@@ -638,7 +638,7 @@
         "ref": "GEN.45.1"
       },
       {
-        "texto": "copo",
+        "texto": "taça",
         "ref": "GEN.44.2"
       },
       {
@@ -652,7 +652,7 @@
     "titulo": "No tempo dos juízes",
     "palavras": [
       {
-        "texto": "Otniel",
+        "texto": "Otoniel",
         "ref": "JDG.3.9"
       },
       {
@@ -688,12 +688,12 @@
         "ref": "JDG.6.37"
       },
       {
-        "texto": "cântaros",
+        "texto": "corneta",
         "ref": "JDG.7.16"
       },
       {
         "texto": "tochas",
-        "ref": "JDG.7.16"
+        "ref": "JDG.7.20"
       },
       {
         "texto": "Jefté",
@@ -727,7 +727,7 @@
       },
       {
         "texto": "pedras",
-        "ref": "1KI.5.17"
+        "ref": "1KI.6.7"
       },
       {
         "texto": "janelas",
@@ -817,7 +817,7 @@
       },
       {
         "texto": "Jordão",
-        "ref": "2KI.2.7"
+        "ref": "2KI.2.8"
       },
       {
         "texto": "carro",
@@ -846,7 +846,7 @@
     "titulo": "A história de Ester",
     "palavras": [
       {
-        "texto": "Assuero",
+        "texto": "Xerxes",
         "ref": "EST.1.1"
       },
       {
@@ -866,7 +866,7 @@
         "ref": "EST.1.9"
       },
       {
-        "texto": "Mardoqueu",
+        "texto": "Mordecai",
         "ref": "EST.2.5"
       },
       {
@@ -936,7 +936,7 @@
         "ref": "NEH.2.12"
       },
       {
-        "texto": "muro",
+        "texto": "muros",
         "ref": "NEH.2.17"
       },
       {
@@ -964,7 +964,7 @@
         "ref": "NEH.4.18"
       },
       {
-        "texto": "Elul",
+        "texto": "elul",
         "ref": "NEH.6.15"
       },
       {
@@ -990,7 +990,7 @@
         "ref": "DAN.1.7"
       },
       {
-        "texto": "Abednego",
+        "texto": "Abede-Nego",
         "ref": "DAN.1.7"
       },
       {
@@ -1068,7 +1068,7 @@
         "ref": "NUM.13.23"
       },
       {
-        "texto": "peixe",
+        "texto": "peixes",
         "ref": "NUM.11.5"
       },
       {
@@ -1081,10 +1081,10 @@
       },
       {
         "texto": "azeite",
-        "ref": "PSA.104.15"
+        "ref": "1KI.17.12"
       },
       {
-        "texto": "queijos",
+        "texto": "queijo",
         "ref": "2SA.17.29"
       },
       {
@@ -1106,7 +1106,7 @@
     "titulo": "Árvores e plantas",
     "palavras": [
       {
-        "texto": "cedro",
+        "texto": "cedros",
         "ref": "PSA.92.12"
       },
       {
@@ -1172,27 +1172,27 @@
     "titulo": "Música e louvor",
     "palavras": [
       {
-        "texto": "trombeta",
+        "texto": "trombetas",
         "ref": "PSA.150.3"
       },
       {
-        "texto": "lira",
+        "texto": "liras",
         "ref": "PSA.150.3"
       },
       {
-        "texto": "harpa",
+        "texto": "harpas",
         "ref": "PSA.150.3"
       },
       {
-        "texto": "tamborim",
+        "texto": "tamborins",
         "ref": "PSA.150.4"
       },
       {
-        "texto": "dança",
+        "texto": "danças",
         "ref": "PSA.150.4"
       },
       {
-        "texto": "flauta",
+        "texto": "flautas",
         "ref": "PSA.150.4"
       },
       {
@@ -1200,19 +1200,19 @@
         "ref": "PSA.150.5"
       },
       {
-        "texto": "pandeiro",
-        "ref": "EXO.15.20"
+        "texto": "pandeiros",
+        "ref": "PSA.68.25"
       },
       {
-        "texto": "cítara",
+        "texto": "cítaras",
         "ref": "DAN.3.5"
       },
       {
-        "texto": "saltério",
-        "ref": "DAN.3.5"
+        "texto": "músicos",
+        "ref": "PSA.68.25"
       },
       {
-        "texto": "cântico",
+        "texto": "canção",
         "ref": "PSA.96.1"
       },
       {
@@ -1246,8 +1246,8 @@
         "ref": "LUK.2.4"
       },
       {
-        "texto": "panos",
-        "ref": "LUK.2.7"
+        "texto": "Nazaré",
+        "ref": "LUK.2.4"
       },
       {
         "texto": "manjedoura",
@@ -1258,7 +1258,7 @@
         "ref": "LUK.2.8"
       },
       {
-        "texto": "rebanho",
+        "texto": "rebanhos",
         "ref": "LUK.2.8"
       },
       {
@@ -1270,7 +1270,7 @@
         "ref": "LUK.2.25"
       },
       {
-        "texto": "magos",
+        "texto": "sábios",
         "ref": "MAT.2.1"
       },
       {
@@ -1300,7 +1300,7 @@
     "titulo": "Parábolas de Jesus",
     "palavras": [
       {
-        "texto": "semeador",
+        "texto": "lavrador",
         "ref": "MAT.13.3"
       },
       {
@@ -1333,10 +1333,10 @@
       },
       {
         "texto": "vinha",
-        "ref": "MAT.20.1"
+        "ref": "LUK.20.9"
       },
       {
-        "texto": "lâmpadas",
+        "texto": "lamparinas",
         "ref": "MAT.25.1"
       },
       {
@@ -1357,7 +1357,7 @@
       },
       {
         "texto": "moeda",
-        "ref": "LUK.15.8"
+        "ref": "LUK.15.9"
       }
     ]
   },
@@ -1383,14 +1383,14 @@
       },
       {
         "texto": "vela",
-        "ref": "ACT.27.13"
+        "ref": "ACT.27.40"
       },
       {
         "texto": "tempestade",
-        "ref": "ACT.27.18"
+        "ref": "ACT.27.20"
       },
       {
-        "texto": "prumo",
+        "texto": "sonda",
         "ref": "ACT.27.28"
       },
       {
@@ -1398,7 +1398,7 @@
         "ref": "ACT.27.29"
       },
       {
-        "texto": "cabos",
+        "texto": "cordas",
         "ref": "ACT.27.32"
       },
       {

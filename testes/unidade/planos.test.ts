@@ -1,24 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { gerarPlanos } from '../../scripts/gerar-planos'
+import { comMinutos } from '../../scripts/gerar-planos'
+import { sha } from '../../scripts/importar-biblia'
 import planosJson from '@/conteudo/planos.json'
-import blivre from '@/conteudo/blivre.json'
+import { TRADUCAO } from '@/dados/biblia'
 import { leituraDeHoje, manterData, minutosMantendo, noMeuRitmo, repartir, seguirDeHoje, type Plano, type PlanoAtivo } from '@/nucleo/planos'
 import { sequencia } from '@/nucleo/sequencia'
 import { lerTrecho } from '@/nucleo/trecho'
 
 const planos = planosJson as Plano[]
 const [ano, nt90, salmos30] = planos
-const caps = (ids: string[]) => blivre.livros.filter((l) => ids.includes(l.id)).flatMap((l) => l.versiculos.map((_, i) => `${l.id}.${i + 1}`))
+const caps = (ids: string[]) => TRADUCAO.livros.filter((l) => ids.includes(l.id)).flatMap((l) => l.versiculos.map((_, i) => `${l.id}.${i + 1}`))
 
 describe('os três planos', () => {
-  it('são os que o texto importado gera', () => expect(gerarPlanos()).toEqual(planos))
+  it('os minutos de cada dia são os do texto importado', () => expect(comMinutos(planos)).toEqual(planos))
+  it('pôr os minutos não mexe na divisão nem no texto dos trechos', () => {
+    const dias = [{ t: ['PSA.119.1-88', 'PRO.1'], m: 99 }, { t: ['3JN.1'], m: 99 }]
+    const [feito] = comMinutos([{ id: 'ano', dias }])
+    expect(feito.dias.map((d) => d.t)).toEqual(dias.map((d) => d.t))
+    expect(feito.dias[0].m).toBeGreaterThan(5)
+    expect(feito.dias[1].m).toBeGreaterThanOrEqual(1)
+    expect(feito.dias.map((d) => d.m)).not.toContain(99)
+  })
+  // Quem já segue um plano não pode ver a leitura de amanhã mudar porque a versão da Bíblia mudou. Estas somas são da divisão publicada em dezembro de 2026.
+  it.each([
+    ['ano', '9bf320d4191abed1'],
+    ['nt90', '1faf1a65087947e0'],
+    ['salmos30', '75e441c8823824fe'],
+  ])('%s: a leitura de cada dia continua a mesma', (id, soma) => {
+    expect(sha(JSON.stringify(planos.find((p) => p.id === id)!.dias.map((d) => d.t))).slice(0, 16)).toBe(soma)
+  })
   it('Bíblia em 1 ano: 365 dias, os 1.189 capítulos em ordem, uma vez cada', () => {
     expect(ano.dias).toHaveLength(365)
-    expect(ano.dias.flatMap((d) => d.t)).toEqual(caps(blivre.livros.map((l) => l.id)))
+    expect(ano.dias.flatMap((d) => d.t)).toEqual(caps(TRADUCAO.livros.map((l) => l.id)))
   })
   it('Novo Testamento em 90 dias: os 260 capítulos em ordem', () => {
     expect(nt90.dias).toHaveLength(90)
-    expect(nt90.dias.flatMap((d) => d.t)).toEqual(caps(blivre.livros.slice(39).map((l) => l.id)))
+    expect(nt90.dias.flatMap((d) => d.t)).toEqual(caps(TRADUCAO.livros.slice(39).map((l) => l.id)))
   })
   it('Salmos e Provérbios em 30 dias: tudo, com o Salmo 119 em duas partes', () => {
     expect(salmos30.dias).toHaveLength(30)
@@ -27,12 +44,17 @@ describe('os três planos', () => {
     expect(lerTrecho('PSA.119.89-176')!.vs).toHaveLength(88)
   })
   it('todo dia tem leitura, e nenhum pesa muito mais que os outros', () => {
-    for (const p of planos)
+    for (const p of planos) {
+      const media = p.dias.reduce((s, d) => s + d.m, 0) / p.dias.length
+      // Como a divisão é fixa, um texto mais comprido muda os minutos: a comparação é com a média do próprio plano.
+      expect(media, p.id).toBeGreaterThan(9)
+      expect(media, p.id).toBeLessThan(13)
       for (const d of p.dias) {
         expect(d.t.length).toBeGreaterThan(0)
-        expect(d.m).toBeGreaterThanOrEqual(7)
-        expect(d.m).toBeLessThanOrEqual(15)
+        expect(d.m / media, `${p.id} ${d.t[0]}`).toBeGreaterThan(2 / 3)
+        expect(d.m / media, `${p.id} ${d.t[0]}`).toBeLessThan(3 / 2)
       }
+    }
   })
   it('reparte em partes parecidas, mesmo nos extremos', () => {
     expect(repartir([1, 1, 1, 1], 2)).toEqual([2, 2])

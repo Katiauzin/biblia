@@ -3,10 +3,9 @@ import AxeBuilder from '@axe-core/playwright'
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import type { Backup } from '../../src/nucleo/backup'
 import { MISSOES, TODAS } from '../../src/nucleo/missoes'
-import type { Traducao } from '../../src/nucleo/tipos'
-import { versiculo } from './texto'
+import { EXTRAS, infoVersao, VERSOES } from '../../src/nucleo/versoes'
+import { DA_BASE, livrosDa, TRADUCAO, versiculo } from './texto'
 
-const TRADUCAO = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
 const em = Date.parse('2026-12-20T12:00:00Z')
 type Dados = Partial<Omit<Backup['dados'], 'ajustes'>>
 const MEUS: Dados = {
@@ -25,7 +24,7 @@ const lido = (page: Page) => page.getByText(/^(Ainda não há backup deste apare
 /** Abre Ajustes, onde moram o backup, os ajustes e o que apaga tudo. */
 async function abrir(page: Page, dados?: Dados) {
   // Os livros não importam aqui. Sem eles, a tela não muda durante o teste.
-  await page.route('**/biblia/blivre/**', (r) => r.abort())
+  await page.route(livrosDa(), (r) => r.abort())
   await page.goto('/ajustes')
   await expect(lido(page)).toBeVisible({ timeout: 25_000 })
   if (!dados) return
@@ -150,13 +149,15 @@ test('os endereços antigos de Você continuam levando à parte certa', async ({
 
 test('em Ajustes, dá para trocar a versão da Bíblia', async ({ page }) => {
   await abrir(page)
-  await page.unroute('**/biblia/blivre/**')
+  await page.unroute(livrosDa())
   const versoes = page.getByRole('region', { name: 'Versões da Bíblia' })
-  await expect(versoes).toContainText('Você lê na Bíblia Livre.')
-  await versoes.getByRole('button', { name: 'Trocar', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /Nova Bíblia Viva/ }).click()
-  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 20_000 })
-  await expect(versoes).toContainText('Você lê na Nova Bíblia Viva.')
+  await expect(versoes).toContainText(`Você lê na ${DA_BASE.curto}.`)
+  for (const { nome, curto } of [EXTRAS[0], DA_BASE]) {
+    await versoes.getByRole('button', { name: 'Trocar', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: nome }).click()
+    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 20_000 })
+    await expect(versoes).toContainText(`Você lê na ${curto}.`)
+  }
 })
 
 test('leva tudo de um aparelho para outro por um arquivo', async ({ page, browser }) => {
@@ -555,7 +556,7 @@ test.describe('sem o app guardado no aparelho', () => {
     // Quem está em uma versão velha do app não resolve tentando de novo.
     await expect(secao.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
     await expect(secao.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '0 de 66 livros')
-    await page.unroute('**/biblia/blivre/**')
+    await page.unroute(livrosDa())
     await secao.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(secao.getByText('66 de 66 livros')).toBeVisible({ timeout: 20_000 })
     // Aqui o app em si não está guardado, então ainda não pode dizer que está pronto.
@@ -586,38 +587,62 @@ test('se o aparelho não deixar ler os dados, explica e deixa tentar de novo', a
   }
 })
 
-/** A lista de erros de digitação vem por livro, só quando a pessoa abre. */
-async function conferirDigitacao(page: Page) {
-  const lista = JSON.parse(readFileSync('conteudo/digitacao-blivre.json', 'utf8')) as { ref: string; de: string; para: string }[]
-  const daqui = lista.filter((d) => d.ref.startsWith('RUT'))
-  const livro = page.locator('details').filter({ has: page.getByRole('heading', { level: 4, name: 'Rute', exact: true }) }).last()
-  await livro.locator('summary').click()
-  await expect(livro.getByRole('listitem')).toHaveCount(daqui.length)
-  await expect(livro.getByRole('listitem').first()).toContainText(`Estava “${daqui[0].de}”, ficou “${daqui[0].para}”`)
-  await livro.locator('summary').click()
-}
-
-test('Sobre mostra a licença, as fontes e todas as correções', async ({ page }) => {
+test('Sobre mostra o aviso da Biblica como ela escreveu, a licença, a obra original e a fonte', async ({ page }) => {
   await page.goto('/sobre')
   await expect(page.getByRole('heading', { level: 1, name: 'Sobre' })).toBeVisible({ timeout: 25_000 })
-  await expect(page.getByRole('link', { name: TRADUCAO.licenca.nome })).toHaveAttribute('href', TRADUCAO.licenca.url)
-  await expect(page.getByRole('link', { name: TRADUCAO.fonte.nome })).toHaveAttribute('href', TRADUCAO.fonte.url)
-  await expect(page.getByText(TRADUCAO.autores)).toBeVisible()
-  await expect(page.getByText(TRADUCAO.site)).toBeVisible()
   await expect(page.getByText(`Versão do texto: ${TRADUCAO.versao}`)).toBeVisible()
+  const viva = page.getByRole('region', { name: 'Texto bíblico' }).getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: DA_BASE.nome, exact: true }) })
+  // Palavra por palavra, com os sinais: é o que a licença e a marca pedem.
+  for (const linha of [
+    'Biblica® Open Nova Bíblia Viva™',
+    'Copyright © 2007, 2010 by Biblica, Inc.',
+    '“Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão.',
+    '“Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.',
+  ])
+    await expect(viva.getByText(linha, { exact: true })).toBeVisible()
+  await expect(viva.getByText('“Biblica” is a trademark')).toHaveAttribute('lang', 'en')
 
-  const secao = page.getByRole('region', { name: 'O que mudou no texto' })
-  for (const s of await secao.locator('summary').all()) await s.click()
-  await conferirDigitacao(page)
-  expect(TRADUCAO.correcoes.length).toBeGreaterThan(0)
-  await expect(secao.getByRole('listitem').getByRole('heading', { level: 4 })).toHaveCount(TRADUCAO.correcoes.length)
-  for (const c of TRADUCAO.correcoes) {
-    const [l, cap, v] = c.ref.split('.')
-    const item = secao.getByRole('listitem').filter({ has: page.locator(`a[href="/ler?l=${l}&c=${cap}&v=${v}"]`) })
-    for (const texto of [c.antes || 'Vazio', c.depois, c.motivo]) await expect(item).toContainText(texto)
-  }
+  await expect(viva).toContainText('The original Work by its copyright holders is available for free at www.biblica.com and open.bible.')
+  for (const [nome, endereco] of [
+    ['Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional', 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br'],
+    ['www.biblica.com', 'https://www.biblica.com'],
+    ['open.bible', 'https://open.bible'],
+    ['eBible.org', 'https://ebible.org/details.php?id=poronbv'],
+  ])
+    await expect(viva.getByRole('link', { name: nome, exact: true })).toHaveAttribute('href', endereco)
+  // O texto mudado tem a mesma licença, e a Biblica não responde pelas mudanças.
+  await expect(viva).toContainText('O texto que está no app, com as mudanças daqui de baixo, tem a mesma licença.')
+  await expect(viva.getByText('A Biblica não participou das mudanças abaixo nem deste app.', { exact: true })).toBeVisible()
+
   await page.getByRole('link', { name: 'Voltar para Ajustes' }).click()
   await expect(page).toHaveURL(/\/ajustes$/)
+})
+
+test('Sobre conta de quem é a outra versão, o que mudou em cada uma e o que são as notas', async ({ page }) => {
+  await page.goto('/sobre')
+  const texto = page.getByRole('region', { name: 'Texto bíblico' })
+  await expect(texto.getByRole('heading', { level: 3 })).toHaveText(VERSOES.map((v) => v.nome), { timeout: 25_000 })
+  await expect(texto).toContainText(`Os jogos, a Trilha e o versículo do dia usam a ${DA_BASE.curto}.`)
+  const mundial = texto.getByRole('article').filter({ has: page.getByRole('heading', { level: 3, name: infoVersao('bpm').nome, exact: true }) })
+  await expect(mundial).toContainText('Domínio público: qualquer pessoa pode usar e copiar.')
+  await expect(mundial).toContainText('É um rascunho, ainda em revisão.')
+  await expect(mundial).toContainText('O arquivo original trazia recados de um programa de inteligência artificial no meio do texto, sinal de que ele foi usado na tradução.')
+  await expect(mundial).toContainText('porbrbsl@eBible.org')
+  await expect(mundial.getByRole('link', { name: 'eBible.org', exact: true })).toHaveAttribute('href', 'https://ebible.org/details.php?id=porbrbsl')
+
+  // O que mudou fica fechado, com a conta do lado. As mudanças em versículos são conferidas em versoes.spec.ts.
+  for (const { id, curto } of VERSOES) {
+    const mudou = texto.locator('details').filter({ has: page.getByRole('heading', { level: 4, name: `O que mudou na ${curto}` }) })
+    await expect(mudou.getByRole('listitem').first()).toBeHidden()
+    await mudou.locator('summary').click()
+    await expect(mudou.getByRole('listitem').filter({ hasText: 'Fora o que está nesta lista, só acertamos espaços.' })).toBeVisible()
+    // Os consertos de digitação são só os da principal.
+    await expect(mudou.getByRole('listitem').filter({ hasText: 'Acertamos erros claros de digitação, como um hífen que faltava. Cada um está nesta lista.' })).toHaveCount(id === DA_BASE.id ? 1 : 0)
+  }
+  await expect(page.getByRole('region', { name: 'Notas do tradutor' })).toContainText('Um sinal no meio do versículo abre a nota.')
+  // Da versão que saiu do app e das correções dela não sobra nada.
+  await expect(page.getByRole('region', { name: 'O que mudou no texto' })).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText('Bíblia Livre')
 })
 
 test('Sobre conta o que sai do aparelho na sala pela internet, e como as perguntas foram feitas', async ({ page }) => {
@@ -626,7 +651,7 @@ test('Sobre conta o que sai do aparelho na sala pela internet, e como as pergunt
   await expect(privacidade).toContainText('fica só neste aparelho', { timeout: 25_000 })
   await expect(privacidade).toContainText('o nome que você escolheu, o seu pano e as suas respostas vão para o servidor do app')
   await expect(privacidade).toContainText('se apaga sozinho em até dois dias')
-  await expect(page.getByRole('region', { name: 'Perguntas, lições e jogos' })).toContainText('escritos com a ajuda de inteligência artificial e conferidos no texto da Bíblia Livre')
+  await expect(page.getByRole('region', { name: 'Perguntas, lições e jogos' })).toContainText(`escritos com a ajuda de inteligência artificial e conferidos no texto da ${DA_BASE.curto}`)
 })
 
 for (const tema of ['light', 'dark'] as const)

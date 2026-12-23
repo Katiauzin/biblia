@@ -5,9 +5,11 @@ import { fioDoDia, type Passagem } from '../../src/nucleo/fio'
 import { palavrasDe } from '../../src/nucleo/jogos'
 import { lerCodigo } from '../../src/nucleo/referencia'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
-import type { IdVersao } from '../../src/nucleo/versoes'
+import { BASE, EXTRAS, type IdVersao, infoVersao } from '../../src/nucleo/versoes'
 import { palavrasInteiras, semSobraDeLado } from './palavras'
-import { versiculo } from './texto'
+import { livrosDa, versiculo } from './texto'
+
+const OUTRA = EXTRAS[0]
 
 const json = (f: string) => JSON.parse(readFileSync(`conteudo/${f}.json`, 'utf8'))
 const PASSAGENS = json('fio-do-dia') as Passagem[]
@@ -97,7 +99,7 @@ test('o caminho inteiro: do Início, ler, pensar, orar e voltar com a frase', as
   await palavra(page, 2).click()
   await expect(page.locator('mark')).toHaveText(pedaco(HOJE.texto(), 2, 5))
   await expect(page.getByText(`Parte escolhida: ${levada(HOJE.texto(), 2, 5)}`)).toBeAttached()
-  await expect.poll(async () => (await guardado(page, 'fios')).map(({ ref, passo, versao, de, ate }) => ({ ref, passo, versao, de, ate }))).toEqual([{ ref: HOJE.ref, passo: 'pensar', versao: 'blivre', de: 2, ate: 5 }])
+  await expect.poll(async () => (await guardado(page, 'fios')).map(({ ref, passo, versao, de, ate }) => ({ ref, passo, versao, de, ate }))).toEqual([{ ref: HOJE.ref, passo: 'pensar', versao: BASE, de: 2, ate: 5 }])
   await respiro(page)
   await botao(page, 'Continuar').click()
 
@@ -224,29 +226,62 @@ test('a escolha vale só na versão em que foi feita', async ({ page }) => {
   await palavra(page, 0).click()
   await palavra(page, 1).click()
   await expect(page.locator('mark')).toBeVisible()
-  await usar('onbv')
+  await usar(OUTRA.id)
   await page.reload()
-  await expect(page.getByRole('blockquote').locator('p').first()).toHaveText(HOJE.texto('onbv'), { timeout: 25_000 })
+  await expect(page.getByRole('blockquote').locator('p').first()).toHaveText(HOJE.texto(OUTRA.id), { timeout: 25_000 })
   await expect(page.locator('mark')).toHaveCount(0)
   // De volta à primeira versão, a escolha está lá.
-  await usar('blivre')
+  await usar(BASE)
   await page.reload()
   await expect(page.locator('mark')).toHaveText(pedaco(HOJE.texto(), 0, 1), { timeout: 25_000 })
   // Seguir em outra versão leva o versículo dela.
-  await usar('onbv')
+  await usar(OUTRA.id)
   await page.reload()
-  await expect(page.getByRole('blockquote').locator('p').first()).toHaveText(HOJE.texto('onbv'), { timeout: 25_000 })
+  await expect(page.getByRole('blockquote').locator('p').first()).toHaveText(HOJE.texto(OUTRA.id), { timeout: 25_000 })
   await palavra(page, 1).click()
   await palavra(page, 4).click()
   await botao(page, 'Continuar').click()
-  await expect(page.getByRole('blockquote')).toHaveText(levada(HOJE.texto('onbv'), 1, 4))
+  await expect(page.getByRole('blockquote')).toHaveText(levada(HOJE.texto(OUTRA.id), 1, 4))
   await respiro(page)
   await botao(page, 'Terminar').click()
-  await expect(page.getByRole('link', { name: 'Compartilhar' })).toHaveAttribute('href', `/compartilhar?ref=${HOJE.ref}&versao=onbv&de=fio`)
+  await expect(page.getByRole('link', { name: 'Compartilhar' })).toHaveAttribute('href', `/compartilhar?ref=${HOJE.ref}&versao=${OUTRA.id}&de=fio`)
   await respiro(page)
   await page.getByRole('link', { name: 'Voltar ao Início' }).click()
-  await expect(cartao(page).getByRole('blockquote')).toHaveText(levada(HOJE.texto('onbv'), 1, 4))
-  await expect(cartao(page).getByRole('link', { name: 'Compartilhar' })).toHaveAttribute('href', `/compartilhar?ref=${HOJE.ref}&versao=onbv&de=inicio`)
+  await expect(cartao(page).getByRole('blockquote')).toHaveText(levada(HOJE.texto(OUTRA.id), 1, 4))
+  await expect(cartao(page).getByRole('link', { name: 'Compartilhar' })).toHaveAttribute('href', `/compartilhar?ref=${HOJE.ref}&versao=${OUTRA.id}&de=inicio`)
+})
+
+test('feito em uma versão que saiu do app: continua feito, com o versículo inteiro da principal', async ({ page }) => {
+  await abrirFio(page)
+  await seguir(page, 'pensar')
+  await palavra(page, 1).click()
+  await palavra(page, 4).click()
+  await expect.poll(async () => (await guardado(page, 'fios'))[0]?.ate).toBe(4)
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok, falha) => {
+        const r = indexedDB.open('graoagrao')
+        r.onsuccess = () => {
+          const t = r.result.transaction('fios', 'readwrite')
+          const lista = t.objectStore('fios')
+          const p = lista.getAll()
+          p.onsuccess = () => p.result.forEach((x) => lista.put({ ...x, passo: 'pronto', versao: 'blivre' }))
+          t.onerror = () => falha(t.error)
+          t.oncomplete = () => {
+            r.result.close()
+            ok()
+          }
+        }
+      }),
+  )
+  await abrirInicio(page)
+  await expect(cartao(page).getByText('Feito hoje')).toBeVisible()
+  await expect(cartao(page).getByRole('blockquote')).toHaveText(HOJE.texto())
+  await cartao(page).getByRole('link', { name: 'Reler' }).click()
+  await expect(h1(page, HOJE.noTrecho)).toBeVisible({ timeout: 25_000 })
+  await respiro(page)
+  await seguir(page, 'pensar')
+  await expect(page.locator('mark')).toHaveCount(0)
 })
 
 test('escrever guarda uma anotação da passagem', async ({ page }) => {
@@ -327,14 +362,14 @@ test('sem o texto no aparelho e sem internet, explica e tenta de novo', async ({
   await expect(h1(page, HOJE.noTrecho)).toBeVisible()
 })
 
-test('a versão da pessoa não abre: dá para ler na Bíblia Livre', async ({ page }) => {
-  await page.addInitScript(() => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', JSON.stringify({ versao: 'onbv' })))
-  await page.route('**/biblia/onbv/**', (r) => r.abort())
+test('a versão da pessoa não abre: dá para ler na principal', async ({ page }) => {
+  await page.addInitScript((versao) => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', JSON.stringify({ versao })), OUTRA.id)
+  await page.route(livrosDa(OUTRA.id), (r) => r.abort())
   await page.goto('/fio')
   await expect(page.getByRole('main').getByRole('alert')).toContainText('a internet não respondeu', { timeout: 25_000 })
-  await botao(page, 'Ler na Bíblia Livre').click()
+  await botao(page, `Ler na ${infoVersao(BASE).curto}`).click()
   await expect(h1(page, HOJE.noTrecho)).toBeVisible({ timeout: 25_000 })
-  await expect(page.getByText('Texto da Bíblia Livre.')).toBeVisible()
+  await expect(page.getByText(`Texto da ${infoVersao(BASE).nome}.`)).toBeVisible()
 })
 
 for (const [nome, estragar] of Object.entries({
@@ -441,7 +476,7 @@ const pequenos = (page: Page) =>
       .filter(([, r]) => r.width < 44 || r.height < 44)
       .map(([nome, r]) => `${nome} ${Math.round(r.width)}x${Math.round(r.height)}`),
   )
-/** O versículo mais comprido do ano, na versão com mais palavras, é o que mais aperta. */
+/** O versículo mais comprido do ano é o que mais aperta. */
 const COMPRIDO = PASSAGENS.reduce((a, b) => {
   const conta = (p: Passagem) => {
     const { l, c, v } = lerCodigo(p.ref) as { l: string; c: number; v: number }

@@ -72,5 +72,25 @@
     "ref": "ACT.24.7",
     "tipo": "so-na-nota",
     "motivo": "A versão não traz este versículo no texto, porque ele falta em parte dos manuscritos. O que se sabe dele está na nota."
+  },
+  {
+    "ref": "NUM.13.33",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um recado do programa que fez a tradução. Saiu o recado, e o texto não mudou."
+  },
+  {
+    "ref": "JER.1.19",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um recado do programa que fez a tradução. Saiu o recado, e o texto não mudou."
+  },
+  {
+    "ref": "LAM.2.22",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um recado do programa que fez a tradução. Saiu o recado, e o texto não mudou."
+  },
+  {
+    "ref": "LUK.7.50",
+    "tipo": "sobra",
+    "motivo": "No fim do versículo havia um recado do programa que fez a tradução. Saiu o recado, e o texto não mudou."
   }
 ]

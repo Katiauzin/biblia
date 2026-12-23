@@ -276,7 +276,8 @@ test('quem sai do resultado encontra outro quadro ao voltar', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'Você achou os quatro grupos' })).toBeVisible()
   await respiro(page)
   await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
-  await page.getByRole('link', { name: 'Grupos de quatro' }).click()
+  // Na aba Jogar ele aparece também em "Jogar de novo".
+  await page.getByRole('region', { name: 'Palavras' }).getByRole('link', { name: 'Grupos de quatro' }).click()
   expect((await daVez(page)).id).not.toBe(q.id)
   expect(await noBanco(page, 'partidas')).toHaveLength(1)
 })

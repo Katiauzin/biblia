@@ -9,19 +9,19 @@
         "ref": "GEN.1.3"
       },
       {
-        "texto": "Deus faz a expansão no meio das águas e a chama de Céus",
+        "texto": "Deus separa as águas e chama o firmamento de céu",
         "ref": "GEN.1.6-8"
       },
       {
-        "texto": "A terra seca aparece e produz erva e árvores",
+        "texto": "A terra seca aparece e produz plantas e árvores",
         "ref": "GEN.1.9-12"
       },
       {
-        "texto": "Deus põe no céu o luminar do dia, o da noite e as estrelas",
+        "texto": "Deus põe no céu a luz do dia, a luz da noite e as estrelas",
         "ref": "GEN.1.16-17"
       },
       {
-        "texto": "Deus cria as aves e os seres que vivem no mar",
+        "texto": "Deus cria as aves e os animais que vivem no mar",
         "ref": "GEN.1.20-21"
       },
       {
@@ -29,7 +29,7 @@
         "ref": "GEN.1.27"
       },
       {
-        "texto": "Deus repousa de toda a sua obra",
+        "texto": "Deus descansa, com a obra terminada",
         "ref": "GEN.2.2"
       }
     ]
@@ -44,23 +44,23 @@
         "ref": "GEN.37.5-7"
       },
       {
-        "texto": "Os irmãos vendem José por vinte peças de prata",
+        "texto": "Os irmãos vendem José por vinte moedas de prata",
         "ref": "GEN.37.27-28"
       },
       {
-        "texto": "Potifar faz de José o mordomo de sua casa",
+        "texto": "Potifar faz de José o administrador de sua casa",
         "ref": "GEN.39.1-4"
       },
       {
-        "texto": "Na prisão, José explica o sonho do copeiro do rei",
+        "texto": "Na prisão, José explica o sonho do chefe dos copeiros",
         "ref": "GEN.40.9-14"
       },
       {
-        "texto": "Faraó põe José sobre toda a terra do Egito",
+        "texto": "O faraó dá a José autoridade sobre todo o Egito",
         "ref": "GEN.41.41"
       },
       {
-        "texto": "Dez irmãos de José descem ao Egito para comprar trigo",
+        "texto": "Dez irmãos de José descem ao Egito para comprar cereal",
         "ref": "GEN.42.3"
       },
       {
@@ -75,15 +75,15 @@
     "fonte": "Conforme Êxodo 2 a 19",
     "eventos": [
       {
-        "texto": "A mãe de Moisés o coloca numa cesta à beira do rio",
+        "texto": "A mãe de Moisés o coloca num cesto à beira do rio",
         "ref": "EXO.2.3"
       },
       {
-        "texto": "Moisés vê uma sarça em fogo que não se consome",
+        "texto": "Moisés vê uma sarça em chamas que o fogo não consome",
         "ref": "EXO.3.2"
       },
       {
-        "texto": "Moisés e Arão pedem a Faraó que deixe o povo ir",
+        "texto": "Moisés e Arão pedem ao faraó que deixe o povo ir",
         "ref": "EXO.5.1"
       },
       {
@@ -91,15 +91,15 @@
         "ref": "EXO.12.21-28"
       },
       {
-        "texto": "O mar se abre, e o povo passa em seco",
+        "texto": "O mar se abre, e o povo passa em terra seca",
         "ref": "EXO.14.21-22"
       },
       {
-        "texto": "O povo vê no chão o pão que Deus deu e pergunta: “Que é isto?”",
+        "texto": "O povo vê o maná no chão e pergunta: “Que é isso?”",
         "ref": "EXO.16.14-15"
       },
       {
-        "texto": "O povo acampa no deserto de Sinai, diante do monte",
+        "texto": "O povo acampa no deserto do Sinai, diante do monte",
         "ref": "EXO.19.1-2"
       }
     ]
@@ -114,11 +114,11 @@
         "ref": "1SA.16.11-13"
       },
       {
-        "texto": "Davi vence o filisteu com uma funda e uma pedra",
+        "texto": "Davi vence o gigante filisteu com uma funda e uma pedra",
         "ref": "1SA.17.50"
       },
       {
-        "texto": "Jônatas dá a Davi sua roupa, sua espada e seu arco",
+        "texto": "Jônatas dá a Davi sua capa, sua espada e seu arco",
         "ref": "1SA.18.4"
       },
       {
@@ -126,15 +126,15 @@
         "ref": "1SA.19.11-12"
       },
       {
-        "texto": "Davi corta a beira do manto de Saul e não o ataca",
+        "texto": "Davi corta a barra do manto de Saul e não o ataca",
         "ref": "1SA.24.4-7"
       },
       {
-        "texto": "Os anciãos de Israel ungem Davi como rei",
+        "texto": "Os líderes de Israel ungem Davi como rei",
         "ref": "2SA.5.3"
       },
       {
-        "texto": "A arca de Deus é levada com alegria à cidade de Davi",
+        "texto": "A arca de Deus é levada com festa para a Cidade de Davi",
         "ref": "2SA.6.12"
       }
     ]
@@ -149,7 +149,7 @@
         "ref": "1KI.17.1"
       },
       {
-        "texto": "Corvos levam pão e carne para Elias junto ao ribeiro",
+        "texto": "Corvos levam pão e carne para Elias junto ao córrego",
         "ref": "1KI.17.5-6"
       },
       {
@@ -157,7 +157,7 @@
         "ref": "1KI.17.10-16"
       },
       {
-        "texto": "Cai fogo do SENHOR sobre um altar encharcado de água",
+        "texto": "Cai fogo do Senhor sobre um altar encharcado de água",
         "ref": "1KI.18.35-38"
       },
       {
@@ -165,11 +165,11 @@
         "ref": "1KI.18.44-45"
       },
       {
-        "texto": "Elias lança seu manto sobre Eliseu, que arava a terra",
+        "texto": "Elias joga sua capa sobre Eliseu, que arava a terra",
         "ref": "1KI.19.19"
       },
       {
-        "texto": "Elias sobe ao céu num turbilhão",
+        "texto": "Elias é levado ao céu num redemoinho",
         "ref": "2KI.2.11"
       }
     ]
@@ -184,19 +184,19 @@
         "ref": "RUT.1.1"
       },
       {
-        "texto": "Rute diz a Noemi: “Teu povo será meu povo”",
+        "texto": "Rute diz a Noemi: “O seu povo será o meu povo”",
         "ref": "RUT.1.16"
       },
       {
-        "texto": "Rute vai tirar espigas e chega ao campo de Boaz",
+        "texto": "Rute vai recolher espigas e chega ao campo de Boaz",
         "ref": "RUT.2.3"
       },
       {
-        "texto": "Boaz dá a Rute seis medidas de cevada para levar à sogra",
+        "texto": "Boaz dá cevada a Rute para ela levar à sogra",
         "ref": "RUT.3.15-17"
       },
       {
-        "texto": "Um parente tira o sapato e cede seu direito a Boaz",
+        "texto": "Um parente tira a sandália e cede seu direito a Boaz",
         "ref": "RUT.4.6-8"
       },
       {
@@ -235,11 +235,11 @@
         "ref": "NEH.6.15"
       },
       {
-        "texto": "Esdras lê o livro da lei na praça, do amanhecer ao meio-dia",
+        "texto": "Esdras lê o livro da Lei na praça, do amanhecer ao meio-dia",
         "ref": "NEH.8.2-3"
       },
       {
-        "texto": "O povo faz tendas com ramos, como está escrito na lei",
+        "texto": "O povo faz tendas com ramos, como está escrito na Lei",
         "ref": "NEH.8.14-16"
       }
     ]
@@ -266,7 +266,7 @@
         "ref": "EST.4.15-16"
       },
       {
-        "texto": "Hamã leva Mardoqueu a cavalo pelas ruas da cidade",
+        "texto": "Hamã leva Mordecai a cavalo pelas ruas da cidade",
         "ref": "EST.6.11"
       },
       {
@@ -274,7 +274,7 @@
         "ref": "EST.7.4-6"
       },
       {
-        "texto": "O rei entrega seu anel a Mardoqueu",
+        "texto": "O rei entrega seu anel a Mordecai",
         "ref": "EST.8.2"
       }
     ]
@@ -301,7 +301,7 @@
         "ref": "JON.3.4"
       },
       {
-        "texto": "O rei de Nínive deixa o trono e se senta em cinzas",
+        "texto": "O rei de Nínive deixa o trono e se senta sobre cinza",
         "ref": "JON.3.6"
       },
       {
@@ -309,7 +309,7 @@
         "ref": "JON.4.6"
       },
       {
-        "texto": "Uma lagarta fere a planta, e ela seca",
+        "texto": "A planta que dava sombra murcha e morre",
         "ref": "JON.4.7"
       }
     ]
@@ -332,11 +332,11 @@
         "ref": "LUK.1.39-40"
       },
       {
-        "texto": "Zacarias escreve numa tábua o nome de João",
+        "texto": "Zacarias escreve numa tabuinha o nome de João",
         "ref": "LUK.1.63"
       },
       {
-        "texto": "José sobe a Belém com Maria para se registrar",
+        "texto": "José vai a Belém com Maria para se registrar",
         "ref": "LUK.2.4-5"
       },
       {
@@ -359,7 +359,7 @@
         "ref": "MRK.11.7-11"
       },
       {
-        "texto": "Jesus derruba as mesas dos que trocavam dinheiro no Templo",
+        "texto": "Jesus derruba as mesas dos cambistas no templo",
         "ref": "MRK.11.15"
       },
       {
@@ -371,7 +371,7 @@
         "ref": "MRK.14.32-35"
       },
       {
-        "texto": "No pátio, Pedro diz a uma serva que não conhece Jesus",
+        "texto": "No pátio, Pedro nega que estava com Jesus",
         "ref": "MRK.14.66-68"
       },
       {
@@ -379,7 +379,7 @@
         "ref": "MRK.15.22-24"
       },
       {
-        "texto": "As mulheres encontram o sepulcro com a pedra revolvida",
+        "texto": "As mulheres veem que a pedra do túmulo foi tirada do lugar",
         "ref": "MRK.16.2-4"
       }
     ]
@@ -390,7 +390,7 @@
     "fonte": "Conforme Atos 13 a 28",
     "eventos": [
       {
-        "texto": "Barnabé e Saulo, também chamado Paulo, navegam para o Chipre",
+        "texto": "Barnabé e Saulo, também chamado Paulo, navegam para Chipre",
         "ref": "ACT.13.4-9"
       },
       {
@@ -406,7 +406,7 @@
         "ref": "ACT.17.22-23"
       },
       {
-        "texto": "Paulo chama os anciãos de Éfeso para um encontro em Mileto",
+        "texto": "Paulo chama os presbíteros de Éfeso para um encontro em Mileto",
         "ref": "ACT.20.17-18"
       },
       {
@@ -414,7 +414,7 @@
         "ref": "ACT.27.41-44"
       },
       {
-        "texto": "Paulo chega a Roma e mora com o soldado que o guarda",
+        "texto": "Paulo chega a Roma e fica sob a guarda de um soldado",
         "ref": "ACT.28.16"
       }
     ]
@@ -429,11 +429,11 @@
         "ref": "GEN.6.14-15"
       },
       {
-        "texto": "O SENHOR fecha a porta da arca",
+        "texto": "O Senhor fecha a porta da arca",
         "ref": "GEN.7.16"
       },
       {
-        "texto": "A arca pousa sobre os montes de Ararate",
+        "texto": "A arca para no alto das montanhas de Ararate",
         "ref": "GEN.8.4"
       },
       {
@@ -445,7 +445,7 @@
         "ref": "GEN.8.13"
       },
       {
-        "texto": "Deus põe um arco nas nuvens como sinal de sua aliança",
+        "texto": "Deus põe um arco-íris nas nuvens como sinal de sua aliança",
         "ref": "GEN.9.13"
       }
     ]
@@ -464,15 +464,15 @@
         "ref": "GEN.13.10-11"
       },
       {
-        "texto": "Abraão sai com seus criados para libertar Ló",
+        "texto": "Abraão sai com seus homens para libertar Ló",
         "ref": "GEN.14.14-16"
       },
       {
-        "texto": "Abraão recebe três visitantes à porta da tenda",
+        "texto": "Abraão recebe três visitantes à entrada da tenda",
         "ref": "GEN.18.1-5"
       },
       {
-        "texto": "Abraão faz um banquete quando Isaque é desmamado",
+        "texto": "Abraão faz uma grande festa quando Isaque é desmamado",
         "ref": "GEN.21.8"
       },
       {
@@ -499,7 +499,7 @@
         "ref": "GEN.29.10"
       },
       {
-        "texto": "Jacó e Labão fazem um pacto junto a um monte de pedras",
+        "texto": "Jacó e Labão fazem um acordo junto a uma pilha de pedras",
         "ref": "GEN.31.44-48"
       },
       {
@@ -518,7 +518,7 @@
     "fonte": "Conforme Êxodo 15 a 40",
     "eventos": [
       {
-        "texto": "As águas amargas de Mara ficam doces",
+        "texto": "A água amarga de Mara se torna boa para beber",
         "ref": "EXO.15.23-25"
       },
       {
@@ -538,7 +538,7 @@
         "ref": "EXO.36.5-6"
       },
       {
-        "texto": "O tabernáculo é erguido, e a nuvem o cobre",
+        "texto": "O tabernáculo é montado, e a nuvem o cobre",
         "ref": "EXO.40.17,33-34"
       }
     ]
@@ -561,11 +561,11 @@
         "ref": "NUM.13.23"
       },
       {
-        "texto": "Moisés fere a rocha duas vezes, e sai muita água",
+        "texto": "Moisés bate duas vezes na rocha, e sai água",
         "ref": "NUM.20.11"
       },
       {
-        "texto": "Moisés põe uma serpente de bronze sobre uma haste",
+        "texto": "Moisés põe uma serpente de bronze no alto de um poste",
         "ref": "NUM.21.9"
       },
       {
@@ -580,8 +580,8 @@
     "fonte": "Conforme Josué 4 a 24",
     "eventos": [
       {
-        "texto": "Josué levanta em Gilgal doze pedras tiradas do Jordão",
-        "ref": "JOS.4.20"
+        "texto": "Josué empilha em Gilgal doze pedras tiradas do Jordão",
+        "ref": "JOS.4.19-20"
       },
       {
         "texto": "O maná deixa de cair, e o povo come os frutos da terra",
@@ -592,7 +592,7 @@
         "ref": "JOS.6.15"
       },
       {
-        "texto": "Moradores de Gibeão chegam com pão seco e sapatos velhos",
+        "texto": "Moradores de Gibeom chegam com pão duro e sandálias gastas",
         "ref": "JOS.9.3-6"
       },
       {
@@ -611,7 +611,7 @@
     "fonte": "Conforme 1 Samuel 1 a 7",
     "eventos": [
       {
-        "texto": "Ana leva o menino Samuel à casa do SENHOR em Siló",
+        "texto": "Ana leva o menino Samuel à casa do Senhor em Siló",
         "ref": "1SA.1.24"
       },
       {
@@ -650,15 +650,15 @@
         "ref": "1SA.10.24"
       },
       {
-        "texto": "Saul e o povo socorrem a cidade de Jabes de Gileade",
+        "texto": "Saul e seu exército socorrem a cidade de Jabes-Gileade",
         "ref": "1SA.11.9-11"
       },
       {
-        "texto": "Saul oferece o holocausto sem esperar Samuel chegar",
+        "texto": "Saul oferece o sacrifício sem esperar Samuel chegar",
         "ref": "1SA.13.8-10"
       },
       {
-        "texto": "A capa de Samuel se rasga na mão de Saul",
+        "texto": "O manto de Samuel se rasga na mão de Saul",
         "ref": "1SA.15.27"
       },
       {
@@ -673,11 +673,11 @@
     "fonte": "Conforme 2 Samuel 15 a 19",
     "eventos": [
       {
-        "texto": "Absalão fala junto à porta com quem procura o rei",
+        "texto": "Absalão fala junto ao portão com quem procura o rei",
         "ref": "2SA.15.2-6"
       },
       {
-        "texto": "Davi sobe o monte das Oliveiras chorando, descalço",
+        "texto": "Davi sobe o monte das Oliveiras chorando e descalço",
         "ref": "2SA.15.30"
       },
       {
@@ -689,11 +689,11 @@
         "ref": "2SA.18.9"
       },
       {
-        "texto": "Um vigia avista um homem que corre sozinho",
+        "texto": "Um guarda avista um homem que corre sozinho",
         "ref": "2SA.18.24"
       },
       {
-        "texto": "Barzilai acompanha o rei na passagem do Jordão",
+        "texto": "Barzilai acompanha o rei na travessia do Jordão",
         "ref": "2SA.19.31"
       }
     ]
@@ -704,7 +704,7 @@
     "fonte": "Conforme 2 Reis 2 a 13",
     "eventos": [
       {
-        "texto": "Eliseu joga sal no manancial das águas de Jericó",
+        "texto": "Eliseu despeja sal na fonte de Jericó, e a água fica pura",
         "ref": "2KI.2.19-22"
       },
       {
@@ -724,7 +724,7 @@
         "ref": "2KI.7.3-5"
       },
       {
-        "texto": "O rei Joás atira uma flecha pela janela",
+        "texto": "O rei Jeoás atira uma flecha pela janela",
         "ref": "2KI.13.15-17"
       }
     ]
@@ -735,7 +735,7 @@
     "fonte": "Conforme Esdras 1 a 8",
     "eventos": [
       {
-        "texto": "Ciro devolve os utensílios da casa do SENHOR",
+        "texto": "Ciro devolve os utensílios do templo de Jerusalém",
         "ref": "EZR.1.7"
       },
       {
@@ -743,7 +743,7 @@
         "ref": "EZR.3.2-3"
       },
       {
-        "texto": "Muitos idosos choram ao ver o alicerce do templo",
+        "texto": "Muitos idosos choram ao ver os alicerces do templo",
         "ref": "EZR.3.12"
       },
       {
@@ -751,11 +751,11 @@
         "ref": "EZR.4.24"
       },
       {
-        "texto": "Um livro com a ordem de Ciro é achado em Ecbatana",
+        "texto": "Um registro com a ordem de Ciro é achado em Ecbatana",
         "ref": "EZR.6.2-3"
       },
       {
-        "texto": "Esdras convoca um jejum junto ao rio Aava",
+        "texto": "Esdras convoca um jejum junto ao canal de Aava",
         "ref": "EZR.8.21"
       }
     ]
@@ -766,7 +766,7 @@
     "fonte": "Conforme Jó 1 a 42",
     "eventos": [
       {
-        "texto": "Jó se levanta cedo e oferece holocaustos pelos filhos",
+        "texto": "Jó se levanta cedo e oferece sacrifícios pelos filhos",
         "ref": "JOB.1.5"
       },
       {
@@ -782,7 +782,7 @@
         "ref": "JOB.32.6"
       },
       {
-        "texto": "O SENHOR responde a Jó do meio de um redemoinho",
+        "texto": "O Senhor responde a Jó do meio da tempestade",
         "ref": "JOB.38.1"
       },
       {
@@ -805,7 +805,7 @@
         "ref": "DAN.2.16"
       },
       {
-        "texto": "Três homens saem da fornalha sem cheiro de fogo",
+        "texto": "Três homens saem da fornalha sem cheiro de fumaça",
         "ref": "DAN.3.26-27"
       },
       {
@@ -813,11 +813,11 @@
         "ref": "DAN.4.29-30"
       },
       {
-        "texto": "Belsazar dá um banquete para mil convidados",
+        "texto": "Belsazar dá uma festa para mil convidados",
         "ref": "DAN.5.1"
       },
       {
-        "texto": "Dario passa a noite em jejum",
+        "texto": "Dario passa a noite sem comer e sem dormir",
         "ref": "DAN.6.18"
       }
     ]
@@ -828,7 +828,7 @@
     "fonte": "Conforme Lucas 15",
     "eventos": [
       {
-        "texto": "O filho mais novo pede sua parte dos bens",
+        "texto": "O filho mais novo pede sua parte da herança",
         "ref": "LUK.15.12"
       },
       {
@@ -867,7 +867,7 @@
         "ref": "JHN.2.7-9"
       },
       {
-        "texto": "Jesus diz a um oficial do rei: “Teu filho vive”",
+        "texto": "Um oficial do rei crê em Jesus, que cura o filho dele",
         "ref": "JHN.4.49-50"
       },
       {
@@ -894,7 +894,7 @@
         "ref": "LUK.24.4-6"
       },
       {
-        "texto": "Pedro corre ao sepulcro e vê só os lençóis",
+        "texto": "Pedro corre ao sepulcro e vê só os panos de linho",
         "ref": "LUK.24.12"
       },
       {
@@ -925,7 +925,7 @@
         "ref": "ACT.1.10-11"
       },
       {
-        "texto": "Um homem anda e salta junto à porta Formosa",
+        "texto": "Um homem anda e pula junto à porta Formosa",
         "ref": "ACT.3.2,7-8"
       },
       {
@@ -937,7 +937,7 @@
         "ref": "ACT.6.3-6"
       },
       {
-        "texto": "Filipe anuncia Cristo em Samaria",
+        "texto": "Filipe fala de Cristo em Samaria",
         "ref": "ACT.8.5"
       },
       {
@@ -956,7 +956,7 @@
         "ref": "ACT.12.6"
       },
       {
-        "texto": "As correntes caem das mãos de Pedro",
+        "texto": "As correntes caem dos pulsos de Pedro",
         "ref": "ACT.12.7"
       },
       {
@@ -968,7 +968,7 @@
         "ref": "ACT.12.12-13"
       },
       {
-        "texto": "Pedro faz sinal com a mão para que todos se calem",
+        "texto": "Pedro faz sinal para que todos fiquem quietos",
         "ref": "ACT.12.17"
       },
       {
@@ -983,7 +983,7 @@
     "fonte": "Conforme Atos 21 a 26",
     "eventos": [
       {
-        "texto": "Paulo é preso com duas correntes perto do Templo",
+        "texto": "Paulo é preso com duas correntes perto do templo",
         "ref": "ACT.21.30-33"
       },
       {
@@ -991,11 +991,11 @@
         "ref": "ACT.22.25-27"
       },
       {
-        "texto": "O sobrinho de Paulo descobre uma cilada",
+        "texto": "O sobrinho de Paulo descobre um plano contra ele",
         "ref": "ACT.23.16"
       },
       {
-        "texto": "Félix, com sua mulher Drusila, manda chamar Paulo para ouvi-lo",
+        "texto": "Félix, com sua esposa Drusila, manda buscar Paulo para ouvi-lo",
         "ref": "ACT.24.24"
       },
       {
@@ -1003,7 +1003,7 @@
         "ref": "ACT.25.10-11"
       },
       {
-        "texto": "Agripa diz a Paulo: “Por pouco tu me convences”",
+        "texto": "Agripa pergunta se Paulo quer convencê-lo em tão pouco tempo",
         "ref": "ACT.26.28"
       }
     ]
@@ -1014,15 +1014,15 @@
     "fonte": "Conforme Atos 27 e 28",
     "eventos": [
       {
-        "texto": "Paulo avisa que a viagem vai trazer muito dano",
+        "texto": "Paulo avisa que a viagem vai trazer prejuízos",
         "ref": "ACT.27.10"
       },
       {
-        "texto": "Os instrumentos do navio são jogados fora",
+        "texto": "A armação do navio é jogada fora",
         "ref": "ACT.27.19"
       },
       {
-        "texto": "Os soldados cortam os cabos do barquinho",
+        "texto": "Os soldados cortam as cordas do barco salva-vidas",
         "ref": "ACT.27.32"
       },
       {
@@ -1030,7 +1030,7 @@
         "ref": "ACT.27.35-36"
       },
       {
-        "texto": "Moradores de Malta acendem uma fogueira para todos",
+        "texto": "Moradores de Malta acendem uma fogueira para aquecer todos",
         "ref": "ACT.28.1-2"
       },
       {

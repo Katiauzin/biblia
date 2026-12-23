@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { formatar } from '../../src/nucleo/referencia'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
+import { BASE } from '../../src/nucleo/versoes'
 import { desligar, desligarTodos, ligar } from './servidor'
 
 /**
@@ -94,10 +95,10 @@ async function preparar(page: Page, site: string) {
   await expect
     .poll(
       () =>
-        page.evaluate(async () => {
-          const nome = (await caches.keys()).find((n) => n.startsWith('biblia-blivre-'))
+        page.evaluate(async (comeco) => {
+          const nome = (await caches.keys()).find((n) => n.startsWith(comeco))
           return nome ? (await (await caches.open(nome)).keys()).length : 0
-        }),
+        }, `biblia-${BASE}-`),
       { timeout: 30_000 },
     )
     .toBe(66)

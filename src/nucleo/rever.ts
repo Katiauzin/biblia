@@ -1,4 +1,4 @@
-import type { IdVersao } from './versoes'
+import { BASE, IDS_VERSOES, type IdVersao } from './versoes'
 
 /**
  * O que a pessoa errou ou guardou de cor volta em outro dia, cada vez mais tarde. Nada aqui vira dívida:
@@ -47,6 +47,12 @@ export function errosDoQuiz(respostas: readonly { id: string; em: number; certa:
   for (const r of respostas) if ((ultima.get(r.id)?.em ?? -Infinity) <= r.em) ultima.set(r.id, r)
   return [...ultima.values()].filter((r) => !r.certa).sort((a, b) => b.em - a.em).slice(0, max).map((r) => ({ item: `quiz/${r.id}`, passo: 0, vence: hoje, em: r.em }))
 }
+
+/**
+ * Um versículo guardado de cor em uma versão que saiu do app continua na lista, com o passo e o dia de voltar, agora no texto da versão principal.
+ * A parte escolhida sai: ela era contada nas palavras do outro texto.
+ */
+export const naVersaoDoApp = (r: Revisao): Revisao => (r.decor && !IDS_VERSOES.includes(r.decor.versao) ? { ...r, decor: { feito: r.decor.feito, versao: BASE } } : r)
 
 /** Entre dois registros do mesmo item, o mais recente. O passo do Guardar de cor nunca volta atrás. */
 export function qualFica(a: Revisao, b: Revisao): Revisao {

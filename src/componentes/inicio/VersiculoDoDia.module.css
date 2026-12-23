@@ -116,6 +116,16 @@
   font: 500 15px/1.1 var(--ui);
 }
 
+/* em um celular de 320, o começo do botão fica à vista também com um versículo mais comprido */
+@media (max-width: 340px) {
+  .dia blockquote[data-tamanho='curto'] {
+    font-size: max(24px, var(--letra));
+  }
+  .dia blockquote[data-tamanho='medio'] {
+    font-size: max(21px, var(--letra));
+  }
+}
+
 @media (max-width: 259px) {
   .dia blockquote[data-tamanho] {
     font-size: max(clamp(20px, 10.4vw, 27px), var(--letra));

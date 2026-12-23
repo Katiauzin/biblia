@@ -1,6 +1,6 @@
 import type { Capitulo, Parte, Versiculo } from './tipos'
 
-/** Só o versículo: sem notas, sem citações de outros trechos e sem a observação que fecha algumas cartas. */
+/** Só o versículo: sem notas, sem citações de outros trechos, sem rótulo e sem observação. */
 export function textoDasPartes(p: Parte[]): string {
   let s = ''
   for (const x of p) {
@@ -15,10 +15,10 @@ export const observacaoDe = (v: Versiculo) => v.p.flatMap((p) => (typeof p === '
 
 export const textoDe = (v: Versiculo) => textoDasPartes(v.p)
 
-/** "16" ou "18-19", quando o original une versículos. */
+/** "16" ou "18-19", quando a tradução une versículos. */
 export const numeroDe = (v: Versiculo) => (v.ate ? `${v.v}-${v.ate}` : `${v.v}`)
 
-/** O bloco que contém o versículo pedido. Marcos 5:19 está dentro de 5:18-19. */
+/** O versículo pedido, ou o bloco que o contém: o 19 está dentro de 18-19. */
 export function acharVerso(cap: Capitulo, v: number): Versiculo | undefined {
   return cap.versos.find((x) => v >= x.v && v <= (x.ate ?? x.v))
 }

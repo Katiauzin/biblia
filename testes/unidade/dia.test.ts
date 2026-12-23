@@ -1,19 +1,19 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import bloqueios from '../../conteudo/bloqueios.json'
 import dias from '../../conteudo/versiculos-do-dia.json'
-import blivre from '@/conteudo/blivre.json'
 import { infoLivro } from '@/nucleo/livros'
 import { lerCodigo } from '@/nucleo/referencia'
 import { acharVerso, textoDe } from '@/nucleo/texto'
-import type { Livro } from '@/nucleo/tipos'
+import { lerLivro } from '../tela/texto'
 
-const abertos = new Map<string, Livro>()
+const abertos = new Map<string, ReturnType<typeof lerLivro>>()
 function capitulo(l: string, c: number) {
-  if (!abertos.has(l)) abertos.set(l, JSON.parse(readFileSync(`public/biblia/blivre/${blivre.versao}/${l}.json`, 'utf8')))
+  if (!abertos.has(l)) abertos.set(l, lerLivro(l))
   return abertos.get(l)!.capitulos[c - 1]
 }
 const conta = (s: string, x: string) => s.split(x).length - 1
+/** Uma fala que continua a cena de antes ("Ele respondeu: “..."): sozinha, não se sabe quem fala nem a quem. */
+const PUXA = /^(?:(?:E|Mas|Porém|Então|Logo|Depois|Daí|Aí|Assim|El[ea]s?)(?=[\s,])[^“]*“|[^“]*\b(?:respondeu|responderam|perguntou|perguntaram|continuou|acrescentou)\b[^“]*“)/u
 
 /** Tudo o que um programa consegue ver de errado em um código. Lista vazia: pode ser o versículo do dia. */
 function falhas(cod: string): string[] {
@@ -30,7 +30,6 @@ function falhas(cod: string): string[] {
   })
   const regras: [string, boolean][] = [
     ['bloqueado', bloqueado],
-    ['tem aviso', !!verso.aviso],
     ['vem unido a outro', !!verso.ate],
     ['curto', texto.length < 40],
     ['longo', texto.length > 200],
@@ -38,20 +37,18 @@ function falhas(cod: string): string[] {
     ['o anterior não terminou', !!antes && !/[.!?:][”’)]*$/.test(textoDe(antes))],
     ['não termina', !/[.!?][”’]*$/.test(texto)],
     ['aspas sem par', conta(texto, '“') !== conta(texto, '”') || conta(texto, '‘') !== conta(texto, '’')],
-    ['a narração puxa o anterior', /^(E|Mas|Porém|Então|Logo)\s[^“]*“/u.test(texto)],
+    ['a narração puxa o anterior', PUXA.test(texto)],
   ]
   return regras.filter(([, ruim]) => ruim).map(([nome]) => nome)
 }
 
-/** Passam em todas as regras de cima, mas a leitura com o contexto reprovou. Ficam aqui para não voltarem. */
+/** A leitura com o contexto reprovou, mesmo quando passam nas regras de cima. Ficam aqui para não voltarem. */
 const REPROVADOS_NA_LEITURA: Record<string, string> = {
   'SNG.2.12': 'nome de ave que virou gíria no Brasil: vira piada',
   'JHN.15.13': 'sozinho, elogia dar a própria vida; pode ser mal lido em um dia difícil',
-  'JOB.42.2': 'não diz que Jó fala com Deus: parece falar com quem lê',
   '1KI.3.9': 'pedido de um rei para governar; sozinho não se sabe quem fala',
   'JER.9.23': 'só a metade que repreende; a que consola está no 24',
   'HAB.2.14': 'explica uma sentença anterior e fala do fim dos tempos',
-  'PRO.17.17': 'nesta redação, parece que o irmão nasce para sofrer',
   '1TI.6.7': 'lembra enterro e depende do 6 e do 8 para consolar',
   // Estes quatro já foram o versículo do dia. Com a passagem em volta, no Fio do dia, não serviram.
   'PRO.31.9': 'a passagem manda dar vinho a quem está amargurado',
@@ -101,15 +98,14 @@ describe('versículos do dia', () => {
     ['MRK.16.20', 'bloqueado'],
     ['ACT.15.34', 'bloqueado'],
     ['LUK.9.56', 'bloqueado'],
-    ['ACT.2.38', 'tem aviso'],
-    ['MRK.5.19', 'vem unido a outro'],
-    ['PSA.23.1', 'curto'],
+    ['1TH.5.17', 'curto'],
     ['1CO.13.2', 'longo'],
-    ['PHP.4.7', 'começa no meio'],
-    ['2CO.1.4', 'o anterior não terminou'],
-    ['PHP.4.6', 'não termina'],
+    ['JHN.17.23', 'começa no meio'],
+    ['PSA.44.21', 'o anterior não terminou'],
+    ['PRO.6.7', 'não termina'],
     ['MAT.11.30', 'aspas sem par'],
-    ['LUK.12.15', 'a narração puxa o anterior'],
+    ['JOB.42.2', 'aspas sem par'],
+    ['MRK.5.19', 'a narração puxa o anterior'],
     ['LUK.18.27', 'a narração puxa o anterior'],
     ['JHN.8.12', 'a narração puxa o anterior'],
     ['MRK.9.24', 'a narração puxa o anterior'],

@@ -1,7 +1,7 @@
 [
   {
     "palavra": "Eva",
-    "pista": "Seu nome lembra que ela foi mãe de todos os que vivem",
+    "pista": "Seu nome lembra que ela seria a mãe de toda a humanidade",
     "ref": "GEN.3.20"
   },
   {
@@ -21,12 +21,12 @@
   },
   {
     "palavra": "Cam",
-    "pista": "Filho de Noé e pai de Canaã",
+    "pista": "Filho de Noé e irmão de Sem e de Jafé",
     "ref": "GEN.9.18"
   },
   {
     "palavra": "Ninrode",
-    "pista": "Filho de Cuxe, conhecido como grande caçador",
+    "pista": "Descendente de Cuxe, conhecido como grande caçador",
     "ref": "GEN.10.8-9"
   },
   {
@@ -35,8 +35,8 @@
     "ref": "GEN.11.31"
   },
   {
-    "palavra": "Agar",
-    "pista": "Serva egípcia de Sarai",
+    "palavra": "Hagar",
+    "pista": "Criada egípcia de Sarai",
     "ref": "GEN.16.1"
   },
   {
@@ -45,9 +45,9 @@
     "ref": "GEN.19.20-22"
   },
   {
-    "palavra": "Odre",
-    "pista": "Vasilha com água que Abraão deu a Agar",
-    "ref": "GEN.21.14"
+    "palavra": "Odres",
+    "pista": "Os velhos arrebentam quando alguém põe vinho novo neles",
+    "ref": "LUK.5.37-38"
   },
   {
     "palavra": "Labão",
@@ -91,7 +91,7 @@
   },
   {
     "palavra": "Anel",
-    "pista": "Faraó o tirou da mão e o pôs na mão de José",
+    "pista": "O faraó o tirou do dedo e o pôs no dedo de José",
     "ref": "GEN.41.42"
   },
   {
@@ -100,9 +100,9 @@
     "ref": "GEN.41.52"
   },
   {
-    "palavra": "Copo",
-    "pista": "Era de prata e foi posto no saco de Benjamim",
-    "ref": "GEN.44.2"
+    "palavra": "Taça",
+    "pista": "Era de prata e foi posta no saco de Benjamim",
+    "ref": "GEN.44.2-12"
   },
   {
     "palavra": "Gósen",
@@ -116,7 +116,7 @@
   },
   {
     "palavra": "Palha",
-    "pista": "Faraó mandou não dar mais isto ao povo para fazer tijolos",
+    "pista": "O faraó mandou não dar mais isto ao povo para fazer tijolos",
     "ref": "EXO.5.7"
   },
   {
@@ -131,7 +131,7 @@
   },
   {
     "palavra": "Gérson",
-    "pista": "Filho de Moisés; o nome lembra um peregrino em terra alheia",
+    "pista": "Filho de Moisés; o nome lembra um forasteiro em outra terra",
     "ref": "EXO.2.22"
   },
   {
@@ -141,8 +141,8 @@
   },
   {
     "palavra": "Granizo",
-    "pista": "Praga que caiu no Egito, mas não na terra de Gósen",
-    "ref": "EXO.9.26"
+    "pista": "Pedras de gelo que caem das nuvens, no Salmo 18",
+    "ref": "PSA.18.12"
   },
   {
     "palavra": "Hissopo",
@@ -176,8 +176,8 @@
   },
   {
     "palavra": "Romãs",
-    "pista": "Enfeites na barra do manto de Arão, entre sinos de ouro",
-    "ref": "EXO.28.33"
+    "pista": "Enfeites na borda do manto de Arão, entre sinos de ouro",
+    "ref": "EXO.28.34"
   },
   {
     "palavra": "Aoliabe",
@@ -207,7 +207,7 @@
   {
     "palavra": "Balaque",
     "pista": "Rei de Moabe que mandou chamar Balaão",
-    "ref": "NUM.22.4"
+    "ref": "NUM.22.4-5"
   },
   {
     "palavra": "Noa",
@@ -227,7 +227,7 @@
   {
     "palavra": "Gilgal",
     "pista": "Lugar onde Josué levantou doze pedras do Jordão",
-    "ref": "JOS.4.20"
+    "ref": "JOS.4.19-20"
   },
   {
     "palavra": "Acã",
@@ -240,18 +240,18 @@
     "ref": "JOS.8.30"
   },
   {
-    "palavra": "Gibeão",
+    "palavra": "Gibeom",
     "pista": "Seus moradores enganaram Josué com pão velho e roupa gasta",
     "ref": "JOS.9.3-5"
   },
   {
     "palavra": "Siló",
-    "pista": "Lugar onde armaram o tabernáculo no tempo de Josué",
+    "pista": "Lugar onde armaram o Tabernáculo no tempo de Josué",
     "ref": "JOS.18.1"
   },
   {
     "palavra": "Acsa",
-    "pista": "Filha de Calebe que se casou com Otniel",
+    "pista": "Filha de Calebe que se casou com Otoniel",
     "ref": "JOS.15.17"
   },
   {
@@ -276,7 +276,7 @@
   },
   {
     "palavra": "Gaza",
-    "pista": "Filipe foi pelo caminho deserto que levava a esta cidade",
+    "pista": "Filipe pegou a estrada que ia de Jerusalém para esta cidade",
     "ref": "ACT.8.26-27"
   },
   {
@@ -322,7 +322,7 @@
   {
     "palavra": "Mel",
     "pista": "Jônatas o provou com a ponta da vara",
-    "ref": "1SA.14.27"
+    "ref": "1SA.14.43"
   },
   {
     "palavra": "Gate",
@@ -336,7 +336,7 @@
   },
   {
     "palavra": "Adulão",
-    "pista": "Cova onde Davi se refugiou",
+    "pista": "Caverna onde Davi se escondeu",
     "ref": "1SA.22.1"
   },
   {
@@ -346,12 +346,12 @@
   },
   {
     "palavra": "Nabal",
-    "pista": "Homem rico que tosquiava suas ovelhas no Carmelo",
+    "pista": "Homem rico que tosquiava as ovelhas em Carmelo",
     "ref": "1SA.25.2-3"
   },
   {
     "palavra": "Lança",
-    "pista": "Davi a levou da cabeceira de Saul, com a botija de água",
+    "pista": "Davi a levou de perto de Saul, com o jarro de água",
     "ref": "1SA.26.12"
   },
   {
@@ -386,8 +386,8 @@
   },
   {
     "palavra": "Itai",
-    "pista": "Comandou a terça parte do povo de Davi, como Joabe e Abisai",
-    "ref": "2SA.18.2"
+    "pista": "Comandou um terço das tropas de Davi, como Joabe e Abisai",
+    "ref": "2SA.18.1-2"
   },
   {
     "palavra": "Araúna",
@@ -436,7 +436,7 @@
   },
   {
     "palavra": "Querite",
-    "pista": "Ribeiro onde Elias se escondeu",
+    "pista": "Riacho onde Elias se escondeu",
     "ref": "1KI.17.3"
   },
   {
@@ -462,7 +462,7 @@
   {
     "palavra": "Sal",
     "pista": "Eliseu o jogou na fonte, e a água de Jericó ficou boa",
-    "ref": "2KI.2.20-22"
+    "ref": "2KI.2.18-22"
   },
   {
     "palavra": "Machado",
@@ -476,7 +476,7 @@
   },
   {
     "palavra": "Joiada",
-    "pista": "Sacerdote que fez um furo na tampa da caixa de ofertas",
+    "pista": "Sacerdote que fez uma abertura na tampa da caixa de ofertas",
     "ref": "2KI.12.9"
   },
   {
@@ -486,7 +486,7 @@
   },
   {
     "palavra": "Jabez",
-    "pista": "Pediu a Deus que aumentasse as suas terras",
+    "pista": "Orou ao Deus de Israel e recebeu o que tinha pedido",
     "ref": "1CH.4.10"
   },
   {
@@ -502,7 +502,7 @@
   {
     "palavra": "Dario",
     "pista": "Rei que mandou procurar o decreto de Ciro",
-    "ref": "EZR.6.1"
+    "ref": "EZR.6.1-3"
   },
   {
     "palavra": "Hanani",
@@ -521,7 +521,7 @@
   },
   {
     "palavra": "Susã",
-    "pista": "Cidade do palácio do rei Assuero",
+    "pista": "Cidade onde ficava o trono do rei Xerxes, no livro de Ester",
     "ref": "EST.1.2"
   },
   {
@@ -536,17 +536,17 @@
   },
   {
     "palavra": "Caco",
-    "pista": "Pedaço de barro que Jó usou para se raspar",
+    "pista": "Pedaço quebrado que Jó usou para coçar as feridas",
     "ref": "JOB.2.8"
   },
   {
     "palavra": "Zofar",
-    "pista": "Amigo de Jó, o naamita",
+    "pista": "Amigo de Jó que veio de Naamate",
     "ref": "JOB.2.11"
   },
   {
     "palavra": "Bildade",
-    "pista": "Amigo de Jó, o suíta",
+    "pista": "Amigo de Jó que veio de Suá",
     "ref": "JOB.2.11"
   },
   {
@@ -556,12 +556,12 @@
   },
   {
     "palavra": "Órion",
-    "pista": "Deus perguntou a Jó se ele desataria as cordas desta constelação",
+    "pista": "Deus falou a Jó das cordas deste grupo de estrelas",
     "ref": "JOB.38.31"
   },
   {
     "palavra": "Avestruz",
-    "pista": "Ave que deixa os ovos na terra, no livro de Jó",
+    "pista": "Ave que põe os ovos na areia, no livro de Jó",
     "ref": "JOB.39.13-14"
   },
   {
@@ -571,7 +571,7 @@
   },
   {
     "palavra": "Neve",
-    "pista": "O salmo diz que Deus a dá como se fosse lã",
+    "pista": "Deus faz com que ela cubra a terra como lã, no Salmo 147",
     "ref": "PSA.147.16"
   },
   {
@@ -580,8 +580,8 @@
     "ref": "PSA.133.3"
   },
   {
-    "palavra": "Pardal",
-    "pista": "Passarinho que achou casa, no Salmo 84",
+    "palavra": "Pardais",
+    "pista": "Fazem ninho perto dos altares do Senhor, no Salmo 84",
     "ref": "PSA.84.3"
   },
   {
@@ -601,8 +601,8 @@
   },
   {
     "palavra": "Cedro",
-    "pista": "O justo cresce como esta árvore do Líbano, no Salmo 92",
-    "ref": "PSA.92.12"
+    "pista": "Hirão mandou esta madeira para o palácio de Davi",
+    "ref": "2SA.5.11"
   },
   {
     "palavra": "Leão",
@@ -625,23 +625,23 @@
     "ref": "PRO.25.11"
   },
   {
-    "palavra": "Formiga",
-    "pista": "Animal que ensina o preguiçoso em Provérbios",
+    "palavra": "Formigas",
+    "pista": "Animais que ensinam o preguiçoso em Provérbios",
     "ref": "PRO.6.6"
   },
   {
     "palavra": "Favo",
-    "pista": "De mel, é comparado às palavras agradáveis",
-    "ref": "PRO.16.24"
+    "pista": "Cheio de mel, Sansão o pegou com as mãos e foi comendo",
+    "ref": "JDG.14.8-9"
   },
   {
     "palavra": "Hena",
-    "pista": "Em Cantares, o amado é como um ramalhete desta planta",
-    "ref": "SNG.1.14"
+    "pista": "Planta de flores citada junto com o nardo em Cantares",
+    "ref": "SNG.4.13"
   },
   {
-    "palavra": "Cordão",
-    "pista": "De três dobras, não se quebra depressa",
+    "palavra": "Corda",
+    "pista": "Trançada com três fios, não arrebenta facilmente",
     "ref": "ECC.4.12"
   },
   {
@@ -651,8 +651,8 @@
   },
   {
     "palavra": "Lobo",
-    "pista": "Vai morar com o cordeiro, segundo Isaías",
-    "ref": "ISA.11.6"
+    "pista": "Vai pastar junto com o cordeiro, segundo Isaías",
+    "ref": "ISA.65.25"
   },
   {
     "palavra": "Figos",
@@ -661,12 +661,12 @@
   },
   {
     "palavra": "Jugo",
-    "pista": "Hananias o tirou do pescoço de Jeremias e quebrou",
-    "ref": "JER.28.10"
+    "pista": "Jesus disse que o dele é suave",
+    "ref": "MAT.11.30"
   },
   {
     "palavra": "Tinta",
-    "pista": "Baruque a usou para escrever no livro",
+    "pista": "Baruque a usou para escrever no rolo",
     "ref": "JER.36.18"
   },
   {
@@ -676,7 +676,7 @@
   },
   {
     "palavra": "Cinto",
-    "pista": "Jeremias escondeu o seu junto ao Eufrates",
+    "pista": "Jeremias escondeu o seu em um buraco entre as pedras",
     "ref": "JER.13.4-5"
   },
   {
@@ -700,9 +700,9 @@
     "ref": "2CO.4.7"
   },
   {
-    "palavra": "Bolo",
-    "pista": "Efraim é comparado a um que não foi virado",
-    "ref": "HOS.7.8"
+    "palavra": "Pão",
+    "pista": "Jesus disse que ele mesmo é o da vida",
+    "ref": "JHN.6.35"
   },
   {
     "palavra": "Joel",
@@ -711,12 +711,12 @@
   },
   {
     "palavra": "Prumo",
-    "pista": "Na visão de Amós, o Senhor o tinha na mão",
+    "pista": "Fio que mostra se o muro está reto, na visão de Amós",
     "ref": "AMO.7.7"
   },
   {
     "palavra": "Tecoa",
-    "pista": "Lugar dos pastores entre os quais Amós vivia",
+    "pista": "Vila onde vivia o pastor Amós",
     "ref": "AMO.1.1"
   },
   {
@@ -731,7 +731,7 @@
   },
   {
     "palavra": "Belém",
-    "pista": "Miqueias a chamou de pequena entre as famílias de Judá",
+    "pista": "Vila pequena onde nasceria o rei, segundo Miqueias",
     "ref": "MIC.5.2"
   },
   {
@@ -756,18 +756,18 @@
   },
   {
     "palavra": "Lírios",
-    "pista": "Flores do campo que não trabalham nem fiam",
+    "pista": "Flores do campo que não trabalham nem tecem",
     "ref": "MAT.6.28"
   },
   {
-    "palavra": "Trave",
+    "palavra": "Tábua",
     "pista": "Está no olho de quem só vê o cisco no olho do irmão",
     "ref": "MAT.7.3"
   },
   {
     "palavra": "Flauta",
-    "pista": "Tocaram este instrumento, mas ninguém dançou",
-    "ref": "MAT.11.17"
+    "pista": "Instrumento que Paulo citou junto com a harpa",
+    "ref": "1CO.14.7"
   },
   {
     "palavra": "Rede",
@@ -781,7 +781,7 @@
   },
   {
     "palavra": "Denário",
-    "pista": "Pagamento combinado por um dia de trabalho na vinha",
+    "pista": "Pagamento combinado por um dia de trabalho, na parábola",
     "ref": "MAT.20.2"
   },
   {
@@ -790,7 +790,7 @@
     "ref": "MAT.23.37"
   },
   {
-    "palavra": "Azeite",
+    "palavra": "Óleo",
     "pista": "O samaritano o pôs nas feridas do homem, com vinho",
     "ref": "LUK.10.34"
   },
@@ -801,13 +801,13 @@
   },
   {
     "palavra": "Bolsa",
-    "pista": "Judas cuidava dela entre os discípulos",
-    "ref": "JHN.13.29"
+    "pista": "Davi pôs nela as cinco pedras do riacho",
+    "ref": "1SA.17.40"
   },
   {
     "palavra": "Legião",
     "pista": "Nome dito a Jesus pelo homem que morava nos sepulcros",
-    "ref": "MRK.5.9"
+    "ref": "MRK.5.2-9"
   },
   {
     "palavra": "Talita",
@@ -816,7 +816,7 @@
   },
   {
     "palavra": "Salomé",
-    "pista": "Comprou aromas com as duas Marias para ir ao sepulcro",
+    "pista": "Comprou perfumes com as duas Marias, depois do sábado",
     "ref": "MRK.16.1"
   },
   {
@@ -846,8 +846,8 @@
   },
   {
     "palavra": "Moeda",
-    "pista": "A mulher acendeu a lâmpada e varreu a casa para achá-la",
-    "ref": "LUK.15.8"
+    "pista": "A mulher acendeu a lamparina e procurou na casa até achá-la",
+    "ref": "LUK.15.8-9"
   },
   {
     "palavra": "Porcos",
@@ -855,14 +855,14 @@
     "ref": "MAT.7.6"
   },
   {
-    "palavra": "Bezerro",
+    "palavra": "Novilho",
     "pista": "Foi preparado para a festa do filho que voltou",
     "ref": "LUK.15.23"
   },
   {
-    "palavra": "Minas",
-    "pista": "Dez servos receberam dez delas para investir",
-    "ref": "LUK.19.13"
+    "palavra": "Ovelha",
+    "pista": "Das cem, uma se perdeu, e o pastor foi atrás dela",
+    "ref": "LUK.15.4-6"
   },
   {
     "palavra": "Malco",
@@ -886,7 +886,7 @@
   },
   {
     "palavra": "Cevada",
-    "pista": "Os cinco pães do menino eram feitos dela",
+    "pista": "Os cinco pães do rapaz eram feitos dela",
     "ref": "JHN.6.9"
   },
   {
@@ -896,7 +896,7 @@
   },
   {
     "palavra": "Cedrom",
-    "pista": "Ribeiro que Jesus atravessou com os discípulos",
+    "pista": "Riacho que Jesus atravessou com os discípulos",
     "ref": "JHN.18.1"
   },
   {
@@ -911,7 +911,7 @@
   },
   {
     "palavra": "Brasas",
-    "pista": "Havia peixe e pão sobre elas na praia",
+    "pista": "Havia peixe sobre elas na praia, quando os discípulos chegaram",
     "ref": "JHN.21.9"
   },
   {
@@ -922,37 +922,37 @@
   {
     "palavra": "Cornélio",
     "pista": "Centurião de Cesareia que mandou chamar Pedro",
-    "ref": "ACT.10.1"
+    "ref": "ACT.10.1-5"
   },
   {
     "palavra": "Lençol",
     "pista": "Pedro viu um descendo do céu, cheio de animais",
-    "ref": "ACT.10.11"
+    "ref": "ACT.10.11-12"
   },
   {
     "palavra": "Elimas",
-    "pista": "Mago que se opôs a Paulo em Chipre",
-    "ref": "ACT.13.8"
+    "pista": "Feiticeiro que se opôs a Paulo em Chipre",
+    "ref": "ACT.13.4-8"
   },
   {
     "palavra": "Pafos",
-    "pista": "Cidade de Chipre onde Paulo encontrou um mago",
-    "ref": "ACT.13.6"
+    "pista": "Cidade de Chipre onde Paulo encontrou um feiticeiro",
+    "ref": "ACT.13.4-6"
   },
   {
     "palavra": "Júpiter",
     "pista": "Nome que o povo de Listra deu a Barnabé",
-    "ref": "ACT.14.12"
+    "ref": "ACT.14.8-12"
   },
   {
     "palavra": "Mercúrio",
     "pista": "Nome que o povo de Listra deu a Paulo",
-    "ref": "ACT.14.12"
+    "ref": "ACT.14.8-12"
   },
   {
-    "palavra": "Jasão",
+    "palavra": "Jasom",
     "pista": "Recebeu Paulo e Silas em Tessalônica",
-    "ref": "ACT.17.5-7"
+    "ref": "ACT.17.1-7"
   },
   {
     "palavra": "Bereia",
@@ -971,16 +971,16 @@
   },
   {
     "palavra": "Crispo",
-    "pista": "Chefe da sinagoga de Corinto que creu com toda a casa",
+    "pista": "Líder da sinagoga de Corinto que creu com toda a família",
     "ref": "ACT.18.8"
   },
   {
     "palavra": "Gálio",
-    "pista": "Procônsul da Acaia",
+    "pista": "Governador da Acaia",
     "ref": "ACT.18.12"
   },
   {
-    "palavra": "Diana",
+    "palavra": "Ártemis",
     "pista": "O povo de Éfeso gritou que esta deusa era grande",
     "ref": "ACT.19.28"
   },
@@ -1001,13 +1001,13 @@
   },
   {
     "palavra": "Júlio",
-    "pista": "Centurião que levou Paulo de navio para a Itália",
+    "pista": "Centurião que levou Paulo de navio para Roma",
     "ref": "ACT.27.1"
   },
   {
     "palavra": "Públio",
     "pista": "Homem importante que hospedou Paulo em Malta",
-    "ref": "ACT.28.7"
+    "ref": "ACT.28.1-7"
   },
   {
     "palavra": "Candace",
@@ -1015,7 +1015,7 @@
     "ref": "ACT.8.27"
   },
   {
-    "palavra": "Cloé",
+    "palavra": "Cloe",
     "pista": "Gente da casa dela contou a Paulo sobre as brigas",
     "ref": "1CO.1.11"
   },
@@ -1076,7 +1076,7 @@
   },
   {
     "palavra": "Miguel",
-    "pista": "Arcanjo citado na Carta de Judas",
+    "pista": "Anjo que discutiu com o Diabo, na Carta de Judas",
     "ref": "JUD.1.9"
   },
   {
@@ -1091,12 +1091,12 @@
   },
   {
     "palavra": "Balança",
-    "pista": "Deus não gosta quando ela é enganosa",
-    "ref": "PRO.11.1"
+    "pista": "Daniel disse ao rei Belsazar que ele foi pesado nela",
+    "ref": "DAN.5.27"
   },
   {
     "palavra": "Espelho",
-    "pista": "Paulo disse que agora vemos como por meio dele",
+    "pista": "Paulo comparou o que vemos agora ao reflexo em um destes",
     "ref": "1CO.13.12"
   },
   {
@@ -1106,7 +1106,7 @@
   },
   {
     "palavra": "Lua",
-    "pista": "Josué mandou que ela parasse no vale de Aijalom",
+    "pista": "Josué pediu que ela parasse sobre o vale de Aijalom",
     "ref": "JOS.10.12"
   },
   {
@@ -1121,8 +1121,8 @@
   },
   {
     "palavra": "Arco",
-    "pista": "Ismael cresceu e aprendeu a atirar com ele",
-    "ref": "GEN.21.20"
+    "pista": "Jônatas deu o seu a Davi, com a espada",
+    "ref": "1SA.18.4"
   },
   {
     "palavra": "Trigo",
@@ -1141,7 +1141,7 @@
   },
   {
     "palavra": "Mirra",
-    "pista": "As moças usavam óleo dela por seis meses antes de ver o rei Assuero",
+    "pista": "O óleo dela fazia parte do tratamento de beleza de Ester",
     "ref": "EST.2.12"
   },
   {
@@ -1171,7 +1171,7 @@
   },
   {
     "palavra": "Tértulo",
-    "pista": "Orador que acusou Paulo diante do governador",
+    "pista": "Advogado que acusou Paulo diante do governador",
     "ref": "ACT.24.1"
   },
   {
@@ -1182,7 +1182,7 @@
   {
     "palavra": "Curtidor",
     "pista": "Profissão do Simão que hospedou Pedro em Jope",
-    "ref": "ACT.10.6"
+    "ref": "ACT.10.5-6"
   },
   {
     "palavra": "Pérola",
@@ -1191,7 +1191,7 @@
   },
   {
     "palavra": "Corça",
-    "pista": "Animal que suspira por água no Salmo 42",
+    "pista": "Animal que procura água no Salmo 42",
     "ref": "PSA.42.1"
   },
   {
@@ -1206,12 +1206,12 @@
   },
   {
     "palavra": "Escudo",
-    "pista": "Complete: “Não temas, Abrão; eu sou o teu ___”",
+    "pista": "Complete: “Abrão, não tenha medo! Eu sou o seu ___”",
     "ref": "GEN.15.1"
   },
   {
     "palavra": "Betume",
-    "pista": "Com piche, vedou a cesta do bebê Moisés",
+    "pista": "Vedou o cesto do bebê Moisés",
     "ref": "EXO.2.3"
   },
   {
@@ -1220,9 +1220,9 @@
     "ref": "EXO.39.27"
   },
   {
-    "palavra": "Pia",
+    "palavra": "Bacia",
     "pista": "De bronze, tinha água para os sacerdotes se lavarem",
-    "ref": "EXO.30.18"
+    "ref": "EXO.30.18-19"
   },
   {
     "palavra": "Jetro",
@@ -1246,7 +1246,7 @@
   },
   {
     "palavra": "Ararate",
-    "pista": "A arca de Noé parou nos montes deste nome",
+    "pista": "A arca de Noé parou nas montanhas deste nome",
     "ref": "GEN.8.4"
   },
   {
@@ -1276,21 +1276,21 @@
   },
   {
     "palavra": "Aba",
-    "pista": "Palavra que Jesus usou junto com “Pai” em oração",
-    "ref": "MRK.14.36"
+    "pista": "Palavra dita junto com “Pai” ao clamar a Deus, em Romanos",
+    "ref": "ROM.8.15"
   },
   {
-    "palavra": "Enéas",
+    "palavra": "Eneias",
     "pista": "Homem de Lida que voltou a andar depois de oito anos",
-    "ref": "ACT.9.33-34"
+    "ref": "ACT.9.32-34"
   },
   {
-    "palavra": "Mnáson",
+    "palavra": "Mnasom",
     "pista": "Homem de Chipre em cuja casa Paulo se hospedou",
     "ref": "ACT.21.16"
   },
   {
-    "palavra": "Ápia",
+    "palavra": "Áfia",
     "pista": "Mulher que Paulo cumprimenta na Carta a Filemom",
     "ref": "PHM.1.2"
   },

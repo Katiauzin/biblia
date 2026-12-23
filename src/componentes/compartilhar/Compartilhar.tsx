@@ -55,7 +55,7 @@ export function Compartilhar() {
     if (antes) history.go(-antes.passos)
     else router.push(de === 'inicio' ? '/' : enderecoLeitura({ ...pedido, de: lerOrigem(de) }))
   }
-  // Um bloco unido, como Marcos 5:18-19, vai inteiro, com os dois números.
+  // Um bloco unido, como 18-19, vai inteiro, com os dois números.
   const trecho = trechoDe(pedido.l, pedido.c, versos)
   return (
     <div className={css.tudo}>

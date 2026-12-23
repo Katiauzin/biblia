@@ -10,8 +10,8 @@
 
 O arquivo está aqui como foi baixado. Não edite.
 
-O texto ainda muda na origem. Para trocar por um arquivo mais novo, confira o SHA-256 em `scripts/importar-outras.ts` e rode os testes de `testes/unidade/outras-versoes.test.ts`: eles comparam cada versículo com o original.
+O texto ainda muda na origem. Para trocar por um arquivo mais novo, confira o SHA-256 em `scripts/importar-biblia.ts` e rode os testes de `testes/unidade/importacao.test.ts`: eles comparam cada versículo com o original.
 
-O que muda no texto: só os espaços. As quebras de parágrafo e de poesia e os estilos de letra não entram. Os outros 15 livros que o arquivo traz ficam de fora. Números diferentes dos da Bíblia Livre, sinais que sobraram no texto e versículos que só existem em nota estão em `conteudo/ajustes-bpm.json`, cada um com o motivo. A tela Sobre (`src/app/sobre/OutrasVersoes.tsx`) mostra essa lista.
+O que muda no texto: só os espaços. As quebras de parágrafo e de poesia e os estilos de letra não entram. Os outros 15 livros que o arquivo traz ficam de fora. Números diferentes dos que o app usa (`conteudo/numeracao.json`), o que sobrou de um programa no texto e versículos que só existem em nota estão em `conteudo/ajustes-bpm.json`, cada um com o motivo. A tela Sobre (`src/app/sobre/Versoes.tsx`) mostra essa lista.
 
 Para gerar os arquivos do app: `npm run biblia`.

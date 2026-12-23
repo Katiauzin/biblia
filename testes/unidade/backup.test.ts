@@ -8,11 +8,15 @@ import { pontosDe } from '@/dados/progresso'
 import { comSemente } from '@/nucleo/acaso'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Guardado } from '@/nucleo/guardados'
+import { BASE, EXTRAS } from '@/nucleo/versoes'
 
 const AGORA = Date.parse('2026-12-22T15:00:00Z')
 const DIA = 86_400_000
 const ontem = AGORA - DIA
 const HOJE = diaCorrido(new Date(AGORA))
+
+/** Uma versão que não é a principal. */
+const OUTRA = EXTRAS[0].id
 
 const cheio: Guardado = {
   marcacoes: [
@@ -32,10 +36,10 @@ const cheio: Guardado = {
   dias: [{ dia: HOJE - 1, em: ontem }],
   planos: [{ id: 'nt90', inicio: HOJE - 3, depois: ['MAT.2'], em: ontem }],
   lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: ontem }],
-  fios: [{ dia: HOJE - 1, ref: 'JHN.15.9', passo: 'pensar', versao: 'onbv', de: 2, ate: 5, em: ontem }],
+  fios: [{ dia: HOJE - 1, ref: 'JHN.15.9', passo: 'pensar', versao: OUTRA, de: 2, ate: 5, em: ontem }],
   rever: [
     { item: 'quiz/reis-001', passo: 1, vence: HOJE + 3, em: ontem },
-    { item: 'decor/JHN.3.16', passo: 0, vence: HOJE, em: ontem, decor: { feito: 4, versao: 'blivre', de: 0, ate: 14 } },
+    { item: 'decor/JHN.3.16', passo: 0, vence: HOJE, em: ontem, decor: { feito: 4, versao: BASE, de: 0, ate: 14 } },
     { item: 'vf/criacao-01', passo: 5, vence: HOJE - 1, em: ontem, fora: true },
   ],
 }
@@ -166,11 +170,31 @@ describe('item com defeito fica de fora e é contado', () => {
     expect(r.guardado.notas[0].texto).toBe('<img src=x onerror=alert(1)>')
   })
   it('leva a versão da Bíblia em que a pessoa lê', () => {
-    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'onbv' }))).ajustes!.versao).toBe('onbv')
+    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: OUTRA }))).ajustes!.versao).toBe(OUTRA)
   })
   it('ajustes estranhos voltam ao padrão', () => {
     expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { tema: 'rosa', letra: 999, x: 1 }))).ajustes).toEqual({ ...PADRAO, letra: 34 })
-    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'arc' }))).ajustes!.versao).toBe('blivre')
+    expect(ler(arquivo((b) => Object.assign(b.dados.ajustes, { versao: 'arc' }))).ajustes!.versao).toBe(BASE)
+  })
+  it('um backup feito com uma versão que saiu do app entra inteiro, e a leitura passa para a principal', () => {
+    const r = ler(
+      arquivo((b) => {
+        Object.assign(b.dados.ajustes, { versao: 'blivre' })
+        Object.assign(b.dados.fios[0], { versao: 'blivre' })
+        Object.assign(b.dados.rever[1].decor!, { versao: 'blivre' })
+      }),
+    )
+    expect(r).toMatchObject({ ignorados: 0, datasAcertadas: 0, ajustes: { ...PADRAO, tema: 'escuro', versao: BASE } })
+    const { fios, rever, ...resto } = r.guardado
+    const { fios: osFios, rever: osRever, ...oResto } = cheio
+    // As marcas, os favoritos, as anotações e os lugares de leitura continuam nos mesmos versículos.
+    expect(resto).toEqual(oResto)
+    // O Fio do dia fica com as palavras que a pessoa escolheu e sem a versão, que não existe mais.
+    const semVersao = { ...osFios[0] }
+    delete semVersao.versao
+    expect(fios).toEqual([semVersao])
+    // O versículo guardado de cor fica com o passo e o dia de voltar, agora no texto da principal, inteiro.
+    expect(rever).toEqual(osRever.map((x) => (x.decor ? { ...x, decor: { feito: x.decor.feito, versao: BASE } } : x)))
   })
 })
 

@@ -6,6 +6,7 @@ import { MISSOES, PONTOS_DA_MISSAO, PONTOS_DAS_TRES } from '../../src/nucleo/mis
 import { NIVEIS_COM_NOME, nomeDoNivel, PANOS } from '../../src/nucleo/niveis'
 import { inicioDoNivel } from '../../src/nucleo/progresso'
 import type { Unidade } from '../../src/nucleo/trilha'
+import { livrosDa } from './texto'
 
 const TRILHA = JSON.parse(readFileSync('conteudo/trilha.json', 'utf8')) as Unidade[]
 const AGORA = new Date('2026-12-25T09:00:00-03:00')
@@ -40,7 +41,7 @@ const medalha = (page: Page) => page.locator('[aria-live="polite"]').filter({ ha
 
 /** Abre a tela com os dados já no aparelho, como quem usa o app há um tempo: o nível e as medalhas de antes não viram aviso. */
 async function abrir(page: Page, rota: string, dados: Dados = {}) {
-  await page.route('**/biblia/blivre/**', (r) => r.abort())
+  await page.route(livrosDa(), (r) => r.abort())
   await page.goto('/sobre')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
   // O app cria as tabelas quando a primeira tela lê o aparelho.

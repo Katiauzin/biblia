@@ -42,6 +42,14 @@ function anotadosEm(cap: Capitulo, notas: readonly NotaDoCapitulo[]) {
   return mapa
 }
 
+/** Quem fala em Cântico dos Cânticos, ou a letra hebraica no Salmo 119. */
+const rotulo = (chave: number, texto: string, nota?: ReactNode) => (
+  <span key={chave} className={css.rotulo} data-rotulo>
+    {texto}
+    {nota}
+  </span>
+)
+
 /**
  * Texto com palavras do tradutor em itálico, citações e sinais de nota. Os sinais não entram no texto copiado.
  * `desde` é a posição da primeira parte no versículo, quando `p` é só um pedaço dele.
@@ -51,12 +59,7 @@ export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p:
   p.forEach((x, i) => {
     if (typeof x === 'string') saida.push(x)
     else if ('o' in x) saida.push(x.o)
-    else if ('s' in x)
-      saida.push(
-        <span key={i} className={css.rotulo}>
-          {x.s}
-        </span>,
-      )
+    else if ('s' in x) saida.push(rotulo(i, x.s))
     else if ('a' in x) saida.push(<i key={i}>{x.a}</i>)
     else if ('r' in x)
       saida.push(
@@ -67,6 +70,9 @@ export function Partes({ p, v = 0, desde = 0, notas, numero, aoAbrirNota }: { p:
       )
     else if (notas) {
       const sinal = <button key={i} type="button" className={css.sinal} aria-label={v ? `Nota do versículo ${v}` : 'Nota do título'} onClick={() => aoAbrirNota(v, desde + i)} />
+      // A nota do rótulo entra nele, e os dois ficam na mesma linha.
+      const deCima = p[i - 1]
+      if (typeof deCima === 'object' && 's' in deCima) return void saida.splice(-1, 1, rotulo(i, deCima.s, sinal))
       const antes = saida.at(-1)
       if (typeof antes !== 'string') return void saida.push(sinal)
       // O sinal nunca começa uma linha.

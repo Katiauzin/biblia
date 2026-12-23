@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { infoLivro } from '../../src/nucleo/livros'
 import { desligar, desligarTodos, ligar } from './servidor'
-import { versiculo } from './texto'
+import { DA_BASE, livrosDa, versiculo } from './texto'
 
 const DIAS = JSON.parse(readFileSync('conteudo/versiculos-do-dia.json', 'utf8')) as string[]
 /** O versículo esperado em uma data, com a conta feita aqui, à parte do código do app. */
@@ -97,23 +97,23 @@ test.describe('versículo do dia', () => {
   })
 
   test('sem internet, explica e tenta de novo', async ({ page }) => {
-    await page.route('**/biblia/blivre/**', (r) => r.abort())
+    await page.route(livrosDa(), (r) => r.abort())
     await page.goto('/')
     await expect(dia(page).getByText('Não deu para abrir o versículo de hoje.')).toBeVisible({ timeout: 25_000 })
-    await page.unroute('**/biblia/blivre/**')
+    await page.unroute(livrosDa())
     await dia(page).getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
   })
 
   test('com uma internet que não responde, não espera para sempre', async ({ page }) => {
     await page.clock.install({ time: NOVE_DA_MANHA })
-    await page.route('**/biblia/blivre/**', () => {})
+    await page.route(livrosDa(), () => {})
     const pedido = page.waitForRequest(`**/${HOJE.l}.json`)
     await page.goto('/')
     await pedido
     await page.clock.runFor(16_000)
     await expect(dia(page).getByText('Não deu para abrir o versículo de hoje.')).toBeVisible({ timeout: 25_000 })
-    await page.unroute('**/biblia/blivre/**')
+    await page.unroute(livrosDa())
     await dia(page).getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(dia(page).getByRole('blockquote')).toHaveText(HOJE.texto)
   })
@@ -135,11 +135,11 @@ test.describe('versículo do dia', () => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
     await abrir(page)
     await dia(page).getByRole('link', { name: 'Compartilhar' }).click()
-    await expect(page.getByRole('img', { name: `Imagem com o texto: ${HOJE.texto} ${HOJE.nome}, Bíblia Livre.` })).toBeVisible({ timeout: 25_000 })
+    await expect(page.getByRole('img', { name: `Imagem com o texto: ${HOJE.texto} ${HOJE.nome}, ${DA_BASE.nome}.` })).toBeVisible({ timeout: 25_000 })
     // Só o texto continua a dois toques.
     await page.getByRole('button', { name: 'Enviar só o texto' }).click()
     await expect(page.getByText('Texto copiado. Cole onde quiser.')).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${HOJE.texto}\n\n${HOJE.nome} (Bíblia Livre)`)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${HOJE.texto}\n\n${HOJE.nome} (${DA_BASE.nome})`)
   })
 })
 
@@ -559,7 +559,7 @@ test.describe('uso sem internet', () => {
     let baixados = 0
     let soltar = () => {}
     const espera = new Promise<void>((ok) => (soltar = ok))
-    await page.route('**/biblia/blivre/**', async (r) => {
+    await page.route(livrosDa(), async (r) => {
       if (!r.request().url().endsWith(`/${HOJE.l}.json`) && ++baixados > 30) await espera
       return cair ? r.abort() : r.continue()
     })

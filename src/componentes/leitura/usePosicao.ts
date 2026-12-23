@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { guardarPosicao } from '@/dados/banco'
 import { acharVerso } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
-import { areaLivre, elementoDoVerso, irAoVerso } from './rolagem'
+import { areaLivre, elementoDoVerso, voltarAoVerso } from './rolagem'
 
 /** Só escreve no histórico se a página ainda for a deste capítulo. */
 export function anotarNoHistorico(l: string, c: number, verso: number) {
@@ -44,8 +44,8 @@ export function usePosicao(l: string, c: number, texto: RefObject<HTMLElement | 
     // O bloco 18-19 de uma versão pode ser dois versículos na outra.
     if (novo) topo.current.v = acharVerso(novo, topo.current.v)?.v ?? topo.current.v
     const { v, dy, fim } = topo.current
-    if (fim <= 0) irAoVerso(v, false, 1, fim)
-    else irAoVerso(v, false, 0, Math.max(dy, 40 - (elementoDoVerso(v)?.offsetHeight ?? 0)))
+    if (fim <= 0) voltarAoVerso(v, 1, fim)
+    else voltarAoVerso(v, 0, Math.max(dy, 40 - (elementoDoVerso(v)?.offsetHeight ?? 0)))
   }, [])
 
   useEffect(() => {

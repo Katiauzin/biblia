@@ -166,15 +166,18 @@ describe('o versículo para guardar', () => {
     ['“Bom dia', 'Bom dia'],
     ['Bom dia”', 'Bom dia'],
     ['Bom dia”.', 'Bom dia.'],
-    ['Ele disse: “Bom dia', 'Ele disse: “Bom dia'],
+    ['Ele disse: “Bom dia', 'Ele disse: Bom dia'],
+    ['Voltou. “E quando estava longe, o pai o viu.', 'Voltou. E quando estava longe, o pai o viu.'],
+    ['Nada é difícil?” E disse: “Voltarei”.', 'Nada é difícil? E disse: “Voltarei”.'],
+    ['Não tenha medo!”.', 'Não tenha medo!'],
     ['‘Bom dia’, disse ele”', '‘Bom dia’, disse ele'],
   ])('%s', (de, para) => expect(semAspasSoltas(de)).toBe(para))
-  it('em nenhuma lição sobra aspa sem par na ponta', () => {
+  it('em nenhuma lição sobra aspa sem par', () => {
     for (const { levar } of TODAS) {
       const [l, c, v] = levar.split('.')
       const t = semAspasSoltas(versiculo(l, Number(c), Number(v)))
       const quantas = (x: string) => t.split(x).length - 1
-      if (/^“|”[.,;:!?]*$/.test(t)) expect(quantas('“'), levar).toBe(quantas('”'))
+      expect(quantas('“'), levar).toBe(quantas('”'))
     }
   })
 })

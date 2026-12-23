@@ -160,10 +160,6 @@
   font-weight: 600;
 }
 
-/* em duas linhas parecidas, sem uma palavra sozinha */
-.completo {
-  text-wrap: balance;
-}
 /* o trecho em que a pessoa está anotando, em duas linhas */
 .citado {
   display: -webkit-box;

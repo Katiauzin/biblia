@@ -44,13 +44,13 @@
   {
     "id": "miria-pandeiro",
     "personagem": "Miriã",
-    "acontecimento": "Tocou pandeiro depois da travessia do mar",
+    "acontecimento": "Tocou tamborim depois da travessia do mar",
     "ref": "EXO.15.19-20"
   },
   {
     "id": "raabe-espias",
     "personagem": "Raabe",
-    "acontecimento": "Escondeu os espias no terraço de casa",
+    "acontecimento": "Escondeu os espiões no terraço de casa",
     "ref": "JOS.2.4-6"
   },
   {
@@ -68,13 +68,13 @@
   {
     "id": "sansao-cabelo",
     "personagem": "Sansão",
-    "acontecimento": "Perdeu a força quando rasparam seu cabelo",
+    "acontecimento": "Perdeu a força quando cortaram seu cabelo",
     "ref": "JDG.16.19"
   },
   {
     "id": "rute-espigas",
     "personagem": "Rute",
-    "acontecimento": "Colheu espigas no campo de Boaz",
+    "acontecimento": "Recolheu espigas no campo de Boaz",
     "ref": "RUT.2.3"
   },
   {
@@ -170,7 +170,7 @@
   {
     "id": "bartimeu-caminho",
     "personagem": "Bartimeu",
-    "acontecimento": "Cego, clamou por Jesus à beira do caminho",
+    "acontecimento": "Cego, clamou por Jesus à beira da estrada",
     "ref": "MRK.10.46-47"
   },
   {
@@ -182,7 +182,7 @@
   {
     "id": "maria-madalena-jardineiro",
     "personagem": "Maria Madalena",
-    "acontecimento": "Pensou que Jesus fosse o jardineiro",
+    "acontecimento": "Achou que Jesus fosse quem cuidava do jardim",
     "ref": "JHN.20.15-16"
   },
   {
@@ -218,7 +218,7 @@
   {
     "id": "caim-lavrador",
     "personagem": "Caim",
-    "acontecimento": "Era lavrador, e Abel, seu irmão, era pastor",
+    "acontecimento": "Era agricultor, e Abel, seu irmão, era pastor",
     "ref": "GEN.4.1-2"
   },
   {
@@ -231,7 +231,7 @@
     "id": "matusalem-idade",
     "personagem": "Matusalém",
     "acontecimento": "Viveu novecentos e sessenta e nove anos",
-    "ref": "GEN.5.27"
+    "ref": "GEN.5.25-27"
   },
   {
     "id": "ninrode-babel",
@@ -248,7 +248,7 @@
   {
     "id": "ismael-arco",
     "personagem": "Ismael",
-    "acontecimento": "Cresceu no deserto e foi atirador de arco",
+    "acontecimento": "Cresceu no deserto e se tornou flecheiro",
     "ref": "GEN.21.20"
   },
   {
@@ -266,7 +266,7 @@
   {
     "id": "ruben-poco",
     "personagem": "Rúben",
-    "acontecimento": "Quis tirar José da cisterna e devolvê-lo ao pai",
+    "acontecimento": "Quis tirar José do poço e devolvê-lo ao pai",
     "ref": "GEN.37.22"
   },
   {
@@ -290,7 +290,7 @@
   {
     "id": "acsa-fontes",
     "personagem": "Acsa",
-    "acontecimento": "Pediu a Calebe, seu pai, fontes de águas",
+    "acontecimento": "Pediu a Calebe, seu pai, fontes de água",
     "ref": "JDG.1.13-15"
   },
   {
@@ -302,7 +302,7 @@
   {
     "id": "jefte-chefe",
     "personagem": "Jefté",
-    "acontecimento": "Expulso pelos irmãos, virou chefe em Gileade",
+    "acontecimento": "Expulso pelos irmãos, virou líder em Gileade",
     "ref": "JDG.11.2-3,11"
   },
   {
@@ -333,7 +333,7 @@
     "id": "mefibosete-mesa",
     "personagem": "Mefibosete",
     "acontecimento": "Comia sempre à mesa do rei Davi",
-    "ref": "2SA.9.13"
+    "ref": "2SA.9.11-13"
   },
   {
     "id": "hirao-cedro",
@@ -344,7 +344,7 @@
   {
     "id": "obadias-covas",
     "personagem": "Obadias",
-    "acontecimento": "Escondeu cem profetas em covas",
+    "acontecimento": "Escondeu cem profetas em duas cavernas",
     "ref": "1KI.18.4"
   },
   {
@@ -356,19 +356,19 @@
   {
     "id": "uzias-maquinas",
     "personagem": "Uzias",
-    "acontecimento": "Mandou fazer máquinas de lançar pedras",
+    "acontecimento": "Fez máquinas de guerra para atirar pedras",
     "ref": "2CH.26.15"
   },
   {
     "id": "jeremias-cinto",
     "personagem": "Jeremias",
-    "acontecimento": "Escondeu um cinto perto do rio Eufrates",
+    "acontecimento": "Escondeu um cinto num buraco entre as pedras",
     "ref": "JER.13.4-5"
   },
   {
     "id": "amos-prumo",
     "personagem": "Amós",
-    "acontecimento": "Viu o Senhor com um prumo na mão",
+    "acontecimento": "Teve uma visão com um fio de prumo",
     "ref": "AMO.7.7-8"
   },
   {
@@ -380,13 +380,13 @@
   {
     "id": "herodes-magos",
     "personagem": "Herodes",
-    "acontecimento": "Perguntou aos magos quando a estrela apareceu",
+    "acontecimento": "Perguntou aos sábios quando viram a estrela",
     "ref": "MAT.2.7"
   },
   {
     "id": "joana-cuza",
     "personagem": "Joana",
-    "acontecimento": "Mulher de Cuza, ajudou Jesus com seus bens",
+    "acontecimento": "Esposa de Cuza, ajudou Jesus com seus bens",
     "ref": "LUK.8.3"
   },
   {
@@ -410,13 +410,13 @@
   {
     "id": "gamaliel-conselho",
     "personagem": "Gamaliel",
-    "acontecimento": "Pediu ao conselho que soltasse os apóstolos",
+    "acontecimento": "Aconselhou o Sinédrio a soltar os apóstolos",
     "ref": "ACT.5.34-39"
   },
   {
     "id": "candace-rainha",
     "personagem": "Candace",
-    "acontecimento": "Era rainha dos etíopes",
+    "acontecimento": "Era rainha da Etiópia",
     "ref": "ACT.8.27"
   },
   {
@@ -427,7 +427,7 @@
   },
   {
     "id": "eneas-cama",
-    "personagem": "Enéas",
+    "personagem": "Eneias",
     "acontecimento": "Ficou curado depois de oito anos de cama",
     "ref": "ACT.9.33-34"
   },
@@ -446,25 +446,25 @@
   {
     "id": "aquila-roma",
     "personagem": "Áquila",
-    "acontecimento": "Saiu de Roma com sua mulher, Priscila",
+    "acontecimento": "Saiu de Roma com sua esposa, Priscila",
     "ref": "ACT.18.2"
   },
   {
     "id": "crispo-sinagoga",
     "personagem": "Crispo",
-    "acontecimento": "Chefe da sinagoga, creu com toda a sua casa",
+    "acontecimento": "Líder da sinagoga, creu com toda a família",
     "ref": "ACT.18.8"
   },
   {
     "id": "demetrio-prata",
     "personagem": "Demétrio",
-    "acontecimento": "Fazia peças de prata para o templo de Diana",
+    "acontecimento": "Fazia modelos de prata do templo de Ártemis",
     "ref": "ACT.19.24"
   },
   {
     "id": "festo-louco",
     "personagem": "Festo",
-    "acontecimento": "Disse em alta voz: “Tu estás louco, Paulo”",
+    "acontecimento": "Interrompeu Paulo e disse que ele estava louco",
     "ref": "ACT.26.24"
   },
   {

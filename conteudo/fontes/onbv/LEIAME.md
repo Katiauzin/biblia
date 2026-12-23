@@ -20,10 +20,10 @@ O arquivo está aqui como foi baixado. Não edite.
 O que a licença pede, e onde está:
 
 - Manter o título como é: `src/nucleo/versoes.ts`.
-- O aviso acima, a frase sobre a obra original e a lista do que mudamos: `src/app/sobre/OutrasVersoes.tsx`.
+- O aviso acima, a frase sobre a obra original e a lista do que mudamos: `src/app/sobre/Versoes.tsx`.
 - Publicar o texto mudado com a mesma licença. Vale para `public/biblia/onbv` e está dito na tela Sobre.
 - Deixar claro que a Biblica não aprovou as mudanças: também na tela Sobre.
 
-O que muda no texto: só os espaços. As quebras de parágrafo e de poesia e os estilos de letra não entram. Os três versículos com número diferente do da Bíblia Livre estão em `conteudo/ajustes-onbv.json`, cada um com o motivo. Se mudar algo, atualize a lista da tela Sobre.
+O que muda no texto: só os espaços. As quebras de parágrafo e de poesia e os estilos de letra não entram. Os três versículos com número diferente do que o app usa (`conteudo/numeracao.json`) e as duas notas que entraram em Filipenses 1:16-17 estão em `conteudo/ajustes-onbv.json`, cada um com o motivo. Se mudar algo, atualize a lista da tela Sobre.
 
 Para gerar os arquivos do app: `npm run biblia`.

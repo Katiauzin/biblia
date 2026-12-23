@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react'
 import { Folha } from '@/componentes/Folha'
 import css from './Folhas.module.css'
 
-/** Nota do tradutor. As siglas são das edições gregas citadas no original. */
-export function Nota({ titulo, texto, trecho, aoFechar, children }: { titulo: string; texto: string; trecho?: string; aoFechar: () => void; children?: ReactNode }) {
+/** Nota do tradutor. As siglas são das edições gregas que as notas citam. */
+export function Nota({ titulo, texto, trecho, aoFechar }: { titulo: string; texto: string; trecho?: string; aoFechar: () => void }) {
   return (
     <Folha titulo={titulo} aoFechar={aoFechar} className={css.folha}>
       <div className={css.pilha}>
@@ -11,9 +10,8 @@ export function Nota({ titulo, texto, trecho, aoFechar, children }: { titulo: st
           {trecho && <strong>“{trecho}”: </strong>}
           {texto}
         </p>
-        {/\b(N4|RP|TR|F35|NU|MT|TM|FH)\b/.test(texto) && <p className="sub">As letras como N4, RP, TR e NU indicam edições do texto grego que o tradutor comparou.</p>}
+        {/\b(RP|TR|NU|MT|TM|FH)\b/.test(texto) && <p className="sub">As letras como TR, NU e MT indicam edições do texto grego que o tradutor comparou.</p>}
         {/\bLXX\b/.test(texto) && <p className="sub">LXX é a Septuaginta, a tradução grega antiga do Antigo Testamento.</p>}
-        {children}
       </div>
     </Folha>
   )

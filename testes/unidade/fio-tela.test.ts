@@ -4,6 +4,7 @@ import { PASSAGENS } from '@/dados/fioDoDia'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Fio } from '@/nucleo/fio'
 import { palavrasDe } from '@/nucleo/jogos'
+import { IDS_VERSOES } from '@/nucleo/versoes'
 import { versiculo } from '../tela/texto'
 
 const HORA = 60 * 60_000
@@ -31,7 +32,7 @@ describe('as partes da lista, para quem usa o teclado ou o leitor de tela', () =
   it('sem pontuação no meio, ainda há o que escolher', () => expect(partesDe('um dois três quatro cinco seis sete oito').length).toBeGreaterThan(1))
   it.each(PASSAGENS.map((p) => p.ref))('juntas, são o versículo %s inteiro', (ref) => {
     const [l, c, v] = ref.split('.')
-    for (const id of ['blivre', 'onbv', 'bpm'] as const) {
+    for (const id of IDS_VERSOES) {
       const t = versiculo(l, Number(c), Number(v), id)
       const partes = partesDe(t)
       expect(partes[0].de).toBe(0)

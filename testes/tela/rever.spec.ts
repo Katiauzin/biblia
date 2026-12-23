@@ -6,9 +6,10 @@ import type { Pergunta } from '../../src/nucleo/perguntas'
 import type { Revisao } from '../../src/nucleo/rever'
 import { lerTrecho, nomeTrecho } from '../../src/nucleo/trecho'
 import type { Passo } from '../../src/nucleo/trilha'
+import { BASE, type IdVersao } from '../../src/nucleo/versoes'
 import { certaDe, chegarAosExercicios, daVez, LICOES, responder as naLicao, respiro, resposta, seguir, todas } from './licoes'
 import { palavrasInteiras } from './palavras'
-import { versiculo } from './texto'
+import { livrosDa, versiculo } from './texto'
 
 const AGORA = new Date('2026-12-24T09:00:00-03:00')
 const HOJE = Date.UTC(2026, 11, 24) / 86_400_000
@@ -20,8 +21,11 @@ const FALAS = ler<Fala[]>('jogos/falas')
 
 const QUIZ = PERGUNTAS.find((p) => p.id === 'personagens-013')!
 const VF = AFIRMACOES.find((a) => a.id === 'vf-psa-121-2')!
-const LACUNA = LACUNAS.find((l) => l.id === 'gen-1-1-criou')!
-const FALA = FALAS.find((f) => f.id === 'fala-mat-4-19')!
+const LACUNA = LACUNAS[0]
+const FALA = FALAS[0]
+/** A frase vale por três versículos do salmo, e só um deles decide a resposta. */
+const DO_VF = lerTrecho(VF.ref)!
+const DECIDE = `${DO_VF.l}.${DO_VF.c}.${DO_VF.vs.find((v) => versiculo(DO_VF.l, DO_VF.c, v).includes(VF.evidencia))}`
 const LICAO = LICOES[0]
 const daLicao = (t: Passo['t']) => `licao/${LICAO.id}/${LICAO.passos.findIndex((p) => p.t === t)}`
 
@@ -29,7 +33,7 @@ const r = (item: string, x: Partial<Revisao> = {}): Revisao => ({ item, passo: 0
 /** Na ordem em que aparecem: os que esperam há mais tempo primeiro. */
 const emOrdem = (...l: Revisao[]) => l.map((x, i) => ({ ...x, vence: HOJE - l.length + i }))
 const CINCO = emOrdem(r(`quiz/${QUIZ.id}`, { passo: 1 }), r(`vf/${VF.id}`, { passo: 3 }), r(`lacuna/${LACUNA.id}`, { passo: 4 }), r(`disse/${FALA.id}`), r(daLicao('ordem'), { passo: 2 }))
-const JOAO = r('decor/JHN.3.16', { decor: { feito: 4, versao: 'blivre' } })
+const JOAO = r('decor/JHN.3.16', { decor: { feito: 4, versao: BASE } })
 
 const noBanco = <T>(page: Page, tabela: string) =>
   page.evaluate(
@@ -91,6 +95,7 @@ async function tocarEm(page: Page, p: Passo, certo = true) {
 }
 const botao = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const nome = (ref: string) => nomeTrecho(lerTrecho(ref)!)
+const textoDaRef = (ref: string) => lerTrecho(ref)!.vs.map((v) => versiculo(lerTrecho(ref)!.l, lerTrecho(ref)!.c, v)).join(' ')
 const comoPasso = { quiz: { t: 'escolha', ...QUIZ, ref: QUIZ.referencia }, vf: { t: 'vf', ...VF }, lacuna: { t: 'lacuna', ...LACUNA }, disse: { t: 'disse', ...FALA } } as unknown as Record<string, Passo>
 
 test('os cinco de hoje: acerta, erra, vê quando cada um volta, e o fim conta o dia uma vez só', async ({ page }) => {
@@ -115,8 +120,8 @@ test('os cinco de hoje: acerta, erra, vê quando cada um volta, e o fim conta o 
   await tocarEm(page, comoPasso.vf, false)
   await expect(resposta(page)).toContainText('A frase é verdadeira.')
   await expect(resposta(page)).toContainText('Volta amanhã.')
-  await expect(resposta(page).getByRole('blockquote')).toHaveText(versiculo('PSA', 121, 4))
-  await expect(resposta(page).getByRole('link', { name: 'Ler na Bíblia' })).toHaveAttribute('href', /l=PSA&c=121.*de=rever/)
+  await expect(resposta(page).getByRole('blockquote')).toHaveText(textoDaRef(DECIDE))
+  await expect(resposta(page).getByRole('link', { name: 'Ler na Bíblia' })).toHaveAttribute('href', new RegExp(`l=${DO_VF.l}&c=${DO_VF.c}.*de=rever`))
   await expect.poll(() => naLista(page, CINCO[1].item)).toMatchObject({ passo: 0, vence: HOJE + 1 })
   await seguir(page)
 
@@ -139,8 +144,8 @@ test('os cinco de hoje: acerta, erra, vê quando cada um volta, e o fim conta o 
 
   await expect(h1(page, 'Costura reforçada')).toBeFocused()
   await expect(page.getByRole('blockquote')).toHaveCount(5)
-  await expect(page.getByRole('blockquote').nth(1)).toHaveText(versiculo('PSA', 121, 4))
-  for (const ref of ['PSA.121.4', LACUNA.ref, FALA.ref, LICAO.levar]) await expect(page.getByRole('link', { name: `Ler ${nome(ref)}`, exact: true })).toHaveAttribute('href', /de=rever/)
+  await expect(page.getByRole('blockquote').nth(1)).toHaveText(textoDaRef(DECIDE))
+  for (const ref of [DECIDE, LACUNA.ref, FALA.ref, LICAO.levar]) await expect(page.getByRole('link', { name: `Ler ${nome(ref)}`, exact: true })).toHaveAttribute('href', /de=rever/)
 
   // Recarregar o fim não conta de novo.
   await page.reload()
@@ -217,14 +222,8 @@ test('no máximo cinco por dia, e o que saiu do app não aparece', async ({ page
   await expect(h1(page, 'Nada para rever hoje')).toBeVisible({ timeout: 25_000 })
 })
 
-test('um versículo guardado de cor: as letras, o pano e o que a pessoa diz', async ({ page }) => {
-  const texto = versiculo('JHN', 3, 16)
-  await abrir(page, emOrdem({ ...JOAO, passo: 2 }, r('decor/PSA.23.1', { passo: 1, decor: { feito: 4, versao: 'blivre' } })))
-  await comecar(page)
-  await expect(h1(page, 'Diga o versículo')).toBeFocused()
-  // O resto de cada palavra está lá, escondido, para segurar o lugar: vale o que aparece.
-  await expect(page.locator('main')).not.toContainText(texto, { useInnerText: true })
-  await respiro(page)
+/** Do que aparece só com as primeiras letras até levantar o pano: a pessoa lembrou de tudo. */
+async function dizerDeCor(page: Page) {
   await botao(page, 'Lembrei de todas').click()
   await expect(h1(page, 'Diga o versículo de cor')).toBeFocused()
   await respiro(page)
@@ -233,6 +232,17 @@ test('um versículo guardado de cor: as letras, o pano e o que a pessoa diz', as
     await respiro(page)
   }
   await botao(page, 'Lembrei').click()
+}
+
+test('um versículo guardado de cor: as letras, o pano e o que a pessoa diz', async ({ page }) => {
+  const texto = versiculo('JHN', 3, 16)
+  await abrir(page, emOrdem({ ...JOAO, passo: 2 }, r('decor/PSA.23.1', { passo: 1, decor: { feito: 4, versao: BASE } })))
+  await comecar(page)
+  await expect(h1(page, 'Diga o versículo')).toBeFocused()
+  // O resto de cada palavra está lá, escondido, para segurar o lugar: vale o que aparece.
+  await expect(page.locator('main')).not.toContainText(texto, { useInnerText: true })
+  await respiro(page)
+  await dizerDeCor(page)
   await expect(resposta(page)).toContainText('Você lembrou!')
   await expect(resposta(page)).toContainText('Volta daqui a 15 dias.')
   await expect.poll(() => naLista(page, JOAO.item)).toMatchObject({ passo: 3, vence: HOJE + 15, decor: { feito: 4 } })
@@ -254,8 +264,19 @@ test('um versículo guardado de cor: as letras, o pano e o que a pessoa diz', as
   await expect(page.getByRole('blockquote').first()).toHaveText(texto)
 })
 
+test('guardado de cor em uma versão que saiu do app: volta inteiro, no texto da principal', async ({ page }) => {
+  await abrir(page, [{ ...JOAO, passo: 1, decor: { feito: 4, versao: 'blivre' as IdVersao, de: 0, ate: 3 } }])
+  await comecar(page)
+  await expect(h1(page, 'Diga o versículo')).toBeVisible()
+  await respiro(page)
+  await dizerDeCor(page)
+  await expect(resposta(page)).toContainText('Volta daqui a 7 dias.')
+  await expect(page.locator('main')).toContainText(versiculo('JHN', 3, 16), { useInnerText: true })
+  await expect.poll(() => naLista(page, JOAO.item)).toMatchObject({ passo: 2, vence: HOJE + 7, decor: { feito: 4 } })
+})
+
 test('sem o livro no aparelho e sem internet, este fica para depois e os outros seguem', async ({ page }) => {
-  await page.route('**/biblia/**/GEN.json', (x) => x.abort())
+  await page.route(livrosDa(BASE, lerTrecho(LACUNA.ref)!.l), (x) => x.abort())
   await abrir(page, emOrdem(r(`lacuna/${LACUNA.id}`), r(`vf/${VF.id}`)))
   await comecar(page)
   await expect(h1(page, 'Falta baixar este versículo')).toBeVisible({ timeout: 25_000 })

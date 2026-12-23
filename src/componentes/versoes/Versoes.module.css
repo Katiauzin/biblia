@@ -96,11 +96,11 @@
 .comparadas li:last-child {
   padding-bottom: 0;
 }
+/* a etiqueta fica em cima do nome em todas, como na folha de trocar: ao lado, só caberia nos nomes curtos */
 .comparadas h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
 }
 .trecho {
   font: 400 calc(var(--letra) * 0.95) / 1.55 var(--ler);

@@ -5,7 +5,7 @@ import { cortes, daParte, partes } from '../../src/nucleo/decor'
 import { palavrasDe, pedacos } from '../../src/nucleo/jogos'
 import { formatar, lerCodigo } from '../../src/nucleo/referencia'
 import type { Revisao } from '../../src/nucleo/rever'
-import type { IdVersao } from '../../src/nucleo/versoes'
+import { BASE, EXTRAS, type IdVersao } from '../../src/nucleo/versoes'
 import { versiculo } from './texto'
 
 const texto = (ref: string, v?: IdVersao) => {
@@ -15,6 +15,7 @@ const texto = (ref: string, v?: IdVersao) => {
 const sugestoes = JSON.parse(readFileSync('src/conteudo/sugestoes-de-cor.json', 'utf8')) as string[]
 const CURTO = 'PSA.23.1'
 const COMPRIDO = 'JHN.15.16'
+const OUTRA = EXTRAS[0].id
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const botao = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
@@ -39,7 +40,7 @@ const semear = (page: Page, lista: Revisao[]) =>
     await new Promise((ok) => (t.oncomplete = ok))
     pedido.result.close()
   }, lista)
-const deCor = (ref: string, feito: number, mais: Partial<NonNullable<Revisao['decor']>> = {}, em = 1): Revisao => ({ item: `decor/${ref}`, passo: 0, vence: 1, em, decor: { feito, versao: 'blivre', ...mais }, ...(feito < 4 && { fora: true as const }) })
+const deCor = (ref: string, feito: number, mais: Partial<NonNullable<Revisao['decor']>> = {}, em = 1): Revisao => ({ item: `decor/${ref}`, passo: 0, vence: 1, em, decor: { feito, versao: BASE, ...mais }, ...(feito < 4 && { fora: true as const }) })
 const ajustes = (page: Page, a: object) => page.addInitScript((a) => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', a), JSON.stringify({ animacoes: 'reduzir', ...a }))
 
 async function aLista(page: Page) {
@@ -111,7 +112,7 @@ test('do começo ao fim: quatro passos, e o versículo volta amanhã', async ({ 
   await completar(page)
   await expect(resposta(page)).toBeFocused()
   await expect(resposta(page)).toContainText('As palavras voltaram para o lugar')
-  await expect.poll(() => guardados(page)).toMatchObject([{ item: `decor/${CURTO}`, fora: true, decor: { feito: 1, versao: 'blivre' } }])
+  await expect.poll(() => guardados(page)).toMatchObject([{ item: `decor/${CURTO}`, fora: true, decor: { feito: 1, versao: BASE } }])
   await dedo(botao(page, 'Próximo passo'))
 
   await montar(page, t)
@@ -141,7 +142,7 @@ test('do começo ao fim: quatro passos, e o versículo volta amanhã', async ({ 
   await expect(page.getByRole('blockquote')).toHaveText(t)
   await expect(page.getByText('Ele volta amanhã, para você lembrar.')).toBeVisible()
   const [r] = await guardados(page)
-  expect(r).toMatchObject({ passo: 0, decor: { feito: 4, versao: 'blivre' } })
+  expect(r).toMatchObject({ passo: 0, decor: { feito: 4, versao: BASE } })
   expect(r.fora).toBeUndefined()
 
   // Ler e voltar não desfaz o fim.
@@ -298,24 +299,40 @@ test('um versículo comprido vem em partes, e a escolhida fica guardada', async 
 })
 
 test('treina na versão que a pessoa lê, e continua nela', async ({ page }) => {
-  await ajustes(page, { versao: 'onbv' })
+  await ajustes(page, { versao: OUTRA })
   await abrir(page, CURTO)
-  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, 'onbv'))
+  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, OUTRA))
   await dedo(botao(page, 'Começar'))
   await completar(page)
-  await expect.poll(() => guardados(page)).toMatchObject([{ decor: { feito: 1, versao: 'onbv' } }])
+  await expect.poll(() => guardados(page)).toMatchObject([{ decor: { feito: 1, versao: OUTRA } }])
 
   // Passou a ler em outra: o treino continua no texto que ela já sabe, com a troca à mão.
-  await page.evaluate(() => {
+  await page.evaluate((versao) => {
     sessionStorage.clear()
-    localStorage.setItem('graoagrao.ajustes', JSON.stringify({ versao: 'bpm', animacoes: 'reduzir' }))
-  })
+    localStorage.setItem('graoagrao.ajustes', JSON.stringify({ versao, animacoes: 'reduzir' }))
+  }, BASE)
   await abrir(page, CURTO)
-  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, 'onbv'))
+  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, OUTRA))
   await expect(botao(page, 'Continuar')).toBeVisible()
   await dedo(botao(page, /^Treinar na /))
-  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, 'bpm'))
+  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO, BASE))
   await expect(page.getByText('Você já treinou este versículo de outro jeito.')).toBeVisible()
+})
+
+test('guardado em uma versão que saiu do app: continua na lista, com o passo, no texto da principal', async ({ page }) => {
+  await aLista(page)
+  // A parte escolhida era contada nas palavras do outro texto: ela sai, e o versículo volta inteiro.
+  const velho = { versao: 'blivre' as IdVersao, de: 2, ate: 5 }
+  await semear(page, [deCor(CURTO, 2, velho, 9), deCor('ROM.12.21', 4, velho, 5)])
+  await page.goto('/de-cor')
+  const meus = page.getByRole('region', { name: 'Seus versículos' }).getByRole('link')
+  await expect(meus.filter({ hasText: 'Salmo 23:1' })).toContainText(texto(CURTO), { timeout: 25_000 })
+  await expect(meus.filter({ hasText: 'Salmo 23:1' })).toContainText('Próximo passo: Primeira letra')
+  await expect(meus.filter({ hasText: 'Romanos 12:21' })).toContainText(texto('ROM.12.21'))
+  await expect(meus.filter({ hasText: 'Romanos 12:21' })).toContainText('Guardado de cor')
+  await abrir(page, CURTO)
+  await expect(page.getByRole('blockquote')).toHaveText(texto(CURTO))
+  await expect(botao(page, 'Continuar')).toBeVisible()
 })
 
 test('a lista: os da pessoa primeiro, e seis sugestões que ela ainda não começou', async ({ page }) => {
@@ -385,13 +402,13 @@ test.describe('as entradas', () => {
     await page.goto('/guardados?ver=de-cor')
     await expect(page.getByRole('heading', { name: 'Os versículos que você guarda de cor ficam aqui' })).toBeVisible({ timeout: 25_000 })
     await expect(link(page, 'Escolher um versículo')).toHaveAttribute('href', '/de-cor')
-    await semear(page, [deCor(CURTO, 4, {}, 9), deCor('ROM.12.21', 1, { versao: 'onbv' }, 5)])
+    await semear(page, [deCor(CURTO, 4, {}, 9), deCor('ROM.12.21', 1, { versao: OUTRA }, 5)])
     await page.reload()
     const itens = page.getByRole('main').locator('[data-item]')
     await expect(itens).toHaveCount(2)
     await expect(itens.first()).toContainText(texto(CURTO))
     await expect(itens.first()).toContainText('Guardado de cor')
-    await expect(itens.last()).toContainText(texto('ROM.12.21', 'onbv'))
+    await expect(itens.last()).toContainText(texto('ROM.12.21', OUTRA))
     await expect(itens.last()).toContainText('Próximo passo: Montar')
     await botao(page, 'Tirar Romanos 12:21 dos versículos de cor').click()
     await expect(itens).toHaveCount(1)

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apagarVersao, baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
+import { apagarAposentadas, apagarVersao, baixarTudo, carregarCapitulo, carregarLivro, esquecer, livrosGuardados, LivroIndisponivel, temTextoAnterior, TRADUCAO } from '@/dados/biblia'
 import { limparAjustes, PADRAO } from '@/dados/ajustes'
 import * as b from '@/dados/banco'
 import { tirarDasTelas } from '@/dados/backup'
 import { emAndamento } from '@/componentes/inicio/retomar'
 import { guardarRascunho, largarRascunho, recuperarRascunhos } from '@/dados/rascunho'
-import { EXTRAS, IDS_VERSOES, infoVersao } from '@/nucleo/versoes'
-import fichaBpm from '@/conteudo/bpm.json'
-import fichaOnbv from '@/conteudo/onbv.json'
+import { acharVerso, textoDe } from '@/nucleo/texto'
+import type { FichaExtra } from '@/nucleo/tipos'
+import { BASE, EXTRAS, IDS_VERSOES, infoVersao, type IdExtra, type IdVersao } from '@/nucleo/versoes'
 
 /** Cache Storage mínimo, em memória. */
 class CacheFalso {
@@ -21,6 +21,9 @@ class CacheFalso {
 let guardados: Map<string, CacheFalso>
 let rede: (url: string) => Promise<Response>
 const arquivo = (url: string) => readFileSync(`public${url}`)
+/** O lugar de uma versão no aparelho. */
+const lugar = (versao: string = TRADUCAO.versao, id: string = BASE) => `biblia-${id}-${versao}`
+const RUTE = `/biblia/${BASE}/${TRADUCAO.versao}/RUT.json`
 
 beforeEach(() => {
   esquecer()
@@ -61,7 +64,7 @@ describe('livros no aparelho', () => {
   it('sem espaço para guardar, ainda dá para ler', async () => {
     const c = new CacheFalso()
     c.put.mockRejectedValue(new DOMException('cheio', 'QuotaExceededError'))
-    guardados.set(`biblia-blivre-${TRADUCAO.versao}`, c)
+    guardados.set(lugar(), c)
     expect((await carregarLivro('RUT')).id).toBe('RUT')
     expect(await baixarTudo(() => {})).toBe('sem-espaco')
   })
@@ -95,8 +98,8 @@ describe('livros no aparelho', () => {
   })
   it('internet que não responde: usa o livro de uma versão anterior do texto', async () => {
     const velho = new CacheFalso()
-    velho.m.set('/biblia/blivre/velha/RUT.json', new Response(arquivo(`/biblia/blivre/${TRADUCAO.versao}/RUT.json`)))
-    guardados.set('biblia-blivre-velha', velho)
+    velho.m.set(`/biblia/${BASE}/velha/RUT.json`, new Response(arquivo(RUTE)))
+    guardados.set(lugar('velha'), velho)
     vi.useFakeTimers()
     rede = () => new Promise(() => {})
     const pedido = carregarLivro('RUT')
@@ -115,66 +118,89 @@ describe('livros no aparelho', () => {
   })
   it('texto novo: usa o antigo sem internet e só apaga quando o novo está inteiro', async () => {
     const velho = new CacheFalso()
-    velho.m.set('/biblia/blivre/velha/RUT.json', new Response(arquivo(`/biblia/blivre/${TRADUCAO.versao}/RUT.json`)))
-    guardados.set('biblia-blivre-velha', velho)
+    velho.m.set(`/biblia/${BASE}/velha/RUT.json`, new Response(arquivo(RUTE)))
+    guardados.set(lugar('velha'), velho)
     rede = async () => Promise.reject(new TypeError('sem rede'))
     expect((await carregarLivro('RUT')).id).toBe('RUT')
     expect(await temTextoAnterior()).toBe(false)
-    for (const l of TRADUCAO.livros) velho.m.set(`/biblia/blivre/velha/${l.id}.json`, new Response('{}'))
+    for (const l of TRADUCAO.livros) velho.m.set(`/biblia/${BASE}/velha/${l.id}.json`, new Response('{}'))
     expect(await temTextoAnterior()).toBe(true)
     rede = async (u) => new Response(arquivo(u))
     expect(await baixarTudo(() => {})).toBe('pronto')
     expect(await temTextoAnterior()).toBe(false)
-    expect([...guardados.keys()]).toEqual([`biblia-blivre-${TRADUCAO.versao}`])
+    expect([...guardados.keys()]).toEqual([lugar()])
   })
 })
 
 describe('várias versões da Bíblia', () => {
-  const FICHAS = { onbv: fichaOnbv, bpm: fichaBpm }
+  const FICHAS = Object.fromEntries(EXTRAS.map(({ id }) => [id, JSON.parse(readFileSync(`src/conteudo/${id}.json`, 'utf8'))])) as Record<IdExtra, FichaExtra>
+  const OUTRA = EXTRAS[0].id
   const pedidos = () => vi.mocked(fetch).mock.calls.map(([u]) => String(u))
 
-  it('sem dizer a versão, o texto é o da Bíblia Livre', async () => {
-    expect((await carregarCapitulo('JHN', 3)).versos).toEqual((await carregarCapitulo('JHN', 3, 'blivre')).versos)
-    expect(pedidos()).toEqual([`/biblia/blivre/${TRADUCAO.versao}/JHN.json`])
+  it('sem dizer a versão, o texto é o da principal', async () => {
+    expect((await carregarCapitulo('JHN', 3)).versos).toEqual((await carregarCapitulo('JHN', 3, BASE)).versos)
+    expect(pedidos()).toEqual([`/biblia/${BASE}/${TRADUCAO.versao}/JHN.json`])
   })
   it('cada versão tem o seu texto e o seu lugar no aparelho', async () => {
     const textos = await Promise.all(IDS_VERSOES.map(async (v) => JSON.stringify((await carregarCapitulo('JHN', 3, v)).versos)))
     expect(new Set(textos).size).toBe(IDS_VERSOES.length)
-    expect([...guardados.keys()].sort()).toEqual([`biblia-blivre-${TRADUCAO.versao}`, ...EXTRAS.map(({ id }) => `biblia-${id}-${FICHAS[id].versao}`)].sort())
+    expect([...guardados.keys()].sort()).toEqual([lugar(), ...EXTRAS.map(({ id }) => lugar(FICHAS[id].versao, id))].sort())
     esquecer()
     rede = async () => Promise.reject(new TypeError('sem rede'))
     for (const [i, v] of IDS_VERSOES.entries()) expect(JSON.stringify((await carregarCapitulo('JHN', 3, v)).versos)).toBe(textos[i])
   })
-  it('quem já tem a Bíblia Livre não a baixa de novo, e baixar outra não mexe nela', async () => {
+  it('quem já tem a principal não a baixa de novo, e baixar outra não mexe nela', async () => {
     expect(await baixarTudo(() => {})).toBe('pronto')
-    const livre = guardados.get(`biblia-blivre-${TRADUCAO.versao}`)!
-    const antes = [...livre.m.keys()]
+    expect((await livrosGuardados(OUTRA)).size).toBe(0)
+    const principal = guardados.get(lugar())!
+    const antes = [...principal.m.keys()]
     vi.mocked(fetch).mockClear()
-    expect(await baixarTudo(() => {}, undefined, 'onbv')).toBe('pronto')
+    expect(await baixarTudo(() => {}, undefined, OUTRA)).toBe('pronto')
     expect(pedidos()).toHaveLength(66)
-    expect(pedidos().every((u) => u.startsWith('/biblia/onbv/'))).toBe(true)
+    expect(pedidos().every((u) => u.startsWith(`/biblia/${OUTRA}/`))).toBe(true)
     expect(await baixarTudo(() => {})).toBe('pronto')
     expect(pedidos()).toHaveLength(66)
-    expect([...livre.m.keys()]).toEqual(antes)
-    expect((await livrosGuardados('onbv')).size).toBe(66)
-    expect((await livrosGuardados('bpm')).size).toBe(0)
+    expect([...principal.m.keys()]).toEqual(antes)
+    expect((await livrosGuardados(OUTRA)).size).toBe(66)
   })
   it('perguntar por uma versão que não está no aparelho não cria nada', async () => {
-    expect((await livrosGuardados('bpm')).size).toBe(0)
+    expect((await livrosGuardados(OUTRA)).size).toBe(0)
     expect([...guardados.keys()]).toEqual([])
   })
   it('apagar uma versão tira só ela, também da memória', async () => {
     for (const v of IDS_VERSOES) await carregarLivro('RUT', v)
-    expect(await apagarVersao('onbv')).toBe(true)
-    expect([...guardados.keys()].some((n) => n.startsWith('biblia-onbv-'))).toBe(false)
+    expect(await apagarVersao(OUTRA)).toBe(true)
+    expect([...guardados.keys()].sort()).toEqual(IDS_VERSOES.filter((v) => v !== OUTRA).map((v) => lugar(v === BASE ? TRADUCAO.versao : FICHAS[v as IdExtra].versao, v)).sort())
     rede = async () => Promise.reject(new TypeError('sem rede'))
-    await expect(carregarLivro('RUT', 'onbv')).rejects.toBeInstanceOf(LivroIndisponivel)
-    expect((await carregarLivro('RUT', 'bpm')).id).toBe('RUT')
-    expect((await carregarLivro('RUT')).id).toBe('RUT')
+    await expect(carregarLivro('RUT', OUTRA)).rejects.toBeInstanceOf(LivroIndisponivel)
+    for (const v of IDS_VERSOES.filter((v) => v !== OUTRA)) expect((await carregarLivro('RUT', v)).id).toBe('RUT')
+  })
+  it('uma versão que saiu do app não ocupa espaço, e as que existem ficam, também com o texto de antes', async () => {
+    for (const v of IDS_VERSOES) await carregarLivro('RUT', v)
+    const ficam = [...guardados.keys(), lugar('velha'), lugar('velha', OUTRA), 'app-v3', 'letras']
+    for (const nome of [...ficam, 'biblia-blivre-0123456789', 'biblia-blivre-velha']) if (!guardados.has(nome)) guardados.set(nome, new CacheFalso())
+    await apagarAposentadas()
+    expect([...guardados.keys()].sort()).toEqual(ficam.sort())
+    esquecer()
+    rede = async () => Promise.reject(new TypeError('sem rede'))
+    for (const v of IDS_VERSOES) expect((await carregarLivro('RUT', v)).id).toBe('RUT')
+  })
+  it('pedir o texto de uma versão que saiu diz logo que não há, sem ir à internet: a tela fica com a principal', async () => {
+    const pedidos = vi.fn(async () => Promise.reject(new TypeError('sem rede')))
+    rede = pedidos
+    await expect(carregarCapitulo('JHN', 3, 'blivre' as IdVersao)).rejects.toBeInstanceOf(LivroIndisponivel)
+    expect(pedidos).not.toHaveBeenCalled()
+    expect([...guardados.keys()]).toEqual([])
+  })
+  it('sem onde guardar, ou com o aparelho recusando, limpar as versões que saíram não quebra', async () => {
+    vi.stubGlobal('caches', { keys: () => Promise.reject(new DOMException('', 'SecurityError')) })
+    await expect(apagarAposentadas()).resolves.toBeUndefined()
+    vi.stubGlobal('caches', undefined)
+    await expect(apagarAposentadas()).resolves.toBeUndefined()
   })
   it('o tamanho que a tela diz é o dos arquivos', () => {
     const soma = (bytes: number[]) => Math.round(bytes.reduce((n, b) => n + b, 0) / 1e5) / 10
-    expect(infoVersao('blivre').megas).toBe(soma(TRADUCAO.livros.map((l) => l.bytes)))
+    expect(infoVersao(BASE).megas).toBe(soma(TRADUCAO.livros.map((l) => l.bytes)))
     for (const { id, megas } of EXTRAS) expect(megas, id).toBe(soma(Object.values(FICHAS[id].bytes)))
   })
 })
@@ -199,6 +225,32 @@ describe('o que a pessoa guarda', () => {
     expect(b.naoGuarda()).toBe(false)
     expect((await b.doCapitulo('JHN', 3)).marcas.get(16)).toBe('amarelo')
     cair.mockRestore()
+  })
+  it('trocar a versão da Bíblia não muda de lugar o que ela marcou, favoritou e anotou', async () => {
+    await b.marcar([r(16)], 'verde')
+    await b.banco.favoritos.put({ ref: 'JHN.3.17', em: 1 })
+    await b.anotar({ l: 'JHN', c: 3, vs: [16, 17, 18] }, 'minha')
+    const { marcas, favoritos, notas } = await b.doCapitulo('JHN', 3)
+    expect([[...marcas], [...favoritos], notas.map((n) => n.ref)]).toEqual([[[16, 'verde']], [17], ['JHN.3.16-18']])
+    // Os três são guardados só com livro, capítulo e versículo, e em toda versão esses números existem e têm texto.
+    for (const v of IDS_VERSOES) {
+      const { versos } = await carregarCapitulo('JHN', 3, v)
+      for (const n of [16, 17, 18]) expect(textoDe(acharVerso({ versos }, n)!).length, `${v} ${n}`).toBeGreaterThan(20)
+    }
+    const guardado = await Promise.all([b.banco.marcacoes, b.banco.favoritos, b.banco.notas].map((tabela) => tabela.toCollection().first()))
+    for (const x of guardado) expect(Object.keys(x!)).not.toContain('versao')
+  })
+  it('um versículo guardado de cor em uma versão que saiu do app continua, com o passo e o dia de voltar', async () => {
+    const saiu = { feito: 4, versao: 'blivre' as IdVersao, de: 0, ate: 14 }
+    await b.banco.rever.bulkPut([
+      { item: 'decor/JHN.3.16', passo: 2, vence: 20_900, em: 1, decor: saiu },
+      { item: 'decor/PSA.23.1', passo: 0, vence: 20_901, em: 2, decor: { feito: 2, versao: EXTRAS[0].id, de: 1, ate: 3 } },
+    ])
+    // As palavras escolhidas eram contadas no outro texto: agora vale o versículo inteiro.
+    const espera = { item: 'decor/JHN.3.16', passo: 2, vence: 20_900, em: 1, decor: { feito: 4, versao: BASE } }
+    expect(await b.banco.rever.get('decor/JHN.3.16')).toEqual(espera)
+    expect(await b.banco.rever.where('vence').belowOrEqual(20_900).toArray()).toEqual([espera])
+    expect((await b.banco.rever.get('decor/PSA.23.1'))!.decor).toEqual({ feito: 2, versao: EXTRAS[0].id, de: 1, ate: 3 })
   })
   it('João 3 não se mistura com João 30, 1 João nem outro capítulo', async () => {
     await b.marcar([r(1, 'PSA', 3), r(1, 'PSA', 30), r(1, '1JN', 3), r(1, 'JHN', 3)], 'rosa')
@@ -503,7 +555,11 @@ describe('ajustes', () => {
     expect(limparAjustes({ tema: 'rosa', letra: 'x', corrido: 'sim', voz: 9 })).toEqual(PADRAO)
     expect(limparAjustes({ tema: 'escuro', letra: 999, corrido: true })).toMatchObject({ tema: 'escuro', letra: 34, corrido: true })
     expect(limparAjustes({ letra: NaN }).letra).toBe(20)
-    expect(limparAjustes({ versao: 'arc' }).versao).toBe('blivre')
+    expect(limparAjustes({ versao: 'arc' }).versao).toBe(BASE)
     for (const versao of IDS_VERSOES) expect(limparAjustes({ versao }).versao).toBe(versao)
+  })
+  it('quem lia em uma versão que saiu do app passa para a principal, com todos os outros ajustes', () => {
+    const antes = { ...PADRAO, tema: 'escuro', letra: 26, tamanho: 'grande', corrido: true, notas: false, animacoes: 'reduzir', voz: 1.25, apelido: 'Ana', sons: false }
+    expect(limparAjustes({ ...antes, versao: 'blivre' })).toEqual({ ...antes, versao: BASE })
   })
 })

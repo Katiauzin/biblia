@@ -21,20 +21,39 @@ const rolar = (dy: number, suave: boolean) => {
   if (Math.abs(dy) > 1) scrollBy({ top: dy, behavior: suave && !calmo() ? 'smooth' : 'instant' })
 }
 
-/** Põe o versículo logo abaixo do cabeçalho. `parte` desce dentro dele, de 0 a 1. */
+/** Onde o versículo começa para quem lê: no rótulo em cima dele, como a letra do Salmo 119, se houver. Com pouco espaço, como na voz em uma tela muito pequena, vale mais o texto. */
+function comecoDoVerso(e: HTMLElement) {
+  const { top } = e.getBoundingClientRect()
+  const { topo, base } = areaLivre()
+  const antes = e.previousElementSibling
+  const rotulo = antes?.matches('[data-rotulo]') ? antes.getBoundingClientRect().top : top
+  return top - rotulo < (base - topo) / 4 ? rotulo : top
+}
+
+/** Põe o versículo logo abaixo do cabeçalho, com o rótulo dele. `parte` desce dentro dele, de 0 a 1. */
 export function irAoVerso(v: number, suave = false, parte = 0, folga = 16) {
+  const e = elementoDoVerso(v)
+  if (!e) return
+  if (!parte) return rolar(comecoDoVerso(e) - areaLivre().topo - folga, suave)
+  voltarAoVerso(v, parte, folga, suave)
+}
+
+/** Deixa um ponto do versículo a uma distância do cabeçalho, sem olhar o rótulo. */
+export function voltarAoVerso(v: number, parte: number, folga: number, suave = false) {
   const r = elementoDoVerso(v)?.getBoundingClientRect()
   if (r) rolar(r.top + r.height * parte - areaLivre().topo - folga, suave)
 }
 
 /** Move só o necessário para o versículo aparecer inteiro. */
 export function mostrarVerso(v: number) {
-  const r = elementoDoVerso(v)?.getBoundingClientRect()
-  if (!r) return
+  const e = elementoDoVerso(v)
+  if (!e) return
+  const r = e.getBoundingClientRect()
   const { topo, base } = areaLivre()
   const sobra = r.bottom - base + 20
-  if (r.top < topo) rolar(r.top - topo - 16, true)
-  else if (sobra > 0) rolar(Math.min(sobra, r.top - topo - 16), true)
+  const ateOComeco = comecoDoVerso(e) - topo - 16
+  if (r.top < topo) rolar(ateOComeco, true)
+  else if (sobra > 0) rolar(Math.min(sobra, ateOComeco), true)
 }
 
 /** Põe o começo do versículo abaixo do cabeçalho, se ele acabou de voltar e o cobriu. */

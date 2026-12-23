@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Download, type Page } from '@playwright/test'
 import { desligar, desligarTodos, ligar } from './servidor'
-import { versiculo } from './texto'
+import { codigo, formatar } from '../../src/nucleo/referencia'
+import { VERSOES } from '../../src/nucleo/versoes'
+import { comBloco, DA_BASE, extremos, livrosDa, versiculo } from './texto'
 
 const JOAO = versiculo('JHN', 3, 16)
+const { curto: CURTO, comprido: COMPRIDO } = extremos()
 const seguidos = (l: string, c: number, de: number, ate: number) => Array.from({ length: ate - de + 1 }, (_, i) => versiculo(l, c, de + i)).join(' ')
 const previa = (page: Page) => page.getByRole('img', { name: /^Imagem com o texto/ })
 const radio = (page: Page, name: string) => page.getByRole('radio', { name })
@@ -77,7 +80,7 @@ test('baixa um JPEG com nome legível, igual à prévia', async ({ page }) => {
   await semEnvio(page)
   await abrir(page, 'JHN.3.16')
   await expect(page.getByRole('heading', { level: 1, name: 'Compartilhar' })).toBeVisible()
-  await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${JOAO} João 3:16, Bíblia Livre.`)
+  await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${JOAO} João 3:16, ${DA_BASE.nome}.`)
   await expect(botao(page, 'Compartilhar imagem')).toHaveCount(0)
   await page.waitForTimeout(900)
   const d = await baixar(page)
@@ -151,8 +154,7 @@ test.describe('sem internet', () => {
   })
 })
 
-test('versículo incompleto na fonte: avisa antes, sem impedir nem mudar os botões de lugar', async ({ page }) => {
-  const aviso = page.getByText(/^Nesta edição, falta o fim de/)
+test('o versículo mais comprido não muda nada de lugar nem passa da largura', async ({ page }) => {
   await comEnvio(page)
   for (const [width, height] of [
     [390, 844],
@@ -162,20 +164,13 @@ test('versículo incompleto na fonte: avisa antes, sem impedir nem mudar os bot�
   ]) {
     await page.setViewportSize({ width, height })
     await abrir(page, 'JHN.3.16')
-    await expect(aviso).toHaveCount(0)
     const lugar = await botao(page, 'Compartilhar imagem').boundingBox()
-    for (const [ref, nome] of [
-      ['1KI.12.32', '1 Reis 12:32'],
-      ['2CH.28.8-9', '2 Crônicas 28:9'],
-      ['DEU.5.14', 'Deuteronômio 5:14'],
-    ]) {
-      await abrir(page, ref)
-      await expect(aviso).toHaveText(`Nesta edição, falta o fim de ${nome}.`)
-      if (width > 320) await expect(aviso).toBeInViewport({ ratio: 1 })
+    for (const { id, nome } of VERSOES) {
+      const { l, c, v, texto } = extremos(id).comprido
+      await abrir(page, `${codigo({ l, c, v })}&versao=${id}`)
+      await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${texto} ${formatar({ l, c, v })}, ${nome}.`)
       expect(await botao(page, 'Compartilhar imagem').boundingBox()).toEqual(lugar)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-      const [i, a] = [(await previa(page).boundingBox())!, (await aviso.boundingBox())!]
-      expect(i.y + i.height).toBeLessThanOrEqual(a.y)
     }
   }
   await botao(page, 'Compartilhar imagem').click()
@@ -312,15 +307,17 @@ test('quem escolhe e compartilha em seguida manda a imagem que escolheu, no pró
 
 test('envia só o texto, com a referência', async ({ page, browser }) => {
   await comEnvio(page)
+  const bloco = await comBloco(page, 'MRK', 5, 18)
   await abrir(page, 'MRK.5.19')
-  await expect(previa(page)).toHaveAccessibleName(/ Marcos 5:18-19, Bíblia Livre\.$/)
+  await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${bloco} Marcos 5:18-19, ${DA_BASE.nome}.`)
   await botao(page, 'Enviar só o texto').click()
-  const texto = `${versiculo('MRK', 5, 19)}\n\nMarcos 5:18-19 (Bíblia Livre)`
+  const texto = `${bloco}\n\nMarcos 5:18-19 (${DA_BASE.nome})`
   await expect.poll(() => enviados(page)).toEqual([{ texto }])
 
   const semNada = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
   const outra = await semNada.newPage()
   await semEnvio(outra)
+  await comBloco(outra, 'MRK', 5, 18)
   await abrir(outra, 'MRK.5.19')
   await botao(outra, 'Enviar só o texto').click()
   await expect(outra.getByText('Texto copiado. Cole onde quiser.')).toBeVisible()
@@ -466,10 +463,10 @@ test.describe('o que fica escrito na imagem', () => {
     })
 
   for (const [qual, ref, texto, referencia] of [
-    ['o versículo mais curto', 'JHN.11.35', versiculo('JHN', 11, 35), 'João 11:35'],
-    ['o mais comprido', 'EST.8.9', versiculo('EST', 8, 9), 'Ester 8:9'],
-    ['um com aviso de que está incompleto na fonte', 'DEU.5.14', versiculo('DEU', 5, 14), 'Deuteronômio 5:14'],
-    ['um com aviso da revisão', 'ACT.28.29', versiculo('ACT', 28, 29), 'Atos 28:29'],
+    ['o versículo mais curto', codigo(CURTO), CURTO.texto, formatar(CURTO)],
+    ['o mais comprido', codigo(COMPRIDO), COMPRIDO.texto, formatar(COMPRIDO)],
+    ['um que traz também o versículo seguinte da fonte', 'JDG.5.31', versiculo('JDG', 5, 31), 'Juízes 5:31'],
+    ['um com nota', 'ACT.28.29', versiculo('ACT', 28, 29), 'Atos 28:29'],
     ['salteados', 'PSA.23.1,3-4', `${versiculo('PSA', 23, 1)} [...] ${seguidos('PSA', 23, 3, 4)}`, 'Salmo 23:1, 3-4'],
   ] as const)
     test(`${qual}: inteiro, com a referência e o nome da tradução, nos 12 jeitos`, async ({ page }) => {
@@ -482,7 +479,7 @@ test.describe('o que fica escrito na imagem', () => {
           await escolher(page, fundo)
           const l = await page.evaluate(() => (window as unknown as { linhas: Linha[] }).linhas)
           const onde = `${fundo} ${formato}`
-          expect(l.map((x) => x.s).join(' '), onde).toBe(`${texto} ${referencia} Bíblia Livre (BLIVRE)`)
+          expect(l.map((x) => x.s).join(' '), onde).toBe(`${texto} ${referencia} ${DA_BASE.nome} (${DA_BASE.sigla})`)
           expect(Math.min(...l.map((x) => x.letra)), onde).toBeGreaterThanOrEqual(38)
           for (const x of l) expect(x.x >= 70 && x.x + x.w <= w - 70, `${onde}: ${x.s}`).toBe(true)
           for (const [i, x] of l.entries()) expect(x.y - (l[i - 1]?.y ?? 0), `${onde}: ${x.s}`).toBeGreaterThanOrEqual(x.letra)
@@ -536,7 +533,7 @@ test.describe('texto comprido', () => {
     await botao(page, 'Mudar para Status').click()
     await expect(radio(page, 'Status')).toBeChecked()
     await expect(previa(page)).toBeFocused()
-    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 15, 1, 7)} João 15:1-7, Bíblia Livre.`)
+    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 15, 1, 7)} João 15:1-7, ${DA_BASE.nome}.`)
     await expect(botao(page, 'Compartilhar imagem')).toBeVisible()
   })
 
@@ -546,7 +543,7 @@ test.describe('texto comprido', () => {
     await expect(page.getByRole('heading', { name: 'É texto demais para uma imagem' })).toBeVisible({ timeout: 25_000 })
     await expect(page.getByRole('radio')).toHaveCount(0)
     await botao(page, 'Enviar só o texto').click()
-    await expect.poll(() => enviados(page)).toEqual([{ texto: `${seguidos('JHN', 3, 1, 21)}\n\nJoão 3:1-21 (Bíblia Livre)` }])
+    await expect.poll(() => enviados(page)).toEqual([{ texto: `${seguidos('JHN', 3, 1, 21)}\n\nJoão 3:1-21 (${DA_BASE.nome})` }])
     await botao(page, 'Escolher menos versículos').click()
     await expect(page.getByRole('heading', { level: 1, name: 'João 3' })).toBeVisible({ timeout: 25_000 })
   })
@@ -567,10 +564,10 @@ test.describe('endereço', () => {
     })
 
   test('sem internet e sem o livro: explica e tenta de novo', async ({ page }) => {
-    await page.route('**/biblia/blivre/**', (r) => r.abort())
+    await page.route(livrosDa(), (r) => r.abort())
     await page.goto('/compartilhar?ref=JHN.3.16')
     await expect(page.getByRole('heading', { level: 1, name: 'Não deu para abrir João' })).toBeVisible({ timeout: 25_000 })
-    await page.unroute('**/biblia/blivre/**')
+    await page.unroute(livrosDa())
     await botao(page, 'Tentar de novo').click()
     await expect(previa(page)).toBeVisible()
   })
@@ -585,7 +582,7 @@ test.describe('voltar', () => {
     await page.getByRole('button', { name: 'Versículo 41', exact: true }).click()
     await botao(page, 'Compartilhar').click()
     await expect(page).toHaveURL(/\/compartilhar\?ref=JHN\.6\.40-41$/)
-    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 6, 40, 41)} João 6:40-41, Bíblia Livre.`, { timeout: 25_000 })
+    await expect(previa(page)).toHaveAccessibleName(`Imagem com o texto: ${seguidos('JHN', 6, 40, 41)} João 6:40-41, ${DA_BASE.nome}.`, { timeout: 25_000 })
     await botao(page, 'Voltar').click()
     await expect(page).toHaveURL(/\/ler\?l=JHN&c=6$/)
     await expect(verso).toBeInViewport({ timeout: 25_000 })

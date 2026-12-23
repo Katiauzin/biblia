@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { versiculo } from './texto'
+import { comBloco, TRADUCAO, versiculo } from './texto'
 
 /** Grava direto no banco do aparelho, com o esquema de src/dados/banco.ts. O app precisa ter aberto uma vez. */
 const semear = (page: Page, dados: Record<string, object[]>) =>
@@ -60,7 +59,7 @@ test('três listas com o total de cada uma, o texto da Bíblia, a cor e a anota�
   await expect(aba(page, 'Favoritos')).toContainText('1')
   await expect(aba(page, 'Anotações')).toContainText('2')
 
-  await expect(referencias(page)).toHaveText(['João 15:5', 'Salmo 23:2', 'Marcos 5:18-19', 'Gênesis 1:1'])
+  await expect(referencias(page)).toHaveText(['João 15:5', 'Salmo 23:2', 'Marcos 5:19', 'Gênesis 1:1'])
   await expect(itens(page).nth(0)).toContainText(versiculo('JHN', 15, 5))
   await expect(itens(page).nth(0)).toContainText('Amarelo')
   await expect(itens(page).nth(2)).toContainText(versiculo('MRK', 5, 19))
@@ -80,16 +79,16 @@ test('filtro por cor e ordem ficam no endereço, e voltar da leitura mantém o r
   await abrir(page)
   await page.getByRole('navigation', { name: 'Filtrar por cor' }).getByRole('link', { name: 'Azul 2' }).click()
   await expect(page).toHaveURL('/guardados?ver=marcacoes&cor=azul')
-  await expect(referencias(page)).toHaveText(['Marcos 5:18-19', 'Gênesis 1:1'])
+  await expect(referencias(page)).toHaveText(['Marcos 5:19', 'Gênesis 1:1'])
   await page.getByLabel('Ordem').selectOption('Ordem da Bíblia')
   await expect(page).toHaveURL(/cor=azul&ordem=biblia/)
-  await expect(referencias(page)).toHaveText(['Gênesis 1:1', 'Marcos 5:18-19'])
+  await expect(referencias(page)).toHaveText(['Gênesis 1:1', 'Marcos 5:19'])
 
-  await page.getByRole('link', { name: 'Marcos 5:18-19' }).click()
+  await page.getByRole('link', { name: 'Marcos 5:19' }).click()
   await expect(page).toHaveURL('/ler?l=MRK&c=5&v=19', { timeout: 25_000 })
   await page.goBack()
   await expect(page).toHaveURL(/cor=azul&ordem=biblia/)
-  await expect(referencias(page)).toHaveText(['Gênesis 1:1', 'Marcos 5:18-19'])
+  await expect(referencias(page)).toHaveText(['Gênesis 1:1', 'Marcos 5:19'])
   await page.goBack()
   await expect(referencias(page)).toHaveCount(4)
 })
@@ -133,12 +132,12 @@ test('apagar e desfazer, nas três listas', async ({ page }) => {
   await abrir(page)
   await page.getByRole('button', { name: 'Apagar marcação de Salmo 23:2' }).click()
   await expect(page.getByText('Marcação apagada')).toBeVisible()
-  await expect(referencias(page)).toHaveText(['João 15:5', 'Marcos 5:18-19', 'Gênesis 1:1'])
+  await expect(referencias(page)).toHaveText(['João 15:5', 'Marcos 5:19', 'Gênesis 1:1'])
   await expect(aba(page, 'Marcações')).toContainText('3')
   // Quem usa o teclado continua no item seguinte.
-  await expect(page.getByRole('link', { name: 'Marcos 5:18-19' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Marcos 5:19' })).toBeFocused()
   await page.getByRole('button', { name: 'Desfazer' }).click()
-  await expect(referencias(page)).toHaveText(['João 15:5', 'Salmo 23:2', 'Marcos 5:18-19', 'Gênesis 1:1'])
+  await expect(referencias(page)).toHaveText(['João 15:5', 'Salmo 23:2', 'Marcos 5:19', 'Gênesis 1:1'])
 
   await aba(page, 'Anotações').click()
   await page.getByRole('button', { name: 'Apagar anotação de João 15:5' }).click()
@@ -331,6 +330,7 @@ test('na ordem da Bíblia, o nome do livro separa as anotações', async ({ page
 })
 
 test('nova anotação: escolhe o trecho e escreve sem sair do caderno', async ({ page }) => {
+  const bloco = await comBloco(page, 'MRK', 5, 18)
   await page.goto('/guardados?ver=anotacoes')
   const nova = page.getByRole('button', { name: 'Nova anotação' })
   const folha = page.getByRole('dialog')
@@ -341,9 +341,9 @@ test('nova anotação: escolhe o trecho e escreve sem sair do caderno', async ({
   await folha.getByRole('button', { name: /^Marcos/ }).click()
   await folha.getByRole('button', { name: 'Capítulo 5', exact: true }).click()
   await folha.getByRole('button', { name: 'Versículo 19', exact: true }).click()
-  // Marcos 5:18-19 é um bloco só no original.
+  // Onde o original une os dois, Marcos 5:18-19 é um bloco só.
   await expect(folha.getByRole('heading', { name: 'Anotação em Marcos 5:18-19' })).toBeVisible()
-  await expect(folha).toContainText(versiculo('MRK', 5, 19).slice(0, 40))
+  await expect(folha).toContainText(bloco.slice(0, 40))
   await escrever(page).fill('Contar em casa.')
   // A lista já mostra a anotação, e a folha continua aberta.
   await expect(itens(page)).toHaveCount(1)
@@ -449,6 +449,7 @@ test('anotação comprida aparece curta, abre inteira e mostra o que a busca ach
 })
 
 test('o versículo marcado mostra também a anotação do trecho de que ele faz parte', async ({ page }) => {
+  await comBloco(page, 'MRK', 5, 18)
   await abrir(page, '', {
     marcacoes: [
       { ref: 'JHN.15.6', cor: 'rosa', em: 9 },
@@ -477,7 +478,7 @@ test('o versículo marcado mostra também a anotação do trecho de que ele faz 
 })
 
 test('500 anotações: abrir, procurar e trocar a ordem sem travar', async ({ page }) => {
-  const { livros } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as { livros: { id: string; versiculos: number[] }[] }
+  const { livros } = TRADUCAO
   const refs = livros.flatMap((l) => l.versiculos.map((v, i) => `${l.id}.${i + 1}.${v - 1}-${v}`)).slice(-500)
   await abrirCaderno(page, '', { notas: refs.map((ref, i) => ({ ref, texto: `Anotação ${i}. ${'Mais uma linha. '.repeat(i % 9)}${i % 50 ? '' : 'Gratidão.'}`, em: +AGORA - i * 60_000 })) })
   const vistas = itens(page)
@@ -538,7 +539,7 @@ test('se desfazer uma anotação apagada não dá certo, dá para tentar de novo
 
 test('500 itens abrem, filtram e apagam sem travar', async ({ page }) => {
   const cores = ['amarelo', 'laranja', 'rosa', 'azul', 'verde']
-  const { livros } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as { livros: { id: string; versiculos: number[] }[] }
+  const { livros } = TRADUCAO
   // Um versículo de cada um dos 500 últimos capítulos: 38 livros.
   const refs = livros.flatMap((l) => l.versiculos.map((v, i) => [l.id, i + 1, v] as const)).slice(-500)
   await abrir(page, '', {

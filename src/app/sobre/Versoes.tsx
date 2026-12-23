@@ -15,7 +15,7 @@ const EM_TODAS = [
   'As notas do tradutor abrem no sinal que aparece no meio do versículo.',
   'Quem está falando, em Cântico dos Cânticos, e as letras hebraicas do Salmo 119 aparecem em cima do versículo. Eles não vão junto quando você copia, compartilha ou ouve.',
   'Os nomes dos cinco livros dos Salmos e os títulos compridos dos livros ficaram de fora.',
-  'Fora isso, só acertamos espaços. Nenhuma palavra foi trocada.',
+  'Fora o que está nesta lista, só acertamos espaços.',
 ]
 
 /** As versões do app: quem fez, a licença e o que mudou. O aviso da Biblica tem que aparecer como ela escreveu. */
@@ -25,7 +25,7 @@ export const Versoes = () => (
     <h2 id="texto">Texto bíblico</h2>
     <p>As duas versões estão completas, com os 66 livros. Os jogos, a Trilha e o versículo do dia usam a Nova Bíblia Viva. Na leitura, você troca de versão na etiqueta que fica em cima do texto.</p>
 
-    <Versao id="onbv" ajustes={daOnbv as AjusteDaVersao[]}>
+    <Versao id="onbv" ajustes={daOnbv as AjusteDaVersao[]} mais={['Acertamos erros claros de digitação, como um hífen que faltava. Cada um está nesta lista.']}>
       <div className={css.aviso}>
         <p>Biblica® Open Nova Bíblia Viva™</p>
         <p>Copyright © 2007, 2010 by Biblica, Inc.</p>
@@ -58,7 +58,7 @@ export const Versoes = () => (
         <dd>Domínio público: qualquer pessoa pode usar e copiar.</dd>
         <dt>Situação</dt>
         <dd>
-          É um rascunho, ainda em revisão. Se você encontrar um erro no texto, quem cuida da tradução pede que escreva para <span className={css.endereco}>porbrbsl@eBible.org</span>.
+          É um rascunho, ainda em revisão. O arquivo original trazia recados de um programa de inteligência artificial no meio do texto, sinal de que ele foi usado na tradução. Se você encontrar um erro no texto, quem cuida da tradução pede que escreva para <span className={css.endereco}>porbrbsl@eBible.org</span>.
         </dd>
         <dt>Fonte</dt>
         <dd>

@@ -14,6 +14,8 @@ type Partida = { semente: number; inicio: number; achadas: string[]; dicas: stri
 
 const casas = (page: Page) => page.getByRole('gridcell')
 const casa = (page: Page, k: number) => page.locator(`[data-k="${k}"]`)
+/** O jogo na lista de Jogar. Quem já jogou também tem ele em "Jogar de novo". */
+const oJogo = (page: Page) => page.getByRole('region', { name: 'Palavras' }).getByRole('link', { name: 'Caça-palavras' })
 const faltam = (page: Page) => page.getByRole('button', { name: /^(Dica|Vale 1)/ })
 const falou = (page: Page) => page.getByRole('main').getByRole('status')
 
@@ -348,7 +350,7 @@ test('mostrar o que falta termina com o que a pessoa achou', async ({ page }) =>
   expect(await tabela(page, 'partidas')).toHaveLength(1)
 
   await page.getByRole('link', { name: 'Escolher outro jogo' }).click()
-  await page.getByRole('link', { name: 'Caça-palavras' }).click({ timeout: 25_000 })
+  await oJogo(page).click({ timeout: 25_000 })
   await expect(page.getByRole('heading', { level: 1, name: 'Escolha um tema' })).toBeVisible()
 })
 
@@ -359,7 +361,7 @@ test('sair com a grade completa na tela: na volta, outra partida', async ({ page
   await page.getByRole('button', { name: 'Mostrar o que falta' }).click()
   await expect(page.getByRole('button', { name: 'Ver resultado' })).toBeVisible()
   await page.getByRole('link', { name: 'Sair do jogo' }).click()
-  await page.getByRole('link', { name: 'Caça-palavras' }).click({ timeout: 25_000 })
+  await oJogo(page).click({ timeout: 25_000 })
   await expect(page.getByRole('heading', { level: 1, name: 'Escolha um tema' })).toBeVisible()
   expect(await tabela(page, 'partidas')).toHaveLength(1)
 })
@@ -368,7 +370,7 @@ for (const etapa of ['fim', 'resultado'] as const)
   test(`com o voltar do aparelho ${etapa === 'fim' ? 'com a grade completa' : 'no resultado'}, o jogo abre nos temas`, async ({ page }) => {
     await semear(page, { etapa })
     await page.goto('/jogar')
-    const jogo = page.getByRole('link', { name: 'Caça-palavras' })
+    const jogo = oJogo(page)
     await jogo.click({ timeout: 25_000 })
     await expect(etapa === 'fim' ? page.getByRole('button', { name: 'Ver resultado' }) : page.getByRole('link', { name: 'Escolher outro jogo' })).toBeVisible({ timeout: 25_000 })
     await page.goBack()
@@ -381,7 +383,7 @@ test('em aparelho lento, sair antes de a partida ser guardada também volta aos 
   await bancoLento(page)
   await semear(page)
   await page.goto('/jogar')
-  const jogo = page.getByRole('link', { name: 'Caça-palavras' })
+  const jogo = oJogo(page)
   await jogo.click({ timeout: 25_000 })
   await grade(page)
   await tocar(page, (await palavras(page))[0])

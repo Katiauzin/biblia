@@ -1,70 +1,1348 @@
 [
-  {"nome": "A criação do mundo", "outros": ["os sete dias da criação"], "onde": [{"ref": "GEN.1", "traz": ["criou", "dia"]}]},
-  {"nome": "Adão e Eva", "outros": ["o jardim do Éden", "o fruto proibido"], "onde": [{"ref": "GEN.2.7-25", "traz": ["adao", "jardim de eden"]}, {"ref": "GEN.3", "traz": ["eva", "serpente", "fruto"]}]},
-  {"nome": "A arca de Noé", "outros": ["o dilúvio"], "onde": [{"ref": "GEN.6.9-22", "traz": ["noe", "arca", "diluvio"]}, {"ref": "GEN.7", "traz": ["noe", "arca", "diluvio"]}, {"ref": "GEN.8", "traz": ["noe", "arca", "pomba"]}]},
-  {"nome": "A torre de Babel", "onde": [{"ref": "GEN.11.1-9", "traz": ["torre", "babel"]}]},
-  {"nome": "O sacrifício de Isaque", "onde": [{"ref": "GEN.22.1-19", "traz": ["abraao", "isaque", "holocausto"]}]},
-  {"nome": "A escada de Jacó", "outros": ["o sonho de Jacó"], "onde": [{"ref": "GEN.28.10-22", "traz": ["jaco", "sonho", "escada"]}]},
-  {"nome": "José e seus irmãos", "outros": ["José vendido pelos irmãos", "a túnica de José"], "onde": [{"ref": "GEN.37", "traz": ["jose", "irmaos", "venderam"]}]},
-  {"nome": "Moisés no cesto", "outros": ["o nascimento de Moisés"], "onde": [{"ref": "EXO.2.1-10", "traz": ["moises", "filha de farao", "rio"]}]},
-  {"nome": "A sarça ardente", "onde": [{"ref": "EXO.3.1-15", "traz": ["moises", "sarca", "fogo"]}]},
-  {"nome": "A travessia do mar Vermelho", "outros": ["Moisés abre o mar"], "onde": [{"ref": "EXO.14.10-31", "traz": ["moises", "mar", "seco"]}]},
-  {"nome": "Os dez mandamentos", "outros": ["10 mandamentos"], "onde": [{"ref": "EXO.20.1-17", "traz": ["nao cometeras homicidio", "nao furtaras"]}, {"ref": "DEU.5.6-21", "traz": ["nao cometeras homicidio", "nao furtaras"]}]},
-  {"nome": "A bênção sacerdotal", "onde": [{"ref": "NUM.6.22-27", "traz": ["te abencoe", "te guarde"]}]},
-  {"nome": "As muralhas de Jericó", "outros": ["os muros de Jericó"], "onde": [{"ref": "JOS.6", "traz": ["jerico", "muro", "trombetas"]}]},
-  {"nome": "Davi e Golias", "onde": [{"ref": "1SA.17", "traz": ["davi", "golias", "funda"]}]},
-  {"nome": "O julgamento de Salomão", "onde": [{"ref": "1KI.3.16-28", "traz": ["mulheres", "rei", "espada", "menino"]}]},
-  {"nome": "Elias sobe ao céu", "outros": ["o carro de fogo de Elias"], "onde": [{"ref": "2KI.2.1-18", "traz": ["elias", "carro de fogo", "ceu"]}]},
-  {"nome": "A mulher virtuosa", "onde": [{"ref": "PRO.31.10-31", "traz": ["mulher virtuosa"]}]},
-  {"nome": "O servo sofredor", "onde": [{"ref": "ISA.53", "traz": ["servo", "dores"]}]},
-  {"nome": "O vale dos ossos secos", "onde": [{"ref": "EZK.37.1-14", "traz": ["vale", "ossos", "secos"]}]},
-  {"nome": "A fornalha ardente", "outros": ["Sadraque, Mesaque e Abednego"], "onde": [{"ref": "DAN.3", "traz": ["sadraque", "mesaque", "abednego", "fornalha"]}]},
-  {"nome": "Daniel na cova dos leões", "onde": [{"ref": "DAN.6", "traz": ["daniel", "cova", "leoes"]}]},
-  {"nome": "Jonas e a baleia", "outros": ["Jonas e o grande peixe"], "onde": [{"ref": "JON.1", "traz": ["jonas", "grande peixe"]}, {"ref": "JON.2", "traz": ["jonas", "peixe"]}]},
-  {"nome": "O anjo anuncia o nascimento de Jesus", "outros": ["a anunciação"], "onde": [{"ref": "LUK.1.26-38", "traz": ["gabriel", "maria", "jesus"]}]},
-  {"nome": "O cântico de Maria", "outros": ["Magnificat"], "onde": [{"ref": "LUK.1.46-55", "traz": ["maria", "engrandece"]}]},
-  {"nome": "O nascimento de Jesus", "outros": ["natal", "presépio"], "onde": [{"ref": "LUK.2.1-20", "traz": ["maria", "manjedoura", "pastores"]}, {"ref": "MAT.1.18-25", "traz": ["nascimento de jesus", "maria"]}]},
-  {"nome": "Os reis magos", "outros": ["os três reis magos", "a estrela de Belém"], "onde": [{"ref": "MAT.2.1-12", "traz": ["magos", "estrela", "belem"]}]},
-  {"nome": "A fuga para o Egito", "onde": [{"ref": "MAT.2.13-15", "traz": ["egito", "jose", "menino"]}]},
-  {"nome": "O batismo de Jesus", "onde": [{"ref": "MAT.3.13-17", "traz": ["jesus", "jordao", "batizado"]}, {"ref": "MRK.1.9-11", "traz": ["jesus", "jordao", "batizado"]}, {"ref": "LUK.3.21-22", "traz": ["jesus", "batizado"]}]},
-  {"nome": "A tentação de Jesus", "outros": ["Jesus no deserto"], "onde": [{"ref": "MAT.4.1-11", "traz": ["jesus", "deserto", "diabo"]}, {"ref": "LUK.4.1-13", "traz": ["jesus", "deserto", "diabo"]}]},
-  {"nome": "As bodas de Caná", "outros": ["Jesus transforma água em vinho"], "onde": [{"ref": "JHN.2.1-11", "traz": ["casamento em cana", "agua", "vinho"]}]},
-  {"nome": "A mulher samaritana", "outros": ["a samaritana no poço"], "onde": [{"ref": "JHN.4.1-42", "traz": ["mulher samaritana", "poco"]}]},
-  {"nome": "A pesca maravilhosa", "onde": [{"ref": "LUK.5.1-11", "traz": ["redes", "peixes", "simao"]}, {"ref": "JHN.21.1-14", "traz": ["rede", "peixes", "simao pedro"]}]},
-  {"nome": "O sermão da montanha", "outros": ["o sermão do monte"], "onde": [{"ref": "MAT.5", "traz": ["monte", "ensinava"]}, {"ref": "MAT.6", "traz": ["pai nosso"]}, {"ref": "MAT.7", "traz": ["rocha", "doutrina"]}]},
-  {"nome": "As bem-aventuranças", "onde": [{"ref": "MAT.5.1-12", "traz": ["bem aventurados os"]}, {"ref": "LUK.6.20-26", "traz": ["bem aventurados"]}]},
-  {"nome": "O Pai Nosso", "outros": ["a oração do Pai Nosso"], "onde": [{"ref": "MAT.6.9-13", "traz": ["pai nosso", "que estas nos ceus"]}, {"ref": "LUK.11.1-4", "traz": ["pai", "santificado seja o teu nome"]}]},
-  {"nome": "A regra de ouro", "onde": [{"ref": "MAT.7.12", "traz": ["vos facam", "fazei"]}, {"ref": "LUK.6.31", "traz": ["vos facam", "fazei"]}]},
-  {"nome": "A casa na rocha", "onde": [{"ref": "MAT.7.24-27", "traz": ["casa", "rocha", "areia"]}, {"ref": "LUK.6.46-49", "traz": ["casa", "rocha"]}]},
-  {"nome": "O semeador", "onde": [{"ref": "MAT.13.1-23", "traz": ["semeador", "semente"]}, {"ref": "MRK.4.1-20", "traz": ["semeador", "terra"]}, {"ref": "LUK.8.4-15", "traz": ["semeador", "semente"]}]},
-  {"nome": "Jesus acalma a tempestade", "onde": [{"ref": "MAT.8.23-27", "traz": ["barco", "ventos", "mar"]}, {"ref": "MRK.4.35-41", "traz": ["barco", "vento", "mar"]}, {"ref": "LUK.8.22-25", "traz": ["barco", "vento"]}]},
-  {"nome": "A multiplicação dos pães", "outros": ["cinco pães e dois peixes"], "onde": [{"ref": "MAT.14.13-21", "traz": ["cinco paes e dois peixes"]}, {"ref": "MRK.6.30-44", "traz": ["cinco", "dois peixes"]}, {"ref": "LUK.9.10-17", "traz": ["cinco paes e dois peixes"]}, {"ref": "JHN.6.1-15", "traz": ["cinco paes", "peixes"]}]},
-  {"nome": "Jesus anda sobre as águas", "outros": ["Jesus anda sobre o mar"], "onde": [{"ref": "MAT.14.22-33", "traz": ["andando sobre o mar"]}, {"ref": "MRK.6.45-52", "traz": ["andando sobre o mar"]}, {"ref": "JHN.6.16-21", "traz": ["andando sobre o mar"]}]},
-  {"nome": "A transfiguração", "onde": [{"ref": "MAT.17.1-9", "traz": ["transfigurou", "moises", "elias"]}, {"ref": "MRK.9.2-10", "traz": ["transfigurou", "moises", "elias"]}, {"ref": "LUK.9.28-36", "traz": ["rosto", "moises", "elias"]}]},
-  {"nome": "O bom samaritano", "onde": [{"ref": "LUK.10.25-37", "traz": ["samaritano", "misericordia"]}]},
-  {"nome": "A ovelha perdida", "onde": [{"ref": "LUK.15.1-7", "traz": ["cem ovelhas", "perdida"]}, {"ref": "MAT.18.10-14", "traz": ["cem ovelhas"]}]},
-  {"nome": "O filho pródigo", "outros": ["pródigo", "o filho perdido"], "onde": [{"ref": "LUK.15.11-32", "traz": ["dois filhos", "perdido"]}]},
-  {"nome": "O rico e Lázaro", "onde": [{"ref": "LUK.16.19-31", "traz": ["homem rico", "lazaro"]}]},
-  {"nome": "O jovem rico", "onde": [{"ref": "MAT.19.16-22", "traz": ["jovem", "muitas propriedades"]}, {"ref": "MRK.10.17-22", "traz": ["juventude", "muitas propriedades"]}, {"ref": "LUK.18.18-23", "traz": ["juventude", "muito rico"]}]},
-  {"nome": "Jesus e as crianças", "outros": ["vinde a mim as criancinhas"], "onde": [{"ref": "MAT.19.13-15", "traz": ["criancas"]}, {"ref": "MRK.10.13-16", "traz": ["criancas"]}, {"ref": "LUK.18.15-17", "traz": ["criancas"]}]},
-  {"nome": "A ressurreição de Lázaro", "onde": [{"ref": "JHN.11.1-44", "traz": ["lazaro", "marta", "ressurreicao"]}]},
-  {"nome": "Zaqueu", "outros": ["Zaqueu na árvore"], "onde": [{"ref": "LUK.19.1-10", "traz": ["zaqueu", "sicomoro"]}]},
-  {"nome": "A mulher adúltera", "outros": ["atire a primeira pedra"], "onde": [{"ref": "JHN.8.1-11", "traz": ["mulher", "adulterio", "pedra"]}]},
-  {"nome": "O maior mandamento", "outros": ["amar a Deus e ao próximo"], "onde": [{"ref": "MAT.22.34-40", "traz": ["mandamento", "amaras", "proximo"]}, {"ref": "MRK.12.28-34", "traz": ["mandamento", "amaras", "proximo"]}]},
-  {"nome": "Os talentos", "outros": ["a parábola dos talentos"], "onde": [{"ref": "MAT.25.14-30", "traz": ["talentos", "servo"]}]},
-  {"nome": "A entrada de Jesus em Jerusalém", "outros": ["domingo de ramos", "a entrada triunfal"], "onde": [{"ref": "MAT.21.1-11", "traz": ["jerusalem", "jumenta", "ramos", "hosana"]}, {"ref": "MRK.11.1-11", "traz": ["jerusalem", "jumentinho", "hosana"]}, {"ref": "LUK.19.28-40", "traz": ["jerusalem", "jumentinho"]}, {"ref": "JHN.12.12-19", "traz": ["jerusalem", "ramos", "hosana"]}]},
-  {"nome": "A última ceia", "outros": ["a santa ceia"], "onde": [{"ref": "MAT.26.17-30", "traz": ["pascoa", "pao", "calice"]}, {"ref": "MRK.14.12-26", "traz": ["pascoa", "pao", "calice"]}, {"ref": "LUK.22.7-23", "traz": ["pascoa", "pao", "calice"]}]},
-  {"nome": "Jesus lava os pés dos discípulos", "outros": ["lava-pés"], "onde": [{"ref": "JHN.13.1-17", "traz": ["lavar os pes", "discipulos", "bacia"]}]},
-  {"nome": "Jesus no Getsêmani", "outros": ["o jardim das oliveiras"], "onde": [{"ref": "MAT.26.36-46", "traz": ["getsemani", "orar"]}, {"ref": "MRK.14.32-42", "traz": ["getsemani", "orou"]}, {"ref": "LUK.22.39-46", "traz": ["monte das oliveiras", "orai"]}]},
-  {"nome": "Pedro nega Jesus", "onde": [{"ref": "MAT.26.69-75", "traz": ["pedro", "negou", "galo"]}, {"ref": "MRK.14.66-72", "traz": ["pedro", "negou", "galo"]}, {"ref": "LUK.22.54-62", "traz": ["pedro", "negou", "galo"]}, {"ref": "JHN.18.15-27", "traz": ["pedro", "negou", "galo"]}]},
-  {"nome": "A crucificação de Jesus", "outros": ["a morte de Jesus", "sexta-feira santa"], "onde": [{"ref": "MAT.27.32-56", "traz": ["crucificado", "cruz"]}, {"ref": "MRK.15.21-41", "traz": ["crucificaram", "cruz"]}, {"ref": "LUK.23.26-49", "traz": ["crucificaram", "cruz"]}, {"ref": "JHN.19.17-37", "traz": ["crucificaram", "cruz"]}]},
-  {"nome": "A ressurreição de Jesus", "outros": ["o túmulo vazio", "domingo de Páscoa"], "onde": [{"ref": "MAT.28.1-10", "traz": ["ressuscitou", "sepulcro"]}, {"ref": "MRK.16.1-8", "traz": ["ressuscitou", "sepulcro"]}, {"ref": "LUK.24.1-12", "traz": ["ressuscitou", "sepulcro"]}, {"ref": "JHN.20.1-18", "traz": ["sepulcro", "maria madalena", "ressuscitasse"]}]},
-  {"nome": "O caminho de Emaús", "onde": [{"ref": "LUK.24.13-35", "traz": ["emaus", "caminho"]}]},
-  {"nome": "A dúvida de Tomé", "outros": ["ver para crer"], "onde": [{"ref": "JHN.20.24-29", "traz": ["tome", "vir", "crerei"]}]},
-  {"nome": "A grande comissão", "onde": [{"ref": "MAT.28.16-20", "traz": ["fazei discipulos", "nacoes"]}]},
-  {"nome": "A ascensão de Jesus", "onde": [{"ref": "ACT.1.6-11", "traz": ["nuvem", "ceu"]}, {"ref": "LUK.24.50-53", "traz": ["ceu", "betania"]}]},
-  {"nome": "A conversão de Paulo", "outros": ["a estrada de Damasco", "a conversão de Saulo"], "onde": [{"ref": "ACT.9.1-19", "traz": ["saulo", "damasco"]}]},
-  {"nome": "O hino ao amor", "outros": ["o hino do amor", "o capítulo do amor"], "onde": [{"ref": "1CO.13", "traz": ["amor", "paciente"]}]},
-  {"nome": "Os heróis da fé", "outros": ["a galeria da fé"], "onde": [{"ref": "HEB.11", "traz": ["pela fe", "abraao", "moises"]}]},
-  {"nome": "Os quatro cavaleiros do Apocalipse", "onde": [{"ref": "REV.6.1-8", "traz": ["cavalo branco", "vermelho", "preto", "amarelo"]}]}
+  {
+    "nome": "A criação do mundo",
+    "outros": [
+      "os sete dias da criação"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.1",
+        "traz": [
+          "criou",
+          "dia"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Adão e Eva",
+    "outros": [
+      "o jardim do Éden",
+      "o fruto proibido"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.2.7-25",
+        "traz": [
+          "homem",
+          "mulher",
+          "jardim do eden"
+        ]
+      },
+      {
+        "ref": "GEN.3",
+        "traz": [
+          "adao",
+          "eva",
+          "serpente",
+          "fruto"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A arca de Noé",
+    "outros": [
+      "o dilúvio"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.6.9-22",
+        "traz": [
+          "noe",
+          "arca",
+          "diluvio"
+        ]
+      },
+      {
+        "ref": "GEN.7",
+        "traz": [
+          "noe",
+          "embarcacao",
+          "diluvio"
+        ]
+      },
+      {
+        "ref": "GEN.8",
+        "traz": [
+          "noe",
+          "embarcacao",
+          "pomba"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A torre de Babel",
+    "onde": [
+      {
+        "ref": "GEN.11.1-9",
+        "traz": [
+          "torre",
+          "babel"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O sacrifício de Isaque",
+    "onde": [
+      {
+        "ref": "GEN.22.1-19",
+        "traz": [
+          "abraao",
+          "isaque",
+          "sacrificio"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A escada de Jacó",
+    "outros": [
+      "o sonho de Jacó"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.28.10-22",
+        "traz": [
+          "jaco",
+          "sonhou",
+          "escada"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "José e seus irmãos",
+    "outros": [
+      "José vendido pelos irmãos",
+      "a túnica de José"
+    ],
+    "onde": [
+      {
+        "ref": "GEN.37",
+        "traz": [
+          "jose",
+          "irmaos",
+          "venderam"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Moisés no cesto",
+    "outros": [
+      "o nascimento de Moisés"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.2.1-10",
+        "traz": [
+          "moises",
+          "filha do farao",
+          "rio"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A sarça ardente",
+    "onde": [
+      {
+        "ref": "EXO.3.1-15",
+        "traz": [
+          "moises",
+          "sarca",
+          "fogo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A travessia do mar Vermelho",
+    "outros": [
+      "Moisés abre o mar"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.14.10-31",
+        "traz": [
+          "moises",
+          "mar",
+          "terra seca"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os dez mandamentos",
+    "outros": [
+      "10 mandamentos"
+    ],
+    "onde": [
+      {
+        "ref": "EXO.20.1-17",
+        "traz": [
+          "nao mate",
+          "nao roube"
+        ]
+      },
+      {
+        "ref": "DEU.5.6-21",
+        "traz": [
+          "nao mate",
+          "nao roube"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A bênção sacerdotal",
+    "onde": [
+      {
+        "ref": "NUM.6.22-27",
+        "traz": [
+          "os abencoe e proteja",
+          "paz"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "As muralhas de Jericó",
+    "outros": [
+      "os muros de Jericó"
+    ],
+    "onde": [
+      {
+        "ref": "JOS.6",
+        "traz": [
+          "jerico",
+          "muro",
+          "cornetas"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Davi e Golias",
+    "onde": [
+      {
+        "ref": "1SA.17",
+        "traz": [
+          "davi",
+          "golias",
+          "funda"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O julgamento de Salomão",
+    "onde": [
+      {
+        "ref": "1KI.3.16-28",
+        "traz": [
+          "mulher",
+          "rei",
+          "espada",
+          "menino"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Elias sobe ao céu",
+    "outros": [
+      "o carro de fogo de Elias"
+    ],
+    "onde": [
+      {
+        "ref": "2KI.2.1-18",
+        "traz": [
+          "elias",
+          "carro de fogo",
+          "ceu"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A mulher virtuosa",
+    "outros": [
+      "a esposa fiel e dedicada"
+    ],
+    "onde": [
+      {
+        "ref": "PRO.31.10-31",
+        "traz": [
+          "esposa fiel e dedicada"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O servo sofredor",
+    "onde": [
+      {
+        "ref": "ISA.53",
+        "traz": [
+          "servo",
+          "sofrimento"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O vale dos ossos secos",
+    "onde": [
+      {
+        "ref": "EZK.37.1-14",
+        "traz": [
+          "vale",
+          "ossos",
+          "secos"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A fornalha ardente",
+    "outros": [
+      "Sadraque, Mesaque e Abednego",
+      "Sadraque, Mesaque e Abede-Nego"
+    ],
+    "onde": [
+      {
+        "ref": "DAN.3",
+        "traz": [
+          "sadraque",
+          "mesaque",
+          "abede nego",
+          "fornalha"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Daniel na cova dos leões",
+    "onde": [
+      {
+        "ref": "DAN.6",
+        "traz": [
+          "daniel",
+          "cova",
+          "leoes"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jonas e a baleia",
+    "outros": [
+      "Jonas e o grande peixe"
+    ],
+    "onde": [
+      {
+        "ref": "JON.1",
+        "traz": [
+          "jonas",
+          "grande peixe"
+        ]
+      },
+      {
+        "ref": "JON.2",
+        "traz": [
+          "jonas",
+          "peixe"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O anjo anuncia o nascimento de Jesus",
+    "outros": [
+      "a anunciação"
+    ],
+    "onde": [
+      {
+        "ref": "LUK.1.26-38",
+        "traz": [
+          "gabriel",
+          "maria",
+          "jesus"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O cântico de Maria",
+    "outros": [
+      "Magnificat"
+    ],
+    "onde": [
+      {
+        "ref": "LUK.1.46-55",
+        "traz": [
+          "maria",
+          "engrandece"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O nascimento de Jesus",
+    "outros": [
+      "natal",
+      "presépio"
+    ],
+    "onde": [
+      {
+        "ref": "LUK.2.1-20",
+        "traz": [
+          "maria",
+          "manjedoura",
+          "pastores"
+        ]
+      },
+      {
+        "ref": "MAT.1.18-25",
+        "traz": [
+          "nascimento de jesus",
+          "maria"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os reis magos",
+    "outros": [
+      "os três reis magos",
+      "a estrela de Belém",
+      "os sábios do Oriente"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.2.1-12",
+        "traz": [
+          "sabios",
+          "estrela",
+          "belem"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A fuga para o Egito",
+    "onde": [
+      {
+        "ref": "MAT.2.13-15",
+        "traz": [
+          "egito",
+          "jose",
+          "menino"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O batismo de Jesus",
+    "onde": [
+      {
+        "ref": "MAT.3.13-17",
+        "traz": [
+          "jesus",
+          "jordao",
+          "batizado"
+        ]
+      },
+      {
+        "ref": "MRK.1.9-11",
+        "traz": [
+          "jesus",
+          "jordao",
+          "batizado"
+        ]
+      },
+      {
+        "ref": "LUK.3.21-22",
+        "traz": [
+          "jesus",
+          "batizado"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A tentação de Jesus",
+    "outros": [
+      "Jesus no deserto"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.4.1-11",
+        "traz": [
+          "jesus",
+          "deserto",
+          "diabo"
+        ]
+      },
+      {
+        "ref": "LUK.4.1-13",
+        "traz": [
+          "jesus",
+          "desertas",
+          "diabo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "As bodas de Caná",
+    "outros": [
+      "Jesus transforma água em vinho"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.2.1-11",
+        "traz": [
+          "casamento",
+          "cana",
+          "agua",
+          "vinho"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A mulher samaritana",
+    "outros": [
+      "a samaritana no poço"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.4.1-42",
+        "traz": [
+          "mulher samaritana",
+          "poco"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A pesca maravilhosa",
+    "onde": [
+      {
+        "ref": "LUK.5.1-11",
+        "traz": [
+          "redes",
+          "peixes",
+          "simao"
+        ]
+      },
+      {
+        "ref": "JHN.21.1-14",
+        "traz": [
+          "rede",
+          "peixes",
+          "simao pedro"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O sermão da montanha",
+    "outros": [
+      "o sermão do monte"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.5",
+        "traz": [
+          "monte",
+          "ensinava"
+        ]
+      },
+      {
+        "ref": "MAT.6",
+        "traz": [
+          "nosso pai do ceu"
+        ]
+      },
+      {
+        "ref": "MAT.7",
+        "traz": [
+          "rocha",
+          "ensino"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "As bem-aventuranças",
+    "onde": [
+      {
+        "ref": "MAT.5.1-12",
+        "traz": [
+          "felizes sao os",
+          "felizes os"
+        ]
+      },
+      {
+        "ref": "LUK.6.20-26",
+        "traz": [
+          "felizes sao voces"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O Pai Nosso",
+    "outros": [
+      "a oração do Pai Nosso"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.6.9-13",
+        "traz": [
+          "nosso pai do ceu",
+          "santificado o seu nome"
+        ]
+      },
+      {
+        "ref": "LUK.11.1-4",
+        "traz": [
+          "pai",
+          "venha o seu reino"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A regra de ouro",
+    "onde": [
+      {
+        "ref": "MAT.7.12",
+        "traz": [
+          "facam aos outros",
+          "eles facam a voces"
+        ]
+      },
+      {
+        "ref": "LUK.6.31",
+        "traz": [
+          "tratem os outros",
+          "tratem voces"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A casa na rocha",
+    "onde": [
+      {
+        "ref": "MAT.7.24-27",
+        "traz": [
+          "casa",
+          "rocha",
+          "areia"
+        ]
+      },
+      {
+        "ref": "LUK.6.46-49",
+        "traz": [
+          "casa",
+          "rocha"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O semeador",
+    "onde": [
+      {
+        "ref": "MAT.13.1-23",
+        "traz": [
+          "lavrador",
+          "semente"
+        ]
+      },
+      {
+        "ref": "MRK.4.1-20",
+        "traz": [
+          "lavrador",
+          "terra"
+        ]
+      },
+      {
+        "ref": "LUK.8.4-15",
+        "traz": [
+          "lavrador",
+          "semente"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jesus acalma a tempestade",
+    "onde": [
+      {
+        "ref": "MAT.8.23-27",
+        "traz": [
+          "barco",
+          "ventos",
+          "mar"
+        ]
+      },
+      {
+        "ref": "MRK.4.35-41",
+        "traz": [
+          "barco",
+          "vento",
+          "mar"
+        ]
+      },
+      {
+        "ref": "LUK.8.22-25",
+        "traz": [
+          "barco",
+          "vento"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A multiplicação dos pães",
+    "outros": [
+      "cinco pães e dois peixes"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.14.13-21",
+        "traz": [
+          "cinco paezinhos e dois peixes"
+        ]
+      },
+      {
+        "ref": "MRK.6.30-44",
+        "traz": [
+          "cinco",
+          "dois peixes"
+        ]
+      },
+      {
+        "ref": "LUK.9.10-17",
+        "traz": [
+          "cinco paes e dois peixes"
+        ]
+      },
+      {
+        "ref": "JHN.6.1-15",
+        "traz": [
+          "cinco paes",
+          "peixes"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jesus anda sobre as águas",
+    "outros": [
+      "Jesus anda sobre o mar"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.14.22-33",
+        "traz": [
+          "caminhando em cima da agua"
+        ]
+      },
+      {
+        "ref": "MRK.6.45-52",
+        "traz": [
+          "caminhando por sobre a agua"
+        ]
+      },
+      {
+        "ref": "JHN.6.16-21",
+        "traz": [
+          "andando sobre o mar"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A transfiguração",
+    "onde": [
+      {
+        "ref": "MAT.17.1-9",
+        "traz": [
+          "rosto",
+          "moises",
+          "elias"
+        ]
+      },
+      {
+        "ref": "MRK.9.2-10",
+        "traz": [
+          "rosto",
+          "moises",
+          "elias"
+        ]
+      },
+      {
+        "ref": "LUK.9.28-36",
+        "traz": [
+          "rosto",
+          "moises",
+          "elias"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O bom samaritano",
+    "onde": [
+      {
+        "ref": "LUK.10.25-37",
+        "traz": [
+          "samaritano",
+          "misericordia"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A ovelha perdida",
+    "onde": [
+      {
+        "ref": "LUK.15.1-7",
+        "traz": [
+          "100 ovelhas",
+          "perdida"
+        ]
+      },
+      {
+        "ref": "MAT.18.10-14",
+        "traz": [
+          "cem ovelhas"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O filho pródigo",
+    "outros": [
+      "pródigo",
+      "o filho perdido"
+    ],
+    "onde": [
+      {
+        "ref": "LUK.15.11-32",
+        "traz": [
+          "dois filhos",
+          "perdido"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O rico e Lázaro",
+    "onde": [
+      {
+        "ref": "LUK.16.19-31",
+        "traz": [
+          "homem rico",
+          "lazaro"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O jovem rico",
+    "onde": [
+      {
+        "ref": "MAT.19.16-22",
+        "traz": [
+          "jovem",
+          "muito rico"
+        ]
+      },
+      {
+        "ref": "MRK.10.17-22",
+        "traz": [
+          "mocidade",
+          "muito rico"
+        ]
+      },
+      {
+        "ref": "LUK.18.18-23",
+        "traz": [
+          "infancia",
+          "muito rico"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jesus e as crianças",
+    "outros": [
+      "vinde a mim as criancinhas"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.19.13-15",
+        "traz": [
+          "criancas"
+        ]
+      },
+      {
+        "ref": "MRK.10.13-16",
+        "traz": [
+          "criancas"
+        ]
+      },
+      {
+        "ref": "LUK.18.15-17",
+        "traz": [
+          "criancas"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A ressurreição de Lázaro",
+    "onde": [
+      {
+        "ref": "JHN.11.1-44",
+        "traz": [
+          "lazaro",
+          "marta",
+          "ressurreicao"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Zaqueu",
+    "outros": [
+      "Zaqueu na árvore"
+    ],
+    "onde": [
+      {
+        "ref": "LUK.19.1-10",
+        "traz": [
+          "zaqueu",
+          "sicomoro"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A mulher adúltera",
+    "outros": [
+      "atire a primeira pedra"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.8.1-11",
+        "traz": [
+          "mulher",
+          "adulterio",
+          "pedra"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O maior mandamento",
+    "outros": [
+      "amar a Deus e ao próximo"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.22.34-40",
+        "traz": [
+          "mandamento",
+          "ame",
+          "proximo"
+        ]
+      },
+      {
+        "ref": "MRK.12.28-34",
+        "traz": [
+          "mandamento",
+          "ame",
+          "proximo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os talentos",
+    "outros": [
+      "a parábola dos talentos"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.25.14-30",
+        "traz": [
+          "talentos",
+          "servo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A entrada de Jesus em Jerusalém",
+    "outros": [
+      "domingo de ramos",
+      "a entrada triunfal"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.21.1-11",
+        "traz": [
+          "jerusalem",
+          "jumenta",
+          "ramos",
+          "hosana"
+        ]
+      },
+      {
+        "ref": "MRK.11.1-11",
+        "traz": [
+          "jerusalem",
+          "jumentinho",
+          "hosana"
+        ]
+      },
+      {
+        "ref": "LUK.19.28-40",
+        "traz": [
+          "jerusalem",
+          "jumentinho"
+        ]
+      },
+      {
+        "ref": "JHN.12.12-19",
+        "traz": [
+          "jerusalem",
+          "palmeiras",
+          "hosana"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A última ceia",
+    "outros": [
+      "a santa ceia"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.26.17-30",
+        "traz": [
+          "pascoa",
+          "pao",
+          "calice"
+        ]
+      },
+      {
+        "ref": "MRK.14.12-26",
+        "traz": [
+          "pascoa",
+          "pao",
+          "calice"
+        ]
+      },
+      {
+        "ref": "LUK.22.7-23",
+        "traz": [
+          "pascoa",
+          "pao",
+          "calice"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jesus lava os pés dos discípulos",
+    "outros": [
+      "lava-pés"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.13.1-17",
+        "traz": [
+          "lavar os pes",
+          "discipulos",
+          "bacia"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Jesus no Getsêmani",
+    "outros": [
+      "o jardim das oliveiras"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.26.36-46",
+        "traz": [
+          "getsemani",
+          "orar"
+        ]
+      },
+      {
+        "ref": "MRK.14.32-42",
+        "traz": [
+          "getsemani",
+          "orou"
+        ]
+      },
+      {
+        "ref": "LUK.22.39-46",
+        "traz": [
+          "monte das oliveiras",
+          "orem"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Pedro nega Jesus",
+    "onde": [
+      {
+        "ref": "MAT.26.69-75",
+        "traz": [
+          "pedro",
+          "negou",
+          "galo"
+        ]
+      },
+      {
+        "ref": "MRK.14.66-72",
+        "traz": [
+          "pedro",
+          "negou",
+          "galo"
+        ]
+      },
+      {
+        "ref": "LUK.22.54-62",
+        "traz": [
+          "pedro",
+          "negou",
+          "galo"
+        ]
+      },
+      {
+        "ref": "JHN.18.15-27",
+        "traz": [
+          "pedro",
+          "negou",
+          "galo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A crucificação de Jesus",
+    "outros": [
+      "a morte de Jesus",
+      "sexta-feira santa"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.27.32-56",
+        "traz": [
+          "crucificacao",
+          "cruz"
+        ]
+      },
+      {
+        "ref": "MRK.15.21-41",
+        "traz": [
+          "crucificaram",
+          "cruz"
+        ]
+      },
+      {
+        "ref": "LUK.23.26-49",
+        "traz": [
+          "crucificados",
+          "cruz"
+        ]
+      },
+      {
+        "ref": "JHN.19.17-37",
+        "traz": [
+          "crucificaram",
+          "cruz"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A ressurreição de Jesus",
+    "outros": [
+      "o túmulo vazio",
+      "domingo de Páscoa"
+    ],
+    "onde": [
+      {
+        "ref": "MAT.28.1-10",
+        "traz": [
+          "ressuscitou",
+          "tumulo"
+        ]
+      },
+      {
+        "ref": "MRK.16.1-8",
+        "traz": [
+          "ressuscitou",
+          "sepulcro"
+        ]
+      },
+      {
+        "ref": "LUK.24.1-12",
+        "traz": [
+          "ressuscitou",
+          "sepulcro"
+        ]
+      },
+      {
+        "ref": "JHN.20.1-18",
+        "traz": [
+          "sepulcro",
+          "maria madalena",
+          "ressuscitasse"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O caminho de Emaús",
+    "onde": [
+      {
+        "ref": "LUK.24.13-35",
+        "traz": [
+          "emaus",
+          "estrada"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A dúvida de Tomé",
+    "outros": [
+      "ver para crer"
+    ],
+    "onde": [
+      {
+        "ref": "JHN.20.24-29",
+        "traz": [
+          "tome",
+          "vir",
+          "acreditarei"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A grande comissão",
+    "onde": [
+      {
+        "ref": "MAT.28.16-20",
+        "traz": [
+          "facam discipulos",
+          "nacoes"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A ascensão de Jesus",
+    "onde": [
+      {
+        "ref": "ACT.1.6-11",
+        "traz": [
+          "nuvem",
+          "ceu"
+        ]
+      },
+      {
+        "ref": "LUK.24.50-53",
+        "traz": [
+          "elevado ao ceu",
+          "betania"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "A conversão de Paulo",
+    "outros": [
+      "a estrada de Damasco",
+      "a conversão de Saulo"
+    ],
+    "onde": [
+      {
+        "ref": "ACT.9.1-19",
+        "traz": [
+          "saulo",
+          "damasco"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "O hino ao amor",
+    "outros": [
+      "o hino do amor",
+      "o capítulo do amor"
+    ],
+    "onde": [
+      {
+        "ref": "1CO.13",
+        "traz": [
+          "amor",
+          "paciente"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os heróis da fé",
+    "outros": [
+      "a galeria da fé"
+    ],
+    "onde": [
+      {
+        "ref": "HEB.11",
+        "traz": [
+          "pela fe",
+          "abraao",
+          "moises"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "Os quatro cavaleiros do Apocalipse",
+    "onde": [
+      {
+        "ref": "REV.6.1-8",
+        "traz": [
+          "cavalo branco",
+          "vermelho",
+          "negro",
+          "amarelo"
+        ]
+      }
+    ]
+  }
 ]

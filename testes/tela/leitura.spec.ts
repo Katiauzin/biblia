@@ -2,8 +2,12 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { Perguntas } from '../../src/nucleo/fio'
-import type { Livro, Traducao } from '../../src/nucleo/tipos'
-import { versiculo } from './texto'
+import { tempoDeLeitura } from '../../src/nucleo/leitura'
+import { formatar, lerCodigo } from '../../src/nucleo/referencia'
+import { pesosDoCapitulo } from '../../src/nucleo/texto'
+import type { AjusteDaVersao } from '../../src/nucleo/tipos'
+import { BASE } from '../../src/nucleo/versoes'
+import { comBloco, DA_BASE, lerLivro, livrosDa, oVersiculo, versiculo } from './texto'
 
 const perguntas = JSON.parse(readFileSync('conteudo/perguntas-abertas.json', 'utf8')) as Perguntas
 
@@ -97,7 +101,8 @@ test.describe('abrir no lugar certo', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   })
 
-  test('Marcos 5:19 abre o bloco 18-19', async ({ page }) => {
+  test('versículos que o original une: Marcos 5:19 abre o bloco 18-19', async ({ page }) => {
+    await comBloco(page, 'MRK', 5, 18)
     await abrir(page, '/ler?l=MRK&c=5&v=19', 'Marcos 5')
     await expect(verso(page, 18)).toBeInViewport({ ratio: 1 })
     await expect(verso(page, 18)).toContainText('18-19')
@@ -121,7 +126,8 @@ test.describe('abrir no lugar certo', () => {
       expect(await destacados(page)).toEqual(vs)
       await expect(page.getByText(`Em destaque: ${dito}`, { exact: true })).toHaveRole('status')
     }
-    // o bloco unido entra inteiro, e o capítulo todo não precisa de destaque
+    // um bloco unido entra inteiro, e o capítulo todo não precisa de destaque
+    await comBloco(page, 'MRK', 5, 18)
     await abrir(page, '/ler?l=MRK&c=5&v=19-20', 'Marcos 5')
     expect(await destacados(page)).toEqual([18, 20])
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
@@ -186,6 +192,43 @@ test.describe('abrir no lugar certo', () => {
     await expect(page.getByRole('link', { name: 'Escolher um livro' })).toHaveAttribute('href', '/biblia')
     await abrir(page, '/ler?l=JHN&c=3&v=80', 'João 3')
     await expect(page.getByText('João 3 tem 36 versículos.')).toBeVisible()
+  })
+
+  test('versículo com rótulo em cima, como a letra do Salmo 119: o rótulo aparece inteiro, e o lugar é o do versículo', async ({ page }) => {
+    for (const corrido of [false, true]) {
+      await page.goto('/sobre')
+      await page.evaluate((corrido) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ corrido })), corrido)
+      for (const [l, c, v] of [
+        ['PSA', 119, 105],
+        // Este rótulo tem uma nota ao lado dele.
+        ['SNG', 1, 2],
+        ['SNG', 5, 2],
+      ] as const) {
+        const [rotulo] = oVersiculo(l, c, v).p.flatMap((p) => (typeof p === 'object' && 's' in p ? [p.s] : []))
+        await abrir(page, `/ler?l=${l}&c=${c}&v=${v}`, formatar({ l, c }))
+        const onde = `${rotulo} em ${formatar({ l, c, v })}${corrido ? ', texto corrido' : ''}`
+        // O último rótulo antes do versículo é o dele.
+        const altura = await verso(page, v).evaluate((e) => {
+          const antes = [...document.querySelectorAll('[data-rotulo]')].filter((r) => r.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)!
+          // O texto do versículo de cima termina antes: o rótulo fica em uma linha só dele.
+          const r = document.createRange()
+          r.selectNodeContents([...document.querySelectorAll('[data-v]')].filter((x) => x.compareDocumentPosition(antes) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)!)
+          return { sozinho: Math.max(...[...r.getClientRects()].map((x) => x.bottom)) <= antes.getBoundingClientRect().top + 4, texto: antes.textContent, folga: antes.getBoundingClientRect().top - document.querySelector('[data-cabecalho]')!.getBoundingClientRect().bottom }
+        })
+        expect(altura.texto, onde).toBe(rotulo)
+        expect(altura.sozinho, onde).toBe(true)
+        expect(altura.folga, onde).toBeGreaterThanOrEqual(0)
+        await expect(verso(page, v), onde).toBeInViewport()
+        expect(await noTopo(page), onde).toBe(v)
+        // A nota do rótulo abre no dedo, como as outras.
+        const sinal = page.locator('[data-rotulo] button')
+        await expect(sinal, onde).toHaveCount(l === 'SNG' && c === 1 ? 1 : 0)
+        if (await sinal.count()) {
+          await sinal.click()
+          await expect(page.getByRole('dialog', { name: `Nota de ${formatar({ l, c, v })}` })).toContainText(notasDe(l, c, v)[0])
+        }
+      }
+    }
   })
 
   test('sem capítulo no endereço, continua de onde parou no livro', async ({ page }) => {
@@ -289,7 +332,7 @@ test.describe('guardar', () => {
     await expect(numero(page, 2)).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('button', { name: 'Copiar' }).click()
     await expect(page.getByText('Versículos copiados.')).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${versiculo('JHN', 3, 2)} ${versiculo('JHN', 3, 3)}\n\nJoão 3:2-3 (Bíblia Livre)`)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${versiculo('JHN', 3, 2)} ${versiculo('JHN', 3, 3)}\n\nJoão 3:2-3 (${DA_BASE.nome})`)
     await expect(numero(page, 2)).toHaveAttribute('aria-pressed', 'false')
   })
 
@@ -297,12 +340,13 @@ test.describe('guardar', () => {
     await page.addInitScript(() => {
       navigator.share = async (d) => void ((window as unknown as { mandou: unknown }).mandou = d)
     })
+    const bloco = await comBloco(page, 'MRK', 5, 18)
     await abrir(page, '/ler?l=MRK&c=5&v=19', 'Marcos 5')
     await page.getByRole('button', { name: 'Versículos 18 e 19' }).click()
     await page.getByRole('button', { name: 'Compartilhar' }).click()
     await expect(page).toHaveURL(/\/compartilhar\?ref=MRK\.5\.18-19$/)
     await page.getByRole('button', { name: 'Enviar só o texto' }).click({ timeout: 25_000 })
-    await expect.poll(() => page.evaluate(() => (window as unknown as { mandou: unknown }).mandou)).toEqual({ text: `${versiculo('MRK', 5, 19)}\n\nMarcos 5:18-19 (Bíblia Livre)` })
+    await expect.poll(() => page.evaluate(() => (window as unknown as { mandou: unknown }).mandou)).toEqual({ text: `${bloco}\n\nMarcos 5:18-19 (${DA_BASE.nome})` })
   })
 
   test('favoritar e tirar dos favoritos', async ({ page }) => {
@@ -567,10 +611,11 @@ test.describe('anotar', () => {
   })
 
   test('o bloco de Marcos 5:18-19 é anotado inteiro, e a anotação antiga do 19 aparece nele', async ({ page }) => {
+    const bloco = await comBloco(page, 'MRK', 5, 18)
     await abrir(page, '/ler?l=MRK&c=5&v=19', 'Marcos 5')
     await page.getByRole('button', { name: 'Versículos 18 e 19' }).click()
     await page.getByRole('button', { name: 'Anotar', exact: true }).click()
-    await expect(page.getByRole('dialog', { name: 'Anotação em Marcos 5:18-19' })).toContainText(versiculo('MRK', 5, 18))
+    await expect(page.getByRole('dialog', { name: 'Anotação em Marcos 5:18-19' })).toContainText(bloco)
     await campo(page).fill('o bloco')
     await guardar(page).click()
     await expect(verso(page, 18).getByRole('button', { name: 'Sua anotação em Marcos 5:18-19' })).toBeVisible()
@@ -630,51 +675,45 @@ test.describe('anotar', () => {
   })
 })
 
-test('a observação do fim de uma carta aparece fora do versículo, da voz e da cópia', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  const { versao } = JSON.parse(readFileSync('src/conteudo/blivre.json', 'utf8')) as Traducao
-  const carta = JSON.parse(readFileSync(`public/biblia/blivre/${versao}/PHM.json`, 'utf8')) as Livro
-  const partes = carta.capitulos[0].versos.at(-1)!.p
-  const observacao = partes.flatMap((p) => (typeof p === 'object' && 'o' in p ? [p.o] : []))[0]
-  const nota = partes.flatMap((p) => (typeof p === 'object' && 'n' in p ? [p.n] : [])).at(-1)!
-  expect(observacao.length).toBeGreaterThan(20)
+/** O que as notas de um versículo dizem, na ordem. */
+const notasDe = (...onde: Parameters<typeof oVersiculo>) => oVersiculo(...onde).p.flatMap((p) => (typeof p === 'object' && 'n' in p ? [p.n] : []))
+
+test('versículo que a versão só tem na nota: o recado fica fora da voz, e a nota aparece mesmo com os sinais escondidos', async ({ page }) => {
+  const [{ ref }] = (JSON.parse(readFileSync('conteudo/ajustes-bpm.json', 'utf8')) as AjusteDaVersao[]).filter((a) => a.tipo === 'so-na-nota')
+  const { l, c, v } = lerCodigo(ref) as { l: string; c: number; v: number }
   await vozFalsa(page, [{ name: 'Brasil', lang: 'pt-BR', localService: true }])
-  await abrir(page, '/ler?l=PHM&c=1', 'Filemom 1')
-  const ultimo = page.locator('[data-v]').last()
-  const linha = ultimo.locator('xpath=following-sibling::*[1]')
-  await expect(linha).toHaveText(observacao)
-  await expect(ultimo).not.toContainText(observacao)
-  expect((await linha.boundingBox())!.y).toBeGreaterThanOrEqual((await ultimo.boundingBox())!.y + (await ultimo.boundingBox())!.height)
-  // A nota que fala da observação fica nela, e não no versículo.
-  await linha.getByRole('button', { name: 'Nota do versículo 25' }).click()
-  await expect(page.getByRole('dialog')).toContainText(nota)
+  await comAjustes(page, { versao: 'bpm', notas: false })
+  await abrir(page, `/ler?l=${l}&c=${c}&v=${v}`, formatar({ l, c }))
+  const recado = 'Nesta versão, este versículo está só na nota.'
+  await expect(verso(page, v)).toContainText(recado)
+  // Os outros sinais do capítulo ficam escondidos, como a pessoa pediu.
+  await expect(page.getByRole('button', { name: /^Nota do versículo/ })).toHaveCount(notasDe(l, c, v, 'bpm').length)
+  await verso(page, v).getByRole('button', { name: `Nota do versículo ${v}`, exact: true }).first().click()
+  await expect(page.getByRole('dialog', { name: `Nota de ${formatar({ l, c, v })}` })).toContainText(notasDe(l, c, v, 'bpm')[0])
   await page.keyboard.press('Escape')
-  await ultimo.click()
-  await page.getByRole('button', { name: 'Copiar' }).click()
-  await expect(page.getByText('Versículo copiado.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain(observacao)
-  await ultimo.click()
+  await numero(page, v - 1).click()
   await page.getByRole('button', { name: 'Ouvir' }).click()
-  await expect.poll(async () => (await falas(page)).length).toBe(1)
-  for (let i = 0; i < 8 && (await page.getByRole('region', { name: 'Leitura em voz alta' }).isVisible()); i++) await acabar(page)
-  expect((await falas(page)).map((f) => f.texto).join(' ')).not.toContain(observacao)
+  const controles = page.getByRole('region', { name: 'Leitura em voz alta' })
+  await expect(controles).toBeVisible()
+  while (!(await controles.getByRole('button', { name: `Versículo ${v + 1}`, exact: true }).isVisible())) await acabar(page)
+  await expect.poll(async () => (await falas(page)).map((f) => f.texto).join(' ')).toContain(versiculo(l, c, v + 1, 'bpm').slice(0, 30))
+  expect((await falas(page)).map((f) => f.texto).join(' ')).not.toContain(recado)
 })
 
 test('nota do tradutor abre em folha própria e o ajuste esconde os sinais', async ({ page }) => {
   await abrir(page, '/ler?l=MRK&c=12', 'Marcos 12')
-  const comum = page.getByRole('button', { name: 'Nota do versículo 1', exact: true })
-  const avisado = page.getByRole('button', { name: 'Nota do versículo 36' })
-  const antes = await page.getByRole('button', { name: /^Nota do versículo/ }).count()
-  expect(antes).toBeGreaterThan(3)
-  await avisado.last().click()
-  await expect(page.getByRole('dialog', { name: 'Nota de Marcos 12:36' })).toContainText('revisão anterior')
-  await page.keyboard.press('Escape')
+  const sinais = page.getByRole('button', { name: /^Nota do versículo/ })
+  const notas = lerLivro('MRK').capitulos[11].versos.flatMap(({ v }) => notasDe('MRK', 12, v).map((n) => ({ v, n })))
+  expect(notas.length).toBeGreaterThan(3)
+  await expect(sinais).toHaveCount(notas.length)
+  for (const i of [0, notas.length - 1]) {
+    await sinais.nth(i).click()
+    await expect(page.getByRole('dialog', { name: `Nota de Marcos 12:${notas[i].v}` })).toContainText(notas[i].n)
+    await page.keyboard.press('Escape')
+  }
   await page.getByRole('button', { name: 'Letra e tema' }).click()
   await page.getByRole('switch', { name: 'Notas do tradutor' }).click()
-  await expect(comum).toHaveCount(0)
-  // Versículo com aviso mostra a nota sempre.
-  await expect(page.getByRole('button', { name: /^Nota do versículo/ })).toHaveCount(2)
-  await expect(avisado).toHaveCount(2)
+  await expect(sinais).toHaveCount(0)
 })
 
 test.describe('mudar de capítulo', () => {
@@ -1231,17 +1270,17 @@ test.describe('ouvir', () => {
 })
 
 test('livro que não chega: explica e tenta de novo', async ({ page }) => {
-  await page.route('**/biblia/blivre/**/ROM.json', (r) => r.abort())
+  await page.route(livrosDa(BASE, 'ROM'), (r) => r.abort())
   await page.goto('/ler?l=ROM&c=8')
   await expect(titulo(page, 'Não deu para abrir Romanos')).toBeVisible({ timeout: 25_000 })
-  await page.unroute('**/biblia/blivre/**/ROM.json')
+  await page.unroute(livrosDa(BASE, 'ROM'))
   await page.getByRole('button', { name: 'Tentar de novo' }).click()
   await expect(titulo(page, 'Romanos 8')).toBeVisible()
   await expect(verso(page, 1)).toBeVisible()
 })
 
 test('o erro antigo não volta depois que a internet volta', async ({ page }) => {
-  await page.route('**/biblia/blivre/**/REV.json', (r) => r.abort())
+  await page.route(livrosDa(BASE, 'REV'), (r) => r.abort())
   await abrir(page, '/ler?l=JUD&c=1', 'Judas 1')
   const proximo = page.getByRole('link', { name: 'Próximo Apocalipse 1' })
   await proximo.click()
@@ -1249,19 +1288,19 @@ test('o erro antigo não volta depois que a internet volta', async ({ page }) =>
   await expect(page.getByText('Se aparecer o aviso de nova versão, toque em Atualizar.')).toBeVisible()
   await page.goBack()
   await expect(proximo).toBeAttached()
-  await page.unroute('**/biblia/blivre/**/REV.json')
+  await page.unroute(livrosDa(BASE, 'REV'))
   await proximo.click()
   await expect(titulo(page, 'Apocalipse 1')).toBeVisible()
   await expect(verso(page, 1)).toBeVisible()
 })
 
 test('sem internet e sem o livro no aparelho: explica e abre sozinho quando a internet volta', async ({ page, context }) => {
-  await page.route('**/biblia/blivre/**/ROM.json', (r) => r.abort())
+  await page.route(livrosDa(BASE, 'ROM'), (r) => r.abort())
   await abrir(page, '/ler?l=ACT&c=28', 'Atos 28')
   await context.setOffline(true)
   await page.getByRole('link', { name: 'Próximo Romanos 1' }).click()
   await expect(titulo(page, 'Romanos ainda não está neste aparelho')).toBeVisible()
-  await page.unroute('**/biblia/blivre/**/ROM.json')
+  await page.unroute(livrosDa(BASE, 'ROM'))
   await context.setOffline(false)
   await expect(titulo(page, 'Romanos 1')).toBeVisible()
 })
@@ -1298,7 +1337,7 @@ for (const tema of ['claro', 'escuro']) {
     await page.getByRole('button', { name: 'Ouvir' }).click()
     await conferir(page, 'voz e texto corrido')
     await page.getByRole('button', { name: 'Parar' }).click()
-    await page.getByRole('button', { name: 'Nota do versículo 16' }).first().click()
+    await page.getByRole('button', { name: /^Nota do versículo/ }).first().click()
     await conferir(page, 'nota')
     await page.goto('/ler?l=JHN&c=99')
     await expect(titulo(page, 'João tem 21 capítulos')).toBeVisible()
@@ -1308,7 +1347,7 @@ for (const tema of ['claro', 'escuro']) {
   test(`acessibilidade do que falta, tema ${tema}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ tema: t, animacoes: 'reduzir' })), tema)
     await vozFalsa(page, [{ name: 'Inglês', lang: 'en-US', localService: true }])
-    await page.route('**/biblia/blivre/**/ROM.json', (r) => r.abort())
+    await page.route(livrosDa(BASE, 'ROM'), (r) => r.abort())
     await abrir(page, '/ler?l=ACT&c=28', 'Atos 28')
     await page.getByRole('button', { name: 'Ouvir' }).click()
     await expect(page.getByRole('dialog', { name: 'Falta uma voz em português' })).toBeVisible()
@@ -1390,7 +1429,9 @@ test.describe('tamanhos prontos', () => {
 
 test('o tempo de leitura aparece no começo do capítulo', async ({ page }) => {
   await abrir(page, '/ler?l=JHN&c=3', 'João 3')
-  await expect(page.getByText('Uns 4 minutos de leitura', { exact: true })).toBeInViewport({ ratio: 1 })
+  const tempo = tempoDeLeitura(pesosDoCapitulo(lerLivro('JHN').capitulos[2]).reduce((a, b) => a + b, 0))
+  expect(tempo).toMatch(/^Uns \d+ minutos/)
+  await expect(page.getByText(tempo, { exact: true })).toBeInViewport({ ratio: 1 })
   await abrir(page, '/ler?l=PSA&c=117', 'Salmo 117')
   await expect(page.getByText('Menos de 1 minuto de leitura', { exact: true })).toBeVisible()
 })

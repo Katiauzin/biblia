@@ -1,15 +1,15 @@
 [
   {
     "palavra": "abrir",
-    "ref": "ISA.42.7"
+    "ref": "REV.3.20"
   },
   {
     "palavra": "achar",
-    "ref": "ECC.12.10"
+    "ref": "LUK.13.6"
   },
   {
     "palavra": "afeto",
-    "ref": "PHP.1.8"
+    "ref": "2CO.7.13"
   },
   {
     "palavra": "águia",
@@ -17,7 +17,7 @@
   },
   {
     "palavra": "ajuda",
-    "ref": "PSA.146.5"
+    "ref": "PSA.46.1"
   },
   {
     "palavra": "altar",
@@ -29,15 +29,15 @@
   },
   {
     "palavra": "amigo",
-    "ref": "PRO.27.9"
+    "ref": "ISA.41.8"
   },
   {
     "palavra": "amplo",
-    "ref": "2SA.22.20"
+    "ref": "MAT.7.13"
   },
   {
     "palavra": "andar",
-    "ref": "PSA.119.35"
+    "ref": "HOS.11.3"
   },
   {
     "palavra": "André",
@@ -45,7 +45,7 @@
   },
   {
     "palavra": "ânimo",
-    "ref": "MAT.14.27"
+    "ref": "JHN.16.33"
   },
   {
     "palavra": "anzol",
@@ -64,8 +64,8 @@
     "ref": "LUK.9.62"
   },
   {
-    "palavra": "arder",
-    "ref": "LEV.6.13"
+    "palavra": "anjos",
+    "ref": "PSA.91.11"
   },
   {
     "palavra": "areia",
@@ -73,7 +73,7 @@
   },
   {
     "palavra": "aroma",
-    "ref": "EZR.6.10"
+    "ref": "2CO.2.15"
   },
   {
     "palavra": "bacia",
@@ -89,7 +89,7 @@
   },
   {
     "palavra": "barco",
-    "ref": "MAT.14.33"
+    "ref": "MAT.14.29"
   },
   {
     "palavra": "barro",
@@ -97,11 +97,11 @@
   },
   {
     "palavra": "bater",
-    "ref": "ACT.12.16"
+    "ref": "LUK.11.8"
   },
   {
     "palavra": "beber",
-    "ref": "2SA.23.15"
+    "ref": "GEN.24.17"
   },
   {
     "palavra": "beijo",
@@ -121,7 +121,7 @@
   },
   {
     "palavra": "borda",
-    "ref": "JHN.2.7"
+    "ref": "LUK.8.44"
   },
   {
     "palavra": "braço",
@@ -141,11 +141,11 @@
   },
   {
     "palavra": "briga",
-    "ref": "PRO.17.14"
+    "ref": "PRO.20.3"
   },
   {
     "palavra": "brisa",
-    "ref": "GEN.3.8"
+    "ref": "1KI.19.12"
   },
   {
     "palavra": "cabra",
@@ -157,11 +157,11 @@
   },
   {
     "palavra": "calma",
-    "ref": "ECC.10.4"
+    "ref": "PRO.17.27"
   },
   {
     "palavra": "calor",
-    "ref": "GEN.18.1"
+    "ref": "PSA.19.6"
   },
   {
     "palavra": "campo",
@@ -173,19 +173,19 @@
   },
   {
     "palavra": "canto",
-    "ref": "PSA.28.7"
+    "ref": "PSA.63.7"
   },
   {
     "palavra": "capaz",
-    "ref": "HEB.5.2"
+    "ref": "HEB.2.18"
   },
   {
     "palavra": "carga",
-    "ref": "PSA.55.22"
+    "ref": "MAT.6.34"
   },
   {
     "palavra": "carne",
-    "ref": "PSA.84.2"
+    "ref": "EZK.36.26"
   },
   {
     "palavra": "carro",
@@ -197,19 +197,19 @@
   },
   {
     "palavra": "causa",
-    "ref": "PSA.122.8"
+    "ref": "PSA.9.4"
   },
   {
     "palavra": "cedro",
-    "ref": "PSA.92.12"
+    "ref": "2SA.5.11"
   },
   {
-    "palavra": "ceifa",
-    "ref": "PRO.6.8"
+    "palavra": "águas",
+    "ref": "GEN.1.10"
   },
   {
     "palavra": "cerca",
-    "ref": "PRO.15.19"
+    "ref": "PSA.125.2"
   },
   {
     "palavra": "César",
@@ -221,7 +221,7 @@
   },
   {
     "palavra": "cetro",
-    "ref": "PSA.45.6"
+    "ref": "EST.8.4"
   },
   {
     "palavra": "chama",
@@ -233,11 +233,11 @@
   },
   {
     "palavra": "chefe",
-    "ref": "LUK.19.2"
+    "ref": "GEN.40.23"
   },
   {
     "palavra": "cheio",
-    "ref": "LUK.2.40"
+    "ref": "ACT.11.24"
   },
   {
     "palavra": "choro",
@@ -257,7 +257,7 @@
   },
   {
     "palavra": "cinza",
-    "ref": "PSA.147.16"
+    "ref": "GEN.18.27"
   },
   {
     "palavra": "cisco",
@@ -281,7 +281,7 @@
   },
   {
     "palavra": "comer",
-    "ref": "JHN.21.5"
+    "ref": "GEN.2.16"
   },
   {
     "palavra": "comum",
@@ -301,7 +301,7 @@
   },
   {
     "palavra": "coroa",
-    "ref": "2TI.2.5"
+    "ref": "JHN.19.2"
   },
   {
     "palavra": "corpo",
@@ -321,11 +321,11 @@
   },
   {
     "palavra": "culpa",
-    "ref": "LUK.23.4"
+    "ref": "PSA.103.12"
   },
   {
     "palavra": "culto",
-    "ref": "HEB.9.1"
+    "ref": "GEN.13.4"
   },
   {
     "palavra": "curar",
@@ -333,15 +333,15 @@
   },
   {
     "palavra": "curso",
-    "ref": "PRO.4.26"
+    "ref": "JOL.2.7"
   },
   {
     "palavra": "curto",
-    "ref": "ISA.54.7"
+    "ref": "2CO.4.17"
   },
   {
     "palavra": "dança",
-    "ref": "PSA.150.4"
+    "ref": "PSA.149.3"
   },
   {
     "palavra": "Dario",
@@ -349,7 +349,7 @@
   },
   {
     "palavra": "dedos",
-    "ref": "PSA.8.3"
+    "ref": "PRO.7.3"
   },
   {
     "palavra": "dente",
@@ -357,19 +357,19 @@
   },
   {
     "palavra": "dever",
-    "ref": "LUK.18.1"
+    "ref": "LUK.17.10"
   },
   {
     "palavra": "digno",
-    "ref": "PSA.145.3"
+    "ref": "JHN.1.27"
   },
   {
     "palavra": "dizer",
-    "ref": "PHP.4.4"
+    "ref": "1CO.12.21"
   },
   {
     "palavra": "dobro",
-    "ref": "ZEC.9.12"
+    "ref": "ISA.61.7"
   },
   {
     "palavra": "doces",
@@ -397,7 +397,7 @@
   },
   {
     "palavra": "erros",
-    "ref": "PSA.19.12"
+    "ref": "JAS.3.2"
   },
   {
     "palavra": "Ester",
@@ -405,11 +405,11 @@
   },
   {
     "palavra": "fácil",
-    "ref": "PRO.14.6"
+    "ref": "MAT.19.24"
   },
   {
     "palavra": "faixa",
-    "ref": "JOB.38.9"
+    "ref": "REV.1.13"
   },
   {
     "palavra": "falar",
@@ -417,19 +417,19 @@
   },
   {
     "palavra": "falso",
-    "ref": "PRO.11.18"
+    "ref": "EXO.20.16"
   },
   {
     "palavra": "falta",
-    "ref": "PSA.34.9"
+    "ref": "MRK.10.21"
   },
   {
-    "palavra": "Faraó",
+    "palavra": "faraó",
     "ref": "EXO.8.30"
   },
   {
     "palavra": "favor",
-    "ref": "PSA.5.12"
+    "ref": "EST.7.3"
   },
   {
     "palavra": "febre",
@@ -441,7 +441,7 @@
   },
   {
     "palavra": "feliz",
-    "ref": "ACT.26.2"
+    "ref": "PRO.3.13"
   },
   {
     "palavra": "ferro",
@@ -453,15 +453,15 @@
   },
   {
     "palavra": "ficar",
-    "ref": "ECC.3.7"
+    "ref": "MRK.9.27"
   },
   {
     "palavra": "figos",
-    "ref": "SNG.2.13"
+    "ref": "JER.24.2"
   },
   {
     "palavra": "filha",
-    "ref": "ZEC.2.10"
+    "ref": "MRK.5.34"
   },
   {
     "palavra": "filho",
@@ -489,27 +489,27 @@
   },
   {
     "palavra": "forma",
-    "ref": "PSA.33.15"
+    "ref": "GEN.1.2"
   },
   {
     "palavra": "forno",
-    "ref": "PRO.17.3"
+    "ref": "JOS.9.12"
   },
   {
     "palavra": "forte",
-    "ref": "ISA.41.6"
+    "ref": "SNG.8.6"
   },
   {
     "palavra": "freio",
-    "ref": "PSA.39.1"
+    "ref": "PSA.32.9"
   },
   {
     "palavra": "fruto",
-    "ref": "JER.29.5"
+    "ref": "JHN.15.16"
   },
   {
     "palavra": "funda",
-    "ref": "PRO.26.8"
+    "ref": "1SA.17.50"
   },
   {
     "palavra": "fundo",
@@ -517,11 +517,11 @@
   },
   {
     "palavra": "fúria",
-    "ref": "PRO.19.12"
+    "ref": "PSA.65.7"
   },
   {
-    "palavra": "fútil",
-    "ref": "ECC.6.9"
+    "palavra": "obras",
+    "ref": "PSA.92.5"
   },
   {
     "palavra": "geada",
@@ -533,7 +533,7 @@
   },
   {
     "palavra": "gente",
-    "ref": "MRK.1.17"
+    "ref": "MRK.6.31"
   },
   {
     "palavra": "gosto",
@@ -541,7 +541,7 @@
   },
   {
     "palavra": "gotas",
-    "ref": "JOB.38.28"
+    "ref": "PSA.19.10"
   },
   {
     "palavra": "graça",
@@ -549,15 +549,15 @@
   },
   {
     "palavra": "grama",
-    "ref": "DEU.32.2"
+    "ref": "PSA.23.2"
   },
   {
     "palavra": "grego",
-    "ref": "ROM.10.12"
+    "ref": "JHN.19.20"
   },
   {
     "palavra": "grito",
-    "ref": "ECC.9.17"
+    "ref": "MAT.25.6"
   },
   {
     "palavra": "guiar",
@@ -565,7 +565,7 @@
   },
   {
     "palavra": "hábil",
-    "ref": "GEN.25.27"
+    "ref": "1KI.7.14"
   },
   {
     "palavra": "harpa",
@@ -585,11 +585,11 @@
   },
   {
     "palavra": "idoso",
-    "ref": "1TI.5.1"
+    "ref": "GEN.24.1"
   },
   {
     "palavra": "igual",
-    "ref": "1CO.12.25"
+    "ref": "ISA.40.25"
   },
   {
     "palavra": "ilhas",
@@ -605,7 +605,7 @@
   },
   {
     "palavra": "jarra",
-    "ref": "JER.19.1"
+    "ref": "JHN.19.29"
   },
   {
     "palavra": "jaspe",
@@ -629,7 +629,7 @@
   },
   {
     "palavra": "joias",
-    "ref": "SNG.5.12"
+    "ref": "JOB.28.17"
   },
   {
     "palavra": "Jonas",
@@ -641,7 +641,7 @@
   },
   {
     "palavra": "jovem",
-    "ref": "PRO.20.11"
+    "ref": "PSA.119.9"
   },
   {
     "palavra": "Judas",
@@ -649,7 +649,7 @@
   },
   {
     "palavra": "juízo",
-    "ref": "AMO.5.24"
+    "ref": "JAS.2.13"
   },
   {
     "palavra": "junco",
@@ -661,19 +661,19 @@
   },
   {
     "palavra": "justo",
-    "ref": "EPH.6.1"
+    "ref": "MAT.1.19"
   },
   {
     "palavra": "Labão",
     "ref": "GEN.29.22"
   },
   {
-    "palavra": "lábio",
-    "ref": "PRO.12.19"
+    "palavra": "noiva",
+    "ref": "ISA.62.5"
   },
   {
-    "palavra": "lagoa",
-    "ref": "PSA.114.8"
+    "palavra": "netos",
+    "ref": "PRO.17.6"
   },
   {
     "palavra": "lavar",
@@ -685,19 +685,19 @@
   },
   {
     "palavra": "leito",
-    "ref": "JHN.5.8"
+    "ref": "PSA.41.3"
   },
   {
-    "palavra": "lenço",
-    "ref": "JHN.20.7"
+    "palavra": "grãos",
+    "ref": "MRK.4.8"
   },
   {
     "palavra": "lenha",
     "ref": "PRO.26.21"
   },
   {
-    "palavra": "lento",
-    "ref": "PSA.145.8"
+    "palavra": "hinos",
+    "ref": "PSA.61.8"
   },
   {
     "palavra": "leões",
@@ -705,7 +705,7 @@
   },
   {
     "palavra": "levar",
-    "ref": "LAM.3.27"
+    "ref": "ACT.9.15"
   },
   {
     "palavra": "líder",
@@ -717,11 +717,11 @@
   },
   {
     "palavra": "limpo",
-    "ref": "PSA.51.7"
+    "ref": "MAT.27.59"
   },
   {
     "palavra": "lindo",
-    "ref": "GEN.29.17"
+    "ref": "SNG.2.14"
   },
   {
     "palavra": "linha",
@@ -737,7 +737,7 @@
   },
   {
     "palavra": "livre",
-    "ref": "PSA.18.3"
+    "ref": "GAL.4.31"
   },
   {
     "palavra": "livro",
@@ -753,15 +753,15 @@
   },
   {
     "palavra": "lucro",
-    "ref": "ECC.5.10"
+    "ref": "LUK.19.18"
   },
   {
     "palavra": "lugar",
-    "ref": "PRO.15.3"
+    "ref": "GEN.28.16"
   },
   {
     "palavra": "lutar",
-    "ref": "DEU.20.4"
+    "ref": "1SA.17.33"
   },
   {
     "palavra": "maçãs",
@@ -781,7 +781,7 @@
   },
   {
     "palavra": "manto",
-    "ref": "JOB.29.14"
+    "ref": "2KI.2.8"
   },
   {
     "palavra": "Maria",
@@ -801,19 +801,19 @@
   },
   {
     "palavra": "menor",
-    "ref": "MRK.4.31"
+    "ref": "GEN.1.16"
   },
   {
     "palavra": "mente",
-    "ref": "PSA.26.2"
+    "ref": "MAT.22.37"
   },
   {
     "palavra": "mesmo",
     "ref": "PSA.102.27"
   },
   {
-    "palavra": "milha",
-    "ref": "MAT.5.41"
+    "palavra": "lobos",
+    "ref": "MAT.7.15"
   },
   {
     "palavra": "Miriã",
@@ -829,11 +829,11 @@
   },
   {
     "palavra": "monte",
-    "ref": "PSA.48.1"
+    "ref": "MAT.5.14"
   },
   {
     "palavra": "morar",
-    "ref": "MAT.4.13"
+    "ref": "MAT.2.23"
   },
   {
     "palavra": "morte",
@@ -853,15 +853,15 @@
   },
   {
     "palavra": "nação",
-    "ref": "PSA.33.12"
+    "ref": "GEN.12.2"
   },
   {
     "palavra": "navio",
-    "ref": "PRO.31.14"
+    "ref": "JON.1.4"
   },
   {
-    "palavra": "névoa",
-    "ref": "ISA.44.22"
+    "palavra": "lança",
+    "ref": "PSA.46.9"
   },
   {
     "palavra": "ninho",
@@ -869,7 +869,7 @@
   },
   {
     "palavra": "nobre",
-    "ref": "ISA.32.8"
+    "ref": "PSA.16.3"
   },
   {
     "palavra": "Noemi",
@@ -885,7 +885,7 @@
   },
   {
     "palavra": "norte",
-    "ref": "PSA.89.12"
+    "ref": "LUK.13.29"
   },
   {
     "palavra": "nuvem",
@@ -893,19 +893,19 @@
   },
   {
     "palavra": "olhar",
-    "ref": "ECC.11.4"
+    "ref": "EXO.3.6"
   },
   {
     "palavra": "olhos",
-    "ref": "PRO.15.30"
+    "ref": "2KI.6.17"
   },
   {
     "palavra": "oliva",
-    "ref": "JDG.9.8"
+    "ref": "LEV.24.2"
   },
   {
     "palavra": "ombro",
-    "ref": "1SA.10.23"
+    "ref": "GEN.24.15"
   },
   {
     "palavra": "ondas",
@@ -921,7 +921,7 @@
   },
   {
     "palavra": "órfão",
-    "ref": "PSA.82.3"
+    "ref": "DEU.24.20"
   },
   {
     "palavra": "Órion",
@@ -929,7 +929,7 @@
   },
   {
     "palavra": "ossos",
-    "ref": "PRO.17.22"
+    "ref": "EZK.37.3"
   },
   {
     "palavra": "ouvir",
@@ -937,7 +937,7 @@
   },
   {
     "palavra": "pacto",
-    "ref": "PSA.105.10"
+    "ref": "GEN.17.9"
   },
   {
     "palavra": "palha",
@@ -945,11 +945,11 @@
   },
   {
     "palavra": "parte",
-    "ref": "ROM.12.18"
+    "ref": "JHN.13.8"
   },
   {
     "palavra": "pasto",
-    "ref": "JHN.10.9"
+    "ref": "JOL.1.18"
   },
   {
     "palavra": "pátio",
@@ -961,11 +961,11 @@
   },
   {
     "palavra": "pavio",
-    "ref": "MAT.12.20"
+    "ref": "ISA.43.17"
   },
   {
     "palavra": "pavor",
-    "ref": "PRO.3.25"
+    "ref": "JER.17.17"
   },
   {
     "palavra": "pedir",
@@ -981,7 +981,7 @@
   },
   {
     "palavra": "peito",
-    "ref": "JHN.13.25"
+    "ref": "LUK.18.13"
   },
   {
     "palavra": "peixe",
@@ -989,7 +989,7 @@
   },
   {
     "palavra": "perda",
-    "ref": "PHP.3.7"
+    "ref": "JHN.11.19"
   },
   {
     "palavra": "perto",
@@ -997,15 +997,15 @@
   },
   {
     "palavra": "pisar",
-    "ref": "JOS.1.3"
+    "ref": "LUK.10.19"
   },
   {
     "palavra": "plano",
-    "ref": "PSA.33.11"
+    "ref": "ISA.14.26"
   },
   {
     "palavra": "pobre",
-    "ref": "PRO.19.17"
+    "ref": "PRO.14.31"
   },
   {
     "palavra": "poder",
@@ -1049,19 +1049,19 @@
   },
   {
     "palavra": "prato",
-    "ref": "PRO.19.24"
+    "ref": "PRO.15.17"
   },
   {
-    "palavra": "prece",
-    "ref": "PSA.102.17"
+    "palavra": "vivos",
+    "ref": "LUK.20.38"
   },
   {
     "palavra": "preço",
     "ref": "PRO.20.14"
   },
   {
-    "palavra": "prego",
-    "ref": "ISA.22.23"
+    "palavra": "poços",
+    "ref": "GEN.26.15"
   },
   {
     "palavra": "preso",
@@ -1077,7 +1077,7 @@
   },
   {
     "palavra": "prova",
-    "ref": "JAS.1.3"
+    "ref": "1TH.5.21"
   },
   {
     "palavra": "prumo",
@@ -1093,7 +1093,7 @@
   },
   {
     "palavra": "raiva",
-    "ref": "LUK.15.28"
+    "ref": "PSA.37.8"
   },
   {
     "palavra": "ramos",
@@ -1101,11 +1101,11 @@
   },
   {
     "palavra": "rapaz",
-    "ref": "ACT.20.12"
+    "ref": "JHN.6.9"
   },
   {
     "palavra": "razão",
-    "ref": "JOB.33.32"
+    "ref": "JON.4.9"
   },
   {
     "palavra": "redes",
@@ -1113,11 +1113,11 @@
   },
   {
     "palavra": "regar",
-    "ref": "GEN.2.10"
+    "ref": "JOB.5.10"
   },
   {
     "palavra": "regra",
-    "ref": "GAL.5.14"
+    "ref": "PRO.3.3"
   },
   {
     "palavra": "reino",
@@ -1125,23 +1125,23 @@
   },
   {
     "palavra": "relva",
-    "ref": "MRK.6.39"
+    "ref": "DEU.32.2"
   },
   {
-    "palavra": "remar",
-    "ref": "JON.1.13"
+    "palavra": "almas",
+    "ref": "MAT.11.29"
   },
   {
     "palavra": "rocha",
     "ref": "ISA.26.4"
   },
   {
-    "palavra": "rogar",
-    "ref": "1SA.12.23"
+    "palavra": "sinos",
+    "ref": "EXO.39.25"
   },
   {
     "palavra": "rosto",
-    "ref": "NUM.6.26"
+    "ref": "NUM.6.25"
   },
   {
     "palavra": "roupa",
@@ -1153,23 +1153,23 @@
   },
   {
     "palavra": "rubis",
-    "ref": "PRO.8.11"
+    "ref": "ISA.54.12"
   },
   {
     "palavra": "ruído",
-    "ref": "1KI.18.41"
+    "ref": "PSA.42.7"
   },
   {
     "palavra": "ruína",
-    "ref": "PRO.18.12"
+    "ref": "1TI.6.9"
   },
   {
     "palavra": "ruivo",
-    "ref": "GEN.25.25"
+    "ref": "1SA.16.12"
   },
   {
     "palavra": "sabão",
-    "ref": "JOB.9.30"
+    "ref": "MAL.3.2"
   },
   {
     "palavra": "saber",
@@ -1181,7 +1181,7 @@
   },
   {
     "palavra": "sabor",
-    "ref": "EXO.16.31"
+    "ref": "MAT.5.13"
   },
   {
     "palavra": "saída",
@@ -1193,7 +1193,7 @@
   },
   {
     "palavra": "salto",
-    "ref": "PSA.18.29"
+    "ref": "MRK.10.50"
   },
   {
     "palavra": "salvo",
@@ -1201,11 +1201,11 @@
   },
   {
     "palavra": "santo",
-    "ref": "EPH.2.21"
+    "ref": "LEV.19.2"
   },
   {
     "palavra": "sarar",
-    "ref": "JHN.5.6"
+    "ref": "DEU.32.39"
   },
   {
     "palavra": "sarça",
@@ -1220,8 +1220,8 @@
     "ref": "ACT.11.30"
   },
   {
-    "palavra": "selva",
-    "ref": "PSA.104.20"
+    "palavra": "raios",
+    "ref": "PSA.77.17"
   },
   {
     "palavra": "senso",
@@ -1245,7 +1245,7 @@
   },
   {
     "palavra": "sinal",
-    "ref": "LUK.11.30"
+    "ref": "GEN.9.13"
   },
   {
     "palavra": "Síria",
@@ -1261,7 +1261,7 @@
   },
   {
     "palavra": "sonho",
-    "ref": "GEN.28.16"
+    "ref": "PSA.126.1"
   },
   {
     "palavra": "sopro",
@@ -1273,11 +1273,11 @@
   },
   {
     "palavra": "suave",
-    "ref": "PRO.3.24"
+    "ref": "MAT.11.30"
   },
   {
     "palavra": "subir",
-    "ref": "PSA.81.10"
+    "ref": "PSA.24.3"
   },
   {
     "palavra": "surdo",
@@ -1285,27 +1285,27 @@
   },
   {
     "palavra": "tábua",
-    "ref": "LUK.1.63"
+    "ref": "MAT.7.3"
   },
   {
     "palavra": "tarde",
-    "ref": "MAT.16.2"
+    "ref": "GEN.1.8"
   },
   {
     "palavra": "temer",
-    "ref": "PSA.56.3"
+    "ref": "1KI.8.40"
   },
   {
     "palavra": "temor",
-    "ref": "PSA.111.10"
+    "ref": "PRO.9.10"
   },
   {
     "palavra": "tempo",
-    "ref": "EPH.5.16"
+    "ref": "ECC.3.1"
   },
   {
     "palavra": "tenda",
-    "ref": "PSA.15.1"
+    "ref": "GEN.18.1"
   },
   {
     "palavra": "terra",
@@ -1320,12 +1320,12 @@
     "ref": "MRK.5.37"
   },
   {
-    "palavra": "tiara",
-    "ref": "ISA.28.5"
+    "palavra": "taças",
+    "ref": "DAN.5.3"
   },
   {
     "palavra": "tinta",
-    "ref": "3JN.1.13"
+    "ref": "JER.36.18"
   },
   {
     "palavra": "tirar",
@@ -1349,15 +1349,15 @@
   },
   {
     "palavra": "touro",
-    "ref": "PSA.92.10"
+    "ref": "DEU.33.17"
   },
   {
     "palavra": "traço",
     "ref": "LUK.16.17"
   },
   {
-    "palavra": "trave",
-    "ref": "MAT.7.5"
+    "palavra": "ervas",
+    "ref": "EXO.12.8"
   },
   {
     "palavra": "tribo",
@@ -1389,7 +1389,7 @@
   },
   {
     "palavra": "vasto",
-    "ref": "PSA.104.25"
+    "ref": "JOB.11.9"
   },
   {
     "palavra": "vazio",
@@ -1397,11 +1397,11 @@
   },
   {
     "palavra": "velho",
-    "ref": "GEN.24.1"
+    "ref": "PSA.37.25"
   },
   {
     "palavra": "veloz",
-    "ref": "AMO.2.14"
+    "ref": "JOB.9.26"
   },
   {
     "palavra": "vento",
@@ -1413,11 +1413,11 @@
   },
   {
     "palavra": "verde",
-    "ref": "PSA.52.8"
+    "ref": "MRK.6.39"
   },
   {
     "palavra": "veste",
-    "ref": "PSA.30.11"
+    "ref": "EXO.22.27"
   },
   {
     "palavra": "vidro",
@@ -1425,7 +1425,7 @@
   },
   {
     "palavra": "vigia",
-    "ref": "PSA.141.3"
+    "ref": "ISA.21.6"
   },
   {
     "palavra": "vigor",
@@ -1433,7 +1433,7 @@
   },
   {
     "palavra": "vinda",
-    "ref": "2CO.7.6"
+    "ref": "JAS.5.8"
   },
   {
     "palavra": "vinha",
@@ -1461,6 +1461,6 @@
   },
   {
     "palavra": "volta",
-    "ref": "PSA.116.7"
+    "ref": "LUK.15.27"
   }
 ]

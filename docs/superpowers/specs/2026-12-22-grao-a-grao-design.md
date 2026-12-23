@@ -1,5 +1,7 @@
 # Grão a Grão: desenho do app
 
+> **Decisão de 23/12/2026:** a Bíblia Livre saiu do app. A versão principal, que os jogos, a Trilha e o versículo do dia usam, agora é a Nova Bíblia Viva (`onbv`), e a segunda é a Bíblia Portuguesa Mundial (`bpm`). Onde este documento fala da Bíblia Livre e das correções dela, vale esta nota. O resto continua.
+
 Aprovado em 22/12/2026, com as quatro recomendações: nome Grão a Grão, visual do protótipo, 8 versículos completados com nota e início da etapa 1.
 
 - Protótipo (maquete com dados de exemplo): https://claude.ai/artifact/Qfbi4nhXAU3aiF49p6RNTi

@@ -159,13 +159,18 @@ export function confere(x: unknown): x is Aula {
   return Boolean(i) && vezBoa(passoDe(i), i, a.vez)
 }
 
-/** Tira as aspas sem par das pontas: a fala começou ou acabou em outro versículo. */
+/** Tira as aspas sem par: a fala começou ou acabou em outro versículo. */
 export function semAspasSoltas(texto: string): string {
-  const quantas = (c: string) => texto.split(c).length - 1
+  const letras = [...texto]
+  const soltas = new Set<number>()
   for (const [abre, fecha] of ['“”', '‘’', '«»']) {
-    const [a, f] = [quantas(abre), quantas(fecha)]
-    if (a > f && texto.startsWith(abre)) return texto.slice(1).trimStart()
-    if (f > a && new RegExp(`${fecha}[.,;:!?]*$`).test(texto)) return texto.replace(new RegExp(`${fecha}([.,;:!?]*)$`), '$1').trimEnd()
+    const abertas: number[] = []
+    letras.forEach((x, i) => {
+      if (x === abre) abertas.push(i)
+      else if (x === fecha && abertas.pop() === undefined) soltas.add(i)
+    })
+    for (const i of abertas) soltas.add(i)
   }
-  return texto
+  // Sem a aspa do meio, "!”." viraria "!.".
+  return letras.filter((x, i) => !soltas.has(i) && !(x === '.' && soltas.has(i - 1) && /[.!?…]/.test(letras[i - 2] ?? ''))).join('').trim()
 }

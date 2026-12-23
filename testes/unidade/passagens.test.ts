@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import PASSAGENS from '../../conteudo/passagens.json'
-import { TRADUCAO } from '@/dados/biblia'
 import { limpar } from '@/nucleo/busca'
 import { acharPassagens } from '@/nucleo/passagens'
 import { textoDe } from '@/nucleo/texto'
-import type { Livro } from '@/nucleo/tipos'
 import { lerTrecho, versosDoTrecho } from '@/nucleo/trecho'
+import { lerLivro } from '../tela/texto'
 
 const nomes = (t: string) => acharPassagens(t).map((p) => p.nome)
 
@@ -14,8 +12,7 @@ describe('passagens conhecidas', () => {
   it.each(PASSAGENS.flatMap(({ nome, onde }) => onde.map((o) => [nome, o.ref, o.traz] as const)))('%s: %s existe e fala disso', (_, ref, traz) => {
     const t = lerTrecho(ref)
     expect(t).not.toBeNull()
-    const { capitulos } = JSON.parse(readFileSync(`public/biblia/blivre/${TRADUCAO.versao}/${t!.l}.json`, 'utf8')) as Livro
-    const cap = capitulos[t!.c - 1]
+    const cap = lerLivro(t!.l).capitulos[t!.c - 1]
     const texto = limpar((t!.vs.length ? versosDoTrecho(cap, t!) : cap.versos).map(textoDe).join(' '))
     expect(traz.length).toBeGreaterThan(0)
     expect(traz.filter((w) => !texto.includes(limpar(w)))).toEqual([])

@@ -1,10 +1,8 @@
 import 'fake-indexeddb/auto'
-import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { acabou, confere, mexer, nova, pular, responder, seguir, soDeCor, tirar } from '@/componentes/rever/partida'
 import { trechoDoItem, versoDoItem } from '@/componentes/rever/versos'
 import { opcoesDo } from '@/componentes/trilha/aula'
-import blivre from '@/conteudo/blivre.json'
 import { banco } from '@/dados/banco'
 import { guardarFio } from '@/dados/fio'
 import { existe, exercicioDe } from '@/dados/itensDeRever'
@@ -15,12 +13,16 @@ import { diaCorrido } from '@/nucleo/calendario'
 import { deHoje, depois, errado, errosDoQuiz, INTERVALOS, ITEM, qualFica, type Revisao } from '@/nucleo/rever'
 import type { Livro } from '@/nucleo/tipos'
 import { lerTrecho } from '@/nucleo/trecho'
+import { BASE, EXTRAS, type IdVersao } from '@/nucleo/versoes'
 import afirmacoes from '../../conteudo/jogos/afirmacoes.json'
 import falas from '../../conteudo/jogos/falas.json'
 import lacunas from '../../conteudo/jogos/lacunas.json'
 import perguntas from '../../conteudo/perguntas.json'
+import { lerLivro } from '../tela/texto'
 
 const HOJE = diaCorrido(new Date())
+/** Uma versão que não é a principal. */
+const OUTRA = EXTRAS[0].id
 const r = (item: string, x: Partial<Revisao> = {}): Revisao => ({ item, passo: 0, vence: HOJE, em: 1, ...x })
 beforeEach(() => Promise.all(banco.tables.map((t) => t.clear())))
 
@@ -52,7 +54,7 @@ describe('o que volta outro dia', () => {
     expect(errosDoQuiz([q('a-001', 1, false), q('a-001', 2, true), q('b-001', 1, true), q('b-001', 3, false), q('c-001', 2, false)], HOJE).map((x) => x.item)).toEqual(['quiz/b-001', 'quiz/c-001'])
   })
   it('ao juntar aparelhos, vale o mais recente, e o passo de cor não volta atrás', () => {
-    const d = (feito: number, em: number) => r('decor/JHN.3.16', { em, decor: { feito, versao: 'blivre' } })
+    const d = (feito: number, em: number) => r('decor/JHN.3.16', { em, decor: { feito, versao: BASE } })
     expect(qualFica(d(4, 1), d(2, 9))).toMatchObject({ em: 9, decor: { feito: 4 } })
     expect(qualFica(r('a', { em: 1 }), r('a', { em: 9, fora: true })).fora).toBe(true)
   })
@@ -75,20 +77,20 @@ describe('no aparelho', () => {
     expect((await banco.rever.get('quiz/reis-001'))!.fora).toBeUndefined()
   })
   it('de cor: só depois do quarto passo entra na lista, e refazer um passo não o tira', async () => {
-    await guardarPassoDeCor('JHN.3.16', 2, 'blivre')
+    await guardarPassoDeCor('JHN.3.16', 2, BASE)
     expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ fora: true, decor: { feito: 2 } })
-    await guardarPassoDeCor('JHN.3.16', 4, 'blivre')
+    await guardarPassoDeCor('JHN.3.16', 4, BASE)
     expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ vence: HOJE + 1, decor: { feito: 4 } })
     expect((await banco.rever.get('decor/JHN.3.16'))!.fora).toBeUndefined()
     await banco.rever.update('decor/JHN.3.16', { passo: 2, vence: HOJE + 7 })
-    await guardarPassoDeCor('JHN.3.16', 1, 'blivre')
+    await guardarPassoDeCor('JHN.3.16', 1, BASE)
     expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ passo: 2, vence: HOJE + 7, decor: { feito: 4 } })
     // Em outra versão, as palavras são outras: começa de novo.
-    await guardarPassoDeCor('JHN.3.16', 1, 'onbv')
-    expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ fora: true, decor: { feito: 1, versao: 'onbv' } })
+    await guardarPassoDeCor('JHN.3.16', 1, OUTRA)
+    expect(await banco.rever.get('decor/JHN.3.16')).toMatchObject({ fora: true, decor: { feito: 1, versao: OUTRA } })
   })
   it('o Fio do dia conta o dia e a missão de ler uma vez, só no fim', async () => {
-    const f = { dia: HOJE, ref: 'JHN.3.16', versao: 'blivre' as const }
+    const f = { dia: HOJE, ref: 'JHN.3.16', versao: BASE as IdVersao }
     await guardarFio({ ...f, passo: 'pensar' })
     expect(await banco.dias.count()).toBe(0)
     await guardarFio({ ...f, passo: 'pronto', de: 1, ate: 3 })
@@ -138,7 +140,8 @@ const TODOS = [
   ...falas.map((x) => `disse/${x.id}`),
   ...UNIDADES.flatMap((u) => u.licoes.flatMap((l) => l.passos.map((_, n) => `licao/${l.id}/${n}`))),
 ]
-const DE_TUDO = ['quiz/personagens-002', 'vf/vf-psa-121-2', 'lacuna/gen-1-1-criou', 'disse/fala-mat-4-19']
+/** Um item de cada jogo, o primeiro do arquivo: assim o teste não depende de um id que pode sair do conteúdo. */
+const DE_TUDO = [`quiz/${perguntas[0].id}`, `vf/${afirmacoes[0].id}`, `lacuna/${lacunas[0].id}`, `disse/${falas[0].id}`]
 
 describe('o conteúdo de cada item', () => {
   it('todo item dos jogos e das lições tem exercício, e o que saiu do app não', () => {
@@ -153,7 +156,7 @@ describe('o conteúdo de cada item', () => {
   it('o versículo mostrado é o que decide a resposta, e cabe na tela', () => {
     const livros = new Map<string, Livro>()
     const cap = (l: string, c: number) => {
-      if (!livros.has(l)) livros.set(l, JSON.parse(readFileSync(`public/biblia/blivre/${blivre.versao}/${l}.json`, 'utf8')) as Livro)
+      if (!livros.has(l)) livros.set(l, lerLivro(l))
       return livros.get(l)!.capitulos[c - 1]
     }
     for (const item of TODOS) {
@@ -166,8 +169,9 @@ describe('o conteúdo de cada item', () => {
       if (!('evidencia' in e)) continue
       expect(achado.vs.length, item).toBeLessThanOrEqual(3)
       expect(v.texto.length, item).toBeLessThan(480)
-      // As pontas perdem as aspas soltas; o miolo é a evidência, letra por letra.
-      expect(v.texto, item).toContain(e.evidencia.slice(1, -1))
+      // O texto perde as aspas sem par; o resto é a evidência, letra por letra.
+      const semAspas = (x: string) => x.replace(/[“”‘’]/g, '')
+      expect(semAspas(v.texto), item).toContain(semAspas(e.evidencia).slice(1, -1))
     }
   })
 })
@@ -195,7 +199,7 @@ describe('a partida de rever', () => {
     expect(tirar(q, true).pontos.map((x) => x.fora)).toEqual([undefined, true, undefined, undefined])
   })
   it('o versículo guardado de cor passa pelas letras e pelo pano, e o que não abriu fica para depois', () => {
-    const p = nova([r('decor/JHN.3.16', { decor: { feito: 4, versao: 'blivre' } }), r(DE_TUDO[0])], agora)
+    const p = nova([r('decor/JHN.3.16', { decor: { feito: 4, versao: BASE } }), r(DE_TUDO[0])], agora)
     const q = soDeCor(p)
     expect(q.pontos.map((x) => x.semLetras)).toEqual([true, undefined])
     expect(confere(JSON.parse(JSON.stringify(q)), agora)).toBe(true)

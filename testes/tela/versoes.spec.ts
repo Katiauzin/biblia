@@ -1,17 +1,18 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { doDia } from '../../src/nucleo/calendario'
 import { LIVROS } from '../../src/nucleo/livros'
-import { formatar, lerCodigo } from '../../src/nucleo/referencia'
+import { enderecoLeitura, formatar, lerCodigo } from '../../src/nucleo/referencia'
 import { limpar } from '../../src/nucleo/busca'
 import { textoDe } from '../../src/nucleo/texto'
-import type { AjusteDaVersao, FichaExtra, Traducao } from '../../src/nucleo/tipos'
-import { EXTRAS, infoVersao, tamanhoDa, VERSOES, type IdExtra, type IdVersao } from '../../src/nucleo/versoes'
-import { lerLivro, oVersiculo, versiculo } from './texto'
+import type { AjusteDaVersao } from '../../src/nucleo/tipos'
+import { BASE, EXTRAS, infoVersao, tamanhoDa, VERSOES, type IdExtra, type IdVersao } from '../../src/nucleo/versoes'
+import { DA_BASE, lerLivro, livrosDa, oVersiculo, versiculo } from './texto'
 
-const lerFicha = (id: IdVersao) => JSON.parse(readFileSync(`src/conteudo/${id}.json`, 'utf8')) as Traducao & FichaExtra
-const BLIVRE = lerFicha('blivre')
-const AJUSTES = (id: IdExtra) => JSON.parse(readFileSync(`conteudo/ajustes-${id}.json`, 'utf8')) as AjusteDaVersao[]
+/** A outra versão, que só vai para o aparelho quando a pessoa pede. */
+const OUTRA = EXTRAS[0]
+const AJUSTES = (id: IdVersao) => JSON.parse(readFileSync(`conteudo/ajustes-${id}.json`, 'utf8')) as AjusteDaVersao[]
 
 const etiqueta = (page: Page, id: IdVersao) => page.getByRole('button', { name: `Versão: ${infoVersao(id).sigla} ${infoVersao(id).curto}`, exact: true })
 const folha = (page: Page, name = 'Versão da Bíblia') => page.getByRole('dialog', { name })
@@ -42,6 +43,9 @@ const pedidosDe = (page: Page, ids: string) => {
   return urls
 }
 
+/** Os livros de uma versão não chegam, até o teste tirar a rota. */
+const semInternetPara = (page: Page, id: IdVersao) => page.context().route(livrosDa(id), (r) => r.abort())
+
 async function ler(page: Page, l: string, c: number, v?: number) {
   await page.goto(`/ler?l=${l}&c=${c}${v ? `&v=${v}` : ''}`)
   await expect(page.locator('[data-v]').first()).toBeVisible({ timeout: 25_000 })
@@ -57,42 +61,38 @@ async function trocar(page: Page, de: IdVersao, para: IdVersao) {
 test.setTimeout(90_000)
 
 test.describe('trocar na leitura', () => {
-  test('mostra as três, com nome, explicação e situação, e troca sem sair do lugar', async ({ page }) => {
+  test('mostra todas, com nome, explicação e situação, e troca sem sair do lugar', async ({ page }) => {
     await ler(page, 'PSA', 119, 90)
     await expect(verso(page, 90)).toContainText(versiculo('PSA', 119, 90))
-    await etiqueta(page, 'blivre').click()
+    await etiqueta(page, BASE).click()
     await expect(folha(page).getByRole('listitem')).toHaveCount(VERSOES.length)
     for (const v of VERSOES) {
       await expect(opcao(page, v.id)).toContainText(v.frase)
-      await expect(opcao(page, v.id)).toHaveAttribute('aria-pressed', String(v.id === 'blivre'))
+      await expect(opcao(page, v.id)).toHaveAttribute('aria-pressed', String(v.id === BASE))
     }
     for (const v of EXTRAS) await expect(opcao(page, v.id)).toContainText(`Ainda não está no aparelho. São ${tamanhoDa(v.id)}`)
     await expect(folha(page).getByRole('link', { name: 'Quem fez cada versão' })).toHaveAttribute('href', '/sobre?ver=versoes#versoes')
 
-    await opcao(page, 'onbv').click()
-    await expect(aviso(page)).toContainText('Agora você lê a Nova Bíblia Viva.')
-    await expect(verso(page, 90)).toContainText(versiculo('PSA', 119, 90, 'onbv'))
+    await opcao(page, OUTRA.id).click()
+    await expect(aviso(page)).toContainText(`Agora você lê a ${OUTRA.curto}.`)
+    await expect(verso(page, 90)).toContainText(versiculo('PSA', 119, 90, OUTRA.id))
     await expect.poll(() => noTopo(page)).toBe(90)
     await expect(page).toHaveURL(/\/ler\?l=PSA&c=119&v=90$/)
-    expect((await ajustes(page)).versao).toBe('onbv')
-
-    await trocar(page, 'onbv', 'bpm')
-    await expect(verso(page, 90)).toContainText(versiculo('PSA', 119, 90, 'bpm'))
-    await expect.poll(() => noTopo(page)).toBe(90)
+    expect((await ajustes(page)).versao).toBe(OUTRA.id)
 
     // continua escolhida em outra abertura e nos outros capítulos
     await page.reload()
-    await expect(etiqueta(page, 'bpm')).toBeVisible()
+    await expect(etiqueta(page, OUTRA.id)).toBeVisible()
     await ler(page, 'JHN', 1)
-    await expect(verso(page, 1)).toContainText(versiculo('JHN', 1, 1, 'bpm'))
-    await trocar(page, 'bpm', 'blivre')
+    await expect(verso(page, 1)).toContainText(versiculo('JHN', 1, 1, OUTRA.id))
+    await trocar(page, OUTRA.id, BASE)
     await expect(verso(page, 1)).toContainText(versiculo('JHN', 1, 1))
   })
 
   test('tocar na versão em uso só fecha a folha', async ({ page }) => {
     await ler(page, 'RUT', 1)
-    await etiqueta(page, 'blivre').click()
-    await opcao(page, 'blivre').click()
+    await etiqueta(page, BASE).click()
+    await opcao(page, BASE).click()
     await expect(folha(page)).toHaveCount(0)
     await expect(aviso(page)).toHaveCount(0)
   })
@@ -102,45 +102,43 @@ test.describe('trocar na leitura', () => {
     await numero(page, 5).click()
     await page.getByRole('button', { name: 'Amarelo' }).click()
     await expect(verso(page, 5)).toHaveAttribute('data-cor', 'amarelo')
-    for (const [de, para] of [['blivre', 'onbv'], ['onbv', 'bpm']] as const) {
-      await trocar(page, de, para)
-      await expect(verso(page, 5)).toContainText(versiculo('JHN', 3, 5, para))
-      await expect(verso(page, 5)).toHaveAttribute('data-cor', 'amarelo')
-    }
+    await trocar(page, BASE, OUTRA.id)
+    await expect(verso(page, 5)).toContainText(versiculo('JHN', 3, 5, OUTRA.id))
+    await expect(verso(page, 5)).toHaveAttribute('data-cor', 'amarelo')
     // e a lista do que está guardado mostra o texto na versão em que ela lê
     await page.goto('/guardados')
-    await expect(page.locator('blockquote')).toHaveText(versiculo('JHN', 3, 5, 'bpm'))
+    await expect(page.locator('blockquote')).toHaveText(versiculo('JHN', 3, 5, OUTRA.id))
   })
 
   test('sem conseguir baixar, explica na folha e fica na versão de antes', async ({ page }) => {
-    await page.context().route(/\/biblia\/onbv\//, (r) => r.abort())
+    await semInternetPara(page, OUTRA.id)
     await ler(page, 'JHN', 3)
-    await etiqueta(page, 'blivre').click()
-    await opcao(page, 'onbv').click()
-    await expect(folha(page).getByRole('alert').filter({ hasText: 'Não deu para abrir a Nova Bíblia Viva agora.' })).toBeVisible()
-    expect((await ajustes(page)).versao ?? 'blivre').toBe('blivre')
-    await page.context().unroute(/\/biblia\/onbv\//)
-    await opcao(page, 'onbv').click()
-    await expect(etiqueta(page, 'onbv')).toBeVisible()
+    await etiqueta(page, BASE).click()
+    await opcao(page, OUTRA.id).click()
+    await expect(folha(page).getByRole('alert').filter({ hasText: `Não deu para abrir a ${OUTRA.curto} agora.` })).toBeVisible()
+    expect((await ajustes(page)).versao ?? BASE).toBe(BASE)
+    await page.context().unroute(livrosDa(OUTRA.id))
+    await opcao(page, OUTRA.id).click()
+    await expect(etiqueta(page, OUTRA.id)).toBeVisible()
   })
 
-  test('com a versão escolhida e o livro fora do aparelho, oferece a Bíblia Livre', async ({ page }) => {
-    await comAjustes(page, { versao: 'bpm' })
-    await page.context().route(/\/biblia\/bpm\//, (r) => r.abort())
+  test('com a versão escolhida e o livro fora do aparelho, oferece a principal', async ({ page }) => {
+    await comAjustes(page, { versao: OUTRA.id })
+    await semInternetPara(page, OUTRA.id)
     await page.goto('/ler?l=JHN&c=3')
-    await page.getByRole('button', { name: 'Ler na Bíblia Livre' }).click({ timeout: 25_000 })
+    await page.getByRole('button', { name: `Ler na ${DA_BASE.curto}` }).click({ timeout: 25_000 })
     await expect(verso(page, 16)).toContainText(versiculo('JHN', 3, 16))
   })
 
-  test('quem só usa a Bíblia Livre não baixa nada das outras', async ({ page }) => {
-    const outras = pedidosDe(page, 'onbv|bpm')
+  test('quem só usa a principal não baixa nada das outras', async ({ page }) => {
+    const outras = pedidosDe(page, EXTRAS.map((v) => v.id).join('|'))
     for (const rota of ['/', '/biblia', '/jogar', '/voce', '/ajustes']) {
       await page.goto(rota)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
     }
     await ler(page, 'JHN', 3)
-    await etiqueta(page, 'blivre').click()
-    await expect(opcao(page, 'onbv')).toBeVisible()
+    await etiqueta(page, BASE).click()
+    await expect(opcao(page, OUTRA.id)).toBeVisible()
     await page.waitForTimeout(1500)
     expect(outras).toEqual([])
   })
@@ -159,33 +157,34 @@ test.describe('trocar na leitura', () => {
         },
       })
     })
-    await comAjustes(page, { versao: 'onbv' })
+    await comAjustes(page, { versao: OUTRA.id })
     await ler(page, 'JHN', 3)
     await numero(page, 5).click()
     await page.getByRole('button', { name: 'Ouvir' }).click()
     const controles = page.getByRole('region', { name: 'Leitura em voz alta' })
     await expect(controles).toBeVisible()
-    expect(await page.evaluate(() => (window as unknown as { falas: string[] }).falas.join(' '))).toBe(versiculo('JHN', 3, 5, 'onbv'))
-    await trocar(page, 'onbv', 'bpm')
+    expect(await page.evaluate(() => (window as unknown as { falas: string[] }).falas.join(' '))).toBe(versiculo('JHN', 3, 5, OUTRA.id))
+    await trocar(page, OUTRA.id, BASE)
     await expect(controles).toHaveCount(0)
   })
 
-  test('o nome de quem fala e a letra hebraica aparecem, mas não vão junto', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await comAjustes(page, { versao: 'onbv' })
-    for (const l of ['SNG', 'PSA']) {
-      const c = l === 'PSA' ? 119 : lerLivro(l, 'onbv').capitulos.findIndex((cap) => cap.versos.some((x) => x.p.some((p) => typeof p === 'object' && 's' in p))) + 1
-      const x = lerLivro(l, 'onbv').capitulos[c - 1].versos.find((x) => x.p.some((p) => typeof p === 'object' && 's' in p))!
-      const rotulo = x.p.flatMap((p) => (typeof p === 'object' && 's' in p ? [p.s] : []))[0]
-      await ler(page, l, c)
-      await expect(page.locator('main').getByText(rotulo, { exact: true }).first()).toBeVisible()
-      await expect(verso(page, x.v)).not.toContainText(rotulo)
-      await numero(page, x.v).click()
-      await page.getByRole('button', { name: 'Copiar' }).click()
-      await expect(aviso(page)).toContainText('Versículo copiado.')
-      expect(await colado(page)).toBe(`${textoDe(x)}\n\n${formatar({ l, c, v: x.v })} (${infoVersao('onbv').nome})`)
-    }
-  })
+  for (const { id, nome, sigla } of VERSOES)
+    test(`o nome de quem fala e a letra hebraica aparecem, mas não vão junto: ${sigla}`, async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+      await comAjustes(page, { versao: id })
+      for (const l of ['SNG', 'PSA']) {
+        const c = l === 'PSA' ? 119 : lerLivro(l, id).capitulos.findIndex((cap) => cap.versos.some((x) => x.p.some((p) => typeof p === 'object' && 's' in p))) + 1
+        const x = lerLivro(l, id).capitulos[c - 1].versos.find((x) => x.p.some((p) => typeof p === 'object' && 's' in p))!
+        const rotulo = x.p.flatMap((p) => (typeof p === 'object' && 's' in p ? [p.s] : []))[0]
+        await ler(page, l, c)
+        await expect(page.locator('main').getByText(rotulo, { exact: true }).first()).toBeVisible()
+        await expect(verso(page, x.v)).not.toContainText(rotulo)
+        await numero(page, x.v).click()
+        await page.getByRole('button', { name: 'Copiar' }).click()
+        await expect(aviso(page)).toContainText('Versículo copiado.')
+        expect(await colado(page)).toBe(`${textoDe(x)}\n\n${formatar({ l, c, v: x.v })} (${nome})`)
+      }
+    })
 
   test('versículo que a versão só traz em nota: explica em vez de copiar vazio', async ({ page }) => {
     await comAjustes(page, { versao: 'bpm' })
@@ -204,7 +203,7 @@ test.describe('trocar na leitura', () => {
 })
 
 test.describe('comparar', () => {
-  test('mostra o mesmo trecho nas três, copia de cada uma e troca', async ({ page, context }) => {
+  test('mostra o mesmo trecho em todas, copia de cada uma e troca', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await ler(page, 'JHN', 3)
     await numero(page, 16).click()
@@ -219,40 +218,38 @@ test.describe('comparar', () => {
       expect(await colado(page)).toBe(`${versiculo('JHN', 3, 16, v.id)} ${versiculo('JHN', 3, 17, v.id)}\n\nJoão 3:16-17 (${v.nome})`)
     }
     await expect(f.getByText('Você lê nesta versão')).toHaveCount(1)
-    await f.getByRole('button', { name: 'Ler nesta versão, Bíblia Portuguesa Mundial' }).click()
+    await f.getByRole('button', { name: `Ler nesta versão, ${OUTRA.curto}` }).click()
     await expect(f).toHaveCount(0)
-    await expect(etiqueta(page, 'bpm')).toBeVisible()
-    await expect(verso(page, 16)).toContainText(versiculo('JHN', 3, 16, 'bpm'))
+    await expect(etiqueta(page, OUTRA.id)).toBeVisible()
+    await expect(verso(page, 16)).toContainText(versiculo('JHN', 3, 16, OUTRA.id))
     await expect(verso(page, 16)).toBeInViewport()
   })
 
-  test('sem internet para uma delas, as outras aparecem e dá para tentar de novo', async ({ page }) => {
-    await page.context().route(/\/biblia\/bpm\//, (r) => r.abort())
+  test('sem internet para uma delas, a que está no aparelho aparece e dá para tentar de novo', async ({ page }) => {
+    await semInternetPara(page, OUTRA.id)
     await ler(page, 'JHN', 3)
     await numero(page, 2).click()
     await page.getByRole('button', { name: 'Comparar versões' }).click()
     const f = folha(page, 'João 3:2')
-    await expect(f).toContainText(versiculo('JHN', 3, 2, 'onbv'))
+    await expect(f).toContainText(versiculo('JHN', 3, 2))
     await expect(f).toContainText('Este livro ainda não está no aparelho nesta versão, e a internet não respondeu.')
-    await page.context().unroute(/\/biblia\/bpm\//)
+    await page.context().unroute(livrosDa(OUTRA.id))
     await f.getByRole('button', { name: 'Tentar de novo' }).click()
-    await expect(f).toContainText(versiculo('JHN', 3, 2, 'bpm'))
+    await expect(f).toContainText(versiculo('JHN', 3, 2, OUTRA.id))
   })
 
-  test('nos versículos cortados na Bíblia Livre, o aviso leva ao trecho completo', async ({ page }) => {
-    const cortados = BLIVRE.correcoes.filter((c) => c.tipo === 'cortado')
-    expect(cortados.length).toBeGreaterThan(0)
-    for (const { ref } of cortados) {
+  test('onde o número ou a ordem é outra nesta versão, uma nota conta, e comparar mostra o texto de todas', async ({ page }) => {
+    const comNota = AJUSTES(BASE).flatMap((a) => (a.nota ? [{ ref: a.para ?? a.ref, nota: a.nota }] : []))
+    expect(comNota.length).toBeGreaterThan(0)
+    for (const { ref, nota } of comNota) {
       const { l, c, v } = lerCodigo(ref)! as { l: string; c: number; v: number }
       await ler(page, l, c, v)
       await verso(page, v).getByRole('button', { name: /^Nota/ }).last().click()
-      await page.getByRole('button', { name: 'Ver o trecho completo em outra versão' }).click()
-      const f = folha(page, formatar({ l, c, v }))
-      await expect(f.getByText('Nesta versão, este texto veio cortado.')).toHaveCount(1)
-      for (const e of EXTRAS) {
-        expect(oVersiculo(l, c, v, e.id).aviso).toBeUndefined()
-        await expect(f).toContainText(versiculo(l, c, v, e.id))
-      }
+      await expect(page.getByRole('dialog', { name: `Nota de ${formatar({ l, c, v })}` })).toContainText(nota)
+      await page.keyboard.press('Escape')
+      await numero(page, v).click()
+      await page.getByRole('button', { name: 'Comparar versões' }).click()
+      for (const { id } of VERSOES) await expect(folha(page, formatar({ l, c, v }))).toContainText(versiculo(l, c, v, id))
     }
   })
 })
@@ -272,10 +269,9 @@ test.describe('copiar e compartilhar', () => {
         fillText.call(this, s, x, y, ...resto)
       }
     })
-    await comAjustes(page, { versao: 'onbv' })
-    for (const { id, nome, sigla } of EXTRAS) {
+    for (const { id, nome, sigla } of VERSOES) {
       await ler(page, 'JHN', 3)
-      if (id !== 'onbv') await trocar(page, 'onbv', id)
+      if (id !== BASE) await trocar(page, BASE, id)
       await numero(page, 16).click()
       await page.getByRole('button', { name: 'Copiar' }).click()
       await expect(aviso(page)).toContainText('Versículo copiado.')
@@ -283,7 +279,7 @@ test.describe('copiar e compartilhar', () => {
 
       await numero(page, 16).click()
       await page.getByRole('button', { name: 'Compartilhar' }).click()
-      await expect(page).toHaveURL(new RegExp(`/compartilhar\\?ref=JHN\\.3\\.16&versao=${id}$`))
+      await expect(page).toHaveURL(`/compartilhar?ref=JHN.3.16${id === BASE ? '' : `&versao=${id}`}`)
       await expect(page.getByRole('img', { name: `João 3:16, ${nome}.` })).toBeVisible({ timeout: 25_000 })
       // a troca de formato pinta tudo de novo, e aí dá para ler o que foi escrito
       await page.getByRole('radio', { name: 'Retrato' }).check()
@@ -294,17 +290,17 @@ test.describe('copiar e compartilhar', () => {
     }
   })
 
-  test('o versículo do dia e um endereço sem versão continuam na Bíblia Livre', async ({ page }) => {
-    await comAjustes(page, { versao: 'onbv' })
-    await page.goto('/compartilhar?ref=JHN.3.16')
-    await expect(page.getByRole('img', { name: 'João 3:16, Bíblia Livre.' })).toBeVisible({ timeout: 25_000 })
-    await page.goto('/compartilhar?ref=JHN.3.16&versao=arc')
-    await expect(page.getByRole('img', { name: 'João 3:16, Bíblia Livre.' })).toBeVisible()
-    const extras = pedidosDe(page, 'blivre')
+  test('o versículo do dia e um endereço sem versão ficam na principal, mesmo para quem lê em outra', async ({ page }) => {
+    await comAjustes(page, { versao: OUTRA.id })
+    // `blivre` é uma versão que o app já teve: um endereço guardado daquele tempo ainda abre.
+    for (const mais of ['', '&versao=arc', '&versao=blivre']) {
+      await page.goto(`/compartilhar?ref=JHN.3.16${mais}`)
+      await expect(page.getByRole('img', { name: `${versiculo('JHN', 3, 16)} João 3:16, ${DA_BASE.nome}.` })).toBeVisible({ timeout: 25_000 })
+    }
     await page.goto('/')
     await expect(page.getByText('versículo de hoje')).toBeVisible()
-    await expect(page.locator('blockquote').first()).not.toBeEmpty()
-    expect(extras.every((u) => u.includes('/blivre/'))).toBe(true)
+    const { l, c, v } = lerCodigo(doDia(JSON.parse(readFileSync('conteudo/versiculos-do-dia.json', 'utf8')) as string[], new Date())!)! as { l: string; c: number; v: number }
+    await expect(page.locator('blockquote').first()).toHaveText(versiculo(l, c, v))
   })
 })
 
@@ -314,23 +310,24 @@ test.describe('buscar', () => {
   const estado = (page: Page) => page.locator('main').getByRole('status').last()
 
   test('procura na versão escolhida e muda junto com ela', async ({ page }) => {
-    await comAjustes(page, { versao: 'onbv' })
+    expect(total(OUTRA.id, 'misericordia')).not.toBe(total(BASE, 'misericordia'))
+    await comAjustes(page, { versao: OUTRA.id })
     await page.goto('/biblia?q=misericordia')
-    await expect(estado(page)).toHaveText(dizer(total('onbv', 'misericordia')), { timeout: 60_000 })
-    await etiqueta(page, 'onbv').click()
-    await opcao(page, 'blivre').click()
-    await expect(estado(page)).toHaveText(dizer(total('blivre', 'misericordia')), { timeout: 60_000 })
+    await expect(estado(page)).toHaveText(dizer(total(OUTRA.id, 'misericordia')), { timeout: 60_000 })
+    await etiqueta(page, OUTRA.id).click()
+    await opcao(page, BASE).click()
+    await expect(estado(page)).toHaveText(dizer(total(BASE, 'misericordia')), { timeout: 60_000 })
   })
 
-  test('sem a versão no aparelho e sem internet, explica e busca na Bíblia Livre', async ({ page }) => {
-    await page.context().route(/\/biblia\/onbv\//, (r) => r.abort())
-    await comAjustes(page, { versao: 'onbv' })
+  test('sem a versão no aparelho e sem internet, explica e busca na principal', async ({ page }) => {
+    await semInternetPara(page, OUTRA.id)
+    await comAjustes(page, { versao: OUTRA.id })
     await page.goto('/biblia?q=luz')
-    await expect(page.getByRole('heading', { name: 'A Nova Bíblia Viva ainda não está neste aparelho' })).toBeVisible({ timeout: 40_000 })
-    await page.getByRole('button', { name: 'Buscar na Bíblia Livre' }).click()
-    await expect(aviso(page)).toContainText('Agora você lê e busca na Bíblia Livre.')
-    await expect(estado(page)).toHaveText(dizer(total('blivre', 'luz')), { timeout: 60_000 })
-    await expect(etiqueta(page, 'blivre')).toBeVisible()
+    await expect(page.getByRole('heading', { name: `A ${OUTRA.curto} ainda não está neste aparelho` })).toBeVisible({ timeout: 40_000 })
+    await page.getByRole('button', { name: `Buscar na ${DA_BASE.curto}` }).click()
+    await expect(aviso(page)).toContainText(`Agora você lê e busca na ${DA_BASE.curto}.`)
+    await expect(estado(page)).toHaveText(dizer(total(BASE, 'luz')), { timeout: 60_000 })
+    await expect(etiqueta(page, BASE)).toBeVisible()
   })
 
   test('em economia de dados, pergunta antes de baixar e depois busca nela', async ({ page }) => {
@@ -349,68 +346,107 @@ test.describe('buscar', () => {
 
 test('a tela Bíblia mostra a versão, deixa trocar e leva aos planos', async ({ page }) => {
   await page.goto('/biblia')
-  await expect(etiqueta(page, 'blivre')).toBeVisible({ timeout: 25_000 })
-  await trocar(page, 'blivre', 'bpm')
+  await expect(etiqueta(page, BASE)).toBeVisible({ timeout: 25_000 })
+  await trocar(page, BASE, 'bpm')
   expect((await ajustes(page)).versao).toBe('bpm')
   await page.locator('main').getByRole('link', { name: 'Planos de leitura' }).click()
   await expect(page).toHaveURL(/\/planos$/)
 })
 
-test('em Ajustes, dá para baixar e apagar cada versão, sem mexer na Bíblia Livre', async ({ page }) => {
-  await comAjustes(page, { versao: 'onbv' })
+test('em Ajustes, dá para baixar e apagar cada versão, sem mexer na principal', async ({ page }) => {
   await page.goto('/ajustes')
   const secao = page.getByRole('region', { name: 'Versões da Bíblia' })
-  const linha = (id: IdExtra) => secao.getByRole('listitem').filter({ hasText: infoVersao(id).curto })
-  // a versão em uso vem sozinha, depois da Bíblia Livre
-  await expect(linha('onbv')).toContainText(`No aparelho, ${tamanhoDa('onbv')}`, { timeout: 60_000 })
-  await expect(linha('bpm')).toContainText(tamanhoDa('bpm'))
-  expect(await guardados(page, 'bpm')).toBe(0)
-  await linha('bpm').getByRole('button', { name: 'Baixar a Bíblia Portuguesa Mundial' }).click()
-  await expect(linha('bpm')).toContainText(`No aparelho, ${tamanhoDa('bpm')}`, { timeout: 60_000 })
-  expect(await guardados(page, 'bpm')).toBe(66)
+  // A principal não entra na lista: ela vem sozinha, e os jogos precisam dela.
+  await expect(secao.getByRole('listitem')).toHaveCount(EXTRAS.length)
+  const { id, curto } = OUTRA
+  const linha = secao.getByRole('listitem').filter({ hasText: curto })
+  await expect(linha).toContainText(tamanhoDa(id), { timeout: 25_000 })
+  await expect.poll(() => guardados(page, BASE), { timeout: 60_000 }).toBe(66)
+  expect(await guardados(page, id)).toBe(0)
+  await linha.getByRole('button', { name: `Baixar a ${curto}` }).click()
+  await expect(linha).toContainText(`No aparelho, ${tamanhoDa(id)}`, { timeout: 60_000 })
+  expect(await guardados(page, id)).toBe(66)
 
-  await linha('bpm').getByRole('button', { name: 'Apagar a Bíblia Portuguesa Mundial' }).click()
-  await expect(aviso(page)).toContainText('A Bíblia Portuguesa Mundial saiu do aparelho.')
-  await expect(linha('bpm').getByRole('button', { name: 'Baixar a Bíblia Portuguesa Mundial' })).toBeVisible()
-  expect(await guardados(page, 'bpm')).toBe(0)
+  await linha.getByRole('button', { name: `Apagar a ${curto}` }).click()
+  await expect(aviso(page)).toContainText(`A ${curto} saiu do aparelho.`)
+  await expect(linha.getByRole('button', { name: `Baixar a ${curto}` })).toBeVisible()
+  expect(await guardados(page, id)).toBe(0)
   await aviso(page).getByRole('button', { name: 'Desfazer' }).click()
-  await expect(linha('bpm')).toContainText('No aparelho', { timeout: 60_000 })
+  await expect(linha).toContainText('No aparelho', { timeout: 60_000 })
 
-  // apagar a que a pessoa lê devolve a leitura à Bíblia Livre
-  await linha('onbv').getByRole('button', { name: 'Apagar a Nova Bíblia Viva' }).click()
-  await expect(aviso(page)).toContainText('Agora você lê a Bíblia Livre.')
-  expect((await ajustes(page)).versao).toBe('blivre')
-  expect(await guardados(page, 'onbv')).toBe(0)
-  expect(await guardados(page, 'blivre')).toBe(66)
+  // apagar a que a pessoa lê devolve a leitura à principal, e desfazer volta para ela
+  await secao.getByRole('button', { name: 'Trocar', exact: true }).click()
+  await opcao(page, id).click()
+  await expect(secao).toContainText(`Você lê na ${curto}.`)
+  await linha.getByRole('button', { name: `Apagar a ${curto}` }).click()
+  await expect(aviso(page).filter({ hasText: 'saiu do aparelho' })).toContainText(`Agora você lê a ${DA_BASE.curto}.`)
+  await expect(secao).toContainText(`Você lê na ${DA_BASE.curto}.`)
+  expect((await ajustes(page)).versao).toBe(BASE)
+  expect(await guardados(page, id)).toBe(0)
+  expect(await guardados(page, BASE)).toBe(66)
+  await aviso(page).getByRole('button', { name: 'Desfazer' }).click()
+  await expect(secao).toContainText(`Você lê na ${curto}.`)
+  await expect(linha).toContainText('No aparelho', { timeout: 60_000 })
 })
 
-test('Sobre traz o aviso, a licença e o que mudou em cada versão', async ({ page }) => {
+test('a versão em uso vem sozinha para o aparelho, depois da principal', async ({ page }) => {
+  await comAjustes(page, { versao: OUTRA.id })
+  await page.goto('/ajustes')
+  const secao = page.getByRole('region', { name: 'Versões da Bíblia' })
+  await expect(secao.getByRole('listitem').filter({ hasText: OUTRA.curto })).toContainText(`No aparelho, ${tamanhoDa(OUTRA.id)}`, { timeout: 60_000 })
+  for (const { id } of VERSOES) expect(await guardados(page, id)).toBe(66)
+})
+
+test('quem lia em uma versão que saiu do app passa para a principal, e ela sai do aparelho', async ({ page }) => {
+  await comAjustes(page, { versao: 'blivre', letra: 26 })
+  await page.goto('/sobre')
+  await page.evaluate(async () => {
+    const c = await caches.open('biblia-blivre-9b93a8a00a')
+    await c.put('/biblia/blivre/9b93a8a00a/JHN.json', new Response('{}'))
+    // Outro guardado qualquer do app não é dela, e fica.
+    await caches.open('graoagrao-outro')
+  })
+  await ler(page, 'JHN', 3)
+  await expect(etiqueta(page, BASE)).toBeVisible()
+  await expect(verso(page, 16)).toContainText(versiculo('JHN', 3, 16))
+  await expect(verso(page, 16)).toHaveCSS('font-size', '26px')
+  await expect.poll(() => page.evaluate(() => caches.keys())).not.toContain('biblia-blivre-9b93a8a00a')
+  expect(await page.evaluate(() => caches.keys())).toContain('graoagrao-outro')
+})
+
+test('Sobre abre em Texto bíblico e lista o que mudou em cada versão', async ({ page }) => {
   // Sem o `#`, como chega quem abre logo depois de uma versão nova.
   await page.goto('/sobre?ver=versoes')
-  const secao = page.getByRole('region', { name: 'Outras versões da Bíblia' })
-  await expect(secao.getByRole('heading', { name: 'Outras versões da Bíblia' })).toBeInViewport({ timeout: 25_000 })
-  for (const e of EXTRAS) await expect(secao.getByRole('heading', { name: e.nome, exact: true })).toHaveCount(1)
-  for (const frase of [
-    'Biblica® Open Nova Bíblia Viva™',
-    'Copyright © 2007, 2010 by Biblica, Inc.',
-    '“Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão.',
-    '“Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.',
-    'The original Work by its copyright holders is available for free at www.biblica.com and open.bible.',
-    'Domínio público',
-    'É um rascunho, ainda em revisão.',
-  ])
-    await expect(secao).toContainText(frase)
-  await expect(secao.getByRole('link', { name: /CompartilhaIgual 4\.0/ })).toHaveAttribute('href', /creativecommons\.org\/licenses\/by-sa\/4\.0/)
-  for (const s of await secao.locator('summary').all()) await s.click()
-  for (const e of EXTRAS)
-    for (const a of AJUSTES(e.id)) {
-      const item = secao.getByRole('listitem').filter({ has: page.getByRole('link', { name: formatar(lerCodigo(a.para ?? a.ref)!), exact: true }) })
-      await expect(item.filter({ hasText: a.motivo })).toHaveCount(1)
+  const secao = page.getByRole('region', { name: 'Texto bíblico' })
+  await expect(secao.getByRole('heading', { name: 'Texto bíblico' })).toBeInViewport({ timeout: 25_000 })
+  await expect(secao.getByRole('heading', { level: 3 })).toHaveText(VERSOES.map((v) => v.nome))
+  for (const v of VERSOES) {
+    const daVersao = secao.getByRole('article').filter({ has: page.getByRole('heading', { name: v.nome, exact: true }) })
+    await expect(daVersao.locator('details')).not.toHaveAttribute('open')
+    await daVersao.locator('summary').click()
+    await expect(daVersao.getByRole('listitem').first()).toBeVisible()
+    // O número ao lado do título é o de mudanças da lista.
+    await expect(daVersao.locator('summary > span')).toHaveText(String(await daVersao.getByRole('listitem').count()))
+    const ajustes = AJUSTES(v.id)
+    expect(ajustes.length).toBeGreaterThan(0)
+    for (const a of ajustes) {
+      const onde = lerCodigo(a.para ?? a.ref)!
+      const item = daVersao.getByRole('listitem').filter({ has: page.getByRole('link', { name: formatar(onde), exact: true }) }).filter({ hasText: a.motivo })
+      await expect(item).toHaveCount(1)
+      await expect(item.getByRole('link')).toHaveAttribute('href', enderecoLeitura(onde))
     }
+  }
+  // O conserto de digitação leva ao versículo, já com a palavra certa.
+  const erro = AJUSTES(BASE).find((a) => a.tipo === 'digitacao')!
+  const { l, c, v } = lerCodigo(erro.ref)! as { l: string; c: number; v: number }
+  await secao.getByRole('listitem').filter({ hasText: erro.motivo }).getByRole('link').click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(formatar({ l, c }), { timeout: 25_000 })
+  await expect(verso(page, v)).toContainText(erro.por!)
+  await expect(verso(page, v)).not.toContainText(erro.de!)
 })
 
 test('com a letra do navegador a 200% e em telas de todo tamanho, nada passa da largura', async ({ page }) => {
-  await comAjustes(page, { versao: 'onbv' })
+  await comAjustes(page, { versao: OUTRA.id })
   for (const [width, height] of [
     [195, 422],
     [299, 600],
@@ -427,14 +463,14 @@ test('com a letra do navegador a 200% e em telas de todo tamanho, nada passa da 
       const sobra = await f.evaluate((d) => [...d.querySelectorAll<HTMLElement>('*')].filter((e) => e.checkVisibility() && !e.closest('.so') && e.getBoundingClientRect().right > d.getBoundingClientRect().right + 1).map((e) => e.outerHTML.slice(0, 90)))
       expect.soft(sobra, onde).toEqual([])
     }
-    const caixa = (await etiqueta(page, 'onbv').boundingBox())!
+    const caixa = (await etiqueta(page, OUTRA.id).boundingBox())!
     expect.soft(caixa.x, onde).toBeGreaterThanOrEqual(0)
-    await etiqueta(page, 'onbv').click()
+    await etiqueta(page, OUTRA.id).click()
     await dentro(folha(page))
     await page.keyboard.press('Escape')
     await numero(page, 2).click()
     await page.getByRole('button', { name: 'Comparar versões' }).click()
-    await expect(folha(page, 'João 3:2')).toContainText(versiculo('JHN', 3, 2, 'bpm'))
+    for (const { id } of VERSOES) await expect(folha(page, 'João 3:2')).toContainText(versiculo('JHN', 3, 2, id))
     await dentro(folha(page, 'João 3:2'))
     expect.soft(await sobraNaLargura(page), onde).toBeLessThanOrEqual(0)
     for (const rota of ['/voce', '/ajustes', '/sobre', '/biblia?q=luz']) {
@@ -453,7 +489,7 @@ for (const tema of ['claro', 'escuro'] as const)
     await ler(page, soNota.l, soNota.c, soNota.v)
     await conferir('leitura')
     await etiqueta(page, 'bpm').click()
-    await expect(opcao(page, 'onbv')).toContainText(tamanhoDa('onbv'))
+    await expect(opcao(page, BASE)).toContainText(DA_BASE.frase)
     await conferir('trocar')
     await page.keyboard.press('Escape')
     await numero(page, soNota.v).click()

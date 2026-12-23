@@ -9,7 +9,7 @@ describe('as sugestões do Guardar de cor', () => {
     expect(sugestoes).toEqual(montarSugestoes())
     expect(new Set(sugestoes).size).toBe(60)
   })
-  it.each(sugestoes)('%s é curto, já está no app, se entende sozinho e não é trecho bloqueado', (ref) => expect(falhasDaSugestao(ref)).toEqual([]))
+  it.each(sugestoes)('%s é curto, se entende sozinho e não é trecho bloqueado', (ref) => expect(falhasDaSugestao(ref)).toEqual([]))
   it('vêm de muitos livros, e nenhum toma conta', () => {
     const vezes = Map.groupBy(sugestoes, livro)
     expect(vezes.size).toBeGreaterThanOrEqual(25)
@@ -27,6 +27,5 @@ describe('as sugestões do Guardar de cor', () => {
     expect(falhasDaSugestao('JHN.8.36')).toContain('começa no meio da conversa')
     expect(falhasDaSugestao('EPH.4.26')).toContain('não termina a frase')
     expect(falhasDaSugestao('JHN.8.7').join()).toContain('bloqueado')
-    expect(falhasDaSugestao('GEN.1.7')).toContain('o app ainda não usa este versículo')
   })
 })
