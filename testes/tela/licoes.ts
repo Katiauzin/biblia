@@ -108,6 +108,8 @@ export async function responder(page: Page, licoes: readonly Licao[], certo = tr
   } else if (p.t === 'pares') {
     const par = async (a: number, b: number) => {
       await lado(page, 'a').getByText(p.pares[a].a, { exact: true }).click()
+      // Com a letra grande, a tela rola entre um lado e o outro, e o segundo toque pode cair no mesmo ponto do primeiro.
+      await respiro(page)
       await lado(page, 'b').getByText(p.pares[b].b, { exact: true }).click()
       await respiro(page)
     }
