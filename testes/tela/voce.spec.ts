@@ -289,21 +289,23 @@ test('versículos de cor, o que volta para rever e os dias de ler, pensar e orar
   await expect(folha(page, 'Apagar tudo?')).toContainText(`Some deste aparelho: ${TUDO}`)
   await page.getByRole('button', { name: 'Voltar', exact: true }).click()
 
-  // O backup traz mais um versículo de cor, mais dois itens para rever e a notícia de que um dos daqui já saiu da lista.
+  // O backup traz mais um versículo de cor, outra parte de um dos daqui, mais dois itens para rever e a notícia de que um dos daqui já saiu da lista.
   const novos: Dados['rever'] = [
     { item: 'decor/JHN.11.35', passo: 0, vence: dia + 1, em, decor: treino },
+    // Outra parte de um versículo que já está aqui: não é um versículo novo.
+    { item: 'decor/PRO.3.5/6-9', passo: 0, vence: dia + 1, em, fora: true, decor: { ...treino, feito: 1, de: 6, ate: 9 } },
     { item: 'quiz/reis-003', passo: 0, vence: dia + 1, em },
     { item: 'quiz/reis-004', passo: 0, vence: dia + 1, em },
     { item: 'quiz/reis-001', passo: 5, vence: dia, em: em + 1, fora: true },
   ]
   await escolher(page, arquivo({ rever: novos }))
   const f = folha(page, 'Trazer este backup?')
-  await expect(linhaDaTabela(f, 'Versículos de cor')).toHaveText(['1', '1', '0'])
+  await expect(linhaDaTabela(f, 'Versículos de cor')).toHaveText(['2', '1', '1'])
   await expect(linhaDaTabela(f, 'Para rever')).toHaveText(['2', '2', '1'])
   await expect(f.getByRole('row', { name: 'Ler, pensar e orar' })).toHaveCount(0)
   await f.getByRole('button', { name: 'Substituir tudo' }).click()
   await expect(folha(page, 'Substituir tudo?')).toContainText(`Sai deste aparelho: ${TUDO}`)
-  await expect(folha(page, 'Substituir tudo?')).toContainText('Entra só o que está no backup: 1 versículo de cor e 2 itens para rever.')
+  await expect(folha(page, 'Substituir tudo?')).toContainText('Entra só o que está no backup: 2 versículos de cor e 2 itens para rever.')
   await folha(page, 'Substituir tudo?').getByRole('button', { name: 'Voltar' }).click()
   await page.keyboard.press('Escape')
 

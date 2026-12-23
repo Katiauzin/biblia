@@ -248,8 +248,10 @@ export async function trazerAntesDeAssumir(): Promise<void> {
   for (const nome of await aposentadas()) {
     if (!(await inteira(nome))) continue
     const fim = await baixarOsQueFaltam(PRINCIPAL, () => {})
-    if (fim !== 'pronto') throw new Error(`A Bíblia não chegou inteira: ${fim}`)
-    return
+    if (fim === 'pronto') return
+    // O último espaço do aparelho é das anotações da pessoa, e não de meia Bíblia que o app antigo não usa.
+    if (fim === 'sem-espaco') await caches.delete(nomeDoCache(PRINCIPAL))
+    throw new Error(`A Bíblia não chegou inteira: ${fim}`)
   }
 }
 

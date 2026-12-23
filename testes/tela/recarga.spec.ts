@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { desligar, desligarTodos, ligar } from './servidor'
 
 /**
  * Em 22/12/2026, quem abriu o app no instante em que uma versão nova entrava no ar recebeu a página da versão antiga,
@@ -28,4 +29,31 @@ test('se a peça continua faltando, a página não fica abrindo sem parar', asyn
   await expect.poll(() => conta.paginas).toBe(2)
   await page.waitForTimeout(2000)
   expect(conta.paginas).toBe(2)
+})
+
+test.describe('sem internet, com o app guardado no aparelho', () => {
+  test.use({ serviceWorkers: 'allow' })
+  test.afterEach(async () => void (await desligarTodos()))
+
+  test('uma peça que falta também faz a tela abrir de novo, e só uma vez', async ({ page }) => {
+    const servidor = await ligar(4391)
+    const site = 'http://localhost:4391'
+    await page.goto(site)
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.ready.then(() => Boolean(navigator.serviceWorker.controller)))).toBe(true)
+    // Tira do aparelho uma peça da tela, como fica na troca quando a página ainda é da versão antiga.
+    const peca = await page.evaluate(async () => {
+      const src = [...document.scripts].map((s) => s.src).find((s) => s.includes('/_next/static/chunks/')) ?? ''
+      for (const nome of await caches.keys()) if (!nome.startsWith('biblia-')) await (await caches.open(nome)).delete(src, { ignoreSearch: true })
+      return src
+    })
+    expect(peca).not.toBe('')
+    await desligar(servidor)
+    await page.context().setOffline(true)
+    let paginas = 0
+    page.on('framenavigated', (f) => f === page.mainFrame() && paginas++)
+    await page.goto(`${site}/planos`).catch(() => {})
+    await expect.poll(() => paginas).toBe(2)
+    await page.waitForTimeout(1500)
+    expect(paginas).toBe(2)
+  })
 })

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PADRAO, useAjustes } from '@/dados/ajustes'
 import { apagarTudo, guardarArquivo, importar, lerArquivo, mesmosAjustes, useUltimoBackup, type Desfazer } from '@/dados/backup'
-import { quantosDeCor } from '@/dados/rever'
-import { diferencas, juntar, NADA, quantos, type BackupLido, type Tabela } from '@/nucleo/backup'
+import { quantosDeCor, refDeCor } from '@/dados/rever'
+import { diferencas, juntar, NADA, quantos, type BackupLido, type Mudanca, type Tabela } from '@/nucleo/backup'
 import type { Guardado, Partida } from '@/nucleo/guardados'
 import { TODAS } from '@/nucleo/missoes'
 import type { Revisao } from '@/nucleo/rever'
@@ -185,8 +185,10 @@ function Trazer({ lido, dados, aoFechar }: { lido: BackupLido; dados: Guardado; 
     const daqui = mudancas.filter((m) => m.tabela === t && [m.antes, m.depois].some((r) => r && so(r as never)))
     // Duas partes do mesmo versículo contam um versículo só, como no resto do app.
     const soma = (rs: unknown[]) => (so === DO_REVER.decor ? quantosDeCor(rs as Revisao[]) : rs.length)
-    const [novas, outras] = [daqui.filter((m) => !m.antes), daqui.filter((m) => m.antes)]
-    return { nome, sempre: LINHAS.some(([x]) => x === t), tem: soma((lido.guardado[t] as never[]).filter(so)), novos: soma(novas.map((m) => m.depois)), mudam: soma(outras.map((m) => m.antes)) }
+    // E outra parte de um versículo que já está aqui muda esse versículo, não traz um novo.
+    const jaTem = (m: Mudanca) => m.antes || (so === DO_REVER.decor && dados.rever.some((r) => r.decor && refDeCor(r.item) === refDeCor(m.chave)))
+    const [novas, outras] = [daqui.filter((m) => !jaTem(m)), daqui.filter(jaTem)]
+    return { nome, sempre: LINHAS.some(([x]) => x === t), tem: soma((lido.guardado[t] as never[]).filter(so)), novos: soma(novas.map((m) => m.depois)), mudam: soma(outras.map((m) => m.antes ?? m.depois)) }
   })
   const temNovidade = mudancas.length > 0 || (padrao && !mesmosAjustes(lido.ajustes, PADRAO))
 

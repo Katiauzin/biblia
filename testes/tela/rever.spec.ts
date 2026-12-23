@@ -311,6 +311,12 @@ test('aberta de um dia para o outro, a tela mostra a lista do dia novo', async (
   await voltar('2026-12-26T07:00:00-03:00')
   await expect(h1(page, ABERTURA)).toBeVisible()
   await expect(page.getByText('Hoje é um só.')).toBeVisible()
+  // Deixada no meio, também: o que faltou responder continua na lista.
+  await comecar(page)
+  await expect(h1(page, QUIZ.pergunta)).toBeVisible()
+  await voltar('2026-12-27T07:00:00-03:00')
+  await expect(h1(page, ABERTURA)).toBeFocused()
+  await expect(page.getByText('Hoje é um só.')).toBeVisible()
 })
 
 /** Do que aparece só com as primeiras letras até levantar o pano: a pessoa lembrou de tudo. */

@@ -250,6 +250,18 @@ describe('troca da versão principal', () => {
     rede = async (u) => new Response(u.endsWith('/REV.json') ? arquivo(u).subarray(0, 5000) : arquivo(u))
     await expect(trazerAntesDeAssumir()).rejects.toThrow()
   })
+  it('sem espaço para a nova inteira: devolve o que ocupou, para a pessoa ainda poder guardar uma anotação', async () => {
+    comAntiga(66)
+    const cheio = new CacheFalso()
+    cheio.put.mockImplementation(async (k, r) => {
+      if (cheio.m.size > 18) throw new DOMException('cheio', 'QuotaExceededError')
+      cheio.m.set(k, r)
+    })
+    guardados.set(lugar(), cheio)
+    await expect(trazerAntesDeAssumir()).rejects.toThrow('sem-espaco')
+    expect([...guardados.keys()]).toEqual([VELHA])
+    expect(guardados.get(VELHA)!.m.size).toBe(66)
+  })
   it('quem é novo, quem só tinha uma parte e quem já tem o texto anterior da principal não esperam por nenhum livro', async () => {
     await trazerAntesDeAssumir()
     comAntiga(65)
