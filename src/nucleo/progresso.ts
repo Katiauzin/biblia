@@ -109,7 +109,7 @@ export const MEDALHAS: readonly Medalha[] = [
   { id: 'meia-trilha', nome: 'Meia Trilha', como: 'Termine 30 lições', conta: (f) => [f.licoes, 30] },
   { id: 'trilha-inteira', nome: 'A Trilha inteira', como: 'Termine as 60 lições', conta: (f) => [f.licoes, 60] },
   { id: 'dez-missoes', nome: 'Três de três', como: 'Faça as três missões do dia em 10 dias', peso: 2, conta: (f) => [f.missoes, 10] },
-  { id: 'com-amigos', nome: 'Boa companhia', como: 'Jogue uma partida com amigos pela internet', peso: 3, conta: (f) => [f.salas, 1] },
+  { id: 'com-amigos', nome: 'Boa companhia', como: 'Jogue uma partida com amigos pela internet', peso: 9, conta: (f) => [f.salas, 1] },
   { id: 'palavras-do-dia', nome: 'Palavra por palavra', como: 'Descubra 10 palavras do dia', conta: (f) => [f.palavras, 10] },
 ]
 

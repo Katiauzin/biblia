@@ -64,10 +64,10 @@ describe('pontos e feitos', () => {
 })
 
 describe('próximas medalhas', () => {
-  it('para quem chega, as que pedem menos de verdade: um capítulo e uma lição, e não um livro inteiro', () => expect(proximas(nada, [], 3).map((m) => m.id)).toEqual(['primeiro-fio', 'primeira-licao', 'com-amigos']))
+  it('para quem chega, as que pedem menos de verdade: um capítulo e uma lição, e não um livro inteiro', () => expect(proximas(nada, [], 3).map((m) => m.id)).toEqual(['primeiro-fio', 'primeira-licao', 'sete-dias']))
   it('depois, as mais perto de completar, sem as já ganhas', () => {
     const f = { ...nada, capitulos: 20, maiorSequencia: 6, dias: 10 }
-    expect(proximas(f, ganhas(f, []), 3).map((m) => m.id)).toEqual(['primeira-licao', 'sete-dias', 'com-amigos'])
+    expect(proximas(f, ganhas(f, []), 3).map((m) => m.id)).toEqual(['primeira-licao', 'sete-dias', 'novelo'])
   })
 })
 

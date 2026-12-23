@@ -67,7 +67,7 @@ test.describe('na tela Você', () => {
     await expect(page.locator('main').getByRole('link', { name: 'Jogar' })).toHaveAttribute('href', '/jogar')
     await expect(page.getByText('com leitura, lição ou jogo')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Acertos por tema' })).toHaveCount(0)
-    await expect(medalhas(page).getByRole('listitem')).toHaveText([/Primeiro fio.*Leia um capítulo/, /Primeiro livro/, /Plano completo/])
+    await expect(medalhas(page).getByRole('listitem')).toHaveText([/Primeiro fio.*Leia um capítulo/, /Primeira lição/, /Sete dias/])
     expect(await medalhas(page).innerText()).not.toMatch(/\b0\b/)
   })
 
@@ -121,7 +121,7 @@ test.describe('na tela Você', () => {
     await expect(secao.getByText(`2 de ${MEDALHAS.length}`)).toBeVisible()
     await expect(secao.getByRole('button')).toHaveText(['Primeiro fio', 'Primeiro livro', 'Ver todas'])
     await expect(secao.getByRole('heading', { name: 'As próximas' })).toBeVisible()
-    await expect(secao.locator('li', { has: page.locator('b') })).toHaveText([/Sete dias.*Já foram 6 de 7/, /Boa memória.*Já foram 20 de 50/, /Novelo.*Já foram 5 de 25/])
+    await expect(secao.locator('li', { has: page.locator('b') })).toHaveText([/Primeira lição/, /Sete dias.*Já foram 6 de 7/, /Boa memória.*Já foram 20 de 50/])
 
     await secao.getByRole('button', { name: 'Ver todas' }).click()
     const folha = page.getByRole('dialog', { name: 'Todas as medalhas' })
