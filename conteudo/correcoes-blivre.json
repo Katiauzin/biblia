@@ -167,5 +167,68 @@
     "de": "E quando ele entrava no barco, o que estivera endemoninhado rogou-lhe que estivesse com ele. Porém Jesus não lhe permitiu, mas lhe disse: “Vai para tua casa, aos teus, e anuncia-lhes quão grandes coisas o Senhor fez contigo, e \\add como \\add* teve misericórdia de ti”.",
     "para": "E quando ele entrava no barco, o que estivera endemoninhado rogou-lhe que estivesse com ele. Porém Jesus não lhe permitiu, mas lhe disse: “Vai para tua casa, aos teus, e anuncia-lhes quão grandes coisas o Senhor fez contigo, e \\add como \\add* teve misericórdia de ti”.",
     "motivo": "O arquivo original traz os versículos 18 e 19 juntos, com o número 18. O app mostra 18-19."
+  },
+  {
+    "ref": "DEU.28.26",
+    "tipo": "sentido",
+    "de": "E o teu será por alimento a todas as aves do céu, e aos animais da terra, e não haverá quem os espante.",
+    "para": "E o teu corpo morto será por alimento \\f + \\fr 28:26 \\ft No arquivo original desta edição, faltam as palavras “corpo morto”.\\f* a todas as aves do céu, e aos animais da terra, e não haverá quem os espante.",
+    "motivo": "Faltavam as palavras “corpo morto”. A revisão anterior da mesma tradução diz “será teu corpo morto por comida”."
+  },
+  {
+    "ref": "JOS.5.6",
+    "tipo": "sentido",
+    "de": "Porque os filhos de Israel andaram pelo deserto por quarenta anos, até que toda a gente dos homens de guerra que haviam saído do Egito foi consumida, porquanto não obedeceram à voz do SENHOR; pelo qual o SENHOR lhes jurou que não lhes deixaria ver a terra, da qual o SENHOR havia jurado a seus pais que não as daria, terra que flui leite e mel.",
+    "para": "Porque os filhos de Israel andaram pelo deserto por quarenta anos, até que toda a gente dos homens de guerra que haviam saído do Egito foi consumida, porquanto não obedeceram à voz do SENHOR; pelo qual o SENHOR lhes jurou que não lhes deixaria ver a terra, da qual o SENHOR havia jurado a seus pais que nos daria, \\f + \\fr 5:6 \\ft No arquivo original desta edição, está “que não as daria”.\\f* terra que flui leite e mel.",
+    "motivo": "Dizia que Deus jurou “não” dar a terra, o contrário do sentido. Josué 1:6 diz “jurei a seus pais que a daria a eles”, e a Bíblia Portuguesa Mundial traz “jurou a seus pais que nos daria”."
+  },
+  {
+    "ref": "1SA.27.9",
+    "tipo": "sentido",
+    "de": "E Davi aquela terra, e não deixava com vida homem nem mulher; e levava as ovelhas, as vacas, os asnos e os camelos e as roupas; e voltava, e vinha a Aquis.",
+    "para": "E Davi atacava aquela terra, \\f + \\fr 27:9 \\ft No arquivo original desta edição, falta a palavra “atacava”.\\f* e não deixava com vida homem nem mulher; e levava as ovelhas, as vacas, os asnos e os camelos e as roupas; e voltava, e vinha a Aquis.",
+    "motivo": "Faltava o verbo. No versículo 10, Aquis pergunta “Onde atacastes hoje?”, e as outras duas Bíblias do app dizem “atacava”."
+  },
+  {
+    "ref": "1KI.7.2",
+    "tipo": "sentido",
+    "de": "Também edificou a casa do bosque do Líbano, a qual tinha cinco côvados de comprimento, e cinquenta côvados de largura, e trinta côvados de altura, sobre quatro ordens de colunas de cedro, com vigas de cedro sobre as colunas.",
+    "para": "Também edificou a casa do bosque do Líbano, a qual tinha cem côvados de comprimento, \\f + \\fr 7:2 \\ft No arquivo original desta edição, está “cinco côvados”.\\f* e cinquenta côvados de largura, e trinta côvados de altura, sobre quatro ordens de colunas de cedro, com vigas de cedro sobre as colunas.",
+    "motivo": "O comprimento era menor do que a largura, de cinquenta côvados. A Bíblia Portuguesa Mundial diz “cem côvados”, e a Nova Bíblia Viva, quarenta e cinco metros, que é a mesma medida."
+  },
+  {
+    "ref": "PSA.4.3",
+    "tipo": "sentido",
+    "de": "Sabei, pois, que o SENHOR separou para o fiel; o SENHOR ouve, quando a ele eu clamo.",
+    "para": "Sabei, pois, que o SENHOR separou para si o fiel; \\f + \\fr 4:3 \\ft No arquivo original desta edição, falta a palavra “si”.\\f* o SENHOR ouve, quando a ele eu clamo.",
+    "motivo": "Faltava a palavra “si”. A revisão anterior da mesma tradução diz “separou para si aquele que é fiel”."
+  },
+  {
+    "ref": "PSA.143.7",
+    "tipo": "sentido",
+    "de": "Responde-me depressa, SENHOR; pois meu espírito está arrasado; não escondas de mim, para que eu não torne semelhante aos que descem à cova.",
+    "para": "Responde-me depressa, SENHOR; pois meu espírito está arrasado; não escondas tua face de mim, \\f + \\fr 143:7 \\ft No arquivo original desta edição, faltam as palavras “tua face”.\\f* para que eu não torne semelhante aos que descem à cova.",
+    "motivo": "Faltava dizer o que não esconder. A revisão anterior da mesma tradução diz “não escondas tua face de mim”."
+  },
+  {
+    "ref": "JER.14.10",
+    "tipo": "sentido",
+    "de": "Assim diz o SENHOR quanto a este povo: Já que amaram tanto se moverem, e detiveram seus pés, por isso o SENHOR não se agrada deles; agora se lembrará da maldade deles, e punirá por causa de seus pecados.",
+    "para": "Assim diz o SENHOR quanto a este povo: Já que amaram tanto se moverem, e não detiveram seus pés, \\f + \\fr 14:10 \\ft No arquivo original desta edição, falta a palavra “não”.\\f* por isso o SENHOR não se agrada deles; agora se lembrará da maldade deles, e punirá por causa de seus pecados.",
+    "motivo": "Faltava um “não”, e a frase dizia o contrário. A Bíblia Portuguesa Mundial diz “Não contiveram os seus pés”."
+  },
+  {
+    "ref": "JER.52.11",
+    "tipo": "sentido",
+    "de": "Mas Zedequias porém cegou os olhos, e o acorrentou com grilhões de bronze; e o rei da Babilônia o levou à Babilônia, e o pôs na casa do cárcere até o dia de sua morte.",
+    "para": "Mas a Zedequias cegou os olhos, \\f + \\fr 52:11 \\ft No arquivo original desta edição, está “Mas Zedequias porém cegou os olhos”.\\f* e o acorrentou com grilhões de bronze; e o rei da Babilônia o levou à Babilônia, e o pôs na casa do cárcere até o dia de sua morte.",
+    "motivo": "Parecia que foi Zedequias quem cegou alguém. Jeremias 39:7 conta que o rei da Babilônia “cegou os olhos de Zedequias”."
+  },
+  {
+    "ref": "JHN.14.8",
+    "tipo": "sentido",
+    "de": "Filipe lhe disse: “Senhor, mostra-nos ao Pai, e isso nos é suficente”.",
+    "para": "Filipe lhe disse: “Senhor, mostra-nos o Pai, \\f + \\fr 14:8 \\ft No arquivo original desta edição, está “mostra-nos ao Pai”.\\f* e isso nos é suficente”.",
+    "motivo": "Filipe pede para ver o Pai, e não para ser mostrado a ele. No versículo 9, Jesus repete o pedido: “Mostra-nos o Pai”."
   }
 ]

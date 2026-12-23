@@ -44,7 +44,7 @@ export interface FichaLivro {
 
 export interface CorrecaoPublicada {
   ref: string
-  tipo: 'revisao' | 'cortado' | 'nota' | 'unido'
+  tipo: 'revisao' | 'cortado' | 'sentido' | 'nota' | 'unido'
   antes: string
   depois: string
   motivo: string

@@ -111,6 +111,25 @@ describe('correções', () => {
     expect(v.aviso).toBe('cortado')
     expect(notas(v.p).at(-1)).toMatch(/está cortado/)
   })
+  it.each([
+    ['DEU.28.26', 'E o teu será por alimento', 'E o teu corpo morto será por alimento'],
+    ['JOS.5.6', 'a seus pais que não as daria, terra', 'a seus pais que nos daria, terra'],
+    ['1SA.27.9', 'Davi aquela terra', 'Davi atacava aquela terra'],
+    ['1KI.7.2', 'cinco côvados de comprimento', 'cem côvados de comprimento'],
+    ['PSA.4.3', 'separou para o fiel', 'separou para si o fiel'],
+    ['PSA.143.7', 'não escondas de mim', 'não escondas tua face de mim'],
+    ['JER.14.10', 'e detiveram seus pés', 'e não detiveram seus pés'],
+    ['JER.52.11', 'Mas Zedequias porém cegou os olhos', 'Mas a Zedequias cegou os olhos'],
+    ['JHN.14.8', 'mostra-nos ao Pai', 'mostra-nos o Pai'],
+  ])('%s: troca só as palavras que mudavam o sentido, com nota', (ref, de, para) => {
+    const c = ficha.correcoes.find((c) => c.ref === ref)!
+    expect(c.tipo).toBe('sentido')
+    expect(c.antes.split(de)).toHaveLength(2)
+    expect(c.depois).toBe(c.antes.replace(de, para))
+    expect(textoDe(verso(ref))).toContain(para)
+    expect(verso(ref).aviso).toBeUndefined()
+    expect(notas(verso(ref).p)).toEqual([expect.stringMatching(/^No arquivo original desta edição, (está|faltam?) .*“.+”\.$/)])
+  })
   it('notas que entraram no texto voltaram para o lugar delas', () => {
     expect(textoDe(verso('ROM.5.1'))).toMatch(/^Portanto, visto que somos justificados pela fé, temos paz com Deus,/)
     expect(textoDe(verso('MAT.5.44'))).toMatch(/orai pelos que vos maltratam e vos perseguem,$/)
@@ -141,7 +160,7 @@ describe('correções', () => {
     expect(() => importar(undefined, [...c, { ...c[0], ref: 'GEN.1.999' }])).toThrow(/sem versículo/)
   })
   it('a lista publicada mostra antes e depois', () => {
-    expect(ficha.correcoes).toHaveLength(24)
+    expect(ficha.correcoes).toHaveLength(33)
     for (const c of ficha.correcoes) expect(c.motivo.length).toBeGreaterThan(20)
   })
 })

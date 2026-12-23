@@ -23,6 +23,7 @@ const TRAMA = ['var(--pau)', 'var(--claro)', 'var(--jenipapo)', 'var(--urucum)',
 const TIPOS: { tipo: CorrecaoPublicada['tipo']; titulo: string; sobre: string }[] = [
   { tipo: 'revisao', titulo: 'Completados com a revisão anterior', sobre: 'Estavam cortados ou vazios. O versículo inteiro foi trocado pelo da revisão anterior da mesma tradução.' },
   { tipo: 'cortado', titulo: 'Incompletos nas duas revisões', sobre: 'Ficam como estão no original. Na leitura, um aviso mostra que falta o fim.' },
+  { tipo: 'sentido', titulo: 'Palavras erradas ou que faltavam', sobre: 'O erro mudava o sentido. Trocamos só essas palavras, depois de comparar com a própria Bíblia Livre e com outras traduções. Na leitura, uma nota mostra como estava.' },
   { tipo: 'nota', titulo: 'Notas que estavam no meio do texto', sobre: 'Uma nota do tradutor, um pedaço dela ou um sinal estava dentro do versículo. Agora a nota inteira fica no lugar das notas.' },
   { tipo: 'unido', titulo: 'Versículos juntos', sobre: 'O original traz dois versículos em um só. O texto não mudou, só o número.' },
 ]

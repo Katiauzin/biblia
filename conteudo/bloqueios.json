@@ -64,5 +64,14 @@
   {"ref": "EZK.22.10", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
   {"ref": "MRK.14.70", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
   {"ref": "ROM.16.20", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
-  {"ref": "MRK.5.18", "ate": 19, "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]}
+  {"ref": "MRK.5.18", "ate": 19, "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "DEU.28.26", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "JOS.5.6", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "1SA.27.9", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "1KI.7.2", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "PSA.4.3", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "PSA.143.7", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "JER.14.10", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "JER.52.11", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]},
+  {"ref": "JHN.14.8", "motivo": "Versículo com correção ou corte em relação ao arquivo original.", "valeEm": ["dia", "quiz", "jogos"]}
 ]
