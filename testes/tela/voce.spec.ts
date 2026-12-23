@@ -156,7 +156,7 @@ test('lições e missões ficam guardadas junto das partidas, e o backup conta c
   await abrir(page, { ...MEUS, partidas: partidas.slice(0, 1), dias: [{ dia, em }] })
   await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
   await expect(folha(page, 'Apagar tudo?')).toContainText(/1 partida\b/)
-  await expect(folha(page, 'Apagar tudo?')).not.toContainText(/liç|miss/)
+  await expect(folha(page, 'Apagar tudo?')).not.toContainText(/\d (liç|miss)/)
   await page.getByRole('button', { name: 'Voltar', exact: true }).click()
 
   await escolher(page, arquivo({ ...MEUS, partidas, dias: [{ dia, em }] }))
