@@ -44,6 +44,9 @@ export function seguinteNaParte({ unidade }: Ponto, partidas: readonly Partida[]
   return feitas.has(falta) ? undefined : pontoDe(falta)
 }
 
+/** A primeira parte com todas as lições feitas e a revisão por fazer. */
+export const revisaoQueFalta = (feitas: Feitas): Ponto | undefined => UNIDADES.flatMap((u) => (parteFeita(u, feitas) && !feitas.has(idDaRevisao(u.id)) ? [pontoDe(idDaRevisao(u.id))!] : []))[0]
+
 /* ---------- o que a pessoa já fez ---------- */
 
 /** Quando o aparelho não deixa guardar nada, as lições feitas nesta visita ficam aqui, para a seguinte abrir. */

@@ -92,6 +92,9 @@ async function deAntes(f: Fonte, id: string): Promise<Livro | null> {
   return null
 }
 
+/** O livro do texto anterior, sem ir à internet. Nulo se não estiver no aparelho. */
+export const livroDeAntes = async (id: string, versao: IdVersao) => deAntes(await fonteDe(versao), id)
+
 /** A Bíblia inteira de uma versão anterior do texto ainda está no aparelho, e continua valendo até a nova chegar inteira. */
 export async function temTextoAnterior(versao: IdVersao = 'blivre'): Promise<boolean> {
   try {

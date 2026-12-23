@@ -18,6 +18,12 @@
     "motivo": "Nesta versão, estas palavras estão no fim do capítulo 14. Na Bíblia Livre, são Romanos 16:27."
   },
   {
+    "ref": "MAT.23.13",
+    "tipo": "troca",
+    "para": "MAT.23.14",
+    "motivo": "Nesta versão, os versículos 13 e 14 vêm na ordem contrária. Aqui eles seguem a ordem da Bíblia Livre, para a sua marca e a sua anotação ficarem no mesmo texto."
+  },
+  {
     "ref": "PSA.88.18",
     "tipo": "sobra",
     "motivo": "No fim do versículo havia um sinal que sobrou de um programa de computador. O texto não mudou."

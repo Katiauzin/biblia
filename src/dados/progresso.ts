@@ -114,8 +114,11 @@ export function ganhas(f: Feitos, anunciadas: readonly string[]): string[] {
 /** As que faltam, da mais perto para a mais longe. No empate, primeiro a que pede menos. */
 export const proximas = (f: Feitos, tem: readonly string[], n: number): Medalha[] =>
   MEDALHAS.filter((m) => !tem.includes(m.id))
-    .map((m) => ({ m, parte: m.conta(f)[0] / m.conta(f)[1], meta: m.conta(f)[1] }))
-    .sort((a, b) => b.parte - a.parte || a.meta - b.meta)
+    .map((m) => {
+      const [feito, meta] = m.conta(f)
+      return { m, falta: (meta - feito) * (m.peso ?? 1) }
+    })
+    .sort((a, b) => a.falta - b.falta)
     .slice(0, n)
     .map((x) => x.m)
 
@@ -183,7 +186,7 @@ export interface DiaDaSemana {
 }
 const NOMES = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo']
 const JA = 'Hoje já virou tecido.'
-const AINDA = 'Um capítulo ou um jogo já conta para hoje.'
+const AINDA = 'Um capítulo, uma lição ou um jogo já conta para hoje.'
 
 /** A semana de segunda a domingo, e uma frase que nunca cobra. */
 export function semana(dias: Iterable<number>, agora: Date): { titulo: string; apoio: string; dias: DiaDaSemana[] } {

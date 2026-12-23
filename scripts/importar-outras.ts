@@ -61,7 +61,7 @@ export function importarOutra(id: Outra, fonte = abrirOutra(id), ajustes = lerAj
     return { versos, v: Number(v), i: versos.findIndex((x) => x.v === Number(v)) }
   }
   // Depois de ler tudo: a numeração do app é a da Bíblia Livre, e o que a pessoa marca vale para todas as versões.
-  for (const a of ajustes.filter((x) => x.para)) {
+  for (const a of ajustes.filter((x) => x.tipo === 'numero')) {
     usar(a.ref, a.tipo)
     const de = daVersao(a.ref)
     const para = daVersao(a.para!)
@@ -72,6 +72,18 @@ export function importarOutra(id: Outra, fonte = abrirOutra(id), ajustes = lerAj
     if (la && textoDasPartes(la.p)) la.p.push(...depois(saiu.p), ...nota)
     else if (la) la.p = [...saiu.p, ...la.p, ...nota]
     else para.versos.push({ v: para.v, p: [...saiu.p, ...nota] })
+  }
+  for (const a of ajustes.filter((x) => x.tipo === 'troca')) {
+    usar(a.ref, a.tipo)
+    const [um, outro] = [daVersao(a.ref), daVersao(a.para!)]
+    const [x, y] = [um.versos[um.i], outro.versos[outro.i]]
+    const era = (v: number): Parte => ({ n: `Na numeração desta versão, este é o versículo ${v}.` })
+    ;[x.p, y.p] = [[...y.p, era(y.v)], [...x.p, era(x.v)]]
+  }
+  for (const a of ajustes.filter((x) => x.tipo === 'nota')) {
+    usar(a.ref, a.tipo)
+    const { versos, i } = daVersao(a.ref)
+    versos[i].p.push({ n: a.nota! })
   }
 
   for (const l of livros)

@@ -10,6 +10,9 @@ export function textoDasPartes(p: Parte[]): string {
   return s.trim()
 }
 
+/** O que o app diz no lugar de um versículo que a versão não traz no texto. */
+export const observacaoDe = (v: Versiculo) => v.p.flatMap((p) => (typeof p === 'object' && 'o' in p ? [p.o] : [])).join(' ')
+
 export const textoDe = (v: Versiculo) => textoDasPartes(v.p)
 
 /** "16" ou "18-19", quando o original une versículos. */

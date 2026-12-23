@@ -15,7 +15,7 @@ export function ComoGanhar({ partidas }: { partidas: readonly Partida[] }) {
   const linhas = [
     { href: '/biblia', nome: 'Ler um capítulo', vale: `${PONTOS_CAPITULO} pontos` },
     { href: '/trilha', nome: 'Fazer uma lição da Trilha', vale: `${PONTOS_DA_LICAO} pontos ou mais` },
-    { href: '/jogar', nome: 'Terminar um jogo', vale: 'Cada jogo mostra quanto vale' },
+    { href: '/jogar', nome: 'Terminar um jogo', vale: 'Os pontos aparecem no fim' },
     {
       // Um #missoes se perderia quando o app aberto é de uma publicação anterior: a tela recarrega sem ele.
       href: '/?ver=missoes',

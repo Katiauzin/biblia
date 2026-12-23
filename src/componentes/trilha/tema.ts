@@ -20,3 +20,6 @@ export function coresDe(parte: number) {
   const { cor: k, retalho, fios } = temaDe(parte)
   return { '--k': cor(k), '--sobre-k': letra(k), '--r': cor(retalho), '--sobre-r': letra(retalho), '--f1': cor(fios[0]), '--f2': cor(fios[1]), '--f3': cor(fios[2]) } as CSSProperties
 }
+
+/** Um título que já é pergunta não leva ponto depois. */
+export const pontoFinal = (titulo: string) => (titulo.endsWith('?') ? '' : '.')

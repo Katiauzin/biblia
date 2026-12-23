@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import { parteFeita, TOTAL_LICOES, UNIDADES, useLicoes, useNoMeio } from '@/dados/trilha'
+import { parteFeita, revisaoQueFalta, TOTAL_LICOES, UNIDADES, useLicoes, useNoMeio } from '@/dados/trilha'
 import type { Partida } from '@/nucleo/guardados'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { feitasNaTrilha, idDaRevisao, proximaLicao, QUANTOS_NA_REVISAO, situacoes, type Unidade } from '@/nucleo/trilha'
@@ -9,7 +9,7 @@ import { Botao } from '../Botao'
 import { Icone } from '../Icone'
 import { pedirCortina } from '../jogo/Cortina'
 import { Tecido } from '../Tecido'
-import { coresDe, cor, temaDe } from './tema'
+import { coresDe, cor, pontoFinal, temaDe } from './tema'
 import css from './Trilha.module.css'
 
 type Feitas = ReturnType<typeof feitasNaTrilha>
@@ -39,17 +39,30 @@ export function Trilha() {
 function Caminho({ partidas, feitas, agora }: { partidas: readonly Partida[]; feitas: Feitas; agora: Ref<HTMLLIElement> & { current: HTMLLIElement | null } }) {
   const proxima = proximaLicao(UNIDADES, partidas)
   const noMeio = useNoMeio()
-  const visivel = useAbrirPerto(agora, proxima?.licao.id)
+  const revisao = proxima ? undefined : revisaoQueFalta(feitas)
+  const faltaFio = PARTE_DE_CADA.some(([id]) => (feitas.get(id)?.fios ?? 0) < 3)
+  // Quem chega pela primeira vez começa pela apresentação: a primeira lição está logo abaixo dela.
+  const visivel = useAbrirPerto(agora, feitas.size > 0, proxima?.licao.id)
   return (
     <>
       <div className={css.abertura}>
         <p>
           {!proxima ? (
-            'Você fez todas as lições. Dá para refazer a que quiser e ganhar os fios que faltam.'
+            <>
+              Você fez todas as lições.{' '}
+              {revisao ? (
+                <>
+                  Falta a <Link href={endereco(revisao.id)} onClick={pedirCortina}>revisão da parte {revisao.parte + 1}</Link>, {revisao.unidade.titulo}.
+                </>
+              ) : (
+                `Dá para refazer a que quiser${faltaFio ? ' e ganhar os fios que faltam' : ''}.`
+              )}
+            </>
           ) : (
             <>
               {feitas.size ? 'A próxima é ' : 'A história da Bíblia, do começo à igreja. A primeira é '}
-              <b>{proxima.licao.titulo}</b>.
+              <b>{proxima.licao.titulo}</b>
+              {pontoFinal(proxima.licao.titulo)}
             </>
           )}
         </p>
@@ -198,25 +211,25 @@ function irAte(e: HTMLElement | null, suave = false) {
 }
 
 /** Abre a tela já perto da lição de agora, e diz se ela está à vista ou para que lado ficou. */
-function useAbrirPerto(alvo: { current: HTMLElement | null }, id?: string): 'sim' | 'sobe' | 'desce' {
+function useAbrirPerto(alvo: { current: HTMLElement | null }, ir: boolean, id?: string): 'sim' | 'sobe' | 'desce' {
   const [visivel, setVisivel] = useState<'sim' | 'sobe' | 'desce'>('sim')
   useLayoutEffect(() => {
     // Quem volta encontra a lição de agora, e não o pixel em que a tela estava.
     history.scrollRestoration = 'manual'
     scrollTo({ top: 0, behavior: 'instant' })
-    irAte(alvo.current)
+    if (ir) irAte(alvo.current)
     let mexeu = false
     const mexer = () => void (mexeu = true)
     const gestos = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
     gestos.forEach((g) => addEventListener(g, mexer, { passive: true }))
     // Com a letra do app no lugar da provisória, as alturas mudam um pouco.
-    void document.fonts?.ready.then(() => mexeu || irAte(alvo.current))
+    void document.fonts?.ready.then(() => mexeu || !ir || irAte(alvo.current))
     return () => {
       mexeu = true
       gestos.forEach((g) => removeEventListener(g, mexer))
       history.scrollRestoration = 'auto'
     }
-  }, [alvo])
+  }, [alvo, ir])
   useEffect(() => {
     const e = alvo.current
     if (!e) return

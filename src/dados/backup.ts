@@ -7,6 +7,7 @@ import { anotarApagou } from './jogo'
 import { soNaMemoria } from './naAba'
 import { anunciarNivel, nivelAnunciado } from './nivel'
 import { guardarMedalhas, medalhasGuardadas } from './progresso'
+import { baixarSozinho } from './semInternet'
 
 const retrato = () =>
   banco.transaction('r', banco.tables, async () => Object.fromEntries(await Promise.all(TABELAS.map(async (t) => [t, await banco.table(t).toArray()]))) as Guardado)
@@ -101,7 +102,11 @@ async function trocar(calcular: (atual: Guardado) => Guardado, ajustes: Ajustes 
     }),
   )
   const ajustesDeAntes = lerAjustes()
-  if (ajustes) mudarAjustes(ajustes)
+  if (ajustes) {
+    mudarAjustes(ajustes)
+    // O backup pode trazer outra versão da Bíblia, e o texto dela precisa vir junto para ler sem internet.
+    void baixarSozinho()
+  }
   // Uma medalha das anotações continua com a pessoa mesmo que ela apague as anotações. Por isso a lista também vai e volta.
   const medalhasDeAntes = medalhasGuardadas()
   guardarMedalhas(medalhas)

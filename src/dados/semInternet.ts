@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { IdExtra, IdVersao } from '@/nucleo/versoes'
+import { EXTRAS, type IdExtra, type IdVersao } from '@/nucleo/versoes'
 import { lerAjustes, mudarAjustes } from './ajustes'
 import { apagarVersao, baixarTudo, livrosGuardados, temTextoAnterior, TOTAL_LIVROS, type FimDoDownload } from './biblia'
 
@@ -92,7 +92,8 @@ async function baixar(versao: IdVersao, pedido: boolean, sinal: AbortSignal) {
 export async function baixarSozinho() {
   await iniciarDownload()
   const { versao } = lerAjustes()
-  if (versao !== 'blivre') await iniciarDownload(false, versao)
+  // Uma versão que a pessoa já tinha no aparelho também recebe o texto novo, mesmo sem ser a que ela usa agora.
+  for (const { id } of EXTRAS) if (id === versao || (await temTextoAnterior(id))) await iniciarDownload(false, id)
 }
 
 export const pararDownload = (versao: IdVersao = 'blivre') => emCurso.get(versao)?.controle.abort()

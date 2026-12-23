@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { guardarPartida, marcarVistos } from '@/dados/jogo'
+import { guardarPartida, marcarVistos, mostrarGuardada } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
 import { pontosDaCaca } from '@/nucleo/caca'
@@ -43,22 +43,31 @@ export function Caca() {
   const grade = montada?.chave === chave ? montada?.grade : undefined
 
   const mudarUma = (id: string, m: Partial<Partida>) => mudar((a) => (a.partidas[id] ? { ...a, partidas: { ...a.partidas, [id]: { ...a.partidas[id], ...m } } } : a))
-  const guardar = (id: string, x: Partida, deNovo = false) => {
+  const guardar = async (id: string, x: Partida, deNovo = false) => {
     // Quem só pediu para ver as palavras não jogou.
-    if (!x.achadas.length && !x.dicas.length) return
-    void guardarPartida({ jogo: 'caca', pontos: pontosDaCaca(x.achadas, x.dicas), certas: x.achadas.length, total: QUANTAS }, new Date(x.inicio), deNovo).then((ok) => ok === (x.guardou !== false) || mudarUma(id, { guardou: ok }))
+    if (!x.achadas.length && !x.dicas.length) return mostrarGuardada()
+    await guardarPartida({ jogo: 'caca', pontos: pontosDaCaca(x.achadas, x.dicas), certas: x.achadas.length, total: QUANTAS }, new Date(x.inicio), deNovo).then((ok) => ok === (x.guardou !== false) || mudarUma(id, { guardou: ok }))
   }
-  useAoAbrir(aba, (a) => Object.entries(a.partidas).forEach(([id, x]) => x.etapa !== 'jogo' && guardar(id, x, true)))
+  useAoAbrir(aba, async (a) => {
+    // O tema aberto por último: é o fim dele que está na tela.
+    const prontas = Object.entries(a.partidas).filter(([, x]) => x.etapa !== 'jogo')
+    for (const [id, x] of prontas.sort(([um], [outro]) => Number(um === a.tema) - Number(outro === a.tema))) await guardar(id, x, true)
+  })
 
   if (!aba) return <Campo cor="acafrao">{null}</Campo>
-  if (!tema || !p) return <Temas partidas={aba.partidas} aoEscolher={(id) => mudar((a) => ({ tema: id, partidas: { [id]: { semente: Math.floor(Math.random() * 2 ** 32), inicio: Date.now(), achadas: [], dicas: [], etapa: 'jogo' }, ...a.partidas } }))} />
+  if (!tema || !p) return <Temas partidas={aba.partidas} aoEscolher={(id) => {
+          const ja = aba.partidas[id]
+          // Voltar a um tema já terminado mostra os pontos dele, e não os do último.
+          if (ja && ja.etapa !== 'jogo') void guardar(id, ja, true)
+          mudar((a) => ({ tema: id, partidas: { [id]: { semente: Math.floor(Math.random() * 2 ** 32), inicio: Date.now(), achadas: [], dicas: [], etapa: 'jogo' }, ...a.partidas } }))
+        }} />
 
   const daVez = (m: Partial<Partida>) => mudarUma(tema.id, m)
   const terminar = (achadas: string[]) => {
     if (p.etapa !== 'jogo') return
     daVez({ achadas, etapa: 'fim' })
     void marcarVistos('caca', [tema.id])
-    guardar(tema.id, { ...p, achadas })
+    void guardar(tema.id, { ...p, achadas })
   }
 
   if (p.etapa !== 'resultado')

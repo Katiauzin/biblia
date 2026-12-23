@@ -1,7 +1,7 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo } from 'react'
-import { guardarPartida, itensVistos, marcarVistos, partidaDoDia } from '@/dados/jogo'
+import { useEffect, useMemo } from 'react'
+import { guardarPartida, itensVistos, marcarVistos, mostrarGuardada, partidaDoDia, procurarUltima } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
 import { diaCorrido, porExtenso } from '@/nucleo/calendario'
@@ -18,7 +18,14 @@ import { useUmToqueForaDasLetras } from './Teclado'
 /** `deNovo`: a tela abriu com ela já completa. A do dia vale uma vez, e vale a primeira. */
 async function guardar(r: Rodada, deNovo = false): Promise<boolean> {
   const quando = new Date(r.em)
-  if (r.modo === 'dia' && (await partidaDoDia(diaCorrido(quando), 'palavra'))) return true
+  if (r.modo === 'dia') {
+    procurarUltima()
+    const ja = await partidaDoDia(diaCorrido(quando), 'palavra')
+    if (ja) {
+      mostrarGuardada(ja)
+      return true
+    }
+  }
   return guardarPartida({ jogo: 'palavra', modo: r.modo, ...contas(r) }, quando, deNovo)
 }
 
@@ -45,11 +52,19 @@ export function Palavra() {
     void guardar(r).then((ok) => anotar(r, ok))
   }
   // Recarregar no instante em que a partida termina corta a gravação no meio.
-  useAoAbrir(doDia, (r) => r && completa(r) && void guardar(r, true).then((ok) => anotar(r, ok)))
-  useAoAbrir(treino, (r) => r && completa(r) && void guardar(r, true).then((ok) => anotar(r, ok)))
+  useAoAbrir(doDia !== undefined && treino !== undefined ? { doDia, treino } : undefined, async (abertas) => {
+    // O treino por último: quando há um, é o fim dele que está na tela.
+    for (const r of [abertas.doDia, abertas.treino]) if (r && completa(r)) anotar(r, await guardar(r, true))
+  })
   useAoDeixar(() => {
     if (treino && completa(treino)) esquecerTreino()
   })
+
+  // Outro aparelho, por um backup, já trouxe o resultado de hoje: vale o que está guardado.
+  const deFora = hoje !== null && feita?.dia === hoje && treino === null && doDia !== undefined && (!doDia || (diaDe(doDia) === hoje && !completa(doDia))) ? feita.partida : undefined
+  useEffect(() => {
+    if (deFora) mostrarGuardada(deFora)
+  }, [deFora])
 
   if (!hoje || !vazia || doDia === undefined || treino === undefined || feita?.dia !== hoje)
     return (
@@ -70,9 +85,7 @@ export function Palavra() {
         }} />
   }
 
-  // Outro aparelho, por um backup, já trouxe o resultado de hoje: vale o que está guardado.
-  const partida = feita.partida
-  if (partida && (!doDia || (diaDe(doDia) === hoje && !completa(doDia)))) return <Fim f={{ ...vazia, pontos: partida.pontos, tentativas: undefined, guardou: true, hoje: true, dia: '' }} novo={maisUma} />
+  if (deFora) return <Fim f={{ ...vazia, pontos: deFora.pontos, tentativas: undefined, guardou: true, hoje: true, dia: '' }} novo={maisUma} />
 
   if (doDia?.vista) return <Fim f={final(doDia)} novo={diaDe(doDia) === hoje ? maisUma : { nome: 'Palavra de hoje', aoTocar: () => mudarDoDia(() => null) }} />
   return (

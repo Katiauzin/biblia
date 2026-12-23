@@ -34,6 +34,8 @@ export interface Posicao {
 export interface Leitura {
   cap: string
   em: number
+  /** Só foi marcado na tela do plano: desmarcar lá também tira daqui. Lido na Bíblia, deixa de ter isto. */
+  doPlano?: true
 }
 
 /** Os jogos que guardam partida. O modo grupo tem placar próprio e não entra aqui. */

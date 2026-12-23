@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { useRef, type CSSProperties } from 'react'
 import { banco, insistir } from '@/dados/banco'
 import { hojeNoPlano, usarPlano, usePlanos } from '@/dados/planos'
-import { UNIDADES, useLicoes } from '@/dados/trilha'
+import { revisaoQueFalta, UNIDADES, useLicoes } from '@/dados/trilha'
 import { diaCorrido } from '@/nucleo/calendario'
 import { feitasNoDia, MISSOES, NOME_DA_MISSAO, PONTOS_DA_MISSAO, PONTOS_DAS_TRES, type Missao } from '@/nucleo/missoes'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
-import { proximaLicao } from '@/nucleo/trilha'
+import { feitasNaTrilha, proximaLicao } from '@/nucleo/trilha'
 import { Icone } from '../Icone'
 import { JOGOS } from '../jogar/lista'
 import { pedirCortina } from '../jogo/Cortina'
@@ -35,6 +35,7 @@ function useConvites(dia: number | null): Record<Missao, Convite> | undefined {
   const doPlano = planos.ativos.map((a) => ({ id: a.plano.id, falta: hojeNoPlano(a, dia).faltam[0] })).find((x) => x.falta)
   const [onde] = parou
   const licao = proximaLicao(UNIDADES, licoes)?.licao
+  const revisao = licao ? undefined : revisaoQueFalta(feitasNaTrilha(licoes))
   const jogo = JOGOS[dia % JOGOS.length]
   return {
     ler: doPlano
@@ -42,7 +43,7 @@ function useConvites(dia: number | null): Record<Missao, Convite> | undefined {
       : onde
         ? { href: enderecoLeitura(onde), onde: formatar({ l: onde.l, c: onde.c }) }
         : { href: '/biblia', onde: 'Escolha um livro' },
-    licao: licao ? { href: `/licao?l=${licao.id}`, onde: licao.titulo, aoIr: pedirCortina } : { href: '/trilha', onde: 'Refaça a que quiser' },
+    licao: licao ? { href: `/licao?l=${licao.id}`, onde: licao.titulo, aoIr: pedirCortina } : revisao ? { href: `/licao?l=${revisao.id}`, onde: `Revisão: ${revisao.unidade.titulo}`, aoIr: pedirCortina } : { href: '/trilha', onde: 'Refaça a que quiser' },
     jogar: { href: jogo.href, onde: jogo.nome, aoIr: pedirCortina },
   }
 }

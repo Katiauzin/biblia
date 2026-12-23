@@ -77,8 +77,11 @@ export interface FichaExtra {
 /** Um versículo de outra versão que não entrou como está na fonte. */
 export interface AjusteDaVersao {
   ref: string
-  /** `numero`: foi para a numeração da Bíblia Livre. `sobra`: havia um sinal que não é texto. `so-na-nota`: a fonte não traz o texto. */
-  tipo: 'numero' | 'sobra' | 'so-na-nota'
+  /**
+   * `numero`: foi para a numeração da Bíblia Livre. `troca`: os dois versículos trocaram de lugar, pela mesma razão. `sobra`: havia um sinal que não é texto.
+   * `so-na-nota`: a fonte não traz o texto. `nota`: o texto é o mesmo, e a nota explica a diferença de ordem.
+   */
+  tipo: 'numero' | 'troca' | 'sobra' | 'so-na-nota' | 'nota'
   /** Para onde foi. */
   para?: string
   /** Entra como nota no lugar novo. */

@@ -9,7 +9,7 @@ import css from './Semana.module.css'
 
 /** `antes`: a pessoa ainda não tinha começado, então aquele dia não foi uma pausa. */
 type Como = DiaDaSemana['como'] | 'antes'
-const COMO: Record<Como, string> = { antes: 'antes de você começar', foi: 'com leitura ou jogo', fio: 'dia de pausa', agora: 'ainda dá tempo', vem: 'ainda vai chegar' }
+const COMO: Record<Como, string> = { antes: 'antes de você começar', foi: 'com leitura, lição ou jogo', fio: 'dia de pausa', agora: 'ainda dá tempo', vem: 'ainda vai chegar' }
 /** O pano de cada dia e a listra que passa nele. */
 const CORES = [
   ['mate', 'acafrao'],

@@ -35,7 +35,7 @@ const resumir = (d: Guardado) =>
     conta(d.partidas.filter(DAS_PARTIDAS.licao).length, 'lição', 'lições'),
     conta(d.partidas.filter(DAS_PARTIDAS.jogo).length, 'partida', 'partidas'),
     conta(d.partidas.filter(DAS_PARTIDAS.missao).length, 'missão do dia', 'missões do dia'),
-    conta(d.dias.length, 'dia com leitura ou jogo', 'dias com leitura ou jogo'),
+    conta(d.dias.length, 'dia com leitura, lição ou jogo', 'dias com leitura, lição ou jogo'),
     conta(d.planos.length, 'plano de leitura', 'planos de leitura'),
     conta(d.lidosNoPlano.length, 'leitura nos planos', 'leituras nos planos'),
   ])
@@ -153,7 +153,7 @@ const LINHAS_DOS_JOGOS: Linha[] = [
   ['partidas', 'Lições', DAS_PARTIDAS.licao],
   ['partidas', 'Partidas', DAS_PARTIDAS.jogo],
   ['partidas', 'Missões do dia', DAS_PARTIDAS.missao],
-  ['dias', 'Dias com leitura ou jogo'],
+  ['dias', 'Dias com leitura, lição ou jogo'],
   ['planos', 'Planos de leitura'],
   ['lidosNoPlano', 'Leituras nos planos'],
 ]

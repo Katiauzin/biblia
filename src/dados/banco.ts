@@ -208,6 +208,7 @@ export const marcarLido = (l: string, c: number, sim = true) =>
       const lida = await banco.leituras.get(cap)
       if (sim) {
         if (!lida) await banco.leituras.add({ cap, em: agora.getTime() })
+        else if (lida.doPlano) await banco.leituras.put({ cap, em: lida.em })
         // Reler o que foi lido em outro dia não deixa registro: conta o dia de vez.
         await cumprir('ler', agora)
         return contarDia(agora, !lida || lida.em >= manha(agora))

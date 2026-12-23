@@ -1,12 +1,10 @@
 'use client'
 import { useLiveQuery } from 'dexie-react-hooks'
-import Link from 'next/link'
 import { banco } from '@/dados/banco'
 import { porExtenso, saudacao } from '@/nucleo/calendario'
 import { lerCodigo } from '@/nucleo/referencia'
 import { lerTrecho } from '@/nucleo/trecho'
 import { ConviteInstalar } from '../ConviteInstalar'
-import { Icone } from '../Icone'
 import { Marca } from '../Marca'
 import { CartaoDoPlano } from '../planos/CartaoDoPlano'
 import { Semana } from '../progresso/Semana'
@@ -15,21 +13,24 @@ import { CartaoDaTrilha } from '../trilha/CartaoDaTrilha'
 import { resumirGuardados } from '../voce/contas'
 import { ContinuarLendo } from './ContinuarLendo'
 import css from './Inicio.module.css'
+import { LinhaDoInicio } from './LinhaDoInicio'
 import { LivrosNoAparelho } from './LivrosNoAparelho'
 import { Missoes } from './Missoes'
+import { useNova } from './retomar'
 import { useAgora } from './useAgora'
 import { VersiculoDoDia } from './VersiculoDoDia'
 
 export function Inicio() {
   const agora = useAgora()
+  const nova = useNova()
   return (
     <div className={css.inicio}>
       <header className={css.topo}>
         <h1 className="so">Início</h1>
         <Marca tamanho={40} />
         <p>
-          <b>{agora && saudacao(agora)}</b>
-          <span>{agora && porExtenso(agora)}</span>
+          <b>{agora && (nova ? 'Grão a Grão' : saudacao(agora))}</b>
+          <span>{agora && (nova ? 'A Bíblia, lições e jogos, um pouco por dia' : porExtenso(agora))}</span>
         </p>
       </header>
       <div className={css.dia}>
@@ -60,12 +61,6 @@ function Guardados() {
   const n = useLiveQuery(contarGuardados, [])
   const { texto, href } = n ? resumirGuardados(n) : { href: '/guardados' }
   return (
-    <Link href={href} className={css.guardados}>
-      <span>
-        <b>Guardados</b>
-        <span className="sub">{n && (texto || 'Marque um versículo e ele fica aqui')}</span>
-      </span>
-      <Icone nome="avanca" tamanho={20} />
-    </Link>
+    <LinhaDoInicio href={href} titulo="Guardados" apoio={n && (texto || 'Marque um versículo e ele fica aqui')} />
   )
 }

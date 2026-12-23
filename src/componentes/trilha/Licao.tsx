@@ -5,7 +5,7 @@ import { useEffect, useMemo, type CSSProperties, type ReactNode, type Ref } from
 import { banco, favoritar, insistir } from '@/dados/banco'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
-import { aberta, chaveDaAula, guardarLicao, pontoDe, seguinteNaParte, tituloDe, UNIDADES, useLicoes, type Ponto } from '@/dados/trilha'
+import { aberta, chaveDaAula, guardarLicao, pontoDe, revisaoQueFalta, seguinteNaParte, tituloDe, UNIDADES, useLicoes, type Ponto } from '@/dados/trilha'
 import type { Partida } from '@/nucleo/guardados'
 import { codigo, enderecoLeitura, lerCodigo } from '@/nucleo/referencia'
 import type { Capitulo } from '@/nucleo/tipos'
@@ -24,7 +24,7 @@ import { acabou, confere, daVez, novaAula, responder, saldo, seguir, semAspasSol
 import { Exercicio } from './Exercicio'
 import css from './Licao.module.css'
 import { Passagem } from './Passagem'
-import { coresDe, temaDe } from './tema'
+import { coresDe, pontoFinal, temaDe } from './tema'
 import { useCapitulos } from './useCapitulos'
 
 const endereco = (id: string) => `/licao?l=${id}`
@@ -48,7 +48,9 @@ export function Licao() {
   const agora = ponto.unidade.licoes[situacoes(ponto.unidade, feitas).indexOf('agora')]
   return (
     <Recado titulo={ponto.licao ? 'Esta lição ainda não abriu' : 'A revisão ainda não abriu'} parte={ponto.parte}>
-      <p>{ponto.licao ? 'As lições de cada parte vão em ordem, porque uma continua a outra.' : 'Ela abre com todas as lições desta parte feitas.'} Agora é a vez de {agora.titulo}.</p>
+      <p>{ponto.licao ? 'As lições de cada parte vão em ordem, porque uma continua a outra.' : 'Ela abre com todas as lições desta parte feitas.'} Agora é a vez de {agora.titulo}
+        {pontoFinal(agora.titulo)}
+      </p>
       <Botao variante="claro" cheio href={endereco(agora.id)}>
         Fazer esta agora
       </Botao>
@@ -226,7 +228,7 @@ function Fim({ a, ponto, partidas, feitas, cap, h1 }: { a: Estado; ponto: Ponto;
   // A que acabou agora entra na conta mesmo antes de o aparelho terminar de guardar.
   const todas = useMemo(() => [...partidas, { jogo: 'licao', modo: ponto.id, pontos, certas, total, em: a.inicio, dia: 0 } as Partida], [partidas, ponto.id, pontos, certas, total, a.inicio])
   const outra = proximaLicao(UNIDADES, todas)
-  const proximo = seguinteNaParte(ponto, todas) ?? pontoDe(outra?.licao.id)
+  const proximo = seguinteNaParte(ponto, todas) ?? pontoDe(outra?.licao.id) ?? revisaoQueFalta(feitasNaTrilha(todas))
   const outraParte = proximo && proximo.parte !== ponto.parte
   const tudoCerto = certas === total
   return (

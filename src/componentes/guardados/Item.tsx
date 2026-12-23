@@ -4,6 +4,7 @@ import { memo } from 'react'
 import { NOME_COR } from '@/dados/banco'
 import { referenciaDe } from '@/nucleo/citacao'
 import { enderecoLeitura, formatar } from '@/nucleo/referencia'
+import { observacaoDe, textoDe } from '@/nucleo/texto'
 import type { Versiculo } from '@/nucleo/tipos'
 import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
 import { BotaoIcone } from '../Botao'
@@ -47,7 +48,7 @@ export const Item = memo(function Item({ item, lista, verso, falhou, aoEditar }:
       {falhou ? (
         <p className="sub">Este texto ainda não está no aparelho.</p>
       ) : (
-        <blockquote className={css.texto}>{verso && <TextoDoVerso verso={verso} />}</blockquote>
+        <blockquote className={css.texto}>{verso && (textoDe(verso) ? <TextoDoVerso verso={verso} /> : <i>{observacaoDe(verso)}</i>)}</blockquote>
       )}
       {item.notas.map((n) => {
         const trecho = nomeTrecho(n.trecho)

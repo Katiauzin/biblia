@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { foiApagada, guardarPartida, guardarResposta, partidaDoDia, perguntasVistas, respondida } from '@/dados/jogo'
+import { foiApagada, guardarPartida, guardarResposta, mostrarGuardada, partidaDoDia, perguntasVistas, procurarUltima, respondida } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
 import { diaCorrido } from '@/nucleo/calendario'
@@ -18,11 +18,18 @@ type Destino = 'guardou' | 'nao' | 'outro'
 
 /** Guarda a partida completa. `deNovo`: ela já pode ter sido guardada antes de a tela abrir. */
 async function guardarFim(r: Rodada, deNovo = false): Promise<Destino> {
-  if (!completa(r) || !r.toques.length) return 'guardou'
+  if (!completa(r)) return 'guardou'
+  // O tempo acabou sem nenhuma resposta: não há partida.
+  if (!r.toques.length) {
+    mostrarGuardada()
+    return 'guardou'
+  }
   const { certas, total, pontos } = contas(r)
   const quando = new Date(r.em)
   // Os pontos do desafio valem uma vez.
+  if (r.modo === 'dia') procurarUltima()
   const valeu = r.modo === 'dia' ? await partidaDoDia(diaCorrido(quando)) : undefined
+  if (valeu) mostrarGuardada(valeu)
   if (valeu) return valeu.certas === certas && valeu.pontos === pontos ? 'guardou' : 'outro'
   return (await guardarPartida({ jogo: 'quiz', modo: r.modo, certas, total, pontos }, quando, deNovo)) ? 'guardou' : 'nao'
 }

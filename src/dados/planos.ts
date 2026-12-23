@@ -96,10 +96,28 @@ async function contar(de: Lidos, para: Lidos, leu: boolean) {
   if (mudou(de, para)) await (leu ? contarDia(hoje) : descontarLeitura(hoje))
 }
 
+const capituloInteiro = (t: string) => !lerTrecho(t)?.vs.length
+
+/**
+ * O capítulo inteiro marcado no plano também conta como lido na Bíblia. Desmarcar no plano tira o capítulo,
+ * a não ser que a pessoa o tenha lido na Bíblia ou marcado em outro plano.
+ */
+async function acompanhar(de: Lidos, para: Lidos, leu: boolean) {
+  const entram = [...para].filter(([t, em]) => em !== DE_ANTES && de.get(t) !== em && capituloInteiro(t))
+  const tinha = await banco.leituras.bulkGet(entram.map(([t]) => t))
+  await banco.leituras.bulkAdd(entram.filter((_, i) => !tinha[i]).map(([cap, em]) => ({ cap, em, doPlano: true as const })))
+  if (leu) return
+  const saem = [...de].filter(([t, em]) => em !== DE_ANTES && para.get(t) !== em && capituloInteiro(t))
+  const lidas = await banco.leituras.bulkGet(saem.map(([t]) => t))
+  for (const [i, [t]] of saem.entries())
+    if (lidas[i]?.doPlano && !(await banco.lidosNoPlano.filter((x) => x.t === t && x.em !== DE_ANTES).count())) await banco.leituras.delete(t)
+}
+
 async function trocar(id: IdPlano, de: Estado, para: Estado, leu = false) {
   if (de.ativo !== para.ativo) await (para.ativo ? banco.planos.put(para.ativo) : banco.planos.delete(id))
   await banco.lidosNoPlano.bulkPut([...para.lidos].filter(([t, em]) => de.lidos.get(t) !== em).map(([t, em]) => ({ plano: id, t, em })))
   await banco.lidosNoPlano.bulkDelete([...de.lidos.keys()].filter((t) => !para.lidos.has(t)).map((t) => [id, t]))
+  await acompanhar(de.lidos, para.lidos, leu)
   await contar(de.lidos, para.lidos, leu)
 }
 

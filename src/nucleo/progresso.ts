@@ -78,6 +78,8 @@ export interface Medalha {
   como: string
   /** Quanto já fez e quanto é preciso. */
   conta: (f: Feitos) => [feito: number, meta: number]
+  /** O tamanho de cada passo que falta, perto de um capítulo, uma lição ou uma partida, que valem 1. Decide só a ordem das próximas. */
+  peso?: number
 }
 
 const EVANGELHOS = ['MAT', 'MRK', 'LUK', 'JHN']
@@ -86,28 +88,28 @@ const quantos = (f: Feitos, ids: readonly string[]) => f.livros.filter((l) => id
 
 export const MEDALHAS: readonly Medalha[] = [
   { id: 'primeiro-fio', nome: 'Primeiro fio', como: 'Leia um capítulo', conta: (f) => [f.capitulos, 1] },
+  { id: 'primeira-licao', nome: 'Primeira lição', como: 'Termine uma lição da Trilha', conta: (f) => [f.licoes, 1] },
   { id: 'novelo', nome: 'Novelo', como: 'Leia 25 capítulos', conta: (f) => [f.capitulos, 25] },
   { id: 'tear', nome: 'Tear', como: 'Leia 150 capítulos', conta: (f) => [f.capitulos, 150] },
-  { id: 'primeiro-livro', nome: 'Primeiro livro', como: 'Leia um livro inteiro', conta: (f) => [f.livros.length, 1] },
-  { id: 'evangelhos', nome: 'Os quatro evangelhos', como: 'Leia Mateus, Marcos, Lucas e João', conta: (f) => [quantos(f, EVANGELHOS), 4] },
-  { id: 'novo-testamento', nome: 'Novo Testamento', como: 'Leia os 27 livros do Novo Testamento', conta: (f) => [quantos(f, NOVO), 27] },
-  { id: 'biblia-inteira', nome: 'A Bíblia inteira', como: 'Leia os 66 livros', conta: (f) => [f.livros.length, 66] },
-  { id: 'plano', nome: 'Plano completo', como: 'Termine um plano de leitura', conta: (f) => [f.planos, 1] },
+  { id: 'primeiro-livro', nome: 'Primeiro livro', como: 'Leia um livro inteiro', peso: 20, conta: (f) => [f.livros.length, 1] },
+  { id: 'evangelhos', nome: 'Os quatro evangelhos', como: 'Leia Mateus, Marcos, Lucas e João', peso: 20, conta: (f) => [quantos(f, EVANGELHOS), 4] },
+  { id: 'novo-testamento', nome: 'Novo Testamento', como: 'Leia os 27 livros do Novo Testamento', peso: 10, conta: (f) => [quantos(f, NOVO), 27] },
+  { id: 'biblia-inteira', nome: 'A Bíblia inteira', como: 'Leia os 66 livros', peso: 18, conta: (f) => [f.livros.length, 66] },
+  { id: 'plano', nome: 'Plano completo', como: 'Termine um plano de leitura', peso: 30, conta: (f) => [f.planos, 1] },
   { id: 'sete-dias', nome: 'Sete dias', como: 'Chegue a uma sequência de 7 dias', conta: (f) => [f.maiorSequencia, 7] },
   { id: 'trinta-dias', nome: 'Trinta dias', como: 'Chegue a uma sequência de 30 dias', conta: (f) => [f.maiorSequencia, 30] },
   { id: 'cem-dias', nome: 'Cem dias', como: 'Leia ou jogue em 100 dias diferentes', conta: (f) => [f.dias, 100] },
   { id: 'anotacoes', nome: 'De próprio punho', como: 'Escreva 10 anotações', conta: (f) => [f.anotacoes, 10] },
-  { id: 'cinquenta-certas', nome: 'Boa memória', como: 'Acerte 50 perguntas no quiz', conta: (f) => [f.certas, 50] },
-  { id: 'todas-as-perguntas', nome: 'Pergunta por pergunta', como: 'Responda 150 perguntas diferentes', conta: (f) => [f.perguntas, 150] },
+  { id: 'cinquenta-certas', nome: 'Boa memória', como: 'Acerte 50 perguntas no quiz', peso: 0.2, conta: (f) => [f.certas, 50] },
+  { id: 'todas-as-perguntas', nome: 'Pergunta por pergunta', como: 'Responda 150 perguntas diferentes', peso: 0.2, conta: (f) => [f.perguntas, 150] },
   { id: 'desafios', nome: 'Dez desafios', como: 'Faça o desafio do dia 10 vezes', conta: (f) => [f.desafios, 10] },
-  { id: 'poucas-dicas', nome: 'Bom de dicas', como: 'Descubra 5 personagens com até duas dicas', conta: (f) => [f.comPoucasDicas, 5] },
-  { id: 'todos-os-jogos', nome: 'De tudo um pouco', como: 'Termine uma partida de cada jogo', conta: (f) => [f.jogos, 8] },
+  { id: 'poucas-dicas', nome: 'Bom de dicas', como: 'Descubra 5 personagens com até duas dicas', peso: 2, conta: (f) => [f.comPoucasDicas, 5] },
+  { id: 'todos-os-jogos', nome: 'De tudo um pouco', como: 'Termine uma partida de 8 jogos diferentes', conta: (f) => [f.jogos, 8] },
   { id: 'caixa-de-costura', nome: 'Caixa de costura', como: 'Termine uma partida de 13 jogos diferentes', conta: (f) => [f.jogos, 13] },
-  { id: 'primeira-licao', nome: 'Primeira lição', como: 'Termine uma lição da Trilha', conta: (f) => [f.licoes, 1] },
   { id: 'meia-trilha', nome: 'Meia Trilha', como: 'Termine 30 lições', conta: (f) => [f.licoes, 30] },
   { id: 'trilha-inteira', nome: 'A Trilha inteira', como: 'Termine as 60 lições', conta: (f) => [f.licoes, 60] },
-  { id: 'dez-missoes', nome: 'Três de três', como: 'Faça as três missões do dia em 10 dias', conta: (f) => [f.missoes, 10] },
-  { id: 'com-amigos', nome: 'Boa companhia', como: 'Jogue uma partida com amigos pela internet', conta: (f) => [f.salas, 1] },
+  { id: 'dez-missoes', nome: 'Três de três', como: 'Faça as três missões do dia em 10 dias', peso: 2, conta: (f) => [f.missoes, 10] },
+  { id: 'com-amigos', nome: 'Boa companhia', como: 'Jogue uma partida com amigos pela internet', peso: 3, conta: (f) => [f.salas, 1] },
   { id: 'palavras-do-dia', nome: 'Palavra por palavra', como: 'Descubra 10 palavras do dia', conta: (f) => [f.palavras, 10] },
 ]
 

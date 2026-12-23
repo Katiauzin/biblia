@@ -19,5 +19,17 @@
     "para": "3JN.1.14",
     "nota": "Nesta versão, “A paz esteja com você” começa o versículo 15.",
     "motivo": "Esta carta termina no versículo 14 na Bíblia Livre. O versículo 15 ficou inteiro no fim do 14."
+  },
+  {
+    "ref": "PHP.1.16",
+    "tipo": "nota",
+    "nota": "A Bíblia Livre traz esta parte no versículo 17.",
+    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à da Bíblia Livre. O texto não mudou: só entrou uma nota no 16."
+  },
+  {
+    "ref": "PHP.1.17",
+    "tipo": "nota",
+    "nota": "A Bíblia Livre traz esta parte no versículo 16.",
+    "motivo": "Nesta versão, os versículos 16 e 17 vêm na ordem contrária à da Bíblia Livre. O texto não mudou: só entrou uma nota no 17."
   }
 ]

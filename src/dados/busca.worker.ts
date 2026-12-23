@@ -1,7 +1,7 @@
 import { buscar, montarIndice, type Entrada } from '@/nucleo/busca'
 import { LIVROS } from '@/nucleo/livros'
 import type { IdVersao } from '@/nucleo/versoes'
-import { carregarLivro, esquecer, livrosGuardados } from './biblia'
+import { carregarLivro, esquecer, livroDeAntes, livrosGuardados, temTextoAnterior } from './biblia'
 import type { DaBusca, ParaBusca } from './busca'
 
 /** Roda fora da tela: carrega os livros, monta o índice e responde às buscas sem travar o toque. */
@@ -17,14 +17,16 @@ async function carregar(e: typeof atual, poupar: boolean) {
   e.carregando = true
   const { versao, prontos } = e
   const tem = await livrosGuardados(versao)
+  // O texto mudou e o novo ainda não desceu: a busca usa o de antes, como a leitura.
+  const antigo = poupar && tem.size < LIVROS.length && (await temTextoAnterior(versao))
   // Primeiro os que já estão no aparelho: se a internet travar, eles já entraram.
   const fila = LIVROS.map((l) => l.id)
-    .filter((id) => !prontos.has(id) && (tem.has(id) || !poupar))
+    .filter((id) => !prontos.has(id) && (tem.has(id) || !poupar || antigo))
     .sort((a, b) => Number(tem.has(b)) - Number(tem.has(a)))
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       for (let id = fila.shift(); id && e === atual; id = fila.shift()) {
-        const livro = await Promise.race([carregarLivro(id, versao).catch(() => null), new Promise<'demorou'>((ok) => setTimeout(ok, PRAZO, 'demorou'))])
+        const livro = await Promise.race([(antigo && !tem.has(id) ? livroDeAntes(id, versao) : carregarLivro(id, versao)).catch(() => null), new Promise<'demorou'>((ok) => setTimeout(ok, PRAZO, 'demorou'))])
         if (livro === 'demorou') fila.length = 0
         else if (livro) {
           prontos.set(id, montarIndice(livro))

@@ -58,6 +58,10 @@ function anotarUltima(x: Ultima) {
   ultima = x
   ouvintes.forEach((f) => f())
 }
+/** Antes de procurar no aparelho se esta partida já vale: a tela de fim espera, em vez de contar os pontos da partida anterior. */
+export const procurarUltima = () => anotarUltima('guardando')
+/** O fim que não guarda nada agora mostra os pontos da partida que já estava guardada ou, sem nenhuma, só o nível. */
+export const mostrarGuardada = (p?: Pick<Partida, 'jogo' | 'em'>) => anotarUltima(p ? { jogo: p.jogo, em: p.em } : null)
 export const useUltimaPartida = (): Ultima =>
   useSyncExternalStore(
     (f) => {
@@ -77,7 +81,10 @@ export const DE_UMA_VEZ = 3 * 3_600_000
  * `deNovo`: a tela abriu com ela já completa. Pode ter sido guardada por uma versão anterior do app, que usava a hora do fim, ou apagada pela pessoa em outra aba.
  */
 export async function guardarPartida(p: Omit<Partida, 'em' | 'dia'>, quando: Date, deNovo = false): Promise<boolean> {
-  if (deNovo && foiApagada(quando.getTime())) return true
+  if (deNovo && foiApagada(quando.getTime())) {
+    mostrarGuardada()
+    return true
+  }
   let marca: Ultima = null
   anotarUltima('guardando')
   const deu = await gravar(() =>

@@ -34,7 +34,7 @@ function Dias({ dias, hoje }: { dias: DiaAtivo[]; hoje: number }) {
   const ultimos = Array.from({ length: FAIXA }, (_, i) => hoje - FAIXA + 1 + i)
   return (
     <section className={`${css.bloco} ${css.dias}`} aria-labelledby="dias">
-      <h2 id="dias">{emDias(s.total)} com leitura ou jogo</h2>
+      <h2 id="dias">{emDias(s.total)} com leitura, lição ou jogo</h2>
       <div className={css.trinta} aria-hidden="true">
         {ultimos.map((d, i) => (
           <i key={d} data-foi={ativos.has(d)} style={{ '--k': CORES[d % CORES.length], '--i': i } as CSSProperties} />

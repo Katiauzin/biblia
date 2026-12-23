@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { TRADUCAO } from '@/dados/biblia'
 import { banco, insistir, posicoesRecentes, type Leitura, type Posicao } from '@/dados/banco'
 import { totalCapitulos, totalVersiculos, vizinhos } from '@/nucleo/referencia'
@@ -54,3 +55,13 @@ export async function emAndamento(): Promise<Retomada[]> {
     return []
   }
 }
+
+/** Ainda não leu, não jogou e não fez lição neste aparelho. Sem valor enquanto lê o aparelho. */
+export const useNova = () =>
+  useLiveQuery(
+    () =>
+      insistir(() => Promise.all([banco.posicoes, banco.leituras, banco.partidas].map((t) => t.count())))
+        .then((n) => !n.some(Boolean))
+        .catch(() => true),
+    [],
+  )

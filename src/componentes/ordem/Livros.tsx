@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
+import { guardarPartida, itensVistos, marcarVistos, mostrarGuardada } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
 import { tocar as som } from '@/dados/som'
 import { menosVistos } from '@/nucleo/acaso'
@@ -70,6 +70,7 @@ function guardar(p: Partida, mudar: Mudar, deNovo = false) {
   const saldo = saldoDosLivros(p.grupos)
   // Quem deixou o relógio correr sem tocar em nada não jogou.
   if (saldo.total) void guardarPartida({ jogo: 'livros', modo: p.modo, ...saldo }, new Date(p.em), deNovo).then((ok) => ok === (p.guardou !== false) || mudar((a) => a && { ...a, guardou: ok }))
+  else mostrarGuardada()
 }
 
 export function OrdemDosLivros() {

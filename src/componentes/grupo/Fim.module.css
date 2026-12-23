@@ -1,7 +1,7 @@
-.titulo {
+.titulo.titulo {
   padding-top: 26px;
 }
-.titulo h1 {
+.titulo.titulo h1 {
   font-size: clamp(30px, 10cqi, 46px);
   overflow-wrap: anywhere;
 }

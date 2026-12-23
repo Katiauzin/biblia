@@ -10,13 +10,16 @@ import { Botao } from '../Botao'
 import { Icone } from '../Icone'
 import { Tecido } from '../Tecido'
 import css from './ContinuarLendo.module.css'
-import { emAndamento, type Retomada } from './retomar'
+import { LinhaDoInicio } from './LinhaDoInicio'
+import { emAndamento, useNova, type Retomada } from './retomar'
 import { useCapitulo } from './useCapitulo'
 
 export function ContinuarLendo() {
   const lista = useLiveQuery(emAndamento, [])
-  if (!lista) return <div className={css.espera} />
-  if (!lista.length) return <PorOndeComecar />
+  const nova = useNova()
+  if (!lista || nova === undefined) return <div className={css.espera} />
+  // Quem já faz lições ou joga não é apresentado ao app todo dia: as missões e a Trilha é que vêm primeiro.
+  if (!lista.length) return nova ? <PorOndeComecar /> : <LinhaDoInicio href="/biblia" titulo="Ler a Bíblia" apoio="Escolha um livro para começar" />
   const [atual, ...outros] = lista
   return (
     <>

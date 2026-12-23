@@ -82,13 +82,13 @@ describe.each(OUTRAS.map((o) => o.id))('%s', (id) => {
     let lidos = 0
     for (const l of livros) {
       const original = lerOriginal(fonte.get(l.id)!)
-      const mudou = ajustes.filter((a) => a.tipo === 'numero' && a.ref.startsWith(`${l.id}.`))
-      const destinos = new Set(mudou.map((a) => a.para!))
+      const mudou = ajustes.filter((a) => (a.tipo === 'numero' || a.tipo === 'troca') && a.ref.startsWith(`${l.id}.`))
+      const destinos = new Set(mudou.filter((a) => a.tipo === 'numero').map((a) => a.para!))
       // O que mudou de número é conferido no lugar novo, com o que já estava lá.
       const juntos = new Map<string, string[]>()
       for (const chave of original.keys()) {
-        const a = mudou.find((x) => x.ref === `${l.id}.${chave}`)
-        const para = a ? a.para!.slice(4) : chave
+        const a = mudou.find((x) => x.ref === `${l.id}.${chave}` || (x.tipo === 'troca' && x.para === `${l.id}.${chave}`))
+        const para = a ? (a.ref === `${l.id}.${chave}` ? a.para! : a.ref).slice(4) : chave
         juntos.set(para, [...(juntos.get(para) ?? []), chave])
       }
       for (const [chave, partes] of juntos) {
@@ -102,7 +102,7 @@ describe.each(OUTRAS.map((o) => o.id))('%s', (id) => {
         if (palavras(texto).join(' ') !== palavras(textoDasPartes(p)).join(' ')) ruins.push(`${ref} palavras`)
         // A nota de um rótulo é conferida com os rótulos.
         const semRotulos = p.filter((_, i) => !(p[i - 1] && de('s', [p[i - 1]]).length))
-        const minhas = de('n', semRotulos).filter((n) => !ajustes.some((a) => a.nota === n))
+        const minhas = de('n', semRotulos).filter((n) => !ajustes.some((a) => a.nota === n) && !/^Na numeração desta versão, este é o versículo \d+\.$/.test(n))
         if (minhas.map(letras).sort().join('|') !== notas.map(letras).sort().join('|')) ruins.push(`${ref} notas`)
         if (de('r', p).map(letras).join('|') !== partes.flatMap((x) => original.get(x)!.citacoes).map(letras).join('|')) ruins.push(`${ref} citações`)
         if (!destinos.has(ref) && partes.length > 1) ruins.push(`${ref} juntou sem registro`)
@@ -110,6 +110,15 @@ describe.each(OUTRAS.map((o) => o.id))('%s', (id) => {
     }
     expect(ruins).toEqual([])
     expect(lidos).toBeGreaterThan(31000)
+  })
+
+  it('os pares que cada versão traz na ordem contrária dizem isso em uma nota, e o par trocado diz a mesma coisa que a Bíblia Livre no mesmo número', () => {
+    const nota = (ref: string) => de('n', verso(id, ref).p).at(-1)
+    if (id === 'bpm') {
+      expect(textoDasPartes(verso(id, 'MAT.23.13').p)).toContain('fecham o Reino dos Céus')
+      expect(textoDasPartes(verso(id, 'MAT.23.14').p)).toContain('casas das viúvas')
+      expect([nota('MAT.23.13'), nota('MAT.23.14')]).toEqual(['Na numeração desta versão, este é o versículo 14.', 'Na numeração desta versão, este é o versículo 13.'])
+    } else expect([nota('PHP.1.16'), nota('PHP.1.17')]).toEqual(['A Bíblia Livre traz esta parte no versículo 17.', 'A Bíblia Livre traz esta parte no versículo 16.'])
   })
 
   it('os títulos e os rótulos do arquivo estão todos, na ordem, com a nota', () => {

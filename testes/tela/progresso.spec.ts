@@ -65,7 +65,7 @@ test.describe('na tela Você', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
     await expect(page.getByRole('link', { name: 'Escolher um livro' })).toHaveAttribute('href', '/biblia')
     await expect(page.locator('main').getByRole('link', { name: 'Jogar' })).toHaveAttribute('href', '/jogar')
-    await expect(page.getByText('com leitura ou jogo')).toHaveCount(0)
+    await expect(page.getByText('com leitura, lição ou jogo')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Acertos por tema' })).toHaveCount(0)
     await expect(medalhas(page).getByRole('listitem')).toHaveText([/Primeiro fio.*Leia um capítulo/, /Primeiro livro/, /Plano completo/])
     expect(await medalhas(page).innerText()).not.toMatch(/\b0\b/)
@@ -98,14 +98,14 @@ test.describe('na tela Você', () => {
 
   test('dias, sequência de agora e a maior', async ({ page }) => {
     await abrir(page, '/voce', MEUS)
-    const secao = page.getByRole('region', { name: '10 dias com leitura ou jogo' })
+    const secao = page.getByRole('region', { name: '10 dias com leitura, lição ou jogo' })
     await expect(secao.locator('dl > div')).toHaveText(['Sequência de agora4 dias', 'Maior sequência6 dias'])
     await expect(secao).toContainText('Uma pausa de até 2 dias não interrompe a sequência.')
   })
 
   test('depois de uma pausa longa, não fala da sequência que parou', async ({ page }) => {
     await abrir(page, '/voce', { dias: dias(30, 31), leituras: [{ cap: 'JHN.3', em }] })
-    const secao = page.getByRole('region', { name: '2 dias com leitura ou jogo' })
+    const secao = page.getByRole('region', { name: '2 dias com leitura, lição ou jogo' })
     await expect(secao.locator('dl > div')).toHaveText(['Maior sequência2 dias'])
   })
 
@@ -241,9 +241,9 @@ test.describe('semana no Início', () => {
   const casos: [string, number[], string, string][] = [
     ['quem nunca leu nem jogou', [], 'Sua semana', 'Um capítulo ou um jogo já vira tecido.'],
     ['primeiro dia', [0], 'Seu primeiro dia', 'Hoje já virou tecido.'],
-    ['sequência viva, hoje ainda não', [1, 2, 4], 'Sequência de 3 dias', 'Um capítulo ou um jogo já conta para hoje.'],
+    ['sequência viva, hoje ainda não', [1, 2, 4], 'Sequência de 3 dias', 'Um capítulo, uma lição ou um jogo já conta para hoje.'],
     ['a maior sequência', [0, 1, 2, 4], 'Sequência de 4 dias', 'É a sua maior até aqui.'],
-    ['de volta depois de uma pausa', [20, 21], 'Que bom ver você de novo', 'Um capítulo ou um jogo já conta para hoje.'],
+    ['de volta depois de uma pausa', [20, 21], 'Que bom ver você de novo', 'Um capítulo, uma lição ou um jogo já conta para hoje.'],
   ]
   for (const [nome, atras, titulo, apoio] of casos)
     test(nome, async ({ page }) => {
@@ -255,10 +255,10 @@ test.describe('semana no Início', () => {
   test('cada dia tem um texto para o leitor de tela, e o bloco inteiro leva ao progresso', async ({ page }) => {
     await abrir(page, '/', { dias: dias(1, 4) })
     await expect(semana(page).getByRole('listitem').locator('.so')).toHaveText([
-      'segunda-feira, com leitura ou jogo',
+      'segunda-feira, com leitura, lição ou jogo',
       'terça-feira, dia de pausa',
       'quarta-feira, dia de pausa',
-      'quinta-feira, com leitura ou jogo',
+      'quinta-feira, com leitura, lição ou jogo',
       'Hoje, sexta-feira, ainda dá tempo',
       'sábado, ainda vai chegar',
       'domingo, ainda vai chegar',
@@ -271,17 +271,17 @@ test.describe('semana no Início', () => {
     const nomes = (atras: number[]) => abrir(page, '/', { dias: dias(...atras) }).then(() => semana(page).getByRole('listitem').locator('.so').allTextContents())
     // Sem nada feito ainda, a semana inteira até hoje é de antes.
     expect((await nomes([])).slice(0, 5)).toEqual([...['segunda', 'terça', 'quarta', 'quinta'].map((d) => `${d}-feira, antes de você começar`), 'Hoje, sexta-feira, ainda dá tempo'])
-    expect((await nomes([2])).slice(0, 4)).toEqual(['segunda-feira, antes de você começar', 'terça-feira, antes de você começar', 'quarta-feira, com leitura ou jogo', 'quinta-feira, dia de pausa'])
+    expect((await nomes([2])).slice(0, 4)).toEqual(['segunda-feira, antes de você começar', 'terça-feira, antes de você começar', 'quarta-feira, com leitura, lição ou jogo', 'quinta-feira, dia de pausa'])
     // Já lia na semana passada: aí a segunda foi mesmo uma pausa.
     expect((await nomes([10]))[0]).toBe('segunda-feira, dia de pausa')
   })
 
   test('acompanha a virada do dia', async ({ page }) => {
     await abrir(page, '/', { dias: dias(0) })
-    await expect(semana(page).locator('.so').nth(4)).toHaveText('Hoje, sexta-feira, com leitura ou jogo')
+    await expect(semana(page).locator('.so').nth(4)).toHaveText('Hoje, sexta-feira, com leitura, lição ou jogo')
     await page.clock.setFixedTime(new Date('2026-12-26T00:01:00-03:00'))
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-    await expect(semana(page).locator('.so').nth(4)).toHaveText('sexta-feira, com leitura ou jogo')
+    await expect(semana(page).locator('.so').nth(4)).toHaveText('sexta-feira, com leitura, lição ou jogo')
     await expect(semana(page).locator('.so').nth(5)).toHaveText('Hoje, sábado, ainda dá tempo')
     await expect(semana(page).getByRole('link', { name: 'Vamos continuar?' })).toBeVisible()
   })

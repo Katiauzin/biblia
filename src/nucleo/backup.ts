@@ -159,7 +159,7 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
 
   const leituras = ler('leituras', (r) => {
     const p = typeof r.cap === 'string' ? lerCodigo(`${r.cap}.1`) : null
-    return p && { cap: `${p.l}.${p.c}` }
+    return p && { cap: `${p.l}.${p.c}`, ...(r.doPlano === true && { doPlano: true as const }) }
   })
   const lido: Guardado = {
     marcacoes: ler('marcacoes', (r) => {
@@ -283,7 +283,8 @@ const horas = (leituras: Leitura[], nosPlanos: LidoNoPlano[]): [string, number][
  */
 export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCouberam: Nota[] } {
   const naoCouberam: Nota[] = []
-  const leituras = unir((x) => x.cap, a.leituras, b.leituras, primeiro)
+  // Quem leu na Bíblia em um dos aparelhos leu, mesmo que no outro só tenha marcado no plano.
+  const leituras = unir((x) => x.cap, a.leituras, b.leituras, (x, y) => ({ cap: x.cap, em: primeiro(x, y).em, ...(x.doPlano && y.doPlano && { doPlano: true as const }) }))
   const lidosNoPlano = unir((x) => `${x.plano}/${x.t}`, lidosNaVolta(a, b), lidosNaVolta(b, a), (x, y) => (x.em === COMECO ? y : y.em === COMECO ? x : primeiro(x, y)))
   // Uma leitura que passou a ter data mais antiga não prova mais que a pessoa leu naquele dia. O dia fica de vez.
   const quando = new Map(horas(leituras, lidosNoPlano))

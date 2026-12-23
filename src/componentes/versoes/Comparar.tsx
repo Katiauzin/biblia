@@ -5,7 +5,7 @@ import { carregarCapitulo } from '@/dados/biblia'
 import { copiar } from '@/dados/compartilhar'
 import { trocarVersao } from '@/dados/semInternet'
 import { citar } from '@/nucleo/citacao'
-import { numeroDe, textoDe } from '@/nucleo/texto'
+import { numeroDe, observacaoDe, textoDe } from '@/nucleo/texto'
 import type { Versiculo } from '@/nucleo/tipos'
 import { nomeTrecho, versosDoTrecho, type Trecho } from '@/nucleo/trecho'
 import { infoVersao, VERSOES, type IdVersao } from '@/nucleo/versoes'
@@ -117,7 +117,7 @@ function Trechinho({ versos }: { versos: Versiculo[] }) {
           <Fragment key={x.v}>
             {i > 0 && ' '}
             {versos.length > 1 && <sup>{numeroDe(x)}</sup>}
-            {textoDe(x) || <i>{x.p.flatMap((p) => (typeof p === 'object' && 'o' in p ? [p.o] : [])).join(' ')}</i>}
+            {textoDe(x) || <i>{observacaoDe(x)}</i>}
           </Fragment>
         ))}
       </p>
