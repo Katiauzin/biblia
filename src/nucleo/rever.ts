@@ -17,21 +17,23 @@ export interface Revisao {
   /** Dia corrido em que ele volta. */
   vence: number
   em: number
+  /** Dia corrido em que a pessoa o reviu por último: conta no limite do dia. */
+  visto?: number
   /** Só em decor/: até que passo do Guardar de cor a pessoa chegou, de 0 a 4, e com que versão treinou. Em um versículo longo, `de` e `ate` são a primeira e a última palavra da parte escolhida. */
   decor?: { feito: number; versao: IdVersao; de?: number; ate?: number }
   /** A pessoa tirou da lista, ou ele já passou por todos os intervalos. Fica guardado para outro aparelho não trazer de volta. */
   fora?: true
 }
 
-/** Os de hoje: os que esperam há mais tempo primeiro. */
+/** Os de hoje: os que esperam há mais tempo primeiro. Os que a pessoa já reviu hoje contam no limite. */
 export const deHoje = (itens: readonly Revisao[], hoje: number, max = POR_DIA) =>
-  itens.filter((r) => !r.fora && r.vence <= hoje).sort((a, b) => a.vence - b.vence || a.em - b.em || (a.item < b.item ? -1 : 1)).slice(0, max)
+  itens.filter((r) => !r.fora && r.vence <= hoje).sort((a, b) => a.vence - b.vence || a.em - b.em || (a.item < b.item ? -1 : 1)).slice(0, Math.max(0, max - itens.filter((r) => r.visto === hoje).length))
 
 /** Como o item fica depois de revisto. Quem errou vê de novo amanhã. */
 export function depois(r: Revisao, certa: boolean, hoje: number, em: number): Revisao {
-  if (!certa) return { ...r, passo: 0, vence: hoje + INTERVALOS[0], em }
+  if (!certa) return { ...r, passo: 0, vence: hoje + INTERVALOS[0], em, visto: hoje }
   const passo = r.passo + 1
-  return passo >= INTERVALOS.length ? { ...r, passo, vence: hoje, em, fora: true } : { ...r, passo, vence: hoje + INTERVALOS[passo], em }
+  return passo >= INTERVALOS.length ? { ...r, passo, vence: hoje, em, visto: hoje, fora: true } : { ...r, passo, vence: hoje + INTERVALOS[passo], em, visto: hoje }
 }
 
 /** Um item que a pessoa errou agora. Se já estava na lista, volta ao começo dela. */

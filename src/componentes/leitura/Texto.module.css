@@ -3,7 +3,7 @@
   --recuo: 1.5;
   --numero: 0.7em;
   padding: 10px var(--margem) 12px;
-  font: 400 var(--letra) / 1.68 var(--ler);
+  font: 400 var(--letra) / var(--entrelinha, 1.68) var(--ler);
 }
 .texto i {
   font-style: italic;
@@ -92,7 +92,7 @@
   min-height: 44px;
   padding: 0.38em 0 0 17px;
   font-size: var(--numero);
-  line-height: calc(var(--letra) * 1.715);
+  line-height: calc(var(--letra) * (var(--entrelinha, 1.68) + 0.035));
   display: flex;
   align-items: flex-start;
 }
@@ -253,7 +253,7 @@
   .grande {
     --recuo: 1.2;
     --numero: 0.6em;
-    padding-inline: 16px;
+    padding-inline: min(16px, var(--margem));
     -webkit-hyphens: auto;
     hyphens: auto;
     hyphenate-limit-chars: 10 4 4;

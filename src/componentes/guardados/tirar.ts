@@ -1,10 +1,21 @@
 import type { MouseEvent } from 'react'
-import { apagar } from '@/dados/banco'
+import { apagar, banco, gravar, insistir } from '@/dados/banco'
+import { itemDeCor } from '@/dados/rever'
 import { avisar } from '../Avisos'
+import { esquecerTreino } from '../decor/treinos'
 import { voltarAtras } from '../voltarAtras'
 import type { Lista } from './useGuardados'
 
-const FEITO: Record<Lista, string> = { marcacoes: 'Marcação apagada', favoritos: 'Tirado dos favoritos', notas: 'Anotação apagada' }
+const FEITO: Record<Lista, string> = { marcacoes: 'Marcação apagada', favoritos: 'Tirado dos favoritos', notas: 'Anotação apagada', decor: 'Tirado dos versículos de cor' }
+
+/** Tira o versículo de Guardar de cor, de Para rever e do treino que ficou no meio. */
+async function apagarDeCor(ref: string) {
+  const antes = await insistir(() => banco.rever.get(itemDeCor(ref))).catch(() => undefined)
+  if (!antes || !(await gravar(() => banco.rever.delete(antes.item)))) return null
+  esquecerTreino(ref)
+  // Entre apagar e desfazer, a pessoa pode ter começado de novo: vale o que ela fez por último.
+  return () => gravar(async () => void ((await banco.rever.get(antes.item)) ?? (await banco.rever.put(antes))))
+}
 
 /** Um por vez: em aparelho lento, um segundo toque no mesmo botão diria que não deu para apagar. */
 let apagando = false
@@ -19,7 +30,7 @@ export async function tirar(e: MouseEvent<HTMLButtonElement>, lista: Lista, ref:
   const focar = e.detail === 0
   if (apagando) return
   apagando = true
-  const desfazer = await apagar(lista, ref)
+  const desfazer = await (lista === 'decor' ? apagarDeCor(ref) : apagar(lista, ref))
   apagando = false
   if (!desfazer) return void avisar('Não deu para apagar. Tente de novo.')
   vizinho?.focus({ preventScroll: true })

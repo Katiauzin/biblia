@@ -2,6 +2,7 @@ import { Chave, Escolha } from '@/componentes/Controles'
 import { Folha } from '@/componentes/Folha'
 import { LETRA_MAX, LETRA_MIN, mudarAjustes, useAjustes } from '@/dados/ajustes'
 import css from './Folhas.module.css'
+import { Tamanhos } from './Tamanhos'
 
 const TEMAS = [
   { valor: 'auto', nome: 'Automático' },
@@ -14,8 +15,9 @@ export function LetraETema({ aoFechar }: { aoFechar: () => void }) {
   const a = useAjustes()
   const passo = (n: number) => mudarAjustes({ letra: Math.min(LETRA_MAX, Math.max(LETRA_MIN, a.letra + n)) })
   return (
-    <Folha titulo="Letra e tema" modal={false} aoFechar={aoFechar} className={css.folha}>
+    <Folha titulo="Letra e tema" modal={false} aoFechar={aoFechar} className={`${css.folha} ${css.daLetra}`}>
       <div data-cobre className={css.letra}>
+        <Tamanhos />
         <div className={css.tamanho} role="group" aria-label="Tamanho da letra">
           <span>Tamanho da letra</span>
           <button type="button" aria-label="Letra menor" aria-disabled={a.letra <= LETRA_MIN} onClick={() => passo(-2)}>

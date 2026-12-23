@@ -5,9 +5,33 @@
   margin: 4px 0 14px;
 }
 
-/* o que está guardado entra acima de Guardados e Ajustes: antes dele, eles apareceriam no alto e sairiam de baixo do dedo */
+/* o que está guardado entra acima de Planos e Guardados: antes dele, eles apareceriam no alto e sairiam de baixo do dedo */
 .resto[data-espera='true'] {
   visibility: hidden;
+}
+
+/* o caminho para os ajustes, no mesmo pano do nível */
+.barra {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px calc(var(--margem) - 12px) 0;
+  background: var(--mate);
+  color: #fff;
+  --foco: #fff;
+}
+.barra a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  color: inherit;
+  font: 600 17px/1 var(--ui);
+  text-decoration: none;
+}
+.barra + section {
+  padding-top: 10px;
 }
 
 .lidos {
@@ -80,6 +104,9 @@
   }
 }
 @media (hover: hover) {
+  .barra a:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
   .linha:hover b {
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -120,6 +147,9 @@
   .livros {
     flex: 1;
     margin-top: 20px;
+  }
+  .barra {
+    padding: 14px 36px 0;
   }
   .bloco,
   .linha {

@@ -134,7 +134,7 @@ test.describe('trocar na leitura', () => {
 
   test('quem só usa a Bíblia Livre não baixa nada das outras', async ({ page }) => {
     const outras = pedidosDe(page, 'onbv|bpm')
-    for (const rota of ['/', '/biblia', '/jogar', '/voce']) {
+    for (const rota of ['/', '/biblia', '/jogar', '/voce', '/ajustes']) {
       await page.goto(rota)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
     }
@@ -356,10 +356,10 @@ test('a tela Bíblia mostra a versão, deixa trocar e leva aos planos', async ({
   await expect(page).toHaveURL(/\/planos$/)
 })
 
-test('em Você, dá para baixar e apagar cada versão, sem mexer na Bíblia Livre', async ({ page }) => {
+test('em Ajustes, dá para baixar e apagar cada versão, sem mexer na Bíblia Livre', async ({ page }) => {
   await comAjustes(page, { versao: 'onbv' })
-  await page.goto('/voce')
-  const secao = page.getByRole('region', { name: 'Usar sem internet' })
+  await page.goto('/ajustes')
+  const secao = page.getByRole('region', { name: 'Versões da Bíblia' })
   const linha = (id: IdExtra) => secao.getByRole('listitem').filter({ hasText: infoVersao(id).curto })
   // a versão em uso vem sozinha, depois da Bíblia Livre
   await expect(linha('onbv')).toContainText(`No aparelho, ${tamanhoDa('onbv')}`, { timeout: 60_000 })
@@ -437,7 +437,7 @@ test('com a letra do navegador a 200% e em telas de todo tamanho, nada passa da 
     await expect(folha(page, 'João 3:2')).toContainText(versiculo('JHN', 3, 2, 'bpm'))
     await dentro(folha(page, 'João 3:2'))
     expect.soft(await sobraNaLargura(page), onde).toBeLessThanOrEqual(0)
-    for (const rota of ['/voce', '/sobre', '/biblia?q=luz']) {
+    for (const rota of ['/voce', '/ajustes', '/sobre', '/biblia?q=luz']) {
       await page.goto(rota)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
       expect.soft(await sobraNaLargura(page), `${rota} ${onde}`).toBeLessThanOrEqual(0)
@@ -463,7 +463,7 @@ for (const tema of ['claro', 'escuro'] as const)
     await conferir('comparar')
     await ler(page, 'SNG', 2)
     await conferir('cantares')
-    for (const rota of ['/biblia', '/voce', '/sobre']) {
+    for (const rota of ['/biblia', '/voce', '/ajustes', '/sobre']) {
       await page.goto(rota)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 25_000 })
       if (rota === '/sobre') for (const s of await page.locator('#versoes summary').all()) await s.click()

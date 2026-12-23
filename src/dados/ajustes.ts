@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { CHAVE_AJUSTES, limparAjustes, PADRAO, type Ajustes } from '@/nucleo/ajustes'
+import { CHAVE_AJUSTES, limparAjustes, PADRAO, TAMANHOS, type Ajustes } from '@/nucleo/ajustes'
 
 export * from '@/nucleo/ajustes'
 
@@ -24,6 +24,9 @@ export function aplicarAjustes(a: Ajustes = lerAjustes()) {
   h.dataset.tema = escuro ? 'escuro' : 'claro'
   h.dataset.calmo = String(a.animacoes === 'reduzir' || pede('(prefers-reduced-motion: reduce)'))
   h.style.setProperty('--letra', `${a.letra}px`)
+  const { linha, margem } = TAMANHOS.find((t) => t.id === a.tamanho)!
+  h.style.setProperty('--entrelinha', String(linha))
+  h.style.setProperty('--margem-texto', `${margem}px`)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#132C35' : '#FBFCFB')
 }
 

@@ -12,6 +12,7 @@ import { Botao } from '../Botao'
 import { useUmToqueSo } from '../ordem/gestos'
 import { Tecido } from '../Tecido'
 import { Caderno } from './Caderno'
+import { DeCor } from './DeCor'
 import { endereco, VER, type Recorte } from './endereco'
 import { Escrever, type Alvo } from './Escrever'
 import css from './Guardados.module.css'
@@ -19,7 +20,7 @@ import { Item } from './Item'
 import { Faltam, Ordem } from './Partes'
 import { capituloAberto, LISTAS, useGuardados, useLivros, type Guardado, type Guardados as Dados, type Lista } from './useGuardados'
 
-const NOME: Record<Lista, string> = { marcacoes: 'Marcações', favoritos: 'Favoritos', notas: 'Anotações' }
+const NOME: Record<Lista, string> = { marcacoes: 'Marcações', favoritos: 'Favoritos', notas: 'Anotações', decor: 'De cor' }
 
 export function Guardados() {
   const q = useSearchParams()
@@ -75,6 +76,8 @@ export function Guardados() {
             <Vazio lista={lista} aoNova={comecar} />
           ) : lista === 'notas' ? (
             <Caderno notas={dados.notas} ordem={ordem} nova={nova} aoMostrar={() => setNova(undefined)} aoNova={comecar} aoEditar={editar} />
+          ) : lista === 'decor' ? (
+            <DeCor todos={dados.decor} ordem={ordem} />
           ) : (
             <Itens key={lista} todos={dados[lista]} recorte={{ lista, cor, ordem }} aoEditar={editar} />
           ))}
@@ -92,7 +95,7 @@ export const Abrindo = () => (
 )
 
 function Cabecalho({ dados, lista, ordem }: { dados?: Dados; lista?: Lista; ordem?: string }) {
-  const comAlgo = new Set(dados && [...dados.marcacoes, ...dados.favoritos].map((i) => i.onde.l).concat(dados.notas.map((n) => n.trecho.l)))
+  const comAlgo = new Set(dados && [...dados.marcacoes, ...dados.favoritos, ...dados.decor].map((i) => i.onde.l).concat(dados.notas.map((n) => n.trecho.l)))
   return (
     <header className={css.topo}>
       <h1 tabIndex={-1}>Guardados</h1>
@@ -173,11 +176,13 @@ const COMO: Record<Lista, { titulo: string; texto: string }> = {
   marcacoes: { titulo: 'Suas marcações ficam aqui', texto: 'Na leitura, toque em um versículo e escolha uma cor.' },
   favoritos: { titulo: 'Seus favoritos ficam aqui', texto: 'Na leitura, toque em um versículo e depois em Favoritar.' },
   notas: { titulo: 'Suas anotações ficam aqui', texto: 'Escolha um trecho e escreva o que quiser lembrar. Durante a leitura, toque em um versículo, ou em vários, e depois em Anotar.' },
+  decor: { titulo: 'Os versículos que você guarda de cor ficam aqui', texto: 'Escolha um e treine em quatro passos curtos. Durante a leitura, toque em um versículo e depois em Guardar de cor.' },
 }
 
 function Vazio({ lista, aoNova }: { lista: Lista; aoNova: () => void }) {
   const posicao = useLiveQuery(() => ultimaPosicao().catch(() => undefined), [])
   const nota = lista === 'notas'
+  const decor = lista === 'decor'
   return (
     <section className={css.vazio}>
       {/* Desenho de uma página, com um versículo tocado. */}
@@ -194,7 +199,8 @@ function Vazio({ lista, aoNova }: { lista: Lista; aoNova: () => void }) {
             Nova anotação
           </Botao>
         )}
-        <Botao variante={nota ? 'contorno' : 'ler'} href={enderecoLeitura(posicao ? { l: posicao.livro, c: posicao.c, v: posicao.v } : { l: 'MRK' })}>
+        {decor && <Botao href="/de-cor">Escolher um versículo</Botao>}
+        <Botao variante={nota || decor ? 'contorno' : 'ler'} href={enderecoLeitura(posicao ? { l: posicao.livro, c: posicao.c, v: posicao.v } : { l: 'MRK' })}>
           Ler na Bíblia
         </Botao>
       </div>

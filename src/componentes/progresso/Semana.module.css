@@ -1,6 +1,6 @@
 .semana {
   position: relative;
-  padding: 22px var(--margem) 24px;
+  padding: 18px var(--margem);
 }
 .semana[data-pronto='false'] {
   visibility: hidden;
@@ -24,12 +24,12 @@
   outline-offset: -5px;
 }
 .semana :global(.sub) {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 .semana ol {
   display: flex;
   gap: 6px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 .semana li {
   position: relative;
@@ -39,8 +39,8 @@
 }
 .semana i {
   display: grid;
-  height: 48px;
-  margin-bottom: 9px;
+  height: 44px;
+  margin-bottom: 8px;
   place-items: center;
   forced-color-adjust: none;
 }

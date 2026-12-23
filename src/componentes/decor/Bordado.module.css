@@ -1,0 +1,71 @@
+.bordado {
+  --fio: color-mix(in srgb, var(--c, var(--texto)) 60%, transparent);
+  position: relative;
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  /* no alto contraste do aparelho, as listras continuam aparecendo */
+  forced-color-adjust: none;
+}
+/* antes do primeiro passo, só os fios do tear */
+.bordado::before {
+  position: absolute;
+  inset: 0;
+  background: var(--fio);
+  mask: var(--fios) 0 0 / 39px;
+  content: '';
+  transition: opacity 0.3s;
+}
+.bordado:not([data-feito='0'])::before {
+  opacity: 0;
+}
+.bordado i {
+  position: relative;
+  flex: var(--w);
+  margin-inline: -0.5px;
+}
+/* riscado: o contorno de cada listra, a giz, com a cor que ela vai ter */
+.bordado:not([data-feito='0']) i {
+  background:
+    repeating-linear-gradient(var(--fio) 0 6px, transparent 0 11px) 0 0 / 1.5px 100% no-repeat,
+    repeating-linear-gradient(-52deg, color-mix(in srgb, var(--k) 78%, transparent) 0 1.5px, transparent 0 7px);
+}
+.bordado i::after {
+  position: absolute;
+  inset: 0;
+  background: var(--k);
+  clip-path: inset(100% 0 0);
+  transition: clip-path 0.5s calc(var(--n) * 22ms) var(--mola);
+  content: '';
+}
+.bordado[data-feito='2'] i::after {
+  clip-path: inset(50% 0 0);
+}
+.bordado:is([data-feito='3'], [data-feito='4']) i::after {
+  clip-path: inset(0);
+}
+/* os fios que prendem tudo, só onde já há pano */
+.bordado::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px;
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  transition: opacity 0.4s 0.3s;
+}
+.bordado[data-feito='2']::after {
+  inset: 50% 0 0;
+  opacity: 1;
+}
+.bordado:is([data-feito='3'], [data-feito='4'])::after {
+  opacity: 1;
+}
+.bordado[data-feito='4'] {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 17px) no-repeat,
+    var(--franja) 0 100% / 64px 20px repeat-x;
+}

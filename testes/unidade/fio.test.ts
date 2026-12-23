@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import perguntas from '../../conteudo/perguntas-abertas.json'
 import dias from '../../conteudo/versiculos-do-dia.json'
-import { falhasDaPassagem } from '../../scripts/conferir-fio'
+import { falhasDaPassagem, falhasDeQuem } from '../../scripts/conferir-fio'
 import { PASSAGENS } from '@/dados/fioDoDia'
 import { diaCorrido } from '@/nucleo/calendario'
 import { fioDoDia, fioQueFica, parteEscolhida, type Fio, type Passagem } from '@/nucleo/fio'
 
 const LISTA: Passagem[] = [
-  { ref: 'PSA.23.4', trecho: 'PSA.23.1-6', tipo: 'oracao' },
-  { ref: 'LUK.16.10', trecho: 'LUK.16.10-13', tipo: 'ensino' },
-  { ref: 'PSA.4.8', trecho: 'PSA.4.4-8', tipo: 'oracao' },
+  { ref: 'PSA.23.4', trecho: 'PSA.23.1-6', tipo: 'oracao', quem: 'Salmo de Davi' },
+  { ref: 'LUK.16.10', trecho: 'LUK.16.10-13', tipo: 'ensino', quem: 'Jesus ensina os discípulos' },
+  { ref: 'PSA.4.8', trecho: 'PSA.4.4-8', tipo: 'oracao', quem: 'Salmo de Davi' },
 ]
 const dia = (n: number) => new Date(2026, 11, 20 + n)
 const fio = (x: Partial<Fio>): Fio => ({ dia: 1, ref: 'PSA.23.4', passo: 'ler', em: 1, ...x })
@@ -53,12 +53,25 @@ describe('as 90 passagens', () => {
   it('são as dos versículos do dia, na mesma ordem', () => expect(PASSAGENS.map((p) => p.ref)).toEqual(dias))
   it.each(PASSAGENS.map((p) => [p.trecho, p] as const))('%s contém o versículo, começa e termina em frase inteira e não toca em trecho bloqueado', (_, p) => expect(falhasDaPassagem(p).erros).toEqual([]))
   it('a regra pega o que não pode', () => {
-    const erros = (ref: string, trecho: string) => falhasDaPassagem({ ref, trecho, tipo: 'ensino' }).erros
+    const erros = (ref: string, trecho: string) => falhasDaPassagem({ ref, trecho, tipo: 'ensino', quem: 'Um trecho para ler' }).erros
     expect(erros('JHN.3.16', 'JHN.4.1-6')).toContain('fora do capítulo do versículo')
     expect(erros('JHN.3.16', 'JHN.3.16-17')).toContain('tem menos de 3 ou mais de 12 versículos')
     expect(erros('JHN.8.9', 'JHN.8.7-11')).toContain('toca em trecho bloqueado')
     expect(erros('PHP.1.4', 'PHP.1.4-6')).toContain('começa no meio de uma frase')
     expect(erros('PHP.1.4', 'PHP.1.3-5')).toEqual([])
     expect(erros('ISA.55.10', 'ISA.55.8-10')).toContain('o último versículo não termina a frase')
+  })
+  it.each(PASSAGENS.map((p) => [p.trecho, p] as const))('%s diz em uma linha quem fala, só com nomes que o livro traz', (_, p) => expect(falhasDeQuem(p)).toEqual([]))
+  it('a regra de quem fala pega o que não pode', () => {
+    const erros = (trecho: string, quem?: string) => falhasDeQuem({ trecho, quem: quem as string })
+    expect(erros('JHN.3.14-17')).toEqual(['não diz quem fala'])
+    expect(erros('JHN.3.14-17', 'Jesus conversa com Nicodemos')).toEqual([])
+    expect(erros('JHN.3.14-17', 'Jesus conversa com Nicodemos.')).toContain('termina com ponto')
+    expect(erros('JHN.3.14-17', 'Jesus conversa com Nicodemos, um chefe dos judeus que veio de noite')).toContain('tem mais de 60 letras')
+    expect(erros('JHN.3.14-17', 'Jesus fala — de noite')).toContain('tem travessão ou ponto no meio')
+    // Hebreus não diz quem escreveu. Nos Salmos, o nome tem que estar naquele salmo ou no título dele.
+    expect(erros('HEB.13.1-6', 'Paulo escreve aos hebreus')).toEqual(['o texto não traz o nome Paulo'])
+    expect(erros('PSA.23.1-6', 'Salmo de Davi')).toEqual([])
+    expect(erros('PSA.146.5-10', 'Salmo de Davi')).toEqual(['o texto não traz o nome Davi'])
   })
 })

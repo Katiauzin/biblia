@@ -33,6 +33,7 @@ const TELAS = [
   '/guardados?ver=favoritos',
   '/guardados?ver=anotacoes&ordem=biblia',
   '/guardados?ver=marcacoes&cor=azul',
+  '/guardados?ver=de-cor',
   '/jogar',
   '/quiz',
   '/quiz?modo=dia',
@@ -40,6 +41,8 @@ const TELAS = [
   '/complete',
   '/linha-do-tempo',
   '/embaralhado',
+  '/de-cor',
+  '/de-cor?ref=PSA.23.1',
   '/ordem-dos-livros',
   '/memoria',
   '/caca-palavras',
@@ -53,7 +56,10 @@ const TELAS = [
   '/cruzadinha',
   '/grupos-de-quatro',
   '/planos',
+  '/fio',
+  '/rever',
   '/voce',
+  '/ajustes',
   '/sobre',
   '/ler?l=JHN&c=15&v=5',
   '/ler?l=JHN&c=15&v=5-7',
@@ -204,8 +210,8 @@ test('em um celular lento, o versículo do dia não oferece botão que ainda nã
       },
       { intervals: [20], timeout: 20_000 },
     )
-    .toBe(2)
-  for (const v of vistos) expect(v).toMatch(/^\/(ler\?l=\w+&c=\d+&v=\d+|compartilhar\?ref=[\w.]+&de=inicio)$/)
+    .toBe(3)
+  for (const v of vistos) expect(v).toMatch(/^\/(ler\?l=\w+&c=\d+&v=\d+|compartilhar\?ref=[\w.]+&de=inicio|fio)$/)
 })
 
 for (const { onde, semHistoria, porta } of [

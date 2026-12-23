@@ -18,6 +18,9 @@ const NOMES = {
   sala: 'Voltar à sala',
   grupo: 'Voltar ao modo grupo',
   planos: 'Voltar ao plano',
+  rever: 'Voltar para rever',
+  fio: 'Voltar ao versículo de hoje',
+  'de-cor': 'Voltar ao versículo',
 } as const
 type Tela = keyof typeof NOMES
 /** A lição leva junto qual é, como `licao.comeco-1-luz`, e a volta abre a mesma. */

@@ -70,6 +70,12 @@ test('uma lição inteira: abrir, ler, errar, acertar de novo, guardar e seguir'
   await expect(page).toHaveURL(new RegExp(`/licao\\?l=${L1.id}$`))
   await expect(h1(page, 'Lição terminada')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nos favoritos' })).toBeVisible()
+  // Guardar de cor também volta para o fim da lição.
+  await respiro(page)
+  await page.getByRole('link', { name: 'Guardar de cor' }).click()
+  await expect(page).toHaveURL(new RegExp(`/de-cor\\?ref=${L1.levar.replaceAll('.', '\\.')}$`))
+  await page.getByRole('link', { name: 'Sair' }).click({ timeout: 25_000 })
+  await expect(h1(page, 'Lição terminada')).toBeVisible()
   await page.reload()
   await expect(h1(page, 'Lição terminada')).toBeVisible({ timeout: 25_000 })
   await page.waitForTimeout(500)

@@ -1,0 +1,68 @@
+.lista {
+  padding: 6px var(--margem) calc(32px + var(--base-segura));
+}
+.lista h1 {
+  font-size: 38px;
+  line-height: 1.02;
+}
+.frase {
+  max-width: 34em;
+  margin-top: 10px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.lista h2 {
+  margin: 30px 0 14px;
+  font-size: 22px;
+}
+.itens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.itens a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  /* o tear de um versículo novo fica no escuro da tela, e o texto, no pano claro */
+  --c: var(--jenipapo);
+  background: var(--claro);
+  color: var(--jenipapo);
+  text-decoration: none;
+  transition: scale 0.12s;
+}
+.itens a:active {
+  scale: 0.98;
+}
+.texto {
+  flex: 1;
+  padding: 14px 16px 0;
+  font: 400 21px/1.38 var(--ler);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.pe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  justify-content: space-between;
+  padding: 10px 16px 14px;
+  font: 500 16px/1.35 var(--ui);
+}
+.dica {
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+@media (max-width: 259px) {
+  .lista h1 {
+    font-size: 30px;
+  }
+}
+@media (forced-colors: active) {
+  .itens a {
+    border: 1px solid;
+  }
+}

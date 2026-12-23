@@ -1,14 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { lerAjustes } from '@/dados/ajustes'
-import { apagarDoAparelho, iniciarDownload, pararDownload, recadoDaTroca, trocarVersao, tudoPronto, useSemInternet, verNoAparelho, type SemInternet as Situacao } from '@/dados/semInternet'
-import { EXTRAS, tamanhoDa, type IdExtra } from '@/nucleo/versoes'
-import { avisar } from '../Avisos'
+import { iniciarDownload, pararDownload, recadoDaTroca, tudoPronto, useSemInternet, type SemInternet as Situacao } from '@/dados/semInternet'
 import { Botao } from '../Botao'
 import { Icone } from '../Icone'
 import { Tecido } from '../Tecido'
-import { Etiqueta } from '../versoes/Etiqueta'
 import css from './SemInternet.module.css'
 import geral from './voce.module.css'
 
@@ -68,65 +64,7 @@ export function SemInternet() {
           </Botao>
         )}
       </div>
-      <h3 className={css.outras}>Outras versões da Bíblia</h3>
-      <ul>
-        {EXTRAS.map((v) => (
-          <Extra key={v.id} id={v.id} nome={v.curto} />
-        ))}
-      </ul>
     </section>
-  )
-}
-
-/** Uma versão que só vem para o aparelho quando a pessoa pede ou escolhe para ler. */
-function Extra({ id, nome }: { id: IdExtra; nome: string }) {
-  const { estado, livros, total } = useSemInternet(id)
-  useEffect(() => void verNoAparelho(id), [id])
-  const baixando = estado === 'baixando'
-  const pronta = estado === 'pronto'
-  const apagar = async () => {
-    const lia = lerAjustes().versao === id
-    if (!(await apagarDoAparelho(id))) return avisar('Não deu para apagar. Tente de novo.')
-    avisar(`A ${nome} saiu do aparelho.${lia ? ' Agora você lê a Bíblia Livre.' : ''}`, {
-      rotulo: 'Desfazer',
-      fazer: () => {
-        void iniciarDownload(true, id)
-        if (lia) trocarVersao(id)
-      },
-    })
-  }
-  return (
-    <li className={css.extra}>
-      <Etiqueta versao={id} />
-      <p>
-        <b>{nome}</b>
-        <span role="status">
-          {pronta
-            ? `No aparelho, ${tamanhoDa(id)}`
-            : estado === 'sem-espaco'
-              ? 'Faltou espaço no aparelho'
-              : baixando
-                ? `${livros} de ${total} livros`
-                : livros
-                  ? `${livros} de ${total} livros. São ${tamanhoDa(id)} ao todo`
-                  : estado === 'sem-internet'
-                    ? 'A internet não respondeu'
-                    : tamanhoDa(id)}
-        </span>
-      </p>
-      <div className={css.botoes}>
-        {livros > 0 && !baixando && (
-          <Botao variante={pronta ? 'claro' : 'texto'} className={css.botao} onClick={() => void apagar()}>
-            Apagar <span className="so">a {nome}</span>
-          </Botao>
-        )}
-        {!pronta && (
-          <Botao variante="claro" className={css.botao} disabled={estado === 'verificando'} onClick={() => (baixando ? pararDownload(id) : void iniciarDownload(true, id))}>
-            {baixando ? 'Parar' : 'Baixar'} <span className="so">a {nome}</span>
-          </Botao>
-        )}
-      </div>
-    </li>
   )
 }
 

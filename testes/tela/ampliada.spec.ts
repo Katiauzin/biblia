@@ -81,6 +81,7 @@ for (const [width, height] of TELAS)
       ['Início', '/', 'Continuar no Salmo 23', MEUS],
       ['Você de quem chega', '/voce', 'Seu tecido começa aqui'],
       ['Você', '/voce', 'Acertos por tema', MEUS],
+      ['Ajustes', '/ajustes', 'Ainda não há backup deste aparelho.', MEUS],
       ['Guardados sem nada', '/guardados', 'Suas marcações ficam aqui'],
       ['Guardados', '/guardados', 'Tessalonicenses 5:16', MEUS],
       ['Caderno', '/guardados?ver=anotacoes&ordem=biblia', 'Lamentações 3:22', MEUS],
@@ -136,9 +137,11 @@ for (const [width, height] of TELAS)
     test('no Início, os botões do versículo do dia têm tamanho de botão', async ({ page }) => {
       await abrir(page, '/', 'Por onde começar')
       const dia = page.getByRole('region', { name: 'Versículo do dia' })
-      const ler = (await dia.getByRole('link', { name: 'Ler na Bíblia' }).boundingBox())!
-      expect(ler.width).toBeGreaterThanOrEqual(120)
-      expect(ler.height).toBeLessThanOrEqual(60)
+      const comecar = (await dia.getByRole('link', { name: 'Ler, pensar e orar' }).boundingBox())!
+      expect(comecar.width).toBeGreaterThanOrEqual(120)
+      // Duas linhas, com "uns 3 minutos" embaixo.
+      expect(comecar.height).toBeLessThanOrEqual(90)
+      expect((await dia.getByRole('link', { name: 'Ler na Bíblia' }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
     })
 
     for (const quantas of ['uma', 'várias'])
@@ -184,7 +187,7 @@ test('Você: Guardados e Ajustes já aparecem no lugar deles', async ({ page }) 
     olhar()
   })
   await abrir(page, '/voce', 'Acertos por tema', MEUS)
-  await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /^Guardados/ })).toBeVisible()
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => (window as unknown as { lugares: number[] }).lugares)).toHaveLength(1)
 })

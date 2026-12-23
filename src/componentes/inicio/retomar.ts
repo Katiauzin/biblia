@@ -56,11 +56,11 @@ export async function emAndamento(): Promise<Retomada[]> {
   }
 }
 
-/** Ainda não leu, não jogou e não fez lição neste aparelho. Sem valor enquanto lê o aparelho. */
+/** Ainda não fez nada neste aparelho: não leu, não jogou, não começou um plano nem guardou um versículo de cor. Sem valor enquanto lê o aparelho. */
 export const useNova = () =>
   useConsulta(
     () =>
-      insistir(() => Promise.all([banco.posicoes, banco.leituras, banco.partidas].map((t) => t.count())))
+      insistir(() => Promise.all([banco.posicoes, banco.leituras, banco.partidas, banco.dias, banco.planos, banco.rever].map((t) => t.count())))
         .then((n) => !n.some(Boolean))
         .catch(() => true),
     [],

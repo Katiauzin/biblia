@@ -1,0 +1,110 @@
+.tela {
+  overflow-x: clip;
+}
+.dentro {
+  display: grid;
+  gap: 10px;
+  padding: 24px var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.dentro h1 {
+  font-size: 36px;
+  line-height: 1.08;
+}
+.dentro > p {
+  margin: 4px 0 14px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+/* a resposta: o versículo na letra da leitura, em fundo liso */
+.verso {
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--f-azul);
+  font: 400 max(19px, min(var(--letra), 24px)) / 1.4 var(--ler);
+}
+.volta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  max-width: calc(var(--largura, 640px) - 2 * var(--margem));
+  min-height: 44px;
+  margin: 8px auto -8px;
+}
+.volta p {
+  font-weight: 600;
+}
+.volta button {
+  min-height: 44px;
+  color: var(--texto2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.versos {
+  margin-bottom: 16px;
+}
+.versos li {
+  padding: 18px 0;
+  border-top: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.versos h2 {
+  margin-bottom: 12px;
+}
+.versos blockquote {
+  margin-bottom: 14px;
+  font: 400 max(20px, var(--letra)) / 1.42 var(--ler);
+}
+.versos a {
+  min-height: 46px;
+}
+
+/* com o versículo dentro, a resposta tomaria a tela inteira: em tela baixa ela não fica presa embaixo */
+@media (max-height: 700px) {
+  .tela[data-errou='true'] > main > [role='group']:last-child {
+    position: relative;
+  }
+}
+@media (max-height: 480px) {
+  .dentro {
+    gap: 8px;
+    padding-block: 10px calc(8px + var(--base-segura));
+  }
+  .dentro h1 {
+    font-size: 28px;
+  }
+  .dentro > p {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+}
+/* deitado, quando volta fica ao lado dos botões, para a resposta certa continuar à vista */
+@media (max-height: 480px) and (min-width: 700px) {
+  div:has(> .volta) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 24px;
+  }
+  div:has(> .volta) > :first-child {
+    grid-column: 1 / -1;
+  }
+  .volta {
+    margin: 8px 0 0;
+  }
+}
+@media (max-width: 359px) {
+  .dentro h1 {
+    font-size: 31px;
+  }
+}
+@media (max-width: 259px) {
+  .dentro h1 {
+    font-size: 26px;
+  }
+  .dentro > p {
+    font-size: 17px;
+  }
+}

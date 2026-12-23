@@ -1,0 +1,59 @@
+.comecar {
+  padding: 22px var(--margem) 14px;
+  scroll-margin-top: var(--topo-seguro);
+}
+.comecar ul {
+  margin-top: 6px;
+}
+.comecar li a {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 12px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.comecar li + li a {
+  border-top: 1px solid var(--apagado);
+}
+.comecar b {
+  display: block;
+  font: 600 19px/1.2 var(--ui);
+}
+.comecar li span span {
+  display: block;
+  margin-top: 3px;
+}
+.comecar li svg {
+  color: var(--texto2);
+}
+.livros {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+}
+/* com a letra maior, o tecido vai para cima do texto */
+@media (max-width: 299px) {
+  .comecar li a {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+  }
+  .comecar li a > :first-child {
+    grid-column: 1 / -1;
+    height: 28px !important;
+  }
+}
+@media (hover: hover) {
+  .comecar li a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (min-width: 900px) {
+  .comecar {
+    padding: 28px 48px 20px;
+  }
+}

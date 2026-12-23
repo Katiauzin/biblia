@@ -1,39 +1,40 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
-import { lerGuardado } from '@/dados/backup'
-import { reabrir } from '@/dados/banco'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { TRADUCAO } from '@/dados/biblia'
-import { useConsulta } from '@/dados/consulta'
 import { pontosDe } from '@/dados/progresso'
 import type { Leitura } from '@/nucleo/guardados'
 import { totalCapitulos } from '@/nucleo/referencia'
-import type { Versiculo } from '@/nucleo/tipos'
-import { Botao } from '../Botao'
-import { ConviteInstalar } from '../ConviteInstalar'
 import { Icone } from '../Icone'
 import { ComoGanhar } from '../progresso/ComoGanhar'
 import { Nivel } from '../progresso/Nivel'
 import { Progresso } from '../progresso/Progresso'
 import { Tecidos } from '../progresso/Tecidos'
 import { Tecido } from '../Tecido'
-import { Ajustes } from './Ajustes'
-import { ApagarTudo, Backup } from './Backup'
 import { conta, resumirGuardados } from './contas'
-import { SemInternet } from './SemInternet'
+import { Linha } from './Linha'
+import { enderecoNovo, partePedida } from './partes'
+import { NaoDeuParaLer, useGuardado } from './useGuardado'
 import css from './voce.module.css'
 
 const LIVROS = TRADUCAO.livros
 const CAPITULOS = LIVROS.reduce((n, l) => n + l.versiculos.length, 0)
 
-export function Voce({ amostra }: { amostra: Versiculo[] }) {
-  const [vez, setVez] = useState(0)
-  // Sem valor enquanto lê. Nulo se o aparelho não deixou ler.
-  const dados = useConsulta(() => lerGuardado().catch(() => null), [vez], null)
+/** O que a pessoa já fez: nível, leitura, dias, acertos e medalhas. O que se ajusta fica em /ajustes. */
+export function Voce() {
+  const { dados, tentar } = useGuardado()
   const guardados = dados && resumirGuardados({ marcacoes: dados.marcacoes.length, favoritos: dados.favoritos.length, notas: dados.notas.length })
+  useEnderecoAntigo()
   return (
     <div className={css.voce}>
       <div className={css.alto}>
+        <div className={css.barra}>
+          <Link href="/ajustes">
+            <Icone nome="engrenagem" tamanho={22} traco={2} />
+            Ajustes
+          </Link>
+        </div>
         <Nivel dados={dados} />
         <Lidos leituras={dados === null ? [] : dados?.leituras} />
       </div>
@@ -47,43 +48,27 @@ export function Voce({ amostra }: { amostra: Versiculo[] }) {
         <Progresso dados={dados} />
         <Linha href="/planos" titulo="Planos de leitura" apoio="A Bíblia em 1 ano ou uma parte dela em 30 ou 90 dias" />
         {dados === null ? (
-          <section className={css.bloco} role="alert">
-            <h2>Não deu para ler o que está guardado</h2>
-            <p className={css.apoio}>O navegador não abriu os dados deste aparelho. Se a aba for privada, abra o app em uma aba comum.</p>
-            <Botao
-              variante="contorno"
-              onClick={() => {
-                reabrir()
-                setVez(vez + 1)
-              }}
-            >
-              Tentar de novo
-            </Botao>
-          </section>
+          <NaoDeuParaLer aoTentar={tentar} />
         ) : (
           <Linha href={guardados?.href ?? '/guardados'} titulo="Guardados" apoio={guardados ? guardados.texto || 'O que você marcar, favoritar ou anotar' : undefined} />
         )}
-        <Ajustes amostra={amostra} />
-        <SemInternet />
-        <ConviteInstalar sempre />
-        <Backup dados={dados} />
-        <Linha href="/sobre" titulo="Sobre" apoio="Texto bíblico, correções, licenças e privacidade" />
-        <ApagarTudo dados={dados} />
       </div>
     </div>
   )
 }
 
-function Linha({ href, titulo, apoio }: { href: string; titulo: string; apoio?: string }) {
-  return (
-    <Link href={href} className={css.linha}>
-      <span>
-        <b>{titulo}</b>
-        <span className="sub">{apoio}</span>
-      </span>
-      <Icone nome="avanca" tamanho={20} />
-    </Link>
-  )
+/** Quem chega por `/voce#backup` e parecidos segue para a mesma parte em Ajustes. */
+function useEnderecoAntigo() {
+  const router = useRouter()
+  useEffect(() => {
+    const olhar = () => {
+      const novo = enderecoNovo(partePedida())
+      if (novo) router.replace(novo)
+    }
+    olhar()
+    addEventListener('hashchange', olhar)
+    return () => removeEventListener('hashchange', olhar)
+  }, [router])
 }
 
 /** Os livros desta edição em uma faixa só. Cada listra enche conforme os capítulos lidos. */

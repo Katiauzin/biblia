@@ -1,0 +1,329 @@
+/* o fundo vai de ponta a ponta, por baixo da câmera do celular deitado */
+body:has(.fio) {
+  padding-inline: 0;
+}
+.fio {
+  --b: var(--folha);
+  --c: var(--texto);
+  --ponto: var(--pau);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 0 var(--direita) 0 var(--esquerda);
+  background: var(--b);
+  color: var(--c);
+}
+[data-tema='escuro'] .fio {
+  --ponto: var(--acafrao);
+}
+/* orar e o fim: o mesmo escuro nos dois temas */
+.fio[data-escuro='true'] {
+  --b: var(--jenipapo);
+  --c: #fff;
+  --ponto: var(--acafrao);
+  --foco: #fff;
+}
+.miolo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 700px;
+  margin-inline: auto;
+}
+.miolo:has(.pensar),
+.miolo:has(.orar),
+.miolo:has(.fim) {
+  max-width: 1040px;
+}
+.espera {
+  padding: 12px var(--margem);
+}
+.recado {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--margem) var(--margem);
+}
+.recado p {
+  margin: 4px 0 14px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+/* o botão do passo, sempre no mesmo lugar, com a costura que o prende na tela */
+.base {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: auto;
+  padding: 14px var(--margem) calc(14px + var(--base-segura));
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) 38%, transparent) 0 9px, transparent 0 15px) var(--margem) 0 / calc(100% - 2 * var(--margem)) 2px no-repeat var(--b);
+}
+.base > * {
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+/* em Pensar, o botão vem depois da pergunta: preso na tela, taparia justo ela */
+.pensar + .base {
+  position: static;
+}
+
+/* ler */
+.ler {
+  padding: 12px var(--margem) 32px;
+}
+.ler h1 {
+  font-size: 32px;
+}
+.quem {
+  margin-top: 6px;
+  color: var(--texto2);
+  font: 500 18px/1.35 var(--ui);
+}
+.ler h1 + div,
+.quem + div {
+  margin-top: 20px;
+}
+.depois {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  margin-top: 22px;
+}
+.depois a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* pensar: o versículo em cima, a pergunta em outro pano embaixo */
+.pensar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.verso {
+  padding: 10px var(--margem) 20px;
+}
+.verso h1 {
+  margin-bottom: 12px;
+  color: var(--texto2);
+  font: 500 19px/1.3 var(--ui);
+  text-wrap: pretty;
+}
+.ref {
+  font-weight: 600;
+}
+.verso .ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.verso .ref span {
+  font-weight: 500;
+}
+.verso .ref button {
+  min-height: 44px;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.pergunta {
+  flex: 1;
+  padding: 24px var(--margem) 26px;
+  background: var(--tela);
+}
+.pergunta h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.pergunta > button {
+  min-height: 50px;
+  margin-top: 16px;
+}
+.pergunta > :global(.sub) {
+  margin-top: 8px;
+}
+.escrito {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  margin-top: 12px;
+  white-space: pre-line;
+}
+
+/* orar */
+.orar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  padding: 16px var(--margem) 32px;
+}
+.orar h1 {
+  font: 500 19px/1.3 var(--ui);
+  opacity: 0.85;
+}
+.orar blockquote {
+  margin-top: 14px;
+  font: 400 max(34px, var(--letra)) / 1.32 var(--ler);
+  text-wrap: pretty;
+}
+.orar blockquote[data-tamanho='medio'] {
+  font-size: max(28px, var(--letra));
+}
+.orar blockquote[data-tamanho='longo'] {
+  font-size: max(24px, var(--letra));
+}
+.orar .ref {
+  margin-top: 12px;
+}
+.orar ul {
+  display: grid;
+  gap: 12px;
+}
+.orar li {
+  font: 700 23px/1.2 var(--ui);
+}
+.orar ul + p {
+  margin-top: 18px;
+  opacity: 0.85;
+}
+
+/* o fim */
+.fim {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.fim > :first-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.fim h1 {
+  font-size: 32px;
+}
+/* liso por trás do texto: a trama fica na barra de cima, e a franja, embaixo */
+.pano {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  margin-top: 20px;
+  padding-bottom: 18px;
+  background: var(--claro);
+  color: var(--jenipapo);
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 17px) no-repeat,
+    var(--franja) 0 100% / 64px 20px repeat-x;
+}
+.pano > :last-child {
+  padding: 24px 22px 26px;
+}
+.pano blockquote {
+  font: 400 max(30px, var(--letra)) / 1.36 var(--ler);
+  text-wrap: pretty;
+}
+.pano blockquote[data-tamanho='medio'] {
+  font-size: max(26px, var(--letra));
+}
+.pano blockquote[data-tamanho='longo'] {
+  font-size: max(22px, var(--letra));
+}
+.pano figcaption {
+  margin-top: 12px;
+  font-weight: 600;
+}
+.saidas {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 299px) {
+  .ler h1,
+  .fim h1 {
+    font-size: 26px;
+  }
+  .orar blockquote[data-tamanho],
+  .pano blockquote[data-tamanho] {
+    font-size: max(clamp(20px, 10.4vw, 27px), var(--letra));
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
+  }
+  .pano > :last-child {
+    padding: 16px 12px 18px;
+  }
+  .pergunta h2,
+  .orar li {
+    font-size: 20px;
+  }
+}
+/* lado a lado: o versículo e o que fazer com ele */
+@media (min-width: 760px) {
+  .pensar,
+  .orar,
+  .fim {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 32px;
+    padding-inline: var(--margem);
+  }
+  .verso {
+    flex: 1.5;
+    padding-inline: 0;
+  }
+  .pergunta {
+    flex: 1;
+    padding: 24px;
+  }
+  .orar,
+  .fim {
+    align-items: center;
+  }
+  .orar > :first-child,
+  .fim > :first-child {
+    flex: 1.5;
+  }
+  .orar > :last-child,
+  .fim > :last-child {
+    flex: 1;
+  }
+}
+@media (min-width: 900px) {
+  .fio {
+    padding-left: calc(var(--trilho) + var(--esquerda));
+  }
+  .pensar,
+  .orar,
+  .fim {
+    gap: 56px;
+    padding-top: 40px;
+  }
+}
+/* tela baixa: o botão vem depois do texto, em vez de tapar metade dele */
+@media (max-height: 480px) {
+  .base {
+    position: static;
+  }
+}
+@media (forced-colors: active) {
+  .base {
+    border-top: 1px solid;
+  }
+  .pano {
+    border: 1px solid;
+  }
+}

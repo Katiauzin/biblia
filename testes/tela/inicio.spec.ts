@@ -39,13 +39,14 @@ const dia = (page: Page) => page.getByRole('region', { name: 'Versículo do dia'
 async function abrir(page: Page) {
   await page.goto('/')
   await expect(dia(page).getByRole('blockquote')).toBeVisible({ timeout: 25_000 })
-  await expect(page.getByRole('link', { name: 'Guardados' })).toContainText(/fica aqui|marca|favorit|anota/)
+  await expect(page.locator('#missoes[data-pronto=true]')).toBeVisible()
 }
 async function comDados(page: Page, dados: Record<string, object[]>) {
   await abrir(page)
   await semear(page, dados)
   await abrir(page)
 }
+const paraHoje = (page: Page) => page.getByRole('region', { name: 'Para hoje' })
 const convidar = (page: Page) =>
   page.evaluate(() => {
     const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
@@ -154,16 +155,27 @@ test.describe('continuar lendo', () => {
 
   test('quem só joga ou faz lições não vê todo dia a apresentação dos livros', async ({ page }) => {
     await comDados(page, { partidas: [{ jogo: 'vf', em: 400, dia: 1, pontos: 40, certas: 5, total: 10 }] })
-    await expect(page.getByRole('link', { name: 'Ler a Bíblia Escolha um livro para começar' })).toHaveAttribute('href', '/biblia')
+    await expect(paraHoje(page).getByRole('heading', { name: 'Ler a Bíblia' })).toBeVisible()
+    await expect(paraHoje(page).getByRole('link', { name: 'Ver os livros' })).toHaveAttribute('href', '/biblia')
     await expect(page.getByText('Por onde começar')).toHaveCount(0)
   })
 
-  test('quem nunca leu vê por onde começar', async ({ page }) => {
+  test('quem abre pela primeira vez vê três saídas, e nada de missão, semana ou plano', async ({ page }) => {
     await abrir(page)
+    const comecar = page.getByRole('region', { name: 'Por onde começar' })
+    await expect(comecar.getByRole('link')).toHaveText([/^Ler a Bíblia aos poucos.*Marcos/, /^Aprender com lições curtas.*Haja luz/, /^Brincar/, 'Ver os 66 livros'])
+    for (const [i, href] of ['/ler?l=MRK&c=1', '/licao?l=comeco-1-luz', '/jogar', '/biblia'].entries()) await expect(comecar.getByRole('link').nth(i)).toHaveAttribute('href', href)
+    for (const nome of ['Para hoje', 'Sua semana', 'Planos de leitura', 'Guardados']) await expect(page.locator('main').getByText(nome)).toHaveCount(0)
+    await comecar.getByRole('link', { name: /^Aprender/ }).click()
+    await expect(page).toHaveURL(/\/licao\?l=comeco-1-luz$/)
+  })
+
+  // Quem favorita na primeira visita não pode ver a tela trocar debaixo do dedo.
+  test('guardar um versículo na primeira visita só acrescenta o caminho para ele', async ({ page }) => {
+    await abrir(page)
+    await dia(page).getByRole('button', { name: 'Favoritar' }).click()
+    await expect(page.getByRole('link', { name: 'Guardados' })).toHaveAttribute('href', '/guardados?ver=favoritos')
     await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Marcos' })).toHaveAttribute('href', '/ler?l=MRK&c=1')
-    await expect(page.getByRole('link', { name: 'Ver os 66 livros desta edição' })).toHaveAttribute('href', '/biblia')
-    await expect(page.getByText('Continuar em')).toHaveCount(0)
   })
 
   test('volta ao ponto em que parou e mostra até 3 livros, do mais recente ao mais antigo', async ({ page }) => {
@@ -196,7 +208,7 @@ test.describe('continuar lendo', () => {
   test('capítulo terminado leva ao próximo', async ({ page }) => {
     await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 21, em: 5 }], leituras: [{ cap: 'JHN.15', em: 1 }] })
     await expect(page.getByRole('heading', { name: 'Continuar em João 16' })).toBeVisible()
-    await expect(page.getByText('João 15 lido')).toBeVisible()
+    await expect(page.getByText('João 15 já está lido')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Continuar lendo' })).toHaveAttribute('href', '/ler?l=JHN&c=16')
   })
 
@@ -211,7 +223,9 @@ test.describe('continuar lendo', () => {
     await page.getByRole('link', { name: 'João 16' }).scrollIntoViewIfNeeded()
     await expect(page.getByText('Capítulo lido')).toBeVisible()
     await abrir(page)
-    await expect(page.getByRole('heading', { name: 'Continuar em João 16' })).toBeVisible()
+    // A leitura cumpriu a missão de hoje: a linha fica pronta, e a lição é a próxima.
+    await expect(paraHoje(page).getByRole('link', { name: /^Ler Continuar em João 16.*Feito/ })).toHaveAttribute('href', '/ler?l=JHN&c=16')
+    await expect(paraHoje(page).getByRole('link', { name: 'Começar a lição' })).toBeVisible()
   })
 
   test('livro terminado leva ao seguinte, e o último convida a escolher outro', async ({ page }) => {
@@ -220,6 +234,245 @@ test.describe('continuar lendo', () => {
     await comDados(page, { posicoes: [{ livro: 'REV', c: 22, v: 21, em: 2 }], leituras: [{ cap: 'REV.22', em: 2 }] })
     await expect(page.getByRole('heading', { name: 'Você terminou Apocalipse' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Escolher outro livro' })).toHaveAttribute('href', '/biblia')
+  })
+})
+
+test.describe('para hoje', () => {
+  const hoje = Date.UTC(2026, 11, 22) / 86_400_000
+  const em = +NOVE_DA_MANHA - 3_600_000
+  const POSICAO = { posicoes: [{ livro: 'JHN', c: 15, v: 9, em }] }
+  const missao = (modo: string, i = 0) => ({ jogo: 'missao', modo, em: em + i, dia: hoje, pontos: 15, certas: 1, total: 1 })
+  const TRES = ['ler', 'licao', 'jogar', 'todas'].map(missao)
+  const REVER = { rever: [1, 2, 3].map((n) => ({ item: `quiz/reis-00${n}`, passo: 0, vence: hoje, em })) }
+  /** As linhas de fora do bloco aberto, com o nome e o que dizem. */
+  const linhas = (page: Page) => paraHoje(page).locator('ul').first().locator(':scope > li')
+  const aberta = (page: Page) => paraHoje(page).locator('[data-vez=true]')
+
+  test('a primeira por fazer fica aberta, e as outras, em uma linha', async ({ page }) => {
+    await comDados(page, POSICAO)
+    await expect(linhas(page)).toHaveCount(3)
+    await expect(aberta(page)).toHaveCount(1)
+    await expect(aberta(page).getByRole('heading')).toHaveText('Continuar em João 15')
+    await expect(linhas(page).nth(1).getByRole('link', { name: /^Lição Haja luz/ })).toHaveAttribute('href', '/licao?l=comeco-1-luz')
+    await expect(linhas(page).nth(2).getByRole('link', { name: /^Jogar/ })).toHaveAttribute('href', /^\/[a-z-]+/)
+    // Nada fica travado: dá para começar por qualquer uma.
+    await linhas(page).nth(1).getByRole('link').click()
+    await expect(page).toHaveURL(/\/licao\?l=comeco-1-luz$/)
+  })
+
+  test('a feita vira um retalho pronto, continua aberta ao toque, e a próxima abre', async ({ page }) => {
+    await comDados(page, { ...POSICAO, partidas: [missao('ler')] })
+    await expect(linhas(page).nth(0)).toHaveAttribute('data-feita', 'true')
+    await expect(linhas(page).nth(0).getByRole('link', { name: /^Ler Continuar em João 15.*Feito/ })).toHaveAttribute('href', '/ler?l=JHN&c=15&v=9')
+    await expect(aberta(page).getByRole('heading')).toHaveText('Haja luz')
+    await expect(aberta(page).getByRole('link', { name: 'Começar a lição' })).toHaveAttribute('href', '/licao?l=comeco-1-luz')
+    await semear(page, { partidas: [missao('licao', 1)] })
+    await abrir(page)
+    await expect(aberta(page).getByRole('link')).toHaveText('Jogar')
+  })
+
+  test('com as três, o dia está costurado, "Quero mais" leva a Jogar e amanhã começa de novo', async ({ page }) => {
+    await comDados(page, { ...POSICAO, partidas: TRES })
+    await expect(paraHoje(page)).toContainText(/Por hoje está costurado\.\s*Até amanhã\./)
+    await expect(aberta(page)).toHaveCount(0)
+    await expect(linhas(page).getByText(/^Feit[oa]$/)).toHaveCount(3)
+    await expect(paraHoje(page).getByRole('link', { name: 'Quero mais' })).toHaveAttribute('href', '/jogar')
+    // Com o app aberto na virada do dia, as de amanhã chegam sozinhas.
+    await page.clock.setFixedTime(new Date('2026-12-23T00:01:00-03:00'))
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect(aberta(page).getByRole('heading')).toHaveText('Continuar em João 15')
+    await expect(page.getByText('Por hoje está costurado')).toHaveCount(0)
+  })
+
+  test('Rever só aparece quando há o que rever, e nunca impede o fim do dia', async ({ page }) => {
+    await comDados(page, POSICAO)
+    await expect(paraHoje(page).getByRole('link', { name: /^Rever/ })).toHaveCount(0)
+    await semear(page, { ...REVER, partidas: TRES })
+    await abrir(page)
+    await expect(linhas(page)).toHaveCount(4)
+    await expect(paraHoje(page).getByRole('link', { name: /^Rever 3 coisas que você já viu/ })).toHaveAttribute('href', '/rever')
+    await expect(page.getByText('Por hoje está costurado.')).toBeVisible()
+  })
+
+  test('com um plano, a leitura de hoje vem primeiro, e onde a pessoa parou continua à mão', async ({ page }) => {
+    await comDados(page, { ...POSICAO, planos: [{ id: 'salmos30', inicio: hoje, depois: [], em }] })
+    await expect(aberta(page)).toContainText('Do seu plano: dia 1 de 30')
+    await expect(aberta(page).getByRole('link', { name: 'Ler Salmo 1' })).toHaveAttribute('href', /^\/ler\?l=PSA&c=1&de=planos/)
+    await expect(aberta(page).getByRole('link', { name: 'João 15' })).toHaveAttribute('href', '/ler?l=JHN&c=15&v=9')
+    await expect(page.getByRole('link', { name: /^Planos de leitura/ })).toContainText('Salmos e Provérbios em 30 dias: dia 1')
+    await aberta(page).getByRole('link', { name: 'Ler Salmo 1' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Salmo 1', { timeout: 25_000 })
+  })
+
+  test('quem parou no meio da lição continua dela', async ({ page }) => {
+    await comDados(page, { ...POSICAO, partidas: [missao('ler')] })
+    await expect(aberta(page).getByRole('link')).toHaveText('Começar a lição')
+    await page.evaluate(() => sessionStorage.setItem('graoagrao.licao.comeco-1-luz', '{"id":"x","etapa":"fazer","itens":[]}'))
+    await abrir(page)
+    await expect(aberta(page).getByRole('link')).toHaveText('Continuar a lição')
+    // Fechada, a linha também diz.
+    await semear(page, { partidas: [missao('licao', 1)] })
+    await abrir(page)
+    await expect(linhas(page).nth(1)).toContainText('Continuar: Haja luz')
+  })
+
+  test('quem parou no meio do Desafio do dia continua dele', async ({ page }) => {
+    await comDados(page, { ...POSICAO, partidas: [missao('ler'), missao('licao', 1)] })
+    await page.goto('/quiz?modo=dia')
+    const peca = page.getByRole('group', { name: 'Alternativas' }).getByRole('button').first()
+    await expect(peca).toBeVisible({ timeout: 25_000 })
+    // A tela ignora o toque que chega junto com a pergunta.
+    await page.waitForTimeout(420)
+    await peca.click()
+    await expect(page.getByRole('group', { name: 'Resposta' })).toBeVisible()
+    await abrir(page)
+    await expect(aberta(page).getByRole('heading')).toHaveText('Desafio do dia')
+    await aberta(page).getByRole('link', { name: 'Continuar o desafio' }).click()
+    await expect(page).toHaveURL(/\/quiz/)
+    await expect(page.getByRole('img', { name: '1 de 5 respondidas' })).toBeVisible({ timeout: 25_000 })
+  })
+
+  test('o teclado percorre o bloco na ordem em que se lê', async ({ page }) => {
+    await comDados(page, { ...POSICAO, ...REVER, partidas: [missao('ler')] })
+    const vistos: string[] = []
+    await paraHoje(page).getByRole('link').first().focus()
+    for (let i = 0; i < 4; i++) {
+      vistos.push(await page.evaluate(() => document.activeElement!.textContent!.trim()))
+      const contorno = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)
+      expect(contorno).not.toBe('none')
+      await page.keyboard.press('Tab')
+    }
+    expect(vistos).toEqual([expect.stringMatching(/^Ler/), 'Começar a lição', expect.stringMatching(/^Jogar/), expect.stringMatching(/^Rever/)])
+  })
+
+  test('com o teclado, a tela inteira vai de cima a baixo, sem foco escondido atrás do menu', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const notas = Array.from({ length: 10 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
+    await comDados(page, { ...POSICAO, ...REVER, notas })
+    await expect(page.getByRole('button', { name: 'Guardar uma cópia' })).toBeEnabled()
+    const vistos: string[] = []
+    await page.locator('main').locator('a[href], button').filter({ visible: true }).first().focus()
+    for (let i = 0; i < 40 && vistos.at(-1) !== 'Agora não'; i++) {
+      const { nome, coberto } = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement
+        const r = e.getBoundingClientRect()
+        const menu = document.querySelector('nav[aria-label="Principal"]')!.getBoundingClientRect()
+        return { nome: e.getAttribute('aria-label') ?? e.textContent!.trim(), coberto: r.top >= menu.top && menu.top > innerHeight / 2 }
+      })
+      expect(coberto, nome).toBe(false)
+      vistos.push(nome)
+      await page.keyboard.press('Tab')
+    }
+    const ordem = ['Ler, pensar e orar', 'Continuar lendo', 'Lição', 'Jogar', 'Rever', 'Sequência|Sua semana|Vamos|Que bom', 'Planos de leitura', 'Guardados', 'Guardar uma cópia', 'Agora não'].map((n) => vistos.findIndex((v) => new RegExp(`^(${n})`).test(v)))
+    expect(ordem).not.toContain(-1)
+    expect(ordem).toEqual([...ordem].sort((a, b) => a - b))
+  })
+
+  test('sem movimento, o pano do fim do dia já nasce pronto', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await comDados(page, { ...POSICAO, partidas: TRES })
+    await expect(page.getByText('Por hoje está costurado.')).toBeVisible()
+    expect(await page.evaluate(() => document.querySelector('#missoes')!.getAnimations({ subtree: true }).length)).toBe(0)
+  })
+
+  for (const [largura, altura] of [
+    [160, 284],
+    [195, 422],
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+  ])
+    test(`${largura}x${altura}: nada passa do lado, e todo alvo tem tamanho de dedo`, async ({ page }) => {
+      await page.setViewportSize({ width: largura, height: altura })
+      const conferir = async (quando: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), quando).toBeLessThanOrEqual(largura)
+        const cortados = await page.locator('main section, main nav').locator('*').evaluateAll((l) =>
+          l.filter((e) => e instanceof HTMLElement && !e.closest('.so, [aria-labelledby="dia"]') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent),
+        )
+        expect(cortados, quando).toEqual([])
+        for (const l of await page.locator('#missoes a, nav[aria-label="Atalhos"] a, section[aria-labelledby="copia"] button').all()) expect((await l.boundingBox())!.height, quando).toBeGreaterThanOrEqual(44)
+      }
+      await abrir(page)
+      await conferir('primeira visita')
+      const notas = Array.from({ length: 10 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
+      await comDados(page, { posicoes: [{ livro: '1TH', c: 4, v: 7, em }, { livro: 'LAM', c: 3, v: 2, em: em - 1 }, { livro: 'ECC', c: 3, v: 2, em: em - 2 }], ...REVER, notas })
+      await expect(page.getByRole('region', { name: /Quer guardar uma cópia/ })).toBeVisible()
+      await conferir('por fazer')
+      await semear(page, { partidas: TRES })
+      await abrir(page)
+      await conferir('três feitas')
+    })
+
+  test('quem volta vê tudo em até 1.300 px, em um celular de 390', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await comDados(page, { posicoes: [...POSICAO.posicoes, { livro: 'PSA', c: 23, v: 2, em: em - 5 }], dias: [1, 2, 4].map((n) => ({ dia: hoje - n, em })), favoritos: [{ ref: 'JHN.3.16', em }] })
+    await expect(page.getByRole('region', { name: 'Uso sem internet' })).toHaveCount(0, { timeout: 60_000 })
+    const altura = async () => {
+      await expect(page.getByRole('link', { name: 'Guardados' })).toContainText('1 favorito')
+      return page.evaluate(() => document.documentElement.scrollHeight)
+    }
+    expect(await altura(), 'por fazer').toBeLessThanOrEqual(1300)
+    // Depois da terceira visita, o versículo não explica mais as listras.
+    await semear(page, REVER)
+    await abrir(page)
+    await abrir(page)
+    await expect(linhas(page)).toHaveCount(4)
+    expect(await altura(), 'por fazer, com Rever').toBeLessThanOrEqual(1300)
+    await semear(page, { partidas: TRES })
+    await abrir(page)
+    await expect(page.getByText('Por hoje está costurado.')).toBeVisible()
+    expect(await altura(), 'tudo feito').toBeLessThanOrEqual(1300)
+  })
+})
+
+test.describe('lembrar de guardar uma cópia', () => {
+  const em = +NOVE_DA_MANHA - 3_600_000
+  const notas = (n: number) => Array.from({ length: n }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
+  const cartao = (page: Page) => page.getByRole('region', { name: 'Seu pano está grande. Quer guardar uma cópia?' })
+
+  test('só com 10 anotações ou 30 dias, e fica no fim da tela', async ({ page }) => {
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em }], notas: notas(9) })
+    await expect(page.getByRole('link', { name: 'Guardados' })).toContainText('9 anotações')
+    await page.waitForTimeout(400)
+    await expect(cartao(page)).toHaveCount(0)
+    await comDados(page, { notas: notas(10) })
+    await expect(cartao(page)).toBeVisible()
+    expect(await page.locator('main section').last().getAttribute('aria-labelledby')).toBe('copia')
+  })
+
+  test('com 30 dias também, e "Agora não" some por 30 dias', async ({ page }) => {
+    await comDados(page, { dias: Array.from({ length: 30 }, (_, i) => ({ dia: Date.UTC(2026, 11, 22) / 86_400_000 - i, em })) })
+    await cartao(page).getByRole('button', { name: 'Agora não' }).click()
+    await expect(cartao(page)).toHaveCount(0)
+    await page.clock.setFixedTime(new Date('2027-01-20T09:00:00-03:00'))
+    await abrir(page)
+    await page.waitForTimeout(400)
+    await expect(cartao(page)).toHaveCount(0)
+    await page.clock.setFixedTime(new Date('2027-01-22T09:00:00-03:00'))
+    await abrir(page)
+    await expect(cartao(page)).toBeVisible()
+  })
+
+  test('guardar baixa o arquivo e o cartão some. Volta em 60 dias, e só com coisa nova', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: undefined }))
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em }], notas: notas(12) })
+    const baixou = page.waitForEvent('download')
+    await cartao(page).getByRole('button', { name: 'Guardar uma cópia' }).click()
+    const arquivo = await baixou
+    expect(arquivo.suggestedFilename()).toMatch(/^grao-a-grao/)
+    expect(JSON.stringify(JSON.parse(readFileSync(await arquivo.path(), 'utf8')))).toContain('uma ideia')
+    await expect(page.getByText(/^Cópia guardada/)).toBeVisible()
+    await expect(cartao(page)).toHaveCount(0)
+
+    const depois = new Date('2027-02-25T09:00:00-03:00')
+    await page.clock.setFixedTime(depois)
+    await abrir(page)
+    await page.waitForTimeout(400)
+    await expect(cartao(page)).toHaveCount(0)
+    await semear(page, { notas: [{ ref: 'GEN.1', texto: 'outra ideia', em: +depois - 1000 }] })
+    await abrir(page)
+    await expect(cartao(page)).toBeVisible()
   })
 })
 
@@ -237,7 +490,8 @@ test.describe('guardados', () => {
   })
 
   test('abre a primeira lista que tem algo', async ({ page }) => {
-    await abrir(page)
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 1 }] })
+    await expect(linha(page)).toContainText('O que você marcar fica aqui')
     await expect(linha(page)).toHaveAttribute('href', '/guardados')
     await semear(page, { favoritos: [{ ref: 'JHN.3.16', em: 1 }], notas: [{ ref: 'JHN.3', texto: 'uma ideia', em: 1 }] })
     await abrir(page)
@@ -284,7 +538,7 @@ test.describe('convite para instalar', () => {
       const folha = page.getByRole('dialog', { name: 'Como instalar' })
       await expect(folha.getByRole('listitem')).toHaveText([/Compartilhar/, /Adicionar à Tela de Início/, /Adicionar/])
       await expect(folha).toContainText('guarda os dados em separado')
-      await expect(folha.getByRole('link', { name: 'Ir para Você' })).toHaveAttribute('href', '/voce')
+      await expect(folha.getByRole('link', { name: 'Ir para o backup' })).toHaveAttribute('href', '/ajustes?ver=backup#backup')
       await page.keyboard.press('Escape')
       await expect(folha).toHaveCount(0)
     })
@@ -452,15 +706,31 @@ test('sem acesso ao banco do aparelho, o Início continua funcionando', async ({
 
 for (const tema of ['light', 'dark'] as const) {
   test(`acessível e sem erros no tema ${tema}`, async ({ page }) => {
+    test.setTimeout(90_000)
     const erros: string[] = []
     page.on('pageerror', (e) => erros.push(String(e)))
     page.on('console', (m) => m.type() === 'error' && erros.push(m.text()))
     await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
-    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 2 }, { livro: 'PSA', c: 23, v: 2, em: 1 }] })
+    const conferir = async (quando: string) => {
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`), quando).toEqual([])
+    }
+    await abrir(page)
+    await conferir('primeira visita')
+    const em = +NOVE_DA_MANHA - 3_600_000
+    const notas = Array.from({ length: 10 }, (_, i) => ({ ref: `PSA.${i + 1}`, texto: 'uma ideia', em }))
+    await comDados(page, { posicoes: [{ livro: 'JHN', c: 15, v: 9, em: 2 }, { livro: 'PSA', c: 23, v: 2, em: 1 }], notas })
     await convidar(page)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Instalar' })).toBeVisible()
-    expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([])
+    await expect(page.getByRole('button', { name: 'Guardar uma cópia' })).toBeEnabled()
+    await conferir('por fazer')
+    // Cada missão feita abre a próxima, com outro pano.
+    for (const [i, modo] of ['ler', 'licao', 'jogar'].entries()) {
+      await semear(page, { partidas: [{ jogo: 'missao', modo, em: em + i, dia: Date.UTC(2026, 11, 22) / 86_400_000, pontos: 15, certas: 1, total: 1 }] })
+      await abrir(page)
+      await expect(paraHoje(page).getByText(/^Feit[oa]$/)).toHaveCount(i + 1)
+      await conferir(modo)
+    }
     expect(erros).toEqual([])
   })
 }

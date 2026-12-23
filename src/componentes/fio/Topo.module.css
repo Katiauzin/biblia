@@ -1,0 +1,141 @@
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(6px + var(--topo-seguro)) 12px 6px;
+  background: var(--b);
+}
+.pontos {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+.pontos li {
+  position: relative;
+}
+/* a linha que leva de um ponto ao outro */
+.pontos li + li::before {
+  position: absolute;
+  top: 17px;
+  right: calc(50% + 17px);
+  left: calc(-50% + 17px);
+  border-top: 2px dashed;
+  opacity: 0.35;
+  content: '';
+}
+.pontos li > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 74px;
+  min-height: 48px;
+  padding: 7px 4px 4px;
+  font: 500 15px/1 var(--ui);
+}
+.pontos [data-estado='agora'] {
+  font-weight: 700;
+}
+.pontos [data-estado='agora'] > * {
+  font-weight: 700;
+}
+.pontos svg {
+  fill: none;
+  stroke: var(--ponto);
+  stroke-linecap: round;
+}
+.furos {
+  stroke: currentColor;
+  stroke-width: 3;
+  opacity: 0.5;
+}
+.perna {
+  stroke-width: 4.4;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  /* sem isto, a ponta redonda do traço escondido aparece como um pingo */
+  opacity: 0;
+  transition: stroke-dashoffset 0.35s ease-out;
+}
+[data-estado='feito'] .perna,
+[data-estado='agora'] .perna:nth-of-type(2) {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.lado {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 48px;
+}
+.lado button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 6px 0 4px;
+  border-radius: var(--raio);
+  font: 500 15px/1 var(--ui);
+}
+@media (hover: hover) {
+  .pontos button:hover,
+  .lado button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+@media (max-width: 359px) {
+  .topo {
+    padding-inline: 6px;
+  }
+  .pontos li > * {
+    min-width: 62px;
+  }
+}
+/* com a letra a 200%, os passos ganham uma linha só deles */
+@media (max-width: 259px) {
+  .topo {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .pontos {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .pontos li > * {
+    min-width: 58px;
+  }
+}
+/* deitado: o nome fica ao lado do ponto */
+@media (max-height: 480px) and (min-width: 560px) {
+  .topo {
+    padding-block: calc(2px + var(--topo-seguro)) 2px;
+  }
+  .pontos {
+    gap: 26px;
+  }
+  .pontos li > *,
+  .lado button {
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+  .pontos li + li::before {
+    top: 50%;
+    right: calc(100% + 3px);
+    left: -23px;
+  }
+}
+@media (forced-colors: active) {
+  .pontos svg {
+    stroke: CanvasText;
+  }
+}

@@ -8,11 +8,11 @@ import { Marca } from './Marca'
 import css from './Navegacao.module.css'
 
 const ABAS: { href: string; nome: string; icone: NomeIcone; tambem?: string[] }[] = [
-  { href: '/', nome: 'Início', icone: 'inicio' },
+  { href: '/', nome: 'Início', icone: 'inicio', tambem: ['/fio', '/rever'] },
   { href: '/trilha', nome: 'Trilha', icone: 'trilha', tambem: ['/licao'] },
   { href: '/biblia', nome: 'Bíblia', icone: 'biblia', tambem: ['/guardados', '/ler', '/planos'] },
-  { href: '/jogar', nome: 'Jogar', icone: 'jogar', tambem: ['/grupo', '/sala', ...JOGOS.map((j) => j.href)] },
-  { href: '/voce', nome: 'Você', icone: 'voce', tambem: ['/sobre'] },
+  { href: '/jogar', nome: 'Jogar', icone: 'jogar', tambem: ['/grupo', '/sala', '/de-cor', ...JOGOS.map((j) => j.href)] },
+  { href: '/voce', nome: 'Você', icone: 'voce', tambem: ['/ajustes', '/sobre'] },
 ]
 
 export function Navegacao() {

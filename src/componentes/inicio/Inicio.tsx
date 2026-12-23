@@ -1,25 +1,19 @@
 'use client'
-import { banco } from '@/dados/banco'
-import { useConsulta } from '@/dados/consulta'
 import { porExtenso, saudacao } from '@/nucleo/calendario'
-import { lerCodigo } from '@/nucleo/referencia'
-import { lerTrecho } from '@/nucleo/trecho'
 import { ConviteInstalar } from '../ConviteInstalar'
 import { Marca } from '../Marca'
-import { CartaoDoPlano } from '../planos/CartaoDoPlano'
 import { Semana } from '../progresso/Semana'
-import { CartaoDoDesafio } from '../quiz/CartaoDoDesafio'
-import { CartaoDaTrilha } from '../trilha/CartaoDaTrilha'
-import { resumirGuardados } from '../voce/contas'
-import { ContinuarLendo } from './ContinuarLendo'
+import { Atalhos } from './Atalhos'
 import css from './Inicio.module.css'
-import { LinhaDoInicio } from './LinhaDoInicio'
+import { LembrarDaCopia } from './LembrarDaCopia'
 import { LivrosNoAparelho } from './LivrosNoAparelho'
-import { Missoes } from './Missoes'
+import { ParaHoje } from './ParaHoje'
+import { PorOndeComecar } from './PorOndeComecar'
 import { useNova } from './retomar'
 import { useAgora } from './useAgora'
 import { VersiculoDoDia } from './VersiculoDoDia'
 
+/** O versículo, um bloco só para o dia e, embaixo, o que faz falta de vez em quando. */
 export function Inicio() {
   const agora = useAgora()
   const nova = useNova()
@@ -37,31 +31,13 @@ export function Inicio() {
         <VersiculoDoDia hoje={agora} />
       </div>
       <div className={css.resto}>
-        <ContinuarLendo />
-        <Missoes hoje={agora} />
-        <CartaoDaTrilha />
-        <CartaoDoDesafio hoje={agora} />
-        <Semana hoje={agora} />
-        <CartaoDoPlano hoje={agora} />
-        <Guardados />
+        {nova ? <PorOndeComecar /> : <ParaHoje hoje={nova === undefined ? null : agora} />}
+        {!nova && <Semana hoje={agora} />}
+        <Atalhos hoje={agora} nova={nova ?? true} />
         <ConviteInstalar />
         <LivrosNoAparelho />
+        <LembrarDaCopia />
       </div>
     </div>
-  )
-}
-
-/** Só o que as listas vão mostrar: um código estragado não conta. */
-const SEM_GUARDADOS = { marcacoes: 0, favoritos: 0, notas: 0 }
-async function contarGuardados() {
-  const [m, f, n] = await Promise.all([banco.marcacoes, banco.favoritos, banco.notas].map((t) => t.toCollection().primaryKeys())).catch(() => [[], [], []])
-  return { marcacoes: m.filter(lerCodigo).length, favoritos: f.filter(lerCodigo).length, notas: n.filter(lerTrecho).length }
-}
-
-function Guardados() {
-  const n = useConsulta(contarGuardados, [], SEM_GUARDADOS)
-  const { texto, href } = n ? resumirGuardados(n) : { href: '/guardados' }
-  return (
-    <LinhaDoInicio href={href} titulo="Guardados" apoio={n && (texto || 'Marque um versículo e ele fica aqui')} />
   )
 }

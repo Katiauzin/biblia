@@ -1,0 +1,92 @@
+'use client'
+import type { CSSProperties, ReactNode, Ref } from 'react'
+import { daParte, NOME_DO_PASSO, PASSOS_DE_COR, type Parte } from '@/nucleo/decor'
+import { infoVersao, type IdVersao } from '@/nucleo/versoes'
+import { Botao } from '../Botao'
+import { Painel } from '../ordem/Painel'
+import css from './decor.module.css'
+import { Moldura, tamanho } from './Moldura'
+import { Ouvir } from './Ouvir'
+
+interface Props {
+  barra: ReactNode
+  h1: Ref<HTMLHeadingElement>
+  referencia: string
+  versao: IdVersao
+  /** A versão em que a pessoa lê, quando ela treina este versículo em outra. */
+  outra?: IdVersao
+  aoTrocar: (v: IdVersao) => void
+  texto: string
+  /** Só em um versículo comprido. */
+  partes: readonly Parte[]
+  parte?: Parte
+  aoEscolher: (p: Parte) => void
+  /** Já há um treino deste versículo em outra parte ou em outra versão, e ele dá lugar a este. */
+  troca: boolean
+  feito: number
+  comecar: (passo: number) => void
+}
+
+/** O versículo inteiro, para ler uma vez. Se for comprido, a pessoa escolhe a parte que quer guardar. */
+export function Abertura({ barra, h1, referencia, versao, outra, aoTrocar, texto, partes, parte, aoEscolher, troca, feito, comecar }: Props) {
+  const daVez = daParte(texto, parte)
+  const nome = (i: number) => NOME_DO_PASSO[PASSOS_DE_COR[i]]
+  return (
+    <Moldura
+      {...{ barra, h1, feito }}
+      texto={daVez}
+      titulo={referencia}
+      ajuda={partes.length ? 'Ele é comprido. Escolha a parte que você quer guardar e leia uma vez, em voz alta se puder.' : 'Leia uma vez, em voz alta se puder.'}
+      embaixo={
+        <Painel
+          acoes={
+            <>
+              {feito > 0 && (
+                <Botao variante="contorno" onClick={() => comecar(0)}>
+                  Do começo
+                </Botao>
+              )}
+              <Botao onClick={() => comecar(feito === 4 ? 3 : feito)}>{feito === 4 ? 'Dizer de cor' : feito ? 'Continuar' : 'Começar'}</Botao>
+            </>
+          }
+        >
+          {feito === 4
+            ? 'Este você já guardou. Dá para treinar sempre que quiser.'
+            : feito
+              ? `Você já passou por ${nome(feito - 1)}. Agora vem ${nome(feito)}.`
+              : troca
+                ? 'Você já treinou este versículo de outro jeito. Se começar assim, este treino entra no lugar daquele.'
+                : 'São quatro passos curtos, cada um com menos ajuda. Dá para parar em qualquer um.'}
+        </Painel>
+      }
+    >
+      {partes.length ? (
+        <fieldset className={css.partes}>
+          <legend className="so">Partes do versículo</legend>
+          {partes.map((p) => (
+            <label key={p.de}>
+              <input type="radio" name="parte" checked={p.de === parte?.de && p.ate === parte.ate} onChange={() => aoEscolher(p)} />
+              <span>{daParte(texto, p)}</span>
+            </label>
+          ))}
+        </fieldset>
+      ) : (
+        <blockquote className={css.verso} style={{ '--tam': tamanho(texto) } as CSSProperties}>
+          {texto}
+        </blockquote>
+      )}
+      <div className={css.linha}>
+        <Ouvir texto={daVez} />
+        <span>{infoVersao(versao).curto}</span>
+      </div>
+      {outra && (
+        <p className={css.outra}>
+          Você treina este na {infoVersao(versao).curto}.{' '}
+          <button type="button" onClick={() => aoTrocar(outra)}>
+            Treinar na {infoVersao(outra).curto}
+          </button>
+        </p>
+      )}
+    </Moldura>
+  )
+}

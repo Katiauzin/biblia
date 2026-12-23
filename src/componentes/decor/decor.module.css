@@ -1,0 +1,327 @@
+.titulo {
+  padding: 6px var(--margem) 14px;
+  font-size: 26px;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.ajuda {
+  padding: 0 var(--margem) 12px;
+  margin-top: -6px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+/* o versículo fica no liso: o bordado ocupa só o que sobra da tela */
+.verso {
+  padding: 4px var(--margem) 0;
+  font: 400 var(--tam) / 1.42 var(--ler);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.ref {
+  padding: 10px var(--margem) 0;
+  font: 600 17px/1.3 var(--ui);
+}
+.sobra {
+  flex: 1;
+  min-height: 64px;
+  margin-top: 26px;
+}
+/* os pedaços e o versículo repartem a tela primeiro */
+.sobra:last-child {
+  flex-shrink: 0;
+}
+
+/* completar */
+.junto {
+  display: inline-block;
+  max-width: 100%;
+}
+.vao {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 52px;
+  padding-inline: 4px;
+  border-bottom: 3px dashed color-mix(in srgb, var(--c) 60%, transparent);
+  line-height: 1.12;
+}
+.vao[data-vez='true'] {
+  border: 3px solid var(--acafrao);
+  border-radius: 8px;
+}
+.vao[data-cheio='true'] {
+  min-width: 0;
+  padding: 0;
+  border-bottom: 3px solid var(--acafrao);
+}
+.vao[data-cheio='false'] .palavra {
+  visibility: hidden;
+}
+.palavra {
+  display: inline-block;
+}
+.solta[data-dica='true'] {
+  outline: 4px solid var(--acafrao);
+  outline-offset: 2px;
+}
+.solta[data-dica='true']:focus-visible {
+  outline: 4px double var(--foco);
+}
+
+/* primeira letra: cada palavra é um botão do tamanho do dedo */
+.letras {
+  line-height: 1.2;
+}
+.letra {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding-top: 6px;
+  color: inherit;
+  font: inherit;
+}
+.letra > span {
+  flex: 1;
+  border-bottom: 2px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+.letra > span > span {
+  visibility: hidden;
+}
+.letra[data-vista='true'] {
+  color: var(--acafrao);
+  cursor: default;
+}
+.letra[data-vista='true'] > span {
+  border-bottom-color: var(--acafrao);
+}
+.letra[data-vista='true'] > span > span {
+  visibility: visible;
+}
+
+/* de cor: uma tira de pano sobre cada pedaço */
+.coberto {
+  margin: 4px var(--margem) 0;
+  font: 400 var(--tam) / 1.36 var(--ler);
+  cursor: pointer;
+}
+.coberto li {
+  position: relative;
+  padding: 7px 0;
+}
+.coberto li > span {
+  visibility: hidden;
+}
+.coberto li[data-subiu='true'] > span {
+  visibility: visible;
+}
+.coberto i {
+  position: absolute;
+  inset: 0 -8px;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 54px,
+    var(--k);
+  box-shadow: 0 2px 0 rgb(10 16 30 / 0.3);
+  transition:
+    clip-path 0.45s var(--mola),
+    box-shadow 0.45s;
+  /* no alto contraste, o pano continua cobrindo o texto */
+  forced-color-adjust: none;
+}
+/* levantado, sobra a bainha: um fio da cor do pano */
+.coberto li[data-subiu='true'] i {
+  clip-path: inset(0 0 calc(100% - 3px));
+  box-shadow: none;
+}
+
+/* abertura */
+.partes {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px var(--margem) 0;
+  border: 0;
+}
+.partes label {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--raio);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 50%, transparent);
+  font: 400 21px/1.4 var(--ler);
+  cursor: pointer;
+}
+.partes label:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--acafrao);
+}
+.partes label:has(:focus-visible) {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.partes input {
+  width: 24px;
+  height: 24px;
+  margin: 3px 0 0;
+  accent-color: var(--acafrao);
+}
+.partes input:focus-visible {
+  outline: 0;
+}
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 18px var(--margem) 0;
+  font: 600 16px/1.3 var(--ui);
+}
+.linha > button {
+  min-height: 48px;
+}
+.linha > p {
+  flex-basis: 100%;
+}
+.outra {
+  padding: 12px var(--margem) 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.outra button {
+  min-height: 44px;
+  color: inherit;
+  font: 600 17px/1.3 var(--ui);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* sem o texto do versículo */
+.recado {
+  padding: 6px var(--margem) var(--margem);
+}
+.recado h1 {
+  font-size: 30px;
+}
+.recado p {
+  margin: 12px 0 20px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.recado a,
+.recado button {
+  margin-top: 10px;
+}
+
+.espiada {
+  padding-bottom: 8px;
+  font: 400 24px/1.42 var(--ler);
+}
+
+/* fim */
+.pronto {
+  flex: 1 1 130px;
+  min-height: 110px;
+  max-height: 260px;
+}
+.fim {
+  padding: 22px var(--margem) calc(var(--margem) + var(--base-segura));
+}
+.fim h1 {
+  font-size: 34px;
+}
+.fim blockquote {
+  margin-top: 14px;
+  font: 400 calc(var(--tam) - 3px) / 1.4 var(--ler);
+  text-wrap: pretty;
+}
+.deOnde {
+  margin-top: 10px;
+  font-size: 17px;
+}
+.volta {
+  min-height: 1.4em;
+  margin-top: 16px;
+  font: 600 18px/1.4 var(--ui);
+}
+.acoes {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* tela baixa: o versículo e o que fazer com ele cabem juntos */
+@media (max-height: 700px) {
+  .titulo {
+    padding-block: 0 10px;
+    font-size: 24px;
+  }
+  .ajuda {
+    padding-bottom: 8px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .verso {
+    padding-top: 0;
+    font-size: calc(var(--tam) - 4px);
+  }
+  .coberto {
+    margin-top: 2px;
+    font-size: calc(var(--tam) - 4px);
+  }
+  .sobra {
+    min-height: 44px;
+    margin-top: 18px;
+  }
+}
+@media (max-height: 480px) and (min-width: 600px) {
+  .sobra {
+    min-height: 26px;
+    margin-top: 10px;
+  }
+  .acoes {
+    grid-auto-flow: column;
+  }
+}
+@media (max-width: 359px) {
+  .titulo,
+  .ajuda,
+  .verso,
+  .ref,
+  .partes,
+  .linha,
+  .outra {
+    padding-inline: 16px;
+  }
+  .coberto {
+    margin-inline: 16px;
+  }
+  .verso,
+  .coberto,
+  .fim blockquote {
+    font-size: calc(var(--tam) - 6px);
+  }
+}
+/* letra muito ampliada */
+@media (max-width: 259px) {
+  .fim h1 {
+    font-size: 28px;
+  }
+  .partes label {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 12px;
+    font-size: 20px;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
+  }
+}
+@media (forced-colors: active) {
+  .partes label {
+    border: 1px solid;
+  }
+}

@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
-import { parteFeita, revisaoQueFalta, TOTAL_LICOES, UNIDADES, useLicoes, useNoMeio } from '@/dados/trilha'
+import { flushSync } from 'react-dom'
+import { parteFeita, pontoDe, revisaoQueFalta, TOTAL_LICOES, UNIDADES, useLicoes, useNoMeio } from '@/dados/trilha'
 import type { Partida } from '@/nucleo/guardados'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { feitasNaTrilha, idDaRevisao, proximaLicao, QUANTOS_NA_REVISAO, situacoes, type Unidade } from '@/nucleo/trilha'
@@ -14,6 +15,13 @@ import css from './Trilha.module.css'
 
 type Feitas = ReturnType<typeof feitasNaTrilha>
 const endereco = (id: string) => `/licao?l=${id}`
+/** A parte de onde a pessoa saiu para uma lição, quando não era a da vez: voltando, ela encontra a mesma parte aberta. */
+let saiuDe: string | undefined
+/** A parte que o endereço pede, como em `/trilha?ver=exilio#exilio`, pelo id dela ou de uma lição. */
+function pedida() {
+  const id = location.hash.slice(1) || new URLSearchParams(location.search).get('ver')
+  return UNIDADES.find((u) => u.id === id)?.id ?? pontoDe(id)?.unidade.id
+}
 const PARTE_DE_CADA = UNIDADES.flatMap((u, n) => u.licoes.map((l) => [l.id, n] as const))
 
 /** O caminho pela história da Bíblia. Cada parte é um pano que cresce uma faixa a cada lição. */
@@ -40,9 +48,26 @@ function Caminho({ partidas, feitas, agora }: { partidas: readonly Partida[]; fe
   const proxima = proximaLicao(UNIDADES, partidas)
   const noMeio = useNoMeio()
   const revisao = proxima ? undefined : revisaoQueFalta(feitas)
+  const daVez = (proxima ?? revisao)?.unidade.id
+  // O que a pessoa abriu ou recolheu. Sem isso, só a parte da vez fica aberta.
+  const [chegou] = useState(() => pedida() ?? saiuDe)
+  const [mexidas, setMexidas] = useState<Readonly<Record<string, boolean>>>(() => (chegou ? { [chegou]: true } : {}))
+  const estaAberta = (id: string) => mexidas[id] ?? id === daVez
+  const abrir = (id: string, sim = true) => setMexidas((m) => ({ ...m, [id]: sim }))
+  useEffect(() => {
+    saiuDe = undefined
+    const ir = () => {
+      const id = pedida()
+      if (!id) return
+      flushSync(() => abrir(id))
+      document.getElementById(id)!.scrollIntoView()
+    }
+    addEventListener('hashchange', ir)
+    return () => removeEventListener('hashchange', ir)
+  }, [])
   const faltaFio = PARTE_DE_CADA.some(([id]) => (feitas.get(id)?.fios ?? 0) < 3)
   // Quem chega pela primeira vez começa pela apresentação: a primeira lição está logo abaixo dela.
-  const visivel = useAbrirPerto(agora, feitas.size > 0, proxima?.licao.id)
+  const visivel = useAbrirPerto(agora, chegou !== undefined && chegou !== daVez ? chegou : feitas.size > 0, proxima ? (estaAberta(proxima.unidade.id) ? proxima.licao.id : proxima.unidade.id) : undefined)
   return (
     <>
       <div className={css.abertura}>
@@ -52,10 +77,10 @@ function Caminho({ partidas, feitas, agora }: { partidas: readonly Partida[]; fe
               Você fez todas as lições.{' '}
               {revisao ? (
                 <>
-                  Falta a <Link href={endereco(revisao.id)} onClick={pedirCortina}>revisão da parte {revisao.parte + 1}</Link>, {revisao.unidade.titulo}.
+                  Ainda tem a <Link href={endereco(revisao.id)} onClick={pedirCortina}>revisão da parte {revisao.parte + 1}</Link>, {revisao.unidade.titulo}.
                 </>
               ) : (
-                `Dá para refazer a que quiser${faltaFio ? ' e ganhar os fios que faltam' : ''}.`
+                `Dá para refazer a que quiser${faltaFio ? ' e ganhar mais fios' : ''}.`
               )}
             </>
           ) : (
@@ -69,10 +94,29 @@ function Caminho({ partidas, feitas, agora }: { partidas: readonly Partida[]; fe
         <p className="sub">Cada lição leva uns cinco minutos e põe de 1 a 3 fios no tecido.</p>
       </div>
       {UNIDADES.map((u, n) => (
-        <Parte key={u.id} u={u} n={n} feitas={feitas} noMeio={noMeio} proxima={proxima?.licao.id} agora={agora} />
+        <Parte
+          key={u.id}
+          u={u}
+          n={n}
+          feitas={feitas}
+          noMeio={noMeio}
+          proxima={proxima?.licao.id}
+          agora={agora}
+          aberta={estaAberta(u.id)}
+          aoTocar={() => abrir(u.id, !estaAberta(u.id))}
+          aoSair={() => void (saiuDe = u.id === daVez ? undefined : u.id)}
+        />
       ))}
       {proxima && visivel !== 'sim' && (
-        <button type="button" className={css.volta} data-de={visivel} onClick={() => irAte(agora.current, true)}>
+        <button
+          type="button"
+          className={css.volta}
+          data-de={visivel}
+          onClick={() => {
+            flushSync(() => abrir(proxima.unidade.id))
+            irAte(agora.current, true)
+          }}
+        >
           <Icone nome={visivel} tamanho={20} />
           <span>Próxima: {proxima.licao.titulo}</span>
         </button>
@@ -81,7 +125,20 @@ function Caminho({ partidas, feitas, agora }: { partidas: readonly Partida[]; fe
   )
 }
 
-function Parte({ u, n, feitas, noMeio, proxima, agora }: { u: Unidade; n: number; feitas: Feitas; noMeio: ReadonlySet<string>; proxima?: string; agora: Ref<HTMLLIElement> }) {
+interface DaParte {
+  u: Unidade
+  n: number
+  feitas: Feitas
+  noMeio: ReadonlySet<string>
+  proxima?: string
+  agora: Ref<HTMLLIElement>
+  aberta: boolean
+  aoTocar: () => void
+  aoSair: () => void
+}
+const emFios = (n: number) => (n === 1 ? '1 fio' : `${n} fios`)
+
+function Parte({ u, n, feitas, noMeio, proxima, agora, aberta, aoTocar, aoSair }: DaParte) {
   const situacao = situacoes(u, feitas)
   const revisao = idDaRevisao(u.id)
   const completa = parteFeita(u, feitas)
@@ -90,15 +147,42 @@ function Parte({ u, n, feitas, noMeio, proxima, agora }: { u: Unidade; n: number
   const prontas = completa ? u.licoes : u.licoes.slice(0, falta)
   const resto = u.licoes.slice(prontas.length)
   const revista = completa && feitas.has(revisao)
+  const pontos = [...u.licoes.map((l) => l.id), revisao]
+  const ganhos = pontos.reduce((soma, id) => soma + (feitas.get(id)?.fios ?? 0), 0)
   return (
-    <section className={css.parte} style={coresDe(n)} aria-labelledby={u.id}>
+    <section
+      id={u.id}
+      className={css.parte}
+      data-aberta={aberta}
+      style={coresDe(n)}
+      aria-labelledby={`${u.id}-nome`}
+      onClick={(e) => {
+        if ((e.target as Element).closest('a')) aoSair()
+      }}
+    >
       <div className={css.pano}>
         <div className={css.nome}>
-          <p>Parte {n + 1}</p>
-          <h2 id={u.id}>{u.titulo}</h2>
-          <p>{u.resumo}</p>
+          <h2>
+            <button type="button" aria-expanded={aberta} onClick={aoTocar}>
+              <span>
+                <small>Parte {n + 1}</small> <span id={`${u.id}-nome`}>{u.titulo}</span>
+                {!aberta && !revista && pontos.some((id) => noMeio.has(id)) && <small>Você começou uma lição daqui</small>}
+                {!aberta && completa && !revista && <small>A revisão já abriu</small>}
+              </span>{' '}
+              {!aberta && <span className={css.ganhos}>{ganhos ? emFios(ganhos) : `${u.licoes.length} lições`}</span>}
+              <Icone nome={aberta ? 'sobe' : 'desce'} tamanho={22} />
+            </button>
+          </h2>
+          {aberta && <p>{u.resumo}</p>}
         </div>
-        {prontas.length > 0 && (
+        {!aberta && (
+          <div className={css.tecidos} aria-hidden="true">
+            {pontos.map((id) => (
+              <i key={id} data-fios={feitas.get(id)?.fios} />
+            ))}
+          </div>
+        )}
+        {aberta && prontas.length > 0 && (
           <ul aria-label="Lições feitas">
             {prontas.map((l) => (
               <Faixa key={l.id} id={l.id} titulo={l.titulo} apoio={nomeTrecho(lerTrecho(l.ref)!)} fios={feitas.get(l.id)!.fios} />
@@ -107,7 +191,7 @@ function Parte({ u, n, feitas, noMeio, proxima, agora }: { u: Unidade; n: number
           </ul>
         )}
       </div>
-      {!revista && (
+      {aberta && !revista && (
         <ol className={css.fio} start={prontas.length + 1} aria-label={prontas.length ? 'O que falta nesta parte' : 'Lições desta parte'}>
           {resto.map((l, k) => {
             const i = prontas.length + k
@@ -183,7 +267,7 @@ const Ponta = ({ n }: { n?: number }) => (
   </span>
 )
 
-const Fios = ({ n }: { n: number }) => <span className={css.fios}>{n === 1 ? '1 fio' : `${n} fios`}</span>
+const Fios = ({ n }: { n: number }) => <span className={css.fios}>{emFios(n)}</span>
 
 /** Uma faixa já tecida: os fios ganhos atravessam o pano. */
 const Faixa = ({ id, titulo, apoio, fios }: { id: string; titulo: string; apoio: string; fios: 1 | 2 | 3 }) => (
@@ -210,20 +294,24 @@ function irAte(e: HTMLElement | null, suave = false) {
   scrollBy({ top: top - Math.max(alto + 12, sobra / 2.6), behavior: suave && semCalma() ? 'smooth' : 'instant' })
 }
 
-/** Abre a tela já perto da lição de agora, e diz se ela está à vista ou para que lado ficou. */
-function useAbrirPerto(alvo: { current: HTMLElement | null }, ir: boolean, id?: string): 'sim' | 'sobe' | 'desce' {
+/**
+ * Abre a tela já perto da lição de agora, ou da parte que a pessoa pediu, e diz se a de agora está à vista ou para que lado ficou.
+ * `id` é o da lição ou, com a parte dela recolhida, o da parte.
+ */
+function useAbrirPerto(alvo: { current: HTMLElement | null }, ir: boolean | string, id?: string): 'sim' | 'sobe' | 'desce' {
   const [visivel, setVisivel] = useState<'sim' | 'sobe' | 'desce'>('sim')
   useLayoutEffect(() => {
     // Quem volta encontra a lição de agora, e não o pixel em que a tela estava.
     history.scrollRestoration = 'manual'
     scrollTo({ top: 0, behavior: 'instant' })
-    if (ir) irAte(alvo.current)
+    const chegar = () => (typeof ir === 'string' ? document.getElementById(ir)!.scrollIntoView({ behavior: 'instant' }) : ir && irAte(alvo.current))
+    chegar()
     let mexeu = false
     const mexer = () => void (mexeu = true)
     const gestos = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
     gestos.forEach((g) => addEventListener(g, mexer, { passive: true }))
     // Com a letra do app no lugar da provisória, as alturas mudam um pouco.
-    void document.fonts?.ready.then(() => mexeu || !ir || irAte(alvo.current))
+    void document.fonts?.ready.then(() => mexeu || chegar())
     return () => {
       mexeu = true
       gestos.forEach((g) => removeEventListener(g, mexer))
@@ -231,7 +319,7 @@ function useAbrirPerto(alvo: { current: HTMLElement | null }, ir: boolean, id?: 
     }
   }, [alvo, ir])
   useEffect(() => {
-    const e = alvo.current
+    const e = alvo.current ?? (id && document.getElementById(id))
     if (!e) return
     const vigia = new IntersectionObserver(([x]) => setVisivel(x.isIntersecting ? 'sim' : x.boundingClientRect.top < 0 ? 'sobe' : 'desce'), { rootMargin: '-60px 0px -90px' })
     vigia.observe(e)

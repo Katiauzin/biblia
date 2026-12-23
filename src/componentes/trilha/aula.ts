@@ -73,16 +73,19 @@ export function alternativasDe(p: Passo): readonly string[] {
   }
 }
 export const respostaDe = (p: Passo) => (p.t === 'escolha' ? p.resposta : p.t === 'vf' ? VF[p.verdade ? 0 : 1] : p.t === 'lacuna' ? p.palavra : p.t === 'disse' ? p.quem : '')
-export const opcoesDe = (i: Item) => {
-  const l = alternativasDe(passoDe(i))
-  return i.ordem.map((n) => l[n])
+/** O que o sorteio decidiu, sem dizer de onde o exercício veio. */
+export type Sorteio = Pick<Item, 'ordem' | 'esquerda'>
+export function opcoesDo(p: Passo, { ordem }: Sorteio) {
+  const l = alternativasDe(p)
+  return ordem.map((n) => l[n])
 }
+export const opcoesDe = (i: Item) => opcoesDo(passoDe(i), i)
 
 const conta = (n: number) => Array.from({ length: n }, (_, i) => i)
 /** Quantas coisas o exercício tem para pôr em ordem. */
-const tamanho = (p: Passo) => (p.t === 'ordem' ? p.eventos.length : p.t === 'pares' ? p.pares.length : alternativasDe(p).length)
+export const tamanho = (p: Passo) => (p.t === 'ordem' ? p.eventos.length : p.t === 'pares' ? p.pares.length : alternativasDe(p).length)
 
-function sortear(p: Passo, acaso: Acaso): Pick<Item, 'ordem' | 'esquerda'> {
+export function sortear(p: Passo, acaso: Acaso): Sorteio {
   const n = tamanho(p)
   if (p.t === 'vf') return { ordem: conta(n) }
   if (p.t === 'ordem') return { ordem: embaralharLinha(n, acaso) }
@@ -132,6 +135,14 @@ export const naBarra = (a: Aula): NaBarra[] => a.itens.map((i, n) => (i.certa ? 
 
 const lista = (x: unknown, max: number): x is number[] => Array.isArray(x) && new Set(x).size === x.length && x.every((n) => Number.isInteger(n) && n >= 0 && n < max)
 
+/** O sorteio e a resposta guardados na aba combinam com o exercício. */
+export const sorteioBom = (p: Passo, i: Sorteio) => ehOrdem(i.ordem, tamanho(p)) && (p.t !== 'pares' || ehOrdem(i.esquerda, tamanho(p)))
+export function vezBoa(p: Passo, i: Sorteio, { escolhida, ordem, ligados, certa }: Vez): boolean {
+  if (p.t === 'ordem') return ehOrdem(ordem, tamanho(p))
+  if (p.t === 'pares') return ligados === undefined || lista(ligados, tamanho(p))
+  return certa === undefined || opcoesDo(p, i).includes(escolhida!)
+}
+
 /** Recusa o que ficou na aba de uma versão com outros exercícios ou outro formato. */
 export function confere(x: unknown): x is Aula {
   const a = x as Aula | null
@@ -140,17 +151,12 @@ export function confere(x: unknown): x is Aula {
   if (p.licao && a.itens.length !== p.licao.passos.length) return false
   const itensBons = a.itens.every((i) => {
     const passo = i && pontoDe(i.l)?.unidade === p.unidade && pontoDe(i.l)?.licao?.passos[i.n]
-    return passo && ehOrdem(i.ordem, tamanho(passo)) && (passo.t !== 'pares' || ehOrdem(i.esquerda, tamanho(passo)))
+    return passo && sorteioBom(passo, i)
   })
   if (!itensBons || !lista(a.fila, a.itens.length) || typeof a.vez !== 'object' || !a.vez) return false
   if (a.etapa === 'fim') return acabou(a)
   const i = daVez(a)
-  if (!i) return false
-  const passo = passoDe(i)
-  const { escolhida, ordem, ligados, certa } = a.vez
-  if (passo.t === 'ordem') return ehOrdem(ordem, tamanho(passo))
-  if (passo.t === 'pares') return ligados === undefined || lista(ligados, tamanho(passo))
-  return certa === undefined || opcoesDe(i).includes(escolhida!)
+  return Boolean(i) && vezBoa(passoDe(i), i, a.vez)
 }
 
 /** Tira as aspas sem par das pontas: a fala começou ou acabou em outro versículo. */

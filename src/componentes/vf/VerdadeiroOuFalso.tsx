@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { errou } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
 import { NOME_DO_NIVEL } from '@/nucleo/perguntas'
 import { pesosDasPalavras } from '@/nucleo/texto'
@@ -104,6 +105,7 @@ function Vez({ p, mudar }: { p: Partida; mudar: Mudar }) {
     const itens = p.itens.map((x) => (x === item ? { ...item, disse: LADOS[n].verdade } : x))
     mudar({ ...p, itens, ...(ultima && { guardou: true }) })
     void marcarVistos('vf', [item.id])
+    if (LADOS[n].verdade !== a.verdade) void errou(`vf/${item.id}`)
     // A partida já acabou aqui: quem for ler e não voltar não perde os pontos.
     if (ultima) guardar({ ...p, itens }, mudar)
   }

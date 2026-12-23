@@ -69,9 +69,9 @@ test('com os sons desligados, nada toca e nada baixa', async ({ page }) => {
   expect(pedidos).toEqual([])
 })
 
-test('em Você, dá para desligar e ligar, e ligar já mostra como é', async ({ page }) => {
+test('em Ajustes, dá para desligar e ligar, e ligar já mostra como é', async ({ page }) => {
   await escutar(page)
-  await page.goto('/voce')
+  await page.goto('/ajustes')
   const chave = page.getByRole('switch', { name: /^Sons/ }).or(page.getByRole('checkbox', { name: /^Sons/ }))
   await expect(chave).toBeChecked({ timeout: 25_000 })
   await chave.click()

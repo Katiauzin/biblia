@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { JOGOS } from '../../src/componentes/jogar/lista'
-import { MISSOES, NOME_DA_MISSAO, PONTOS_DA_MISSAO, PONTOS_DAS_TRES } from '../../src/nucleo/missoes'
+import { MISSOES, PONTOS_DA_MISSAO, PONTOS_DAS_TRES } from '../../src/nucleo/missoes'
 import { NIVEIS_COM_NOME, nomeDoNivel, PANOS } from '../../src/nucleo/niveis'
 import { inicioDoNivel } from '../../src/nucleo/progresso'
 import type { Unidade } from '../../src/nucleo/trilha'
@@ -33,7 +33,7 @@ const ganhar = async (page: Page, dados: Dados) => {
 }
 const guardado = (page: Page, k: string) => page.evaluate((k) => localStorage.getItem(`graoagrao.${k}`), k)
 
-const missoes = (page: Page) => page.getByRole('region', { name: 'Missões do dia' })
+const missoes = (page: Page) => page.getByRole('region', { name: 'Para hoje' })
 const tecidos = (page: Page) => page.getByRole('region', { name: 'Seus tecidos' })
 const aviso = (page: Page) => page.locator('[aria-live="polite"]').filter({ hasText: 'Você chegou ao nível' })
 const medalha = (page: Page) => page.locator('[aria-live="polite"]').filter({ hasText: /Medalha nova|medalhas novas/ })
@@ -106,7 +106,7 @@ test.describe('o nível em Você', () => {
 
   test('os planos têm caminho em Você e no Início', async ({ page }) => {
     for (const rota of ['/voce', '/']) {
-      await abrir(page, rota)
+      await abrir(page, rota, noNivel(1))
       await expect(page.locator('main').getByRole('link', { name: /^Planos de leitura/ })).toHaveAttribute('href', '/planos')
     }
   })
@@ -149,9 +149,9 @@ test.describe('seus tecidos', () => {
   })
 
   test('o nome para jogar com amigos fica guardado', async ({ page }) => {
-    await abrir(page, '/voce')
-    await expect(tecidos(page)).toBeVisible({ timeout: 25_000 })
+    await abrir(page, '/ajustes')
     const nome = page.getByLabel('Seu nome para jogar com amigos')
+    await expect(nome).toBeVisible({ timeout: 25_000 })
     await nome.pressSequentially('Dona Marta ')
     await expect(nome).toHaveValue('Dona Marta ')
     await nome.pressSequentially('da Silva Sauro')
@@ -201,11 +201,13 @@ test.describe('subir de nível', () => {
   })
 
   test('trazer um backup não avisa os níveis dele', async ({ page }) => {
-    await abrir(page, '/voce')
+    await abrir(page, '/ajustes')
     await semAvisos(page)
     const dados = { marcacoes: [], favoritos: [], posicoes: [], notas: [], leituras: [], respostas: [], ajustes: {}, ...noNivel(8) }
     await page.getByLabel('Arquivo de backup').setInputFiles({ name: 'grao-a-grao.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ formato: 1, app: 'grao-a-grao', criadoEm: AGORA.toISOString(), dados })) })
     await page.getByRole('dialog').getByRole('button', { name: 'Trazer para este aparelho' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.getByRole('link', { name: 'Voltar para Você' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Nível 8, ${nomeDoNivel(8)}`)
     await page.waitForTimeout(2000)
     await expect(aviso(page)).toHaveCount(0)
@@ -251,61 +253,63 @@ test.describe('o fim de um jogo', () => {
 })
 
 test.describe('missões do dia', () => {
-  const linha = (page: Page, m: (typeof MISSOES)[number]) => missoes(page).getByRole('link', { name: NOME_DA_MISSAO[m] })
+  const FEITA = /^Feit[oa]$/
+  const linha = (page: Page, m: (typeof MISSOES)[number]) => missoes(page).locator('ul').first().locator(':scope > li').nth(MISSOES.indexOf(m))
+  const link = (page: Page, m: (typeof MISSOES)[number]) => linha(page, m).getByRole('link').first()
 
   test('três convites, cada um com o lugar dele e o que vale', async ({ page }) => {
-    await abrir(page, '/')
+    await abrir(page, '/', noNivel(1))
     await expect(missoes(page).getByRole('link')).toHaveCount(3, { timeout: 25_000 })
     const licao = TRILHA[0].licoes[0]
     const jogo = JOGOS[HOJE % JOGOS.length]
-    await expect(linha(page, 'ler')).toHaveAttribute('href', '/biblia')
-    await expect(linha(page, 'licao')).toHaveAttribute('href', `/licao?l=${licao.id}`)
+    await expect(link(page, 'ler')).toHaveAttribute('href', '/biblia')
+    await expect(link(page, 'licao')).toHaveAttribute('href', `/licao?l=${licao.id}`)
     await expect(linha(page, 'licao')).toContainText(licao.titulo)
-    await expect(linha(page, 'jogar')).toHaveAttribute('href', jogo.href)
+    await expect(link(page, 'jogar')).toHaveAttribute('href', jogo.href)
     await expect(linha(page, 'jogar')).toContainText(jogo.nome)
-    for (const m of MISSOES) await expect(linha(page, m)).toContainText(`${PONTOS_DA_MISSAO} pontos`)
-    await expect(missoes(page)).toContainText(`Quem faz as três ganha mais ${PONTOS_DAS_TRES} pontos.`)
+    await expect(missoes(page)).toContainText(`Cada uma vale ${PONTOS_DA_MISSAO} pontos.`)
     // Amanhã, outro jogo.
     await page.clock.setFixedTime(AGORA.getTime() + 86_400_000)
     await page.reload()
-    await expect(linha(page, 'jogar')).toHaveAttribute('href', JOGOS[(HOJE + 1) % JOGOS.length].href, { timeout: 25_000 })
+    await expect(link(page, 'jogar')).toHaveAttribute('href', JOGOS[(HOJE + 1) % JOGOS.length].href, { timeout: 25_000 })
   })
 
   test('ler leva para onde a pessoa parou, e com um plano, para a leitura de hoje', async ({ page }) => {
     await abrir(page, '/', { posicoes: [{ livro: 'JHN', c: 4, v: 7, em }] })
     await expect(linha(page, 'ler')).toContainText('João 4')
-    await expect(linha(page, 'ler')).toHaveAttribute('href', /^\/ler\?l=JHN&c=4/)
+    await expect(link(page, 'ler')).toHaveAttribute('href', /^\/ler\?l=JHN&c=4/)
     await mexer(page, { planos: [{ id: 'salmos30', inicio: HOJE, depois: [], em }] })
     await page.reload()
-    await expect(linha(page, 'ler')).toContainText('do seu plano', { timeout: 25_000 })
-    await expect(linha(page, 'ler')).toHaveAttribute('href', /de=planos/)
+    await expect(linha(page, 'ler')).toContainText('Do seu plano', { timeout: 25_000 })
+    await expect(link(page, 'ler')).toHaveAttribute('href', /de=planos/)
   })
 
   test('a lição segue de onde a pessoa está na Trilha', async ({ page }) => {
     const [a, b] = TRILHA[0].licoes
     await abrir(page, '/', { partidas: [{ jogo: 'licao', modo: a.id, em, dia: HOJE - 1, pontos: 50, certas: 5, total: 5 }] })
-    await expect(linha(page, 'licao')).toHaveAttribute('href', `/licao?l=${b.id}`, { timeout: 25_000 })
+    await expect(link(page, 'licao')).toHaveAttribute('href', `/licao?l=${b.id}`, { timeout: 25_000 })
   })
 
   test('o que foi feito fica marcado, e as três fecham o dia sem cobrar', async ({ page }) => {
     await abrir(page, '/', { partidas: [missao('ler')] })
-    await expect(linha(page, 'ler')).toContainText('Feita')
-    await expect(missoes(page).getByText('Feita')).toHaveCount(1)
+    await expect(linha(page, 'ler')).toContainText('Feito')
+    await expect(missoes(page).getByText(FEITA)).toHaveCount(1)
     await mexer(page, { partidas: [missao('licao', 1), missao('jogar', 2), missao('todas', 3)] })
     await page.reload()
-    await expect(missoes(page).getByText('Feita')).toHaveCount(3, { timeout: 25_000 })
-    await expect(missoes(page)).toContainText(`Mais ${PONTOS_DAS_TRES} pontos. Amanhã há outras três.`)
+    await expect(missoes(page).getByText(FEITA)).toHaveCount(3, { timeout: 25_000 })
+    await expect(missoes(page)).toContainText(`As três missões do dia valeram mais ${PONTOS_DAS_TRES} pontos.`)
+    await expect(missoes(page)).toContainText('Por hoje está costurado.')
     await page.clock.setFixedTime(AGORA.getTime() + 86_400_000)
     await page.reload()
-    await expect(missoes(page).getByText(`${PONTOS_DA_MISSAO} pontos`)).toHaveCount(3, { timeout: 25_000 })
-    await expect(missoes(page).getByText('Feita')).toHaveCount(0)
+    await expect(missoes(page)).toContainText(`Cada uma vale ${PONTOS_DA_MISSAO} pontos.`, { timeout: 25_000 })
+    await expect(missoes(page).getByText(FEITA)).toHaveCount(0)
   })
 
   test('terminar um jogo marca a missão', async ({ page }) => {
     await abrir(page, '/memoria')
     await jogarMemoria(page)
     await page.goto('/')
-    await expect(linha(page, 'jogar')).toContainText('Feita', { timeout: 25_000 })
+    await expect(linha(page, 'jogar')).toContainText('Feito', { timeout: 25_000 })
   })
 })
 
@@ -324,8 +328,7 @@ for (const [largura, altura] of [
     await abrir(page, '/voce', dados)
     await expect(tecidos(page)).toBeVisible({ timeout: 25_000 })
     await larguraCerta(page)
-    // A amostra da letra, nos ajustes, vai de ponta a ponta de propósito.
-    expect(await cortados('main section:not([aria-labelledby="ajustes"], [aria-labelledby="ajustes"] *), main section:not([aria-labelledby="ajustes"]) *')).toEqual([])
+    expect(await cortados('main section, main section *')).toEqual([])
     await semAvisos(page)
     await ganhar(page, { partidas: [pontos(inicioDoNivel(16) - inicioDoNivel(15), { em: em + 5 })] })
     await expect(aviso(page)).toBeVisible()

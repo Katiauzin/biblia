@@ -13,7 +13,7 @@ const C = 'var(--claro)'
 /** Panos claros levam linha escura. */
 const linha = (cor: string) => (cor === C || cor === L || cor === A ? J : C)
 
-const TRAMA = 'url(#trama-da-capa)'
+export const TRAMA = 'url(#trama-da-capa)'
 /** A trama das capas, uma vez por tela. Dentro de um retalho torto, ela entorta junto. */
 export const TramaDaCapa = () => (
   <svg width={0} height={0} className={css.trama} aria-hidden="true" focusable="false">
@@ -24,7 +24,7 @@ export const TramaDaCapa = () => (
 )
 
 /** Um retalho costurado: a sombra embaixo, o pano e o pesponto na beirada. */
-function Retalho({ x, y, w, h, cor, gira = 0, children }: { x: number; y: number; w: number; h: number; cor: string; gira?: number; children?: ReactNode }) {
+export function Retalho({ x, y, w, h, cor, gira = 0, children }: { x: number; y: number; w: number; h: number; cor: string; gira?: number; children?: ReactNode }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${gira} ${w / 2} ${h / 2})`}>
       <rect x={0.6} y={1.6} width={w + 0.8} height={h + 0.8} rx={1.5} className={css.sombra} />
@@ -35,7 +35,7 @@ function Retalho({ x, y, w, h, cor, gira = 0, children }: { x: number; y: number
     </g>
   )
 }
-const Pano = ({ cor, children }: { cor: string; children?: ReactNode }) => (
+export const Pano = ({ cor, children }: { cor: string; children?: ReactNode }) => (
   <>
     <rect width={342} height={100} fill={cor} />
     {children}

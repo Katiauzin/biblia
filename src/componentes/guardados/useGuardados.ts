@@ -3,11 +3,13 @@ import { lerAjustes, useAjustes } from '@/dados/ajustes'
 import { carregarLivro } from '@/dados/biblia'
 import { banco, CORES, insistir, naOrdem, type Cor, type NotaDoCapitulo } from '@/dados/banco'
 import { useConsulta } from '@/dados/consulta'
+import { itemDeCor } from '@/dados/rever'
 import { codigo, lerCodigo } from '@/nucleo/referencia'
+import type { Revisao } from '@/nucleo/rever'
 import type { Capitulo, Livro, Ref } from '@/nucleo/tipos'
 import { compararTrechos, lerTrecho } from '@/nucleo/trecho'
 
-export const LISTAS = ['marcacoes', 'favoritos', 'notas'] as const
+export const LISTAS = ['marcacoes', 'favoritos', 'notas', 'decor'] as const
 export type Lista = (typeof LISTAS)[number]
 
 /** Um versículo marcado ou favorito. */
@@ -18,10 +20,13 @@ export interface Guardado {
   /** O que a pessoa anotou nele: primeiro só nele, depois em trechos maiores de que ele faz parte. */
   notas: readonly NotaDoCapitulo[]
 }
+/** Um versículo que a pessoa guarda de cor, e até onde ela chegou. */
+export type DeCor = { ref: string; onde: Ref } & NonNullable<Revisao['decor']>
 export interface Guardados {
   marcacoes: Guardado[]
   favoritos: Guardado[]
   notas: NotaDoCapitulo[]
+  decor: DeCor[]
 }
 
 const NENHUMA: readonly NotaDoCapitulo[] = []
@@ -32,7 +37,7 @@ let ultimo: Guardados | undefined
 /** Um código estragado fica de fora sem derrubar o resto. O que não mudou continua sendo o mesmo objeto, para não redesenhar centenas de itens a cada toque. */
 async function ler(): Promise<Guardados | 'erro'> {
   try {
-    const [marcacoes, favoritos, anotadas] = await insistir(() => Promise.all([banco.marcacoes.toArray(), banco.favoritos.toArray(), banco.notas.toArray()]))
+    const [marcacoes, favoritos, anotadas, revisoes] = await insistir(() => Promise.all([banco.marcacoes.toArray(), banco.favoritos.toArray(), banco.notas.toArray(), banco.rever.where('item').startsWith(itemDeCor('')).toArray()]))
 
     const lidas = new Map(ultimo?.notas.map((n) => [n.ref, n]))
     const notas = anotadas
@@ -60,7 +65,14 @@ async function ler(): Promise<Guardados | 'erro'> {
         const onde = lerCodigo(ref)
         return onde ? [{ ref, onde, cor, notas }] : []
       })
-    return (ultimo = { marcacoes: montar(marcacoes), favoritos: montar(favoritos), notas })
+    const decor = revisoes
+      .sort((a, b) => b.em - a.em)
+      .flatMap(({ item, decor }) => {
+        const ref = item.slice(itemDeCor('').length)
+        const onde = lerCodigo(ref)
+        return onde && decor ? [{ ref, onde, ...decor }] : []
+      })
+    return (ultimo = { marcacoes: montar(marcacoes), favoritos: montar(favoritos), notas, decor })
   } catch {
     return 'erro'
   }

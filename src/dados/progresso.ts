@@ -187,7 +187,7 @@ export interface DiaDaSemana {
 }
 const NOMES = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo']
 const JA = 'Hoje já virou tecido.'
-const AINDA = 'Um capítulo, uma lição ou um jogo já conta para hoje.'
+const AINDA = 'Um capítulo, uma lição ou um jogo já conta.'
 
 /** A semana de segunda a domingo, e uma frase que nunca cobra. */
 export function semana(dias: Iterable<number>, agora: Date): { titulo: string; apoio: string; dias: DiaDaSemana[] } {

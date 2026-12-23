@@ -1,0 +1,51 @@
+.emUso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 4px 0 20px;
+}
+.emUso p {
+  flex: 1 1 9em;
+  font-size: 18px;
+}
+.emUso b {
+  font-weight: 600;
+}
+.botao {
+  flex: none;
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 17px;
+}
+.extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 0;
+}
+.extra + .extra {
+  border-top: 1px solid var(--apagado);
+}
+.extra p {
+  flex: 1 1 9em;
+}
+.extra b,
+.extra p span {
+  display: block;
+}
+.extra b {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.extra p span {
+  color: var(--texto2);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.botoes {
+  display: flex;
+  margin-left: auto;
+}

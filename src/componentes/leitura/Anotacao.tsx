@@ -15,8 +15,9 @@ const ESPERA = 500
  * Escrever ou mudar a anotação de um trecho. Guarda sozinha enquanto a pessoa escreve, e fechar também guarda,
  * de qualquer jeito que feche. Só apaga quando a pessoa fecha com o campo vazio ou toca em Apagar. "Desfazer" volta atrás.
  * `citacao` é o texto bíblico do trecho, mostrado em poucas linhas para a pessoa ver em que está anotando.
+ * `pergunta` é a do fim do capítulo, para quem começou a escrever por causa dela. Não entra na anotação.
  */
-export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho; atual?: NotaAtual; citacao?: string; aoFechar: () => void }) {
+export function Anotacao({ trecho, atual, citacao, pergunta, aoFechar }: { trecho: Trecho; atual?: NotaAtual; citacao?: string; pergunta?: string; aoFechar: () => void }) {
   const [inicial] = useState(atual ?? SEM_NOTA)
   const [texto, setTexto] = useState(inicial.texto)
   const [falhou, setFalhou] = useState(false)
@@ -98,6 +99,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
     <Folha titulo={`Anotação em ${nome}`} aoFechar={() => void fechar()} className={css.folha}>
       <div className={css.pilha}>
         {citacao && <p className={css.citado}>{citacao}</p>}
+        {pergunta && <p id="pergunta">{pergunta}</p>}
         <textarea
           ref={campo}
           className={css.campo}
@@ -105,6 +107,7 @@ export function Anotacao({ trecho, atual, citacao, aoFechar }: { trecho: Trecho;
           maxLength={NOTA_MAX}
           rows={5}
           aria-label={`Anotação em ${nome}`}
+          aria-describedby={pergunta && 'pergunta'}
           placeholder="Escreva o que quiser lembrar"
           onChange={(e) => mudar(e.target.value)}
         />

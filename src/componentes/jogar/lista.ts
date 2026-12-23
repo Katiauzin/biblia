@@ -1,4 +1,4 @@
-import type { Jogo } from '@/nucleo/guardados'
+import type { Jogo, Partida } from '@/nucleo/guardados'
 
 export type CorDoJogo = 'acafrao' | 'urucum' | 'pau' | 'anil' | 'mate' | 'jenipapo' | 'algodao'
 export interface ItemDeJogar {
@@ -17,6 +17,9 @@ export const AMIGOS: readonly (Omit<ItemDeJogar, 'id'> & { id: 'sala' | 'grupo';
   { id: 'grupo', href: '/grupo', nome: 'Modo grupo', como: 'Em equipes, no mesmo aparelho', cor: 'jenipapo', largo: 'na-tela-larga' },
 ]
 
+/** Fica na parte Versículos, mas não é jogo: sem pontos, fora das medalhas, da missão e da sala. */
+export const DE_COR = { id: 'decor', href: '/de-cor', nome: 'Guardar de cor', como: 'Um versículo, um pouco de cada vez', cor: 'jenipapo', largo: 'sempre' } as const
+
 /**
  * Os jogos, na ordem da tela Jogar. Em duas e em quatro colunas, as fileiras se completam e nenhuma cor encosta em outra
  * igual: quem mudar a ordem roda testes/tela/jogar.spec.ts.
@@ -34,8 +37,8 @@ export const PARTES: readonly { titulo: string; jogos: readonly ItemDeJogar[] }[
   {
     titulo: 'Versículos',
     jogos: [
-      { id: 'embaralhado', href: '/embaralhado', nome: 'Versículo embaralhado', cor: 'urucum', largo: 'na-tela-larga' },
-      { id: 'lacuna', href: '/complete', nome: 'Complete o versículo', cor: 'anil', largo: 'na-tela-larga' },
+      { id: 'embaralhado', href: '/embaralhado', nome: 'Versículo embaralhado', cor: 'urucum' },
+      { id: 'lacuna', href: '/complete', nome: 'Complete o versículo', cor: 'anil' },
     ],
   },
   {
@@ -58,6 +61,12 @@ export const PARTES: readonly { titulo: string; jogos: readonly ItemDeJogar[] }[
 ]
 export const JOGOS: readonly ItemDeJogar[] = PARTES.flatMap((p) => p.jogos)
 
-/** Telas em que um aviso por cima atrapalharia: os jogos, as lições e as partidas com outras pessoas. */
-const COMO_JOGO = ['/grupo', '/sala', '/licao']
+/** Os dois últimos jogos da pessoa, para jogar de novo. O desafio e a palavra de hoje são uma vez por dia e já têm o cartão deles. */
+export function ultimosJogos(partidas: readonly Partida[]): ItemDeJogar[] {
+  const ids = new Set([...partidas].sort((a, b) => b.em - a.em).flatMap((p) => (p.modo === 'dia' ? [] : [p.jogo])))
+  return [...ids].flatMap((id) => JOGOS.find((j) => j.id === id) ?? []).slice(0, 2)
+}
+
+/** Telas em que um aviso por cima atrapalharia: os jogos, as lições, o Fio do dia e as partidas com outras pessoas. */
+const COMO_JOGO: readonly string[] = ['/grupo', '/sala', '/licao', '/rever', '/fio', '/de-cor']
 export const emJogo = (rota: string) => COMO_JOGO.includes(rota) || JOGOS.some((j) => j.href === rota)

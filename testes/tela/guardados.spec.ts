@@ -110,6 +110,8 @@ test('dois toques em Apagar apagam um item só, e Desfazer traz ele de volta', a
   await abrir(page, '', { marcacoes: quatro({ cor: 'verde' }), favoritos: quatro({}), notas: quatro({ texto: 'minha' }) })
   for (const lista of ['Marcações', 'Favoritos', 'Anotações']) {
     await aba(page, lista).click()
+    // Até a lista trocar, o botão da lista de antes ainda está na tela, com um nome parecido.
+    await expect(aba(page, lista)).toHaveAttribute('aria-current', 'page')
     const apagar = page.getByRole('button', { name: /^(Apagar .* de|Tirar) João 3:16( dos favoritos)?$/ })
     for (const vao of [120, 220, 320]) {
       await expect(apagar).toBeVisible()

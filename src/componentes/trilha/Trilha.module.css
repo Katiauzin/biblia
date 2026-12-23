@@ -42,6 +42,20 @@
 .parte + .parte {
   margin-top: 44px;
 }
+/* recolhida, a parte é uma faixa do mesmo pano, dobrada em cima da outra */
+.parte[data-aberta='false'] + .parte[data-aberta='false'] {
+  margin-top: 3px;
+}
+[data-aberta='false'] > .pano {
+  padding-bottom: 0;
+  mask: none;
+}
+[data-aberta='false'] > .pano::before {
+  background:
+    linear-gradient(transparent calc(100% - 8px), rgb(10 16 30 / 0.26)),
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 64px;
+}
 .pano {
   position: relative;
   padding-bottom: 20px;
@@ -68,19 +82,79 @@
 .nome {
   position: relative;
   z-index: 2;
-  padding: 26px var(--margem) 24px;
 }
-.nome h2 {
-  margin: 4px 0 8px;
-  font: 800 34px/1.04 var(--ui);
+.nome button {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px var(--margem) 24px;
+  color: inherit;
+  font: 700 22px/1.12 var(--ui);
+  text-align: left;
+}
+.nome button:focus-visible {
+  outline-offset: -5px;
+}
+.nome button > span:first-child {
+  flex: 1;
+}
+.nome button span span {
+  display: block;
   text-wrap: balance;
 }
+.nome small {
+  display: block;
+  font: 600 16px/1.35 var(--ui);
+}
+.nome span + small {
+  margin-top: 3px;
+  font-weight: 400;
+}
+.nome button svg {
+  flex: none;
+}
+.ganhos {
+  flex: none;
+  font: 600 16px/1 var(--ui);
+}
+[data-aberta='true'] .nome {
+  padding-bottom: 24px;
+}
+[data-aberta='true'] .nome button {
+  align-items: flex-start;
+  padding-block: 26px 8px;
+  font: 800 34px/1.04 var(--ui);
+}
+[data-aberta='true'] .nome small {
+  margin-bottom: 4px;
+  font-size: 17px;
+}
 .nome p {
+  padding-inline: var(--margem);
   font-size: 17px;
   line-height: 1.35;
 }
-.nome p:first-child {
-  font-weight: 600;
+/* os fios ganhos em cada lição, atravessando a faixa dobrada */
+.tecidos {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  height: 18px;
+  forced-color-adjust: none;
+}
+.tecidos i {
+  flex: 1;
+}
+.tecidos [data-fios] {
+  background: linear-gradient(transparent 1px, var(--f1) 0 4px, transparent 0 7px, var(--f2) 0 10px, transparent 0 13px, var(--f3) 0 16px, transparent 0) no-repeat;
+}
+.tecidos [data-fios='1'] {
+  background-size: 100% 6px;
+}
+.tecidos [data-fios='2'] {
+  background-size: 100% 12px;
 }
 
 /* faixas já tecidas: cada fio ganho atravessa o pano */
@@ -292,8 +366,11 @@
   }
 }
 @media (max-width: 359px) {
-  .nome h2 {
+  [data-aberta='true'] .nome button {
     font-size: 30px;
+  }
+  .nome button {
+    font-size: 20px;
   }
   .retalho {
     padding: 18px 16px 16px;
@@ -316,8 +393,18 @@
   .linha {
     flex-wrap: wrap;
   }
-  .nome h2 {
+  [data-aberta='true'] .nome button {
     font-size: 26px;
+  }
+  /* o número de fios desce para baixo do nome */
+  .nome button {
+    flex-wrap: wrap;
+  }
+  .nome button > span:first-child {
+    flex-basis: calc(100% - 40px);
+  }
+  .ganhos {
+    order: 1;
   }
   .pano a,
   .fio li > a {

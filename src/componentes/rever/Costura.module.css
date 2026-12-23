@@ -1,0 +1,89 @@
+.pano {
+  position: relative;
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-height: 130px;
+  margin-inline: calc((100% - 100vw + var(--trilho)) / 2);
+  padding: 18px 0 34px;
+  overflow: hidden;
+  background: var(--algodao);
+  forced-color-adjust: none;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 17px) no-repeat,
+    var(--franja) 0 100% / 64px 20px repeat-x;
+}
+.pano::after {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--dobras) 0 0 / 390px 100%,
+    var(--trama) 0 0 / 64px;
+  opacity: 0.8;
+  content: '';
+}
+.pano > svg:not(.agulha) {
+  flex: 0 1 34px;
+  width: 100%;
+  min-height: 14px;
+}
+.pano g {
+  transform: translateY(50%);
+}
+.pano path {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 7;
+  stroke-dasharray: 22 14;
+  stroke-linecap: round;
+}
+/* o segundo ponto passa por cima e fecha os vãos do primeiro */
+.pano .segundo {
+  stroke: color-mix(in srgb, var(--k) 45%, var(--claro));
+  stroke-dasharray: 8 28;
+  stroke-dashoffset: -25;
+  animation: passa 0.9s calc(0.25s + var(--n) * 0.18s) cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+@keyframes passa {
+  from {
+    clip-path: inset(-20px 100% -20px 0);
+  }
+  to {
+    clip-path: inset(-20px 0);
+  }
+}
+.agulha {
+  position: absolute;
+  top: calc(50% - 16px);
+  right: 12%;
+  z-index: 1;
+  width: 132px;
+  rotate: -14deg;
+  filter: drop-shadow(1px 3px 2px rgb(10 16 30 / 0.4));
+}
+.pano .agulha path {
+  fill: var(--jenipapo);
+  stroke: none;
+}
+.pano .agulha ellipse {
+  fill: var(--algodao);
+}
+
+/* tela deitada: o título e o botão de começar cabem junto com o pano */
+@media (max-height: 480px) {
+  .pano {
+    flex-basis: 84px;
+    gap: 3px;
+    min-height: 84px;
+    max-height: 120px;
+    padding: 6px 0 22px;
+  }
+  .pano > svg:not(.agulha) {
+    min-height: 8px;
+  }
+  .pano path {
+    stroke-width: 5;
+  }
+}

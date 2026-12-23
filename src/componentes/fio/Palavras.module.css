@@ -1,0 +1,100 @@
+.versiculo {
+  position: relative;
+  font: 400 max(30px, var(--letra)) / 1.62 var(--ler);
+}
+.versiculo[data-tamanho='medio'] {
+  font-size: max(27px, var(--letra));
+}
+.versiculo[data-tamanho='longo'] {
+  font-size: max(24px, var(--letra));
+}
+.palavras {
+  cursor: pointer;
+  /* cada linha é um alvo de toque inteiro */
+  line-height: max(46px, 1.62em);
+  word-spacing: 0.08em;
+  text-wrap: wrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* a parte escolhida é um retalho: pano liso por trás do texto, e a costura só na beirada. Nada aqui empurra as palavras. */
+.palavras mark {
+  padding-block: 3px;
+  border-radius: 3px;
+  background: var(--acafrao);
+  color: var(--jenipapo);
+  box-shadow: 0 0 0 5px var(--acafrao);
+  outline: 2px dashed var(--jenipapo);
+  outline-offset: 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* falta a outra ponta: a costura ainda não fechou */
+.palavras mark[data-aberta='true'] {
+  outline-color: transparent;
+}
+
+/* para quem anda pelo teclado: aparece com o foco. O leitor de tela a encontra sempre. */
+.lista:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lista fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 6px;
+  padding: 0;
+  border: 0;
+}
+.lista legend {
+  padding: 0 0 6px;
+  font: 600 17px/1.2 var(--ui);
+}
+.lista label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--raio);
+  font: 400 18px/1.35 var(--ler);
+  cursor: pointer;
+}
+.lista label:first-of-type {
+  font-family: var(--ui);
+}
+.lista label:has(:checked) {
+  background: var(--tela);
+}
+.lista label:has(:focus-visible) {
+  outline: 3px solid var(--foco);
+}
+.lista input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  outline: 0;
+  accent-color: var(--link);
+}
+@media (max-width: 299px) {
+  .versiculo[data-tamanho] {
+    font-size: max(clamp(20px, 10.4vw, 27px), var(--letra));
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
+  }
+}
+@media (forced-colors: active) {
+  .palavras mark {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

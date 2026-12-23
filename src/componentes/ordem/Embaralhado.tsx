@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type MouseEvent, type Ref } from 'react'
+import { useEffect, type MouseEvent, type Ref } from 'react'
 import itens from '../../../conteudo/jogos/embaralhados.json'
 import { guardarPartida, itensVistos, marcarVistos } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
@@ -9,7 +9,6 @@ import { comecoCerto, ehOrdem, embaralharPedacos, escolherEmbaralhados, pontosDo
 import { pesosDasPalavras } from '@/nucleo/texto'
 import { lerTrecho, nomeTrecho } from '@/nucleo/trecho'
 import { Botao } from '../Botao'
-import { Icone } from '../Icone'
 import { Barra } from '../jogo/Barra'
 import { Campo } from '../jogo/Campo'
 import { Resultado } from '../jogo/Resultado'
@@ -18,8 +17,9 @@ import { Urdume } from '../jogo/Urdume'
 import { useTextos } from '../jogo/useTextos'
 import { useAoDeixar } from '../quem/toques'
 import css from './Embaralhado.module.css'
-import { useDesliza, useUmToqueSo } from './gestos'
+import { useUmToqueSo } from './gestos'
 import { Painel } from './Painel'
+import { useMesa } from './useMesa'
 import { useTitulo } from './useTitulo'
 
 const ITENS = itens as Embaralhado[]
@@ -68,19 +68,6 @@ function confere(x: unknown): x is Partida | null {
 }
 
 const oVersiculo = (id: string) => ({ ordem: embaralharPedacos(item(id)!), postos: [], firmes: 0, conferiu: false, tentou: false })
-/** Diz para a linha quanto os pedaços ocupam. Em tela baixa, os que já subiram saem de baixo: vale a altura do começo. */
-function medirBanco(banco: HTMLElement | null) {
-  if (!banco) return
-  let largura = 0
-  let alto = 0
-  const olho = new ResizeObserver(() => {
-    alto = Math.max(banco.offsetWidth === largura ? alto : 0, banco.offsetHeight)
-    largura = banco.offsetWidth
-    banco.parentElement!.style.setProperty('--banco', `${alto}px`)
-  })
-  olho.observe(banco)
-  return () => olho.disconnect()
-}
 const saldo = ({ ids, respostas }: Partida) => ({
   pontos: respostas.reduce((s, r, i) => s + pontosDoEmbaralhado(item(ids[i])!.nivel, r), 0),
   certas: respostas.filter((r) => r !== 'viu').length,
@@ -137,38 +124,12 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
   const { id, ref, nivel, cortes, tambem } = item(ids[vez])!
   const certos = pedacos(texto, cortes)
   const como = respostas[vez] as ComoMontou | undefined
-  const mesa = useRef<HTMLDivElement>(null)
-  const marcar = useDesliza(mesa)
-  const [disse, setDisse] = useState('')
   const troca = (parte: Partial<Partida>) => mudar((a) => a && { ...a, ...parte })
   const todos = postos.length === ordem.length
 
   useEffect(() => void marcarVistos('embaralhado', [id]), [id])
 
-  /** Para onde vai o foco de quem usa o teclado: o botão que ele tocou sai do lugar. */
-  const focar = useRef<string>(null)
-  useEffect(() => {
-    if (!focar.current) return
-    document.querySelector<HTMLElement>(focar.current)?.focus()
-    focar.current = null
-  }, [postos])
-
-  function por(n: number, e: MouseEvent) {
-    som('toque')
-    marcar()
-    const novos = [...postos, n]
-    const livres = ordem.filter((x) => !novos.includes(x))
-    if (!e.detail) focar.current = livres.length ? `[data-livre="${livres.find((x) => ordem.indexOf(x) > ordem.indexOf(n)) ?? livres[0]}"]` : '[data-conferir]'
-    troca({ postos: novos, conferiu: false })
-    setDisse(`${certos[n]}, no lugar ${novos.length} de ${ordem.length}`)
-  }
-  function devolver(n: number, e: MouseEvent) {
-    som('toque')
-    marcar()
-    if (!e.detail) focar.current = `[data-livre="${n}"]`
-    troca({ postos: postos.filter((x) => x !== n), firmes: Math.min(firmes, postos.indexOf(n)), conferiu: false })
-    setDisse(`${certos[n]} voltou`)
-  }
+  const { mesa, disse, recuar } = useMesa({ certos, ordem, postos, firmes, mudar: (x) => troca({ ...x, conferiu: false }) })
 
   function responder(r: ComoMontou) {
     const novas = [...respostas, r]
@@ -182,10 +143,8 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
     const certo = ordemCerta(tentativa, certos, tambem)
     som(certo ? 'certo' : 'quase')
     if (certo) return responder(tentou ? 'depois' : 'primeira')
-    marcar()
-    const bons = comecoCerto(tentativa, certos, tambem)
-    if (!e.detail) focar.current = `[data-livre="${ordem.find((x) => !postos.slice(0, bons).includes(x))}"]`
-    troca({ postos: postos.slice(0, bons), firmes: bons, conferiu: true, tentou: true })
+    recuar(comecoCerto(tentativa, certos, tambem), e)
+    troca({ conferiu: true, tentou: true })
   }
   function seguir() {
     if (vez + 1 === VERSICULOS) {
@@ -245,31 +204,7 @@ function Jogo({ p, texto, mudar, h1 }: { p: Partida; texto: string; mudar: Mudar
       {como ? (
         <blockquote className={css.versiculo}>{texto}</blockquote>
       ) : (
-        <div ref={mesa} className={css.mesa}>
-          <ol className={css.linha} aria-label="Linha do versículo">
-            {postos.map((n, i) => (
-              <li key={n} data-d={n}>
-                <button type="button" className={css.pedaco} data-firme={i < firmes} aria-label={`Tirar: ${certos[n]}`} onClick={(e) => devolver(n, e)}>
-                  {i < firmes && <Icone nome="certo" tamanho={16} traco={3.4} />}
-                  {certos[n]}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div ref={medirBanco} role="group" aria-label="Pedaços do versículo" className={css.banco}>
-            {ordem.map((n) =>
-              postos.includes(n) ? (
-                <span key={n} className={`${css.pedaco} ${css.saiu}`} aria-hidden="true">
-                  {certos[n]}
-                </span>
-              ) : (
-                <button key={n} type="button" data-d={n} data-livre={n} className={css.pedaco} onClick={(e) => por(n, e)}>
-                  {certos[n]}
-                </button>
-              ),
-            )}
-          </div>
-        </div>
+        mesa
       )}
       {/* O que sobra da tela é o tear: os fios esperam, e viram pano com o versículo pronto. */}
       <div className={css.tecido}>

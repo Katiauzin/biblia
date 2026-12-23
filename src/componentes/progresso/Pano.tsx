@@ -39,6 +39,8 @@ const ziguezague = (y: number, altura: number, passo: number, ate = 70, de = 0) 
 const PARADAS = [58, 43, 27.5, 12].flatMap((y, j) => (j % 2 ? [57, 35, 13] : [13, 35, 57]).map((x) => [x, y] as const))
 const CAMINHO = 'M13 58H57V43H13V27.5H57V12H13'
 
+const AOS_POUCOS = [[9, 8], [30, 14], [50, 8], [48, 30], [24, 34], [9, 50], [36, 51]] as const
+
 /** O tecido de cada medalha conta o que foi feito. O segundo item são as cores da franja. */
 const PANOS: Record<string, [ReactNode, string[]]> = {
   // Os fios do tear e o primeiro que passa por eles.
@@ -140,6 +142,17 @@ const PANOS: Record<string, [ReactNode, string[]]> = {
       ))}
     </>,
     [M, A, L, U, M, A, P],
+  ],
+  // Sete retalhos com espaço entre eles, presos no mesmo fio.
+  'aos-poucos': [
+    <>
+      <rect width={70} height={70} fill={A} />
+      <path d={AOS_POUCOS.map(([x, y], i) => `${i ? 'L' : 'M'}${x + 6} ${y + 6}`).join('')} fill="none" stroke={J} strokeWidth={2} strokeDasharray="3.4 2.6" />
+      {AOS_POUCOS.map(([x, y], i) => (
+        <rect key={i} x={x} y={y} width={12} height={12} fill={[P, B, M][i % 3]} stroke={C} strokeWidth={1.6} />
+      ))}
+    </>,
+    [A, P],
   ],
   // Cinco fios por seis: trinta cruzamentos.
   'trinta-dias': [trama([B, A, B, A, B], [L, U, L, U, L, U]), [B, A]],

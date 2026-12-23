@@ -7,6 +7,7 @@ import { Icone } from '@/componentes/Icone'
 import { CORES, favoritar, marcar, NOME_COR, type Cor, type DoCapitulo } from '@/dados/banco'
 import { copiar } from '@/dados/compartilhar'
 import { citar, referenciaDe } from '@/nucleo/citacao'
+import { codigo } from '@/nucleo/referencia'
 import { textoDe } from '@/nucleo/texto'
 import type { Versiculo } from '@/nucleo/tipos'
 import { codigoTrecho, trechoDe } from '@/nucleo/trecho'
@@ -103,13 +104,28 @@ export function Acoes({
             <Icone nome="envia" tamanho={22} />
             Compartilhar
           </button>
-          <button type="button" className={css.comparar} onClick={aoComparar}>
+          {!varios && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!temTexto) return avisar(SO_NOTA)
+                anotarNoHistorico(l, c, versos[0].v)
+                router.push(`/de-cor?ref=${codigo({ l, c, v: versos[0].v })}`)
+              }}
+            >
+              <Icone nome="agulha" tamanho={22} />
+              Guardar de cor
+            </button>
+          )}
+          <button type="button" className={varios ? css.comparar : undefined} onClick={aoComparar}>
             <Icone nome="troca" tamanho={22} />
             Comparar versões
           </button>
-          <Botao variante="texto" className={css.limpar} onClick={aoFechar}>
-            Limpar seleção
-          </Botao>
+          {varios && (
+            <Botao variante="texto" className={css.limpar} onClick={aoFechar}>
+              Limpar seleção
+            </Botao>
+          )}
         </div>
       </div>
     </Folha>

@@ -10,6 +10,8 @@ export interface Passagem {
   ref: string
   trecho: string
   tipo: Tipo
+  /** Quem fala e com quem, em até 60 letras, para quem não conhece a Bíblia. Só o que o próprio texto diz. */
+  quem: string
 }
 export type Perguntas = Record<Tipo | 'qualquer', readonly string[]>
 

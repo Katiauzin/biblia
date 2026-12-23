@@ -21,7 +21,7 @@ import { Painel } from '../ordem/Painel'
 import { useArrasto } from '../ordem/useArrasto'
 import { Opcoes, type Opcao } from '../quem/Opcoes'
 import { mostrarRetorno, useTeclas } from '../quem/toques'
-import { daVez, naBarra, opcoesDe, passoDe, respostaDe, type Aula, type Item, type Vez } from './aula'
+import { daVez, naBarra, opcoesDo, passoDe, respostaDe, type Aula, type Sorteio, type Vez } from './aula'
 import css from './Exercicio.module.css'
 import { FolhaDoTrecho } from './Passagem'
 import { cor, temaDe } from './tema'
@@ -29,10 +29,11 @@ import { cor, temaDe } from './tema'
 type De<T extends Passo['t']> = Extract<Passo, { t: T }>
 
 /** O que cada tipo de exercício recebe. */
-interface Comum {
-  item: Item
+export interface Comum {
+  item: Sorteio
   vez: Vez
-  cap: Capitulo
+  /** De onde vem o texto do versículo. Só completar e quem disse precisam dele. */
+  cap?: Capitulo
   /** As cores dos fios desta parte. */
   fios: string[]
   h1: Ref<HTMLHeadingElement>
@@ -93,9 +94,14 @@ export function Exercicio({ a, parte, cap, h1, responder, mexer, seguir }: { a: 
       </Campo>
     ),
   }
+  return <DoTipo {...comum} p={p} bloqueado={Boolean(aberto)} />
+}
+
+/** O exercício do tipo dele, na tela que receber: a da lição ou a de Para rever. */
+export function DoTipo({ p, bloqueado, ...comum }: Comum & { p: Passo; bloqueado: boolean }) {
   if (p.t === 'ordem') return <Ordem {...comum} p={p} />
   if (p.t === 'pares') return <Pares {...comum} p={p} />
-  return <Escolher {...comum} p={p} bloqueado={Boolean(aberto)} />
+  return <Escolher {...comum} p={p} bloqueado={bloqueado} />
 }
 
 const nada = () => {}
@@ -112,7 +118,7 @@ const CURTA = 13
 
 /** Escolha, verdadeiro ou falso, completar o versículo e quem disse: tocar em uma alternativa. */
 function Escolher({ item, vez, cap, fios, h1, responder, seguir, tela, retorno, p, bloqueado }: Comum & { p: De<'escolha' | 'vf' | 'lacuna' | 'disse'>; bloqueado: boolean }) {
-  const opcoes = opcoesDe(item)
+  const opcoes = opcoesDo(p, item)
   const certaE = respostaDe(p)
   const { certa, escolhida } = vez
   const respondeu = certa !== undefined
@@ -136,7 +142,7 @@ function Escolher({ item, vez, cap, fios, h1, responder, seguir, tela, retorno, 
     return texto === escolhida ? { texto, estado: 'errada', selo: 'Não foi essa' } : { texto, estado: 'fora' }
   }
 
-  const verso = p.t === 'lacuna' || p.t === 'disse' ? textoDoTrecho(cap, lerTrecho(p.ref)!) : ''
+  const verso = p.t === 'lacuna' || p.t === 'disse' ? textoDoTrecho(cap!, lerTrecho(p.ref)!) : ''
   const fala = p.t === 'disse' ? falaSolta(verso, p.de, p.ate) : ''
   const vao = p.t === 'lacuna' ? comVao(verso, p.i) : undefined
   const titulo = { escolha: p.t === 'escolha' ? p.pergunta : '', vf: 'Verdadeiro ou falso?', lacuna: 'Complete o versículo', disse: 'Quem disse isto?' }[p.t]

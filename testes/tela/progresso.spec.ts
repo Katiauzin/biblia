@@ -37,11 +37,11 @@ const mexer = (page: Page, dados: Dados, apagar = false) =>
   )
 
 /** Os livros não importam aqui. Sem eles, a tela não muda durante o teste. */
-async function abrir(page: Page, rota: '/' | '/voce', dados?: Dados) {
+async function abrir(page: Page, rota: '/' | '/voce' | '/ajustes', dados?: Dados) {
   await page.route('**/biblia/blivre/**', (r) => r.abort())
   const pronta = async () => {
     await page.goto(rota)
-    await expect(rota === '/' ? semana(page) : page.locator('#medalhas')).toBeVisible({ timeout: 25_000 })
+    await expect(page.locator({ '/': '#missoes', '/voce': '#medalhas', '/ajustes': '#backup' }[rota])).toBeVisible({ timeout: 25_000 })
   }
   await pronta()
   if (!dados) return
@@ -118,8 +118,9 @@ test.describe('na tela Você', () => {
   test('medalhas: as da pessoa, as próximas com quanto já fez, e a lista inteira', async ({ page }) => {
     await abrir(page, '/voce', MEUS)
     const secao = medalhas(page)
-    await expect(secao.getByText(`2 de ${MEDALHAS.length}`)).toBeVisible()
-    await expect(secao.getByRole('button')).toHaveText(['Primeiro fio', 'Primeiro livro', 'Ver todas'])
+    // São 10 dias no total e 6 seguidos: a medalha dos sete dias somados já veio, a da sequência ainda não.
+    await expect(secao.getByText(`3 de ${MEDALHAS.length}`)).toBeVisible()
+    await expect(secao.getByRole('button')).toHaveText(['Primeiro fio', 'Primeiro livro', 'Aos poucos', 'Ver todas'])
     await expect(secao.getByRole('heading', { name: 'As próximas' })).toBeVisible()
     await expect(secao.locator('li', { has: page.locator('b') })).toHaveText([/Primeira lição/, /Sete dias.*Já foram 6 de 7/, /Boa memória.*Já foram 20 de 50/])
 
@@ -127,13 +128,26 @@ test.describe('na tela Você', () => {
     const folha = page.getByRole('dialog', { name: 'Todas as medalhas' })
     await expect(folha.getByRole('listitem')).toHaveCount(MEDALHAS.length)
     for (const m of MEDALHAS) await expect(folha.getByRole('listitem').filter({ hasText: m.nome }).filter({ hasText: m.como })).toHaveCount(1)
-    await expect(folha.getByText('Conquistada')).toHaveCount(2)
+    await expect(folha.getByText('Conquistada')).toHaveCount(3)
     // Cada uma tem um tecido só dela.
     const desenhos = await folha.locator('li > svg').evaluateAll((l) => l.map((s) => s.querySelector('svg')!.innerHTML))
     expect(new Set(desenhos).size).toBe(MEDALHAS.length)
     await page.keyboard.press('Escape')
     await expect(folha).toHaveCount(0)
     await expect(secao.getByRole('button', { name: 'Ver todas' })).toBeFocused()
+  })
+
+  test('sete dias no total valem uma medalha, para quem não faz sequência, e quem já tinha a da sequência continua com ela', async ({ page }) => {
+    // Só aos domingos.
+    await abrir(page, '/voce', { dias: dias(5, 12, 19, 26, 33, 40, 47) })
+    await expect(medalhas(page).getByRole('button')).toHaveText(['Aos poucos', 'Ver todas'])
+    await medalhas(page).getByRole('button', { name: 'Aos poucos' }).click()
+    await expect(page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Aos poucos' })).toContainText('Leia ou jogue em 7 dias, seguidos ou não')
+    await page.keyboard.press('Escape')
+    // Ganha antes desta versão, com os dias que o aparelho já não tem.
+    await page.evaluate(() => localStorage.setItem('graoagrao.medalhas', 'sete-dias'))
+    await page.reload()
+    await expect(medalhas(page).getByRole('button')).toHaveText(['Sete dias', 'Aos poucos', 'Ver todas'])
   })
 
   test('tocar em uma medalha mostra como ela foi feita', async ({ page }) => {
@@ -197,12 +211,13 @@ test.describe('medalha nova', () => {
   })
 
   test('trazer um backup junta todas em um aviso só', async ({ page }) => {
-    await abrir(page, '/voce')
+    await abrir(page, '/ajustes')
     const dados = { marcacoes: [], favoritos: [], posicoes: [], ajustes: {}, ...MEUS, notas: anotacoes(10) }
     await page.getByLabel('Arquivo de backup').setInputFiles({ name: 'grao-a-grao.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ formato: 1, app: 'grao-a-grao', criadoEm: AGORA.toISOString(), dados })) })
     await page.getByRole('dialog').getByRole('button', { name: 'Trazer para este aparelho' }).click()
-    await expect(aviso(page)).toContainText('3 medalhas novas')
-    await expect(medalhas(page).getByText(`3 de ${MEDALHAS.length}`)).toBeVisible()
+    await expect(aviso(page)).toContainText('4 medalhas novas')
+    await aviso(page).getByRole('link', { name: 'Ver' }).click()
+    await expect(medalhas(page).getByText(`4 de ${MEDALHAS.length}`)).toBeVisible()
   })
 
   test('no meio de um jogo, espera a pessoa sair', async ({ page }) => {
@@ -229,8 +244,11 @@ test.describe('medalha nova', () => {
     await mexer(page, { notas: [{ ref: 'PSA.1' }] }, true)
     await page.reload()
     await expect(punho).toBeVisible()
+    await page.getByRole('main').getByRole('link', { name: 'Ajustes' }).click()
     await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Apagar tudo' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.getByRole('link', { name: 'Voltar para Você' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
     await expect(punho).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => localStorage.getItem('graoagrao.medalhas'))).toBeNull()
@@ -238,16 +256,18 @@ test.describe('medalha nova', () => {
 })
 
 test.describe('semana no Início', () => {
+  // A semana só aparece depois da primeira visita.
+  const PLANO: Dados = { planos: [{ id: 'salmos30', inicio: HOJE, depois: [], em }] }
   const casos: [string, number[], string, string][] = [
-    ['quem nunca leu nem jogou', [], 'Sua semana', 'Um capítulo ou um jogo já vira tecido.'],
+    ['quem começou um plano e ainda não leu', [], 'Sua semana', 'Um capítulo ou um jogo já vira tecido.'],
     ['primeiro dia', [0], 'Seu primeiro dia', 'Hoje já virou tecido.'],
-    ['sequência viva, hoje ainda não', [1, 2, 4], 'Sequência de 3 dias', 'Um capítulo, uma lição ou um jogo já conta para hoje.'],
+    ['sequência viva, hoje ainda não', [1, 2, 4], 'Sequência de 3 dias', 'Um capítulo, uma lição ou um jogo já conta.'],
     ['a maior sequência', [0, 1, 2, 4], 'Sequência de 4 dias', 'É a sua maior até aqui.'],
-    ['de volta depois de uma pausa', [20, 21], 'Que bom ver você de novo', 'Um capítulo, uma lição ou um jogo já conta para hoje.'],
+    ['de volta depois de uma pausa', [20, 21], 'Que bom ver você de novo', 'Um capítulo, uma lição ou um jogo já conta.'],
   ]
   for (const [nome, atras, titulo, apoio] of casos)
     test(nome, async ({ page }) => {
-      await abrir(page, '/', { dias: dias(...atras) })
+      await abrir(page, '/', { ...PLANO, dias: dias(...atras) })
       await expect(semana(page).getByRole('link', { name: titulo })).toHaveAttribute('href', '/voce')
       await expect(semana(page)).toContainText(apoio)
     })
@@ -268,7 +288,7 @@ test.describe('semana no Início', () => {
   })
 
   test('quem começou no meio da semana não vê pausa nos dias de antes', async ({ page }) => {
-    const nomes = (atras: number[]) => abrir(page, '/', { dias: dias(...atras) }).then(() => semana(page).getByRole('listitem').locator('.so').allTextContents())
+    const nomes = (atras: number[]) => abrir(page, '/', { ...PLANO, dias: dias(...atras) }).then(() => semana(page).getByRole('listitem').locator('.so').allTextContents())
     // Sem nada feito ainda, a semana inteira até hoje é de antes.
     expect((await nomes([])).slice(0, 5)).toEqual([...['segunda', 'terça', 'quarta', 'quinta'].map((d) => `${d}-feira, antes de você começar`), 'Hoje, sexta-feira, ainda dá tempo'])
     expect((await nomes([2])).slice(0, 4)).toEqual(['segunda-feira, antes de você começar', 'terça-feira, antes de você começar', 'quarta-feira, com leitura, lição ou jogo', 'quinta-feira, dia de pausa'])

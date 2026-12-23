@@ -11,6 +11,8 @@ export interface Fala {
   ja: number
   /** Parou sozinha, mesmo depois de tentar de novo. */
   falhou?: boolean
+  /** Já terminou e recomeçou sozinha, porque a pessoa pediu para repetir. */
+  repetiu?: boolean
 }
 export const CALADA: Fala = { estado: 'parada', v: null, ja: 0 }
 
@@ -66,6 +68,9 @@ export function criarVoz({ aoMudar, aoFalhar }: { aoMudar: (f: Fala) => void; ao
   let voz: SpeechSynthesisVoice | null = null
   let falhas = 0
   let inicio = 0
+  /** Os versículos que recomeçam quando acabam. Sem nenhum, a leitura termina no fim do capítulo. */
+  let laco: readonly number[] = []
+  let repetiu = false
   let vigia: ReturnType<typeof setInterval> | undefined
   /** Cada fala tem a sua vez. Aviso que chega de uma fala antiga é ignorado. */
   let vez = 0
@@ -75,12 +80,21 @@ export function criarVoz({ aoMudar, aoFalhar }: { aoMudar: (f: Fala) => void; ao
   const mudar = (e: EstadoVoz, falhou = false) => {
     estado = e
     const p = pedacos[i]
-    aoMudar(p ? { estado: e, v: p.v, ja: p.ja, falhou } : { ...CALADA, estado: e })
+    aoMudar(p ? { estado: e, v: p.v, ja: p.ja, falhou, repetiu } : { ...CALADA, estado: e })
   }
   const calar = () => {
     vez++
     atual = null
     s?.cancel()
+  }
+
+  const vale = (p: Pedaco) => !laco.length || laco.includes(p.v)
+  /** O pedaço que vem depois deste. Quando o que se repete acaba, é o primeiro dele. */
+  function seguinte() {
+    const n = pedacos.findIndex((p, k) => k > i && vale(p))
+    if (n >= 0 || !laco.length) return n
+    repetiu = true
+    return pedacos.findIndex(vale)
   }
 
   function falar() {
@@ -97,7 +111,9 @@ export function criarVoz({ aoMudar, aoFalhar }: { aoMudar: (f: Fala) => void; ao
     u.onend = () => {
       if (minha !== vez) return
       falhas = 0
-      if (++i >= pedacos.length) return parar()
+      const n = seguinte()
+      if (n < 0) return parar()
+      i = n
       mudar('falando')
       falar()
     }
@@ -152,19 +168,22 @@ export function criarVoz({ aoMudar, aoFalhar }: { aoMudar: (f: Fala) => void; ao
       mudar('parada')
       return aoFalhar('sem-voz')
     }
-    i = 0
     falhas = 0
-    pedacos = versos
-      .filter((x) => x.v >= desde)
-      .flatMap(({ v, texto }) => {
-        let lido = 0
-        return dividir(texto).map((t) => {
-          const p = { v, texto: t, ja: lido / texto.length }
-          lido += t.length + 1
-          return p
-        })
+    laco = []
+    repetiu = false
+    pedacos = versos.flatMap(({ v, texto }) => {
+      let lido = 0
+      return dividir(texto).map((t) => {
+        const p = { v, texto: t, ja: lido / texto.length }
+        lido += t.length + 1
+        return p
       })
-    if (!pedacos.length) return mudar('parada')
+    })
+    i = pedacos.findIndex((p) => p.v >= desde)
+    if (i < 0) {
+      pedacos = []
+      return mudar('parada')
+    }
     mudar('falando')
     falar()
     vigia = setInterval(vigiar, 2000)
@@ -184,6 +203,23 @@ export function criarVoz({ aoMudar, aoFalhar }: { aoMudar: (f: Fala) => void; ao
       if (estado !== 'pausada') return
       mudar('falando')
       falar()
+    },
+    /** Lê de novo o versículo anterior. No primeiro, recomeça. */
+    voltar() {
+      if (!pedacos.length) return
+      const { v } = pedacos[i]
+      const antes = pedacos.findLast((p, k) => k < i && p.v !== v && vale(p))?.v ?? v
+      i = pedacos.findIndex((p) => p.v === antes)
+      mudar('falando')
+      falar()
+    },
+    /** Passa a repetir estes versículos. Uma lista vazia desliga. Quem está fora deles vai para o primeiro. */
+    repetir(vs: readonly number[]) {
+      laco = vs
+      if (!pedacos.length || vale(pedacos[i])) return
+      i = pedacos.findIndex(vale)
+      mudar(estado)
+      if (estado === 'falando') falar()
     },
     mudarRitmo(n: number) {
       if (n === ritmo) return

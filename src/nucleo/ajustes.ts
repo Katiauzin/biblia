@@ -4,10 +4,22 @@ import { IDS_VERSOES, type IdVersao } from './versoes'
 
 /** A parte dos ajustes que não depende do navegador. */
 
+/** Os tamanhos prontos da leitura. A letra e a margem são em pixels, e `linha` é quantas letras cabem na altura de uma linha. */
+export const TAMANHOS = [
+  { id: 'compacto', nome: 'Compacto', letra: 18, linha: 1.5, margem: 18 },
+  { id: 'padrao', nome: 'Padrão', letra: 20, linha: 1.68, margem: 24 },
+  { id: 'grande', nome: 'Grande', letra: 26, linha: 1.7, margem: 20 },
+  // A margem menor devolve à linha as palavras que a letra maior tira.
+  { id: 'baixa-visao', nome: 'Baixa visão', letra: 32, linha: 1.6, margem: 15 },
+] as const
+export type IdTamanho = (typeof TAMANHOS)[number]['id']
+
 export interface Ajustes {
   tema: 'auto' | 'claro' | 'escuro'
   /** Tamanho da letra da leitura, em pixels. */
   letra: number
+  /** O tamanho pronto escolhido por último. Dele valem o espaço entre linhas e a margem; a letra pode ter mudado depois, no controle fino. */
+  tamanho: IdTamanho
   /** Texto corrido em vez de um versículo por linha. */
   corrido: boolean
   /** Mostra os sinais das notas do tradutor no meio do texto. */
@@ -25,7 +37,7 @@ export interface Ajustes {
   sons: boolean
 }
 
-export const PADRAO: Ajustes = { tema: 'auto', letra: 20, corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL, versao: 'blivre', sons: true }
+export const PADRAO: Ajustes = { tema: 'auto', letra: 20, tamanho: 'padrao', corrido: false, notas: true, animacoes: 'auto', voz: 1, apelido: '', pano: PANO_INICIAL, versao: 'blivre', sons: true }
 export const LETRA_MIN = 16
 export const LETRA_MAX = 34
 export const CHAVE_AJUSTES = 'graoagrao.ajustes'
@@ -38,6 +50,7 @@ export function limparAjustes(x: unknown): Ajustes {
   return {
     tema: um(o.tema, ['auto', 'claro', 'escuro'] as const, PADRAO.tema),
     letra: Math.min(LETRA_MAX, Math.max(LETRA_MIN, n)),
+    tamanho: um(o.tamanho, TAMANHOS.map((t) => t.id), PADRAO.tamanho),
     corrido: um(o.corrido, [true, false], PADRAO.corrido),
     notas: um(o.notas, [true, false], PADRAO.notas),
     animacoes: um(o.animacoes, ['auto', 'reduzir'] as const, PADRAO.animacoes),

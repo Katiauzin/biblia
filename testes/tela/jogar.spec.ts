@@ -1,9 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { AMIGOS, JOGOS, PARTES } from '../../src/componentes/jogar/lista'
+import { AMIGOS, DE_COR, PARTES as SO_JOGOS } from '../../src/componentes/jogar/lista'
 import { palavrasInteiras, semSobraDeLado } from './palavras'
 
-const TODOS = [...AMIGOS, ...JOGOS]
+/** O que a tela mostra em cada parte: os jogos e, na dos versículos, Guardar de cor antes deles. */
+const PARTES = SO_JOGOS.map((p) => ({ ...p, jogos: [...(p.titulo === 'Versículos' ? [DE_COR] : []), ...p.jogos] }))
+const TODOS = [...AMIGOS, ...PARTES.flatMap((p) => p.jogos)]
 
 async function abrir(page: Page) {
   await page.goto('/jogar')
@@ -21,11 +23,13 @@ test('primeiro o de hoje, depois os amigos, depois os jogos em partes', async ({
   await expect(amigos).toHaveCount(2)
   await expect(amigos.nth(0)).toHaveAccessibleName('Sala pela internet Cada um no próprio celular')
   await expect(amigos.nth(1)).toHaveAccessibleName('Modo grupo Em equipes, no mesmo aparelho')
+  await expect(page.getByText('Jogue quanto quiser. Aqui não tem vidas, espera nem anúncio.')).toBeVisible()
+  await expect(parte(page, 'Jogar de novo')).toHaveCount(0)
   for (const { titulo, jogos } of PARTES) {
     const links = parte(page, titulo).getByRole('link')
     await expect(links).toHaveCount(jogos.length)
     for (const [i, j] of jogos.entries()) {
-      await expect(links.nth(i)).toHaveAccessibleName(j.nome)
+      await expect(links.nth(i)).toHaveAccessibleName('como' in j ? `${j.nome} ${j.como}` : j.nome)
       await expect(links.nth(i)).toHaveAttribute('href', j.href)
     }
   }
@@ -136,3 +140,55 @@ for (const tema of ['claro', 'escuro'])
       expect(await page.locator('main a').evaluateAll((l) => l.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent))).toEqual([])
     }
   })
+
+/** Partidas já terminadas, da mais antiga para a mais nova. */
+async function jogou(page: Page, partidas: [jogo: string, modo?: string][]) {
+  await abrir(page)
+  await page.evaluate(async (l) => {
+    const r = indexedDB.open('graoagrao')
+    await new Promise((ok) => (r.onsuccess = ok))
+    const t = r.result.transaction('partidas', 'readwrite')
+    l.forEach(([jogo, modo], i) => t.objectStore('partidas').put({ jogo, modo, em: 1000 + i, dia: 1, pontos: 10, certas: 1, total: 1 }))
+    await new Promise((ok) => (t.oncomplete = ok))
+    r.result.close()
+  }, partidas)
+  await page.reload()
+  await expect(parte(page, 'Jogar de novo')).toBeVisible({ timeout: 25_000 })
+}
+
+test.describe('jogar de novo', () => {
+  test('no alto, os dois últimos jogos da pessoa, o mais novo primeiro', async ({ page }) => {
+    await jogou(page, [['caca'], ['memoria'], ['vf'], ['memoria'], ['licao', 'comeco-1-luz'], ['quiz', 'dia']])
+    const links = parte(page, 'Jogar de novo').getByRole('link')
+    await expect(links).toHaveText(['Memória', 'Verdadeiro ou falso'])
+    await expect(page.locator('main').getByRole('heading', { level: 2 }).first()).toHaveText('Jogar de novo')
+    for (const l of await links.all()) await expect(l).toBeInViewport({ ratio: 1 })
+    await links.first().click()
+    await expect(page).toHaveURL(/\/memoria$/, { timeout: 20_000 })
+    // Na volta pelo app, eles já estão lá, sem empurrar nada.
+    await page.goBack()
+    await expect(links).toHaveText(['Memória', 'Verdadeiro ou falso'])
+  })
+
+  for (const tema of ['claro', 'escuro'])
+    test(`acessível, inteiro em todos os tamanhos, tema ${tema}`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('graoagrao.ajustes', JSON.stringify({ tema: t, animacoes: 'reduzir' })), tema)
+      await jogou(page, [['vf'], ['embaralhado']])
+      expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([])
+      for (const [width, height] of [
+        [160, 422],
+        [195, 422],
+        [260, 422],
+        [320, 568],
+        [844, 390],
+        [1280, 800],
+      ]) {
+        await page.setViewportSize({ width, height })
+        await palavrasInteiras(page)
+        await semSobraDeLado(page)
+        const cortados = await parte(page, 'Jogar de novo').getByRole('link').evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 44).map((e) => e.textContent))
+        expect(cortados, `${width}x${height}`).toEqual([])
+      }
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    })
+})

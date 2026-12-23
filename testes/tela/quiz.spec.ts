@@ -341,7 +341,7 @@ test.describe('desafio do dia', () => {
     await expect(cartao(page)).toContainText('5 perguntas, cerca de 2 minutos', { timeout: 25_000 })
     await cartao(page).getByRole('link', { name: 'Começar' }).click()
     const primeira = await responder(page, true)
-    await page.goto('/')
+    await page.goto('/jogar')
     await cartao(page).getByRole('link', { name: 'Continuar' }).click()
     await expect(titulo(page)).toHaveText(primeira.pergunta)
     await avancar(page)

@@ -4,10 +4,12 @@
   font: 400 17px/1.45 var(--ui);
 }
 .convite {
-  padding-block: 20px calc(20px + var(--base-segura));
+  padding-block: 26px calc(24px + var(--base-segura));
 }
 .convite p {
-  color: var(--texto2);
+  max-width: 24em;
+  font: 600 max(20px, 0.8 * var(--letra)) / 1.3 var(--ui);
+  text-wrap: balance;
 }
 .anotar,
 .ver,
@@ -20,6 +22,7 @@
 .outras {
   padding-inline: 0;
   color: var(--link);
+  text-align: left;
 }
 
 /* o mesmo fio que acompanha, no texto, os versículos anotados */

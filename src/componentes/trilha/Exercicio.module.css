@@ -33,6 +33,10 @@
 .pergunta {
   padding: 8px var(--margem) 24px;
 }
+/* o tecido não abre um vazio entre a pergunta e as alternativas: o que sobra fica embaixo, onde o retorno aparece */
+.vez > [aria-hidden='true'] {
+  max-height: 136px;
+}
 .titulo {
   font: 700 22px/1.15 var(--ui);
 }

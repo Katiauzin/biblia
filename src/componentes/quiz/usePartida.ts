@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { foiApagada, guardarPartida, guardarResposta, mostrarGuardada, partidaDoDia, perguntasVistas, procurarUltima, respondida } from '@/dados/jogo'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { errou } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
 import { diaCorrido } from '@/nucleo/calendario'
 import type { Filtro, Modo } from '@/nucleo/quiz'
@@ -82,8 +83,11 @@ export function usePartida(soDesafio: boolean, hoje: number | null) {
     if (!antes || !nova || nova === antes || saiu.current) return
     viva.current = nova
     const i = nova.toques.length - 1
-    if (i >= antes.toques.length) som(nova.toques[i] === montada(nova)[i].certa ? 'certo' : 'quase')
-    else if (nova.fim && !antes.fim) som('fim')
+    if (i >= antes.toques.length) {
+      const { pergunta, certa } = montada(nova)[i]
+      som(nova.toques[i] === certa ? 'certo' : 'quase')
+      if (nova.toques[i] !== certa) void errou(`quiz/${pergunta.id}`)
+    } else if (nova.fim && !antes.fim) som('fim')
     if (travar || esgotou(nova)) trava.current = performance.now() + TRAVA
     mudar(nova)
     void (async () => {

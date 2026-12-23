@@ -35,6 +35,11 @@ describe('medalhas', () => {
     expect(conquistadas({ capitulos: 1189, livros: blivre.livros.map((l) => l.id), dias: 400, maiorSequencia: 60, certas: 500, perguntas: 150, desafios: 30, jogos: 13, comPoucasDicas: 9, planos: 1, anotacoes: 12, licoes: 60, missoes: 10, salas: 1, palavras: 10 })).toHaveLength(MEDALHAS.length)
   })
   it('o primeiro capítulo já rende uma', () => expect(conquistadas({ ...nada, capitulos: 1 })).toEqual(['primeiro-fio']))
+  it('sete dias no total valem uma, sem sequência, e a da sequência continua sendo outra', () => {
+    expect(conquistadas({ ...nada, dias: 6, maiorSequencia: 1 })).toEqual([])
+    expect(conquistadas({ ...nada, dias: 7, maiorSequencia: 1 })).toEqual(['aos-poucos'])
+    expect(conquistadas({ ...nada, dias: 7, maiorSequencia: 7 })).toEqual(['sete-dias', 'aos-poucos'])
+  })
   it('ids e nomes sem repetir', () => {
     expect(new Set(MEDALHAS.map((m) => m.id)).size).toBe(MEDALHAS.length)
     expect(new Set(MEDALHAS.map((m) => m.nome)).size).toBe(MEDALHAS.length)

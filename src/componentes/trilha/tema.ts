@@ -13,6 +13,8 @@ const ESCURAS: readonly CorDoCampo[] = ['pau', 'anil', 'mate', 'jenipapo']
 const letra = (c: CorDoCampo) => (ESCURAS.includes(c) ? '#fff' : 'var(--jenipapo)')
 
 export const temaDe = (parte: number) => TEMAS[parte % TEMAS.length]
+/** Os fios que combinam com uma cor de fundo, para os exercícios que não são de uma parte. */
+export const temaDaCor = (cor: CorDoCampo) => TEMAS.find((t) => t.cor === cor)!
 export const cor = (c: CorDoCampo) => `var(--${c})`
 
 /** As cores da parte, para o estilo da tela. */

@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { banco, favoritar, insistir } from '@/dados/banco'
 import { useAoAbrir, useNaAba } from '@/dados/naAba'
+import { errou } from '@/dados/rever'
 import { tocar as som } from '@/dados/som'
 import { aberta, chaveDaAula, guardarLicao, pontoDe, revisaoQueFalta, seguinteNaParte, tituloDe, UNIDADES, useLicoes, type Ponto } from '@/dados/trilha'
 import type { Partida } from '@/nucleo/guardados'
@@ -83,7 +84,7 @@ function useAoSair(terminou: boolean, id: string, esquecer: () => void) {
     if (!terminou) return
     return () => {
       const aqui = location.pathname === '/licao' && new URLSearchParams(location.search).get('l') === id
-      if (!aqui && location.pathname !== '/ler') esquecer()
+      if (!aqui && !['/ler', '/de-cor'].includes(location.pathname)) esquecer()
     }
   }, [terminou, id, esquecer])
 }
@@ -140,6 +141,9 @@ function Aula({ ponto, partidas, feitas }: { ponto: Ponto; partidas: readonly Pa
       h1={h1}
       responder={(certa, vez) => {
         if (a.vez.certa === undefined) som(certa ? 'certo' : 'quase')
+        // Quando ele volta no fim da mesma lição, a segunda vez não conta.
+        const { l, n, primeira } = daVez(a)
+        if (!certa && primeira === undefined) void errou(`licao/${l}/${n}`)
         const nova = responder(a, certa, vez)
         // A mesma lição pode ter terminado em outra aba desde o começo desta.
         if (acabou(nova)) nova.jaFez ||= feitas.has(ponto.id)
@@ -290,6 +294,9 @@ function Levar({ levar, cap, de }: { levar: string; cap: Capitulo; de: string })
       <div>
         <Botao variante="contorno" icone="favorito" aria-pressed={favorito} onClick={mudarFavorito}>
           {favorito ? 'Nos favoritos' : 'Favoritar'}
+        </Botao>
+        <Botao variante="contorno" icone="agulha" href={`/de-cor?ref=${cod}`}>
+          Guardar de cor
         </Botao>
         <Botao variante="contorno" href={enderecoLeitura({ l: ref.l, c: ref.c, de })}>
           Ler o capítulo inteiro

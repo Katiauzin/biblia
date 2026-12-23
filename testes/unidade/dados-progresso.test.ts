@@ -155,13 +155,13 @@ describe('semana', () => {
   it('a frase muda com a situação', () => {
     expect(frase()).toEqual(['Sua semana', 'Um capítulo ou um jogo já vira tecido.'])
     expect(frase(0)).toEqual(['Seu primeiro dia', 'Hoje já virou tecido.'])
-    expect(frase(1)).toEqual(['Vamos continuar?', 'Um capítulo, uma lição ou um jogo já conta para hoje.'])
-    expect(frase(1, 2, 4)).toEqual(['Sequência de 3 dias', 'Um capítulo, uma lição ou um jogo já conta para hoje.'])
+    expect(frase(1)).toEqual(['Vamos continuar?', 'Um capítulo, uma lição ou um jogo já conta.'])
+    expect(frase(1, 2, 4)).toEqual(['Sequência de 3 dias', 'Um capítulo, uma lição ou um jogo já conta.'])
     expect(frase(0, 1, 20, 21, 22)).toEqual(['Sequência de 2 dias', 'Hoje já virou tecido.'])
     expect(frase(0, 1, 2)).toEqual(['Sequência de 3 dias', 'É a sua maior até aqui.'])
   })
   it('quem volta depois de uma pausa ouve só as boas-vindas, antes e depois de ler', () => {
-    expect(frase(30, 31)).toEqual(['Que bom ver você de novo', 'Um capítulo, uma lição ou um jogo já conta para hoje.'])
+    expect(frase(30, 31)).toEqual(['Que bom ver você de novo', 'Um capítulo, uma lição ou um jogo já conta.'])
     expect(frase(0, 30, 31)).toEqual(['Que bom ver você de novo', 'Hoje já virou tecido.'])
   })
 })

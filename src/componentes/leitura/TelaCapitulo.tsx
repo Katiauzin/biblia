@@ -5,6 +5,7 @@ import { Botao, BotaoIcone } from '@/componentes/Botao'
 import { EscolherPassagem, type Passagem } from '@/componentes/EscolherPassagem'
 import { Folha } from '@/componentes/Folha'
 import { Tecido } from '@/componentes/Tecido'
+import { useTelaAcesa } from '@/componentes/useTelaAcesa'
 import { Comparar } from '@/componentes/versoes/Comparar'
 import { TrocarVersao } from '@/componentes/versoes/TrocarVersao'
 import { useAjustes } from '@/dados/ajustes'
@@ -13,6 +14,7 @@ import { carregarCapitulo } from '@/dados/biblia'
 import { umAdiante } from '@/dados/caminho'
 import type { MotivoVoz } from '@/dados/voz'
 import { referenciaDe } from '@/nucleo/citacao'
+import { tempoDeLeitura } from '@/nucleo/leitura'
 import { enderecoLeitura, formatar, vizinhos } from '@/nucleo/referencia'
 import { acharVerso, numeroDe, pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Capitulo } from '@/nucleo/tipos'
@@ -51,7 +53,8 @@ export interface Aberto {
 type FolhaAberta =
   | { tipo: 'passagem' | 'letra' | 'versao' }
   | { tipo: 'nota'; v: number; parte: number }
-  | { tipo: 'anotacao' | 'comparar'; trecho: Trecho }
+  | { tipo: 'comparar'; trecho: Trecho }
+  | { tipo: 'anotacao'; trecho: Trecho; pergunta?: string }
 
 const NINGUEM: { vs: readonly number[]; ancora: number | null } = { vs: [], ancora: null }
 const NENHUM: readonly number[] = []
@@ -78,6 +81,8 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
   const { fala, voz } = useVoz(ajustes.voz, setSemVoz)
   const escolhidos = useMemo(() => cap.versos.filter((x) => escolha.vs.includes(x.v)), [cap, escolha])
   const ouvindo = fala.estado !== 'parada'
+  // Ouvir segura a tela, porque no iPhone a voz para quando ela apaga. Quem dormiu com o capítulo repetindo não fica com ela acesa a noite toda.
+  useTelaAcesa(fala.repetiu)
   const { vistos, topo, voltarAoLugar } = usePosicao(l, c, texto, pedidos.length > 0, ouvindo)
 
   const fecharFolha = useCallback(() => setFolha(null), [])
@@ -132,7 +137,7 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
   }, [chegou, cap, l, c])
 
   // Mudar a letra ou o jeito de ler não tira a pessoa do lugar.
-  const jeito = `${ajustes.letra} ${ajustes.corrido}`
+  const jeito = `${ajustes.letra} ${ajustes.tamanho} ${ajustes.corrido}`
   const jeitoAntes = useRef(jeito)
   useLayoutEffect(() => {
     if (jeitoAntes.current === jeito) return
@@ -200,15 +205,15 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
 
   /** A anotação aberta por último, e quem fica com o foco se ela for apagada e levar junto o botão que a abriu. */
   const anotada = useRef<{ ref: string; perto: () => HTMLElement | null | undefined } | null>(null)
-  const abrirAnotacao = useCallback((trecho: Trecho, doFim = false) => {
+  const abrirAnotacao = useCallback((trecho: Trecho, doFim = false, pergunta?: string) => {
     anotada.current = {
       ref: codigoTrecho(trecho),
       perto: () => (doFim ? raiz.current?.querySelector<HTMLElement>('[data-anotacoes] :is(h2, button)') : elementoDoVerso(ondeTermina(cap, trecho)!)?.querySelector<HTMLElement>('[data-numero]')),
     }
     setEscolha(NINGUEM)
-    setFolha({ tipo: 'anotacao', trecho })
+    setFolha({ tipo: 'anotacao', trecho, pergunta })
   }, [cap])
-  const abrirDoFim = useCallback((trecho: Trecho) => abrirAnotacao(trecho, true), [abrirAnotacao])
+  const abrirDoFim = useCallback((trecho: Trecho, pergunta?: string) => abrirAnotacao(trecho, true, pergunta), [abrirAnotacao])
   useEffect(() => {
     const a = anotada.current
     if (!a || folha || document.activeElement !== document.body || dados.notas.some((n) => n.ref === a.ref)) return
@@ -240,15 +245,30 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
   /* ---------- ouvir ---------- */
 
   const [comecou, setComecou] = useState<number>()
+  /** Os versículos escolhidos ao tocar em Ouvir: é o que a voz repete, se a pessoa pedir. Sem nenhum, o capítulo. */
+  const [trecho, setTrecho] = useState(NENHUM)
+  const [repetindo, setRepetindo] = useState(false)
   const ouvir = () => {
     const falas = cap.versos.map((x) => ({ v: x.v, texto: textoDe(x) }))
     // Quem já passou do texto quer ouvir o capítulo, não só o último versículo.
     const desde = escolhidos[0]?.v ?? (topo.current.fim > 0 ? topo.current.v : primeiro)
     setComecou(desde)
+    setTrecho(escolhidos.filter(textoDe).map((x) => x.v))
+    setRepetindo(false)
     limpar()
     setFolha(null)
     setSemVoz(null)
     void voz.current?.tocar(falas, desde, ajustes.voz)
+  }
+  /** A tela vai junto, mesmo que a pessoa tenha rolado para outro lugar. */
+  const voltar = () => {
+    lidoAntes.current = null
+    ultimoToque.current = 0
+    voz.current?.voltar()
+  }
+  const repetir = () => {
+    voz.current?.repetir(repetindo ? NENHUM : trecho.length ? trecho : cap.versos.map((x) => x.v))
+    setRepetindo(!repetindo)
   }
   const ultimoVerso = cap.versos.at(-1)!.v
   /** A voz chegou ao fim do capítulo. Quem mandou ler só o último versículo ainda não ouviu o capítulo. */
@@ -338,14 +358,19 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
           fala={fala}
           nome={fala.v ? `Versículo ${numeroDe(acharVerso(cap, fala.v)!)}` : ''}
           ritmo={ajustes.voz}
+          repetir={!trecho.length ? 'capítulo' : trecho.length > 1 ? 'trecho' : 'versículo'}
+          repetindo={repetindo}
           aoPausar={() => voz.current?.pausar()}
           aoContinuar={() => voz.current?.continuar()}
           aoParar={parar}
           aoAchar={() => fala.v && irAoVerso(fala.v, true, 0, 24)}
+          aoVoltar={voltar}
+          aoRepetir={repetir}
         />
       )}
 
       <div className={css.coluna}>
+        <p className={css.tempo}>{tempoDeLeitura(letras)}</p>
         {cap.titulo && (
           <p className={css.salmo}>
             <Partes p={cap.titulo} notas={ajustes.notas} aoAbrirNota={abrirNota} />
@@ -409,6 +434,7 @@ export function TelaCapitulo({ l, c, versao, cap, dados: iniciais, lido, alvo, p
           trecho={folha.trecho}
           atual={dados.notas.find((n) => n.ref === codigoTrecho(folha.trecho))}
           citacao={textoDoTrecho(cap, folha.trecho)}
+          pergunta={folha.pergunta}
           aoFechar={fecharFolha}
         />
       )}

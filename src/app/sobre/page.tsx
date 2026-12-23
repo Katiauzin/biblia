@@ -40,7 +40,7 @@ export default async function Tela() {
   return (
     <Pagina>
       <header className={css.topo}>
-        <BotaoIcone rotulo="Voltar para Você" nome="volta" href="/voce" />
+        <BotaoIcone rotulo="Voltar para Ajustes" nome="volta" href="/ajustes" />
         <h1>Sobre</h1>
       </header>
 

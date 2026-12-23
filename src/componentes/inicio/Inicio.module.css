@@ -21,31 +21,44 @@
   font-size: 16px;
   line-height: 1.2;
 }
-.guardados {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 88px;
-  padding: 18px var(--margem);
+.atalhos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--folha);
+}
+.atalhos a {
+  min-height: 76px;
+  padding: 13px var(--margem) 15px;
   background: var(--tela);
   color: var(--texto);
   text-decoration: none;
 }
-.guardados:focus-visible {
+.atalhos a + a {
+  padding-left: 18px;
+}
+.atalhos a:focus-visible {
   outline-offset: -5px;
 }
-.guardados b {
+.atalhos b {
   display: block;
-  font: 700 22px/1.15 var(--ui);
+  font: 700 19px/1.15 var(--ui);
 }
-.guardados span span {
+.atalhos a > span {
   display: block;
   min-height: 22px;
   margin-top: 4px;
 }
+@media (max-width: 299px) {
+  .atalhos {
+    grid-template-columns: 1fr;
+  }
+  .atalhos a + a {
+    padding-left: var(--margem);
+  }
+}
 @media (hover: hover) {
-  .guardados:hover b {
+  .atalhos a:hover b {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
@@ -78,7 +91,10 @@
     grid-area: 2 / 2;
     padding-bottom: 48px;
   }
-  .guardados {
-    padding: 24px 48px;
+  .atalhos a {
+    padding: 22px 48px 24px;
+  }
+  .atalhos a + a {
+    padding-left: 28px;
   }
 }

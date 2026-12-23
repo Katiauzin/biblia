@@ -23,11 +23,11 @@ const ANIMACOES = [
   { valor: 'reduzir', nome: 'Reduzir' },
 ] as const
 
+/** O título é o da própria tela. */
 export function Ajustes({ amostra }: { amostra: Versiculo[] }) {
   const a = useAjustes()
   return (
     <section className={`${geral.bloco} ${css.ajustes}`} aria-labelledby="ajustes">
-      <h2 id="ajustes">Ajustes</h2>
       <Escolha titulo="Tema" opcoes={TEMAS} valor={a.tema} aoMudar={(tema) => mudarAjustes({ tema })} />
       <div>
         <label htmlFor="letra">Tamanho da letra</label>

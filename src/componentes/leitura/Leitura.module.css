@@ -13,6 +13,12 @@
   max-width: var(--coluna);
   margin-inline: auto;
 }
+/* a margem do tamanho pronto que a pessoa escolheu. Com a letra do navegador a 150% ou mais, vale a da tela estreita */
+@media (min-width: 300px) {
+  .coluna {
+    --margem: var(--margem-texto, 24px);
+  }
+}
 
 .cabecalho {
   position: sticky;
@@ -99,6 +105,11 @@
   background: var(--tela);
 }
 
+.tempo {
+  padding: 6px var(--margem) 0;
+  color: var(--texto2);
+  font: 400 max(16px, 0.72 * var(--letra)) / 1.35 var(--ui);
+}
 .salmo {
   padding: 10px var(--margem) 6px;
   color: var(--texto2);
@@ -153,9 +164,18 @@
   background: var(--botao);
   color: var(--botao-texto);
 }
-.anterior {
-  color: var(--texto);
-  box-shadow: inset 0 0 0 2px var(--borda);
+/* mais leve: quem termina um capítulo quase sempre segue */
+.vizinhos .anterior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-height: 48px;
+  color: var(--link);
+  font: 600 17px/1.2 var(--ui);
+}
+.vizinhos .anterior small {
+  font-size: inherit;
 }
 @media (min-width: 600px) {
   .vizinhos {
@@ -209,6 +229,51 @@
   min-height: 48px;
   min-width: 142px;
   padding-inline: 16px;
+}
+.vozMais {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.vozMais > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--raio);
+  background: var(--tela);
+  font: 600 16px/1.1 var(--ui);
+  text-align: center;
+}
+.vozMais > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.vozMais > [aria-pressed='true'] {
+  background: var(--botao);
+  color: var(--botao-texto);
+}
+.ritmo {
+  grid-column: 1 / -1;
+}
+@media (min-width: 560px) {
+  .vozMais {
+    grid-template-columns: auto auto 1fr;
+  }
+  .vozMais > button {
+    max-width: 128px;
+  }
+  .ritmo {
+    grid-column: auto;
+  }
+}
+@media (max-width: 359px) {
+  .tocar {
+    min-width: 0;
+    padding-inline: 14px;
+  }
 }
 .ritmo legend {
   position: absolute;
@@ -293,6 +358,29 @@
   .barra h1[data-tamanho='longo'] {
     font-size: 18px;
   }
+  /* o nome do versículo em uma linha só dele. O que não cabe rola dentro dos controles, para sobrar texto em cima */
+  .voz {
+    max-height: 52dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .vozLinha {
+    flex-wrap: wrap;
+    row-gap: 0;
+    margin-bottom: 8px;
+  }
+  .vozLinha > :first-child {
+    flex-basis: 100%;
+  }
+  .tocar {
+    flex: 1;
+  }
+  .vozMais > button {
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: 4px;
+    font-size: 15px;
+  }
   /* o botão desce, na linha do texto */
   .lido {
     flex-wrap: wrap;
@@ -359,6 +447,7 @@
 }
 @media (forced-colors: active) {
   .voz,
+  .vozMais > button,
   .vizinhos a {
     border: 1px solid;
   }

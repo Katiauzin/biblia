@@ -1,8 +1,44 @@
 .jogar {
   padding-bottom: var(--margem);
 }
-.jogar h1 {
+.alto {
   padding: 26px var(--margem) 20px;
+}
+.alto p {
+  margin-top: 8px;
+  color: var(--texto2);
+  text-wrap: balance;
+}
+.resto[data-espera='true'] {
+  visibility: hidden;
+}
+/* os últimos jogos: uma linha cada um, com a capa pequena */
+.deNovo {
+  padding: 0 var(--margem) 24px;
+}
+.deNovo h2 {
+  margin-bottom: 10px;
+}
+.deNovo ul {
+  display: grid;
+  gap: 8px;
+}
+.deNovo a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding-right: 14px;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--tela);
+  color: var(--texto);
+  font: 700 19px/1.12 var(--ui);
+  text-decoration: none;
+}
+.deNovo svg {
+  flex: none;
+  width: 106px;
 }
 .hoje {
   display: grid;
@@ -63,14 +99,25 @@
   .grade {
     grid-template-columns: 1fr;
   }
+  .deNovo a {
+    min-height: 56px;
+    padding: 6px 14px;
+  }
+  .deNovo svg {
+    display: none;
+  }
 }
 @media (hover: hover) {
   .jogo:hover {
     transform: translateY(-3px);
   }
+  .deNovo a:hover {
+    text-decoration: underline;
+  }
 }
 @media (min-width: 700px) {
-  .hoje {
+  .hoje,
+  .deNovo ul {
     grid-template-columns: 1fr 1fr;
   }
   /* os dois têm a mesma altura: o texto e o botão ficam no meio do que sobra */
@@ -95,9 +142,17 @@
   }
 }
 @media (min-width: 900px) {
-  .jogar h1 {
+  .alto {
     padding: 44px 48px 24px;
+  }
+  .alto h1 {
     font-size: 48px;
+  }
+  .alto p {
+    font-size: 19px;
+  }
+  .deNovo {
+    padding: 0 48px 32px;
   }
   .parte {
     padding: 36px 48px 0;
@@ -118,7 +173,8 @@
   }
 }
 @media (forced-colors: active) {
-  .jogo {
+  .jogo,
+  .deNovo a {
     border: 1px solid;
   }
 }

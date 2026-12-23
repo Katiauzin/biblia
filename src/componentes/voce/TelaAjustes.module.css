@@ -1,0 +1,89 @@
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: calc(-1 * var(--topo-seguro));
+  padding: calc(10px + var(--topo-seguro)) var(--margem) 10px 12px;
+  background: var(--folha);
+}
+.topo h1 {
+  font-size: 28px;
+}
+:root:has(.tela) {
+  scroll-padding-top: calc(var(--topo-seguro) + 64px);
+}
+/* os atalhos das partes: quem veio pelo backup não precisa passar pela letra */
+.partes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px var(--margem) 2px;
+}
+.partes a {
+  display: grid;
+  flex: 1 0 auto;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: var(--raio);
+  background: var(--tela);
+  color: var(--texto);
+  font: 600 16px/1.15 var(--ui);
+  text-align: center;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .partes a:hover {
+    text-decoration: underline;
+  }
+}
+/* antes de a tela se montar, um toque em um botão se perderia */
+.colunas[data-espera='true'] {
+  visibility: hidden;
+}
+/* em tela estreita, duas em cada linha */
+@media (max-width: 359px) {
+  .partes a {
+    flex-basis: 40%;
+  }
+}
+@media (max-width: 219px) {
+  .topo h1 {
+    font-size: 22px;
+  }
+}
+@media (min-width: 900px) {
+  .topo {
+    padding-inline: 34px 48px;
+  }
+  .partes {
+    gap: 8px;
+    padding-inline: 48px;
+  }
+  .partes a {
+    flex: none;
+    padding-inline: 18px;
+  }
+  .colunas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+/* deitado, o título preso tomaria um pedaço grande da tela */
+@media (max-height: 480px) {
+  .topo {
+    position: static;
+  }
+  :root:has(.tela) {
+    scroll-padding-top: 0;
+  }
+}
+@media (forced-colors: active) {
+  .partes a {
+    border: 1px solid;
+  }
+}

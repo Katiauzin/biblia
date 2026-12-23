@@ -1,8 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import type { Perguntas } from '../../src/nucleo/fio'
 import type { Livro, Traducao } from '../../src/nucleo/tipos'
 import { versiculo } from './texto'
+
+const perguntas = JSON.parse(readFileSync('conteudo/perguntas-abertas.json', 'utf8')) as Perguntas
 
 const numero = (page: Page, v: number) => page.getByRole('button', { name: `Versículo ${v}`, exact: true })
 const verso = (page: Page, v: number) => page.locator(`[data-v="${v}"]`)
@@ -489,11 +492,16 @@ test.describe('anotar', () => {
   test('o capítulo inteiro, pelo convite do fim', async ({ page }) => {
     await abrir(page, '/ler?l=JHN&c=3', 'João 3')
     await expect(page.getByRole('heading', { name: 'Suas anotações neste capítulo' })).toHaveCount(0)
-    await expect(page.getByText('Quer anotar algo deste capítulo?')).toBeAttached()
+    // Uma pergunta aberta do tipo do livro, que muda com o dia.
+    const pergunta = (await secao(page).locator('p').textContent())!
+    expect([...perguntas.historia, ...perguntas.qualquer]).toContain(pergunta)
     await expect(page.getByRole('link', { name: 'Ver todas as anotações' })).toHaveCount(0)
     const convite = page.getByRole('button', { name: 'Anotar este capítulo' })
     await convite.click()
     await expect(page.getByRole('dialog', { name: 'Anotação em João 3', exact: true })).toBeVisible()
+    // Ela segue à vista de quem escreve, e o leitor de tela diz junto com o campo.
+    await expect(page.getByRole('dialog').getByText(pergunta)).toBeVisible()
+    await expect(campo(page)).toHaveAccessibleDescription(pergunta)
     await campo(page).fill('Sobre o capítulo todo')
     await guardar(page).click()
     const s = secao(page)
@@ -1315,3 +1323,320 @@ for (const tema of ['claro', 'escuro']) {
     await conferir(page, 'livro que não abriu')
   })
 }
+
+test.describe('tamanhos prontos', () => {
+  const abrirLetra = (page: Page) => page.getByRole('button', { name: 'Letra e tema' }).click()
+  const pronto = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
+  const NOMES = ['Compacto', 'Padrão', 'Grande', 'Baixa visão']
+
+  test('mudam letra, linha e margem juntos, sem tirar a pessoa do lugar, e ficam guardados', async ({ page }) => {
+    await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
+    const medidas = () => verso(page, 16).evaluate((e) => ({ letra: getComputedStyle(e).fontSize, linha: parseFloat(getComputedStyle(e).lineHeight), margem: getComputedStyle(e.parentElement!).paddingLeft }))
+    expect(await medidas()).toEqual({ letra: '20px', linha: 33.6, margem: '24px' })
+    await abrirLetra(page)
+    await expect(pronto(page, 'Padrão')).toBeChecked()
+    await pronto(page, 'Compacto').check()
+    expect(await medidas()).toEqual({ letra: '18px', linha: 27, margem: '18px' })
+    // com as setas do teclado também
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await expect(pronto(page, 'Grande')).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(pronto(page, 'Baixa visão')).toBeChecked()
+    expect(await medidas()).toEqual({ letra: '32px', linha: 51.2, margem: '15px' })
+    await expect(verso(page, 16)).toBeInViewport()
+    await page.reload()
+    await expect(verso(page, 16)).toBeInViewport({ timeout: 25_000 })
+    expect(await medidas()).toEqual({ letra: '32px', linha: 51.2, margem: '15px' })
+    expect(await sobraNaLargura(page)).toBeLessThanOrEqual(0)
+  })
+
+  test('o controle fino continua valendo, e a letra guardada antes deles também', async ({ page }) => {
+    await comAjustes(page, { letra: 26 })
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await expect(verso(page, 1)).toHaveCSS('font-size', '26px')
+    await expect(verso(page, 1)).toHaveCSS('line-height', '43.68px')
+    await abrirLetra(page)
+    for (const nome of NOMES) await expect(pronto(page, nome)).not.toBeChecked()
+    await pronto(page, 'Grande').check()
+    await page.getByRole('button', { name: 'Letra maior' }).click()
+    await expect(verso(page, 1)).toHaveCSS('font-size', '28px')
+    await expect(verso(page, 1)).toHaveCSS('line-height', '47.6px')
+    await expect(pronto(page, 'Grande')).not.toBeChecked()
+  })
+
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [195, 422],
+  ])
+    test(`em ${width}x${height}, os quatro cabem inteiros e sobra texto para ver a mudança`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await abrir(page, '/ler?l=JHN&c=3&v=16', 'João 3')
+      await abrirLetra(page)
+      for (const nome of NOMES) {
+        const cartao = page.locator('label', { has: pronto(page, nome) })
+        await expect(cartao).toBeInViewport({ ratio: 1 })
+        const { height: alto, width: largo } = (await cartao.boundingBox())!
+        expect(Math.min(alto, largo)).toBeGreaterThanOrEqual(44)
+      }
+      expect(await cortados(page)).toEqual([])
+      const cabecalho = (await page.locator('[data-cabecalho]').boundingBox())!
+      expect((await page.getByRole('dialog').boundingBox())!.y - cabecalho.y - cabecalho.height).toBeGreaterThan(60)
+      expect(await sobraNaLargura(page)).toBeLessThanOrEqual(0)
+    })
+})
+
+test('o tempo de leitura aparece no começo do capítulo', async ({ page }) => {
+  await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+  await expect(page.getByText('Uns 4 minutos de leitura', { exact: true })).toBeInViewport({ ratio: 1 })
+  await abrir(page, '/ler?l=PSA&c=117', 'Salmo 117')
+  await expect(page.getByText('Menos de 1 minuto de leitura', { exact: true })).toBeVisible()
+})
+
+test('"Anterior" é mais leve do que "Próximo", e os dois têm o tamanho de um dedo', async ({ page }) => {
+  await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+  const [proximo, anterior] = [page.getByRole('link', { name: 'Próximo João 4' }), page.getByRole('link', { name: 'Anterior João 2' })]
+  await expect(proximo).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(anterior).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  const [p, a] = [(await proximo.boundingBox())!, (await anterior.boundingBox())!]
+  expect(a.height).toBeLessThan(p.height)
+  expect(a.height).toBeGreaterThanOrEqual(44)
+})
+
+test.describe('voltar e repetir na voz', () => {
+  const BR = { name: 'Brasil', lang: 'pt-BR', localService: true }
+  const controles = (page: Page) => page.getByRole('region', { name: 'Leitura em voz alta' })
+  const lendo = (page: Page, v: number) => expect(controles(page).getByRole('button', { name: `Versículo ${v}`, exact: true })).toBeVisible()
+
+  test('voltar lê de novo o versículo anterior, e a tela vai junto', async ({ page }) => {
+    await vozFalsa(page, [BR])
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await numero(page, 5).click()
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    await lendo(page, 5)
+    const voltar = controles(page).getByRole('button', { name: 'Voltar um versículo' })
+    await voltar.click()
+    await lendo(page, 4)
+    await voltar.click()
+    await lendo(page, 3)
+    await expect(verso(page, 3)).toBeInViewport({ ratio: 1 })
+    await expect.poll(async () => (await falas(page)).at(-1)?.texto).toBe(versiculo('JHN', 3, 3).slice(0, (await falas(page)).at(-1)?.texto.length))
+    // quem rolou para longe pediu para ouvir de novo: a tela vai até lá
+    await verso(page, 30).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await encostar(page)
+    await voltar.click()
+    await expect(verso(page, 2)).toBeInViewport({ ratio: 1 })
+    // em pausa, voltar já lê
+    await controles(page).getByRole('button', { name: 'Pausar' }).click()
+    await voltar.click()
+    await lendo(page, 1)
+    await expect(controles(page).getByRole('button', { name: 'Pausar' })).toBeVisible()
+  })
+
+  test('repete o trecho escolhido até a pessoa desligar', async ({ page }) => {
+    await vozFalsa(page, [BR])
+    await abrir(page, '/ler?l=PSA&c=23', 'Salmo 23')
+    await numero(page, 1).click()
+    await numero(page, 2).click()
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    const repetir = controles(page).getByRole('button', { name: 'Repetir trecho' })
+    await expect(repetir).toHaveAttribute('aria-pressed', 'false')
+    await repetir.focus()
+    await page.keyboard.press('Enter')
+    await expect(repetir).toHaveAttribute('aria-pressed', 'true')
+    for (const v of [2, 1, 2, 1]) {
+      while (!(await controles(page).getByRole('button', { name: `Versículo ${v}`, exact: true }).isVisible())) await acabar(page)
+      await expect(verso(page, v)).toBeInViewport()
+    }
+    await repetir.click()
+    for (const v of [2, 3]) while (!(await controles(page).getByRole('button', { name: `Versículo ${v}`, exact: true }).isVisible())) await acabar(page)
+    await lendo(page, 3)
+  })
+
+  test('sem trecho escolhido, repete o capítulo', async ({ page }) => {
+    await vozFalsa(page, [BR])
+    await abrir(page, '/ler?l=PSA&c=117', 'Salmo 117')
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    await controles(page).getByRole('button', { name: 'Repetir capítulo' }).click()
+    for (const v of [2, 1]) while (!(await controles(page).getByRole('button', { name: `Versículo ${v}`, exact: true }).isVisible())) await acabar(page)
+    await controles(page).getByRole('button', { name: 'Repetir capítulo' }).click()
+    while (await controles(page).isVisible()) await acabar(page)
+    // Quem ouve de novo começa sem repetir. Com um versículo só, o botão diz isso.
+    await numero(page, 2).click()
+    await page.getByRole('button', { name: 'Ouvir' }).click()
+    await expect(controles(page).getByRole('button', { name: 'Repetir versículo' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [195, 422],
+  ])
+    test(`em ${width}x${height}, os controles cabem e deixam ver o que está sendo lido`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await comAjustes(page, { animacoes: 'reduzir' })
+      await vozFalsa(page, [BR])
+      await abrir(page, '/ler?l=PSA&c=119&v=105', 'Salmo 119')
+      await numero(page, 105).click()
+      await page.getByRole('button', { name: 'Ouvir' }).click()
+      await lendo(page, 105)
+      const c = controles(page)
+      for (const b of await c.locator('button, label').all()) {
+        await b.scrollIntoViewIfNeeded()
+        await expect(b).toBeInViewport({ ratio: 1 })
+        expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        expect(await b.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0)
+      }
+      const [topo, base] = [(await page.locator('[data-cabecalho]').boundingBox())!, (await c.boundingBox())!]
+      const r = (await verso(page, 105).boundingBox())!
+      expect(Math.min(base.y, r.y + r.height) - Math.max(topo.y + topo.height, r.y)).toBeGreaterThan(60)
+      expect(await sobraNaLargura(page)).toBeLessThanOrEqual(0)
+    })
+
+  for (const tema of ['claro', 'escuro'])
+    test(`acessibilidade, tema ${tema}`, async ({ page }) => {
+      await comAjustes(page, { tema, animacoes: 'reduzir', letra: 32, tamanho: 'baixa-visao' })
+      await vozFalsa(page, [BR])
+      await abrir(page, '/ler?l=PSA&c=23', 'Salmo 23')
+      await conferir(page, 'tempo e baixa visão')
+      await page.getByRole('button', { name: 'Letra e tema' }).click()
+      await conferir(page, 'tamanhos prontos')
+      await page.getByRole('button', { name: 'Fechar' }).click()
+      await numero(page, 2).click()
+      await page.getByRole('button', { name: 'Ouvir' }).click()
+      await conferir(page, 'voltar e repetir')
+      await controles(page).getByRole('button', { name: 'Repetir versículo' }).click()
+      await conferir(page, 'repetindo')
+      await page.getByRole('button', { name: 'Parar' }).click()
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+      await conferir(page, 'pergunta do fim')
+      await page.getByRole('button', { name: 'Anotar este capítulo' }).click()
+      await conferir(page, 'anotar com a pergunta')
+    })
+})
+
+test.describe('tela acesa', () => {
+  /** `acesa` conta os pedidos que ninguém soltou. */
+  type ComTela = Window & { tela: { pedidos: number; acesa: number } }
+  const tela = (page: Page) => page.evaluate(() => ({ ...(window as unknown as ComTela).tela }))
+  const telaFalsa = (page: Page, deixa = true) =>
+    page.addInitScript((deixa) => {
+      const t = ((window as unknown as ComTela).tela = { pedidos: 0, acesa: 0 })
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: {
+          async request() {
+            t.pedidos++
+            if (!deixa) throw new DOMException('não', 'NotAllowedError')
+            t.acesa++
+            const trava = {
+              released: false,
+              async release() {
+                if (!trava.released) t.acesa--
+                trava.released = true
+              },
+            }
+            return trava
+          },
+        },
+      })
+    }, deixa)
+
+  test('por 5 minutos desde o último toque ou rolagem', async ({ page }) => {
+    await page.clock.install()
+    await telaFalsa(page)
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await expect.poll(async () => (await tela(page)).acesa).toBe(1)
+    const { pedidos } = await tela(page)
+    await page.clock.fastForward('04:00')
+    // A rolagem chega depois, e o relógio de mentira não espera por ela.
+    await page.evaluate(
+      () =>
+        new Promise<void>((ok) => {
+          addEventListener('scroll', () => ok(), { once: true })
+          scrollBy(0, 300)
+        }),
+    )
+    await page.clock.fastForward('04:00')
+    // rolar renova o tempo, sem pedir outra vez
+    expect(await tela(page)).toEqual({ pedidos, acesa: 1 })
+    await page.clock.fastForward('01:10')
+    expect((await tela(page)).acesa).toBe(0)
+    // um toque acende de novo, e sair da leitura solta
+    await numero(page, 5).click()
+    await expect.poll(async () => (await tela(page)).acesa).toBe(1)
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+    await expect(page).toHaveURL(/biblia/)
+    await expect.poll(async () => (await tela(page)).acesa).toBe(0)
+  })
+
+  test('onde o aparelho não deixa ou não tem, a leitura segue igual', async ({ page, context }) => {
+    await telaFalsa(page, false)
+    await abrir(page, '/ler?l=JHN&c=3', 'João 3')
+    await expect.poll(async () => (await tela(page)).pedidos).toBeGreaterThan(0)
+    const { pedidos } = await tela(page)
+    // Rolar não vira um pedido por pixel.
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 40)
+    expect((await tela(page)).pedidos - pedidos).toBeLessThan(4)
+    const outra = await context.newPage()
+    outra.on('pageerror', (e) => {
+      throw e
+    })
+    await outra.addInitScript(() => void Reflect.deleteProperty(Navigator.prototype, 'wakeLock'))
+    await abrir(outra, '/ler?l=JHN&c=3', 'João 3')
+    expect(await outra.evaluate(() => 'wakeLock' in navigator)).toBe(false)
+    await numero(outra, 5).click()
+    await expect(outra.getByRole('dialog', { name: 'João 3:5' })).toBeVisible()
+  })
+})
+
+test('do começo ao fim só com o teclado e sem movimento: tamanho, voz, próximo e pergunta', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await vozFalsa(page, [{ name: 'Brasil', lang: 'pt-BR', localService: true }])
+  await abrir(page, '/ler?l=PSA&c=117', 'Salmo 117')
+  await expect(page.locator('html')).toHaveAttribute('data-calmo', 'true')
+  const alvo = (role: 'button' | 'radio' | 'link', name: string | RegExp) => page.getByRole(role, { name, exact: true })
+  /** Anda com Tab até o alvo, que precisa mostrar o foco. Nada pode estar se mexendo no caminho. */
+  const ate = async (onde: ReturnType<typeof alvo>) => {
+    for (let i = 0; i < 25 && !(await onde.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab')
+    await expect(onde).toBeFocused()
+    await expect(onde).toBeInViewport()
+    expect(await onde.evaluate((e) => [e, e.parentElement!].some((x) => getComputedStyle(x).outlineStyle !== 'none'))).toBe(true)
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().duration) > 1).length)).toBe(0)
+  }
+
+  await ate(alvo('button', 'Letra e tema'))
+  await page.keyboard.press('Enter')
+  await ate(alvo('radio', 'Padrão'))
+  await page.keyboard.press('ArrowRight')
+  await expect(alvo('radio', 'Grande')).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(alvo('button', 'Letra e tema')).toBeFocused()
+
+  await page.keyboard.press('Shift+Tab')
+  await expect(alvo('button', 'Ouvir')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await ate(alvo('button', 'Voltar um versículo'))
+  await ate(alvo('button', 'Repetir capítulo'))
+  await page.keyboard.press('Space')
+  await expect(alvo('button', 'Repetir capítulo')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Shift+Tab')
+  await expect(alvo('button', 'Voltar um versículo')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(alvo('button', 'Parar')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(alvo('button', 'Ouvir')).toBeFocused()
+
+  await ate(alvo('link', /^Anterior/))
+  await ate(alvo('link', /^Próximo/))
+  await ate(alvo('button', 'Anotar este capítulo'))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('textbox')).toBeFocused()
+  await page.keyboard.type('Só com o teclado')
+  await ate(alvo('button', 'Guardar'))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Anotação guardada.')).toBeVisible()
+})

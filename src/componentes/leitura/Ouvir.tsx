@@ -1,6 +1,7 @@
 import { Botao, BotaoIcone } from '@/componentes/Botao'
 import { Escolha } from '@/componentes/Controles'
 import { Folha } from '@/componentes/Folha'
+import { Icone } from '@/componentes/Icone'
 import { mudarAjustes } from '@/dados/ajustes'
 import type { Fala, MotivoVoz } from '@/dados/voz'
 import folhas from './Folhas.module.css'
@@ -13,7 +14,32 @@ const RITMOS = [
 ] as const
 
 /** Controles da voz, presos na base enquanto a leitura acontece. */
-export function Controles({ fala, nome, ritmo, aoPausar, aoContinuar, aoParar, aoAchar }: { fala: Fala; nome: string; ritmo: 0.8 | 1 | 1.25; aoPausar: () => void; aoContinuar: () => void; aoParar: () => void; aoAchar: () => void }) {
+export function Controles({
+  fala,
+  nome,
+  ritmo,
+  repetir,
+  repetindo,
+  aoPausar,
+  aoContinuar,
+  aoParar,
+  aoAchar,
+  aoVoltar,
+  aoRepetir,
+}: {
+  fala: Fala
+  nome: string
+  ritmo: 0.8 | 1 | 1.25
+  /** O que o botão de repetir repete. */
+  repetir: 'versículo' | 'trecho' | 'capítulo'
+  repetindo: boolean
+  aoPausar: () => void
+  aoContinuar: () => void
+  aoParar: () => void
+  aoAchar: () => void
+  aoVoltar: () => void
+  aoRepetir: () => void
+}) {
   const lendo = fala.estado === 'falando'
   return (
     <section className={css.voz} aria-label="Leitura em voz alta" data-cobre>
@@ -33,8 +59,17 @@ export function Controles({ fala, nome, ritmo, aoPausar, aoContinuar, aoParar, a
         </Botao>
         <BotaoIcone rotulo="Parar" nome="fecha" onClick={aoParar} />
       </div>
-      <div className={css.ritmo}>
-        <Escolha titulo="Velocidade" opcoes={RITMOS} valor={ritmo} aoMudar={(voz) => mudarAjustes({ voz })} />
+      <div className={css.vozMais}>
+        <button type="button" disabled={fala.v === null} onClick={aoVoltar}>
+          Voltar um versículo
+        </button>
+        <button type="button" disabled={fala.v === null} aria-pressed={repetindo} onClick={aoRepetir}>
+          {repetindo && <Icone nome="certo" tamanho={18} traco={3} />}
+          Repetir {repetir}
+        </button>
+        <div className={css.ritmo}>
+          <Escolha titulo="Velocidade" opcoes={RITMOS} valor={ritmo} aoMudar={(voz) => mudarAjustes({ voz })} />
+        </div>
       </div>
     </section>
   )

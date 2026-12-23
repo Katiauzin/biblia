@@ -17,6 +17,8 @@ const TELAS = [
   '/linha-do-tempo',
   '/ordem-dos-livros',
   '/embaralhado',
+  '/de-cor',
+  '/de-cor?ref=PSA.23.1',
   '/caca-palavras',
   '/memoria',
   '/grupo',
@@ -29,7 +31,10 @@ const TELAS = [
   '/cruzadinha',
   '/grupos-de-quatro',
   '/planos',
+  '/rever',
   '/voce',
+  '/ajustes',
+  '/fio',
   '/sobre',
 ]
 

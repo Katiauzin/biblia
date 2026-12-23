@@ -97,6 +97,8 @@ export const MEDALHAS: readonly Medalha[] = [
   { id: 'biblia-inteira', nome: 'A Bíblia inteira', como: 'Leia os 66 livros', peso: 18, conta: (f) => [f.livros.length, 66] },
   { id: 'plano', nome: 'Plano completo', como: 'Termine um plano de leitura', peso: 30, conta: (f) => [f.planos, 1] },
   { id: 'sete-dias', nome: 'Sete dias', como: 'Chegue a uma sequência de 7 dias', conta: (f) => [f.maiorSequencia, 7] },
+  // Para quem só lê aos domingos: nunca faz sequência, e chega lá do mesmo jeito.
+  { id: 'aos-poucos', nome: 'Aos poucos', como: 'Leia ou jogue em 7 dias, seguidos ou não', conta: (f) => [f.dias, 7] },
   { id: 'trinta-dias', nome: 'Trinta dias', como: 'Chegue a uma sequência de 30 dias', conta: (f) => [f.maiorSequencia, 30] },
   { id: 'cem-dias', nome: 'Cem dias', como: 'Leia ou jogue em 100 dias diferentes', conta: (f) => [f.dias, 100] },
   { id: 'anotacoes', nome: 'De próprio punho', como: 'Escreva 10 anotações', conta: (f) => [f.anotacoes, 10] },

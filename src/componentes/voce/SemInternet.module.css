@@ -47,38 +47,3 @@
     gap: 6px 14px;
   }
 }
-
-/* as versões que a pessoa pode baixar e apagar */
-.outras {
-  margin-top: 22px;
-}
-.extra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--falta);
-}
-.outras + ul {
-  margin: 10px 0 -8px;
-}
-.extra p {
-  flex: 1 1 9em;
-}
-.botoes {
-  display: flex;
-  margin-left: auto;
-}
-.extra b,
-.extra p span {
-  display: block;
-}
-.extra b {
-  font-weight: 600;
-  line-height: 1.25;
-}
-.extra p span {
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-}

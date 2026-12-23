@@ -3,10 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lerEndereco } from '@/componentes/leitura/endereco'
 import { TRADUCAO } from '@/dados/biblia'
 import { criarVoz, dividir, escolherVoz, type Fala } from '@/dados/voz'
-import { enderecoLeitura } from '@/nucleo/referencia'
-import { textoDe } from '@/nucleo/texto'
+import { LETRA_MAX, LETRA_MIN, limparAjustes, PADRAO, TAMANHOS } from '@/nucleo/ajustes'
+import { perguntaDoCapitulo, tempoDeLeitura, tipoDoCapitulo } from '@/nucleo/leitura'
+import { LIVROS } from '@/nucleo/livros'
+import { enderecoLeitura, totalCapitulos } from '@/nucleo/referencia'
+import { pesosDoCapitulo, textoDe } from '@/nucleo/texto'
 import type { Livro } from '@/nucleo/tipos'
 import { lerTrecho } from '@/nucleo/trecho'
+import perguntas from '../../conteudo/perguntas-abertas.json'
 
 const livro = (id: string) => JSON.parse(readFileSync(`public/biblia/blivre/${TRADUCAO.versao}/${id}.json`, 'utf8')) as Livro
 
@@ -237,5 +241,141 @@ describe('leitura em voz alta', () => {
     expect(s.ditas.map((u) => u.text)).toEqual(['um', 'um'])
     voz.parar()
     expect(falas.at(-1)!.estado).toBe('parada')
+  })
+  it('volta um versículo, do começo dele, mesmo antes de onde a leitura começou', async () => {
+    const voz = criar()
+    await voz.tocar(versos, 3, 1)
+    voz.voltar()
+    vi.advanceTimersByTime(100)
+    expect(falas.at(-1)).toMatchObject({ estado: 'falando', v: 2, ja: 0 })
+    // no segundo pedaço do 2, volta para o 1, e não para o começo do 2
+    acabar()
+    expect(falas.at(-1)!.ja).toBeGreaterThan(0)
+    voz.voltar()
+    vi.advanceTimersByTime(100)
+    expect(ultima().text).toBe('um')
+    // antes do primeiro não há nada: ele recomeça
+    voz.voltar()
+    vi.advanceTimersByTime(100)
+    expect(falas.at(-1)).toMatchObject({ estado: 'falando', v: 1 })
+    expect(s.ditas.slice(-2).map((u) => u.text)).toEqual(['um', 'um'])
+  })
+  it('voltar com a leitura em pausa já lê; com ela parada, não faz nada', async () => {
+    const voz = criar()
+    voz.voltar()
+    expect(falas).toEqual([])
+    await voz.tocar(versos, 3, 1)
+    voz.pausar()
+    voz.voltar()
+    expect(falas.at(-1)).toMatchObject({ estado: 'falando', v: 2 })
+  })
+  it('repete o capítulo, até a pessoa desligar', async () => {
+    const voz = criar()
+    await voz.tocar(versos, 3, 1)
+    voz.repetir([1, 2, 3])
+    expect(falas.at(-1)).toMatchObject({ v: 3, repetiu: false })
+    acabar()
+    expect(falas.at(-1)).toMatchObject({ estado: 'falando', v: 1, repetiu: true })
+    voz.repetir([])
+    acabar()
+    acabar()
+    acabar()
+    expect(falas.at(-1)!.v).toBe(3)
+    acabar()
+    expect(falas.at(-1)!.estado).toBe('parada')
+    // a leitura seguinte começa sem repetir
+    await voz.tocar(versos, 3, 1)
+    expect(falas.at(-1)).toMatchObject({ v: 3, repetiu: false })
+    acabar()
+    expect(falas.at(-1)!.estado).toBe('parada')
+  })
+  it('repete só o trecho escolhido, mesmo salteado, e voltar não sai dele', async () => {
+    const voz = criar()
+    await voz.tocar(versos, 1, 1)
+    voz.repetir([1, 3])
+    acabar()
+    expect(falas.at(-1)!.v).toBe(3)
+    voz.voltar()
+    vi.advanceTimersByTime(100)
+    expect(falas.at(-1)!.v).toBe(1)
+    acabar()
+    acabar()
+    expect(falas.at(-1)!.v).toBe(1)
+  })
+  it('quem já passou do trecho volta para ele na hora de repetir', async () => {
+    const voz = criar()
+    await voz.tocar(versos, 3, 1)
+    voz.repetir([1])
+    vi.advanceTimersByTime(100)
+    expect(falas.at(-1)).toMatchObject({ estado: 'falando', v: 1 })
+    expect(ultima().text).toBe('um')
+    // em pausa, muda de lugar e continua em pausa
+    voz.repetir([])
+    voz.pausar()
+    voz.repetir([3])
+    expect(falas.at(-1)).toMatchObject({ estado: 'pausada', v: 3 })
+    voz.continuar()
+    expect(ultima().text).toBe('tres')
+  })
+})
+
+describe('tempo de leitura', () => {
+  const letras = (id: string, c: number) => pesosDoCapitulo(livro(id).capitulos[c - 1]).reduce((a, b) => a + b, 0)
+  it('diz uns minutos, sem fingir que é exato', () => {
+    expect(tempoDeLeitura(letras('JHN', 3))).toBe('Uns 4 minutos de leitura')
+    expect(tempoDeLeitura(letras('PSA', 119))).toBe('Uns 14 minutos de leitura')
+    expect(tempoDeLeitura(letras('PSA', 23))).toBe('Mais ou menos 1 minuto de leitura')
+    expect(tempoDeLeitura(letras('PSA', 117))).toBe('Menos de 1 minuto de leitura')
+  })
+})
+
+describe('pergunta do fim do capítulo', () => {
+  it('segue o tipo do livro', () => {
+    for (const [l, c, tipo] of [
+      ['GEN', 1, 'historia'],
+      ['RUT', 2, 'historia'],
+      ['PSA', 23, 'oracao'],
+      ['LAM', 3, 'oracao'],
+      ['PRO', 3, 'sabedoria'],
+      ['ISA', 55, 'ensino'],
+      ['JON', 1, 'historia'],
+      ['ACT', 2, 'historia'],
+      ['ROM', 8, 'ensino'],
+      // partes que são de outro tipo dentro do livro
+      ['EXO', 14, 'historia'],
+      ['EXO', 20, 'ensino'],
+      ['MAT', 4, 'historia'],
+      ['MAT', 5, 'ensino'],
+      ['JHN', 17, 'oracao'],
+      ['JOB', 1, 'historia'],
+      ['JOB', 28, 'sabedoria'],
+    ] as const)
+      expect([l, c, tipoDoCapitulo(l, c)]).toEqual([l, c, tipo])
+  })
+  it('todo capítulo tem a sua, e ela muda no capítulo seguinte e no outro dia', () => {
+    for (const { id } of LIVROS)
+      for (let c = 1; c <= totalCapitulos(id); c++) {
+        const tipo = tipoDoCapitulo(id, c)
+        const p = perguntaDoCapitulo(id, c, 20_000, perguntas)
+        expect([...perguntas[tipo], ...perguntas.qualquer]).toContain(p)
+        expect(perguntaDoCapitulo(id, c, 20_001, perguntas)).not.toBe(p)
+        if (c > 1 && tipoDoCapitulo(id, c - 1) === tipo) expect(perguntaDoCapitulo(id, c - 1, 20_000, perguntas)).not.toBe(p)
+      }
+  })
+})
+
+describe('tamanhos prontos', () => {
+  it('do menor para o maior, dentro do que o controle fino alcança', () => {
+    const letras = TAMANHOS.map((t) => t.letra)
+    expect(letras).toEqual([...letras].sort((a, b) => a - b))
+    expect(letras[0]).toBeGreaterThanOrEqual(LETRA_MIN)
+    expect(letras.at(-1)).toBeLessThanOrEqual(LETRA_MAX)
+    for (const t of TAMANHOS) expect(t.linha).toBeGreaterThanOrEqual(1.5)
+  })
+  it('o padrão é o de sempre, e quem já tinha escolhido a letra fica com ela', () => {
+    expect(TAMANHOS.find((t) => t.id === PADRAO.tamanho)).toMatchObject({ letra: PADRAO.letra, linha: 1.68, margem: 24 })
+    expect(limparAjustes({ tema: 'escuro', letra: 26, corrido: true })).toMatchObject({ tema: 'escuro', letra: 26, corrido: true, tamanho: 'padrao' })
+    expect(limparAjustes({ tamanho: 'grande', letra: 28 })).toMatchObject({ tamanho: 'grande', letra: 28 })
+    expect(limparAjustes({ tamanho: 'enorme' }).tamanho).toBe('padrao')
   })
 })

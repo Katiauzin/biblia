@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Botao } from '@/componentes/Botao'
 import type { NotaDoCapitulo } from '@/dados/banco'
+import { diaCorrido } from '@/nucleo/calendario'
+import { perguntaDoCapitulo } from '@/nucleo/leitura'
 import { enderecoLeitura } from '@/nucleo/referencia'
 import { nomeTrecho, type Trecho } from '@/nucleo/trecho'
+import perguntas from '../../../conteudo/perguntas-abertas.json'
 import css from './Anotacoes.module.css'
 import { useDeOnde } from './VoltarAoJogo'
 
@@ -10,8 +13,9 @@ import { useDeOnde } from './VoltarAoJogo'
 const PRIMEIRAS = 5
 const TITULO = 'Suas anotações neste capítulo'
 
-/** As anotações da pessoa neste capítulo, no fim da leitura. Sem nenhuma, é só um convite. */
-export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number; notas: NotaDoCapitulo[]; aoAbrir: (t: Trecho) => void; aoIr: (t: Trecho) => void }) {
+/** As anotações da pessoa neste capítulo, no fim da leitura. Sem nenhuma, é uma pergunta aberta e um convite. */
+export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number; notas: NotaDoCapitulo[]; aoAbrir: (t: Trecho, pergunta?: string) => void; aoIr: (t: Trecho) => void }) {
+  const [pergunta] = useState(() => perguntaDoCapitulo(l, c, diaCorrido(new Date()), perguntas))
   const [todas, setTodas] = useState(false)
   const lista = useRef<HTMLUListElement>(null)
   // Uma só a mais não vale um botão.
@@ -24,14 +28,14 @@ export function Anotacoes({ l, c, notas, aoAbrir, aoIr }: { l: string; c: number
   }, [todas])
 
   const anotar = (
-    <Botao variante={notas.length ? 'contorno' : 'texto'} icone="nota" className={css.anotar} onClick={() => aoAbrir({ l, c, vs: [] })}>
+    <Botao variante={notas.length ? 'contorno' : 'texto'} icone="nota" className={css.anotar} onClick={() => aoAbrir({ l, c, vs: [] }, notas.length ? undefined : pergunta)}>
       Anotar este capítulo
     </Botao>
   )
   if (!notas.length)
     return (
       <section className={css.convite} aria-label={TITULO} data-anotacoes>
-        <p>Quer anotar algo deste capítulo?</p>
+        <p>{pergunta}</p>
         {anotar}
       </section>
     )

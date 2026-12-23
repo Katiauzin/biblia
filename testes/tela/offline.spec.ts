@@ -45,10 +45,14 @@ test('com o servidor desligado, o app abre e a Bíblia inteira está no aparelho
   // a busca usa um arquivo à parte, que também precisa estar guardado
   await page.goto(`${site}/biblia?q=videira+verdadeira`)
   await expect(page.getByRole('list', { name: 'Versículos achados' })).toContainText('João 15:1')
-  for (const rota of ['/guardados', '/guardados?ver=anotacoes', '/voce', '/sobre']) {
+  for (const rota of ['/guardados', '/guardados?ver=anotacoes', '/voce', '/ajustes', '/sobre']) {
     await page.goto(site + rota)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
+  // O endereço antigo de uma parte de Você ainda leva a ela, em Ajustes.
+  await page.goto(`${site}/voce#backup`)
+  await expect(page).toHaveURL(/\/ajustes\?ver=backup#backup$/)
+  await expect(page.getByRole('heading', { name: 'Backup' })).toBeInViewport()
   expect(erros).toEqual([])
 })
 
@@ -116,7 +120,7 @@ for (const [quando, outra] of [
     page.on('load', () => cargas++)
     for (const [tela, link] of [
       ['/', page.getByRole('link', { name: 'Ler na Bíblia' }).first()],
-      ['/', page.getByRole('link', { name: /^Marcos/ }).first()],
+      ['/', page.getByRole('link', { name: /^Ler a Bíblia aos poucos/ })],
       ['/biblia?q=videira+verdadeira', page.getByRole('list', { name: 'Versículos achados' }).getByRole('link').first()],
     ] as const) {
       await page.goto(site + tela)
@@ -169,7 +173,7 @@ test('texto corrigido da Bíblia: o de antes vale até o novo chegar inteiro, e 
   await expect(page.locator('[data-v="16"]')).toContainText('AMOU')
   await expect(page.locator('[data-v="16"]')).toHaveAttribute('data-cor', 'amarelo')
   // Nada de dizer que a pessoa ficou sem a Bíblia.
-  for (const tela of ['/', '/voce']) {
+  for (const tela of ['/', '/ajustes']) {
     await page.goto(site + tela)
     await expect(page.getByText(/^Chegou uma versão corrigida do texto da Bíblia: 0 de 66 livros\. A de antes continua aqui/)).toBeVisible()
   }
@@ -190,9 +194,9 @@ test('com o servidor desligado, a versão que a pessoa escolheu também abre, bu
   const site = `http://localhost:${porta}`
   const servidor = await ligar(porta)
   await page.addInitScript(() => localStorage.getItem('graoagrao.ajustes') ?? localStorage.setItem('graoagrao.ajustes', '{"versao":"onbv"}'))
-  await page.goto(`${site}/voce`)
+  await page.goto(`${site}/ajustes`)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null))
-  const linha = page.getByRole('region', { name: 'Usar sem internet' }).getByRole('listitem')
+  const linha = page.getByRole('region', { name: 'Versões da Bíblia' }).getByRole('listitem')
   await expect(linha.filter({ hasText: 'Nova Bíblia Viva' })).toContainText('No aparelho', { timeout: 40_000 })
   await expect(page.getByText('Pronto para usar sem internet')).toBeVisible({ timeout: 20_000 })
   await desligar(servidor)

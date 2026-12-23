@@ -487,7 +487,11 @@ test.describe('na leitura', () => {
 })
 
 test.describe('no Início', () => {
-  test('sem plano, um convite', async ({ page }) => {
+  test('sem plano, um atalho', async ({ page }) => {
+    await abrir(page, '/')
+    // Na primeira visita o Início só mostra por onde começar.
+    await expect(page.getByRole('heading', { name: 'Por onde começar' })).toBeVisible()
+    await semear(page, { posicoes: [{ livro: 'JHN', c: 3, v: 1, em: em(-1) }] })
     await abrir(page, '/')
     await page.getByRole('link', { name: /Planos de leitura/ }).click()
     await expect(page).toHaveURL(/\/planos$/)
@@ -496,14 +500,23 @@ test.describe('no Início', () => {
   test('mostra o plano lido por último, o que ler e o que já foi feito', async ({ page }) => {
     const t = dias('nt90')[11].t
     await comPlanos(page, { planos: [ativo('nt90', 11), ativo('ano', 1)], lidosNoPlano: lidos('nt90', 11, 11, 1) }, '/')
-    await expect(cartao(page)).toContainText('Dia 12 de 90')
-    await expect(cartao(page).getByRole('link', { name: `Ler ${nome(t[1])}` })).toHaveAttribute('href', /de=planos/)
+    const hoje = page.getByRole('region', { name: 'Para hoje' })
+    await expect(hoje).toContainText('Do seu plano: dia 12 de 90')
+    await expect(hoje.getByRole('link', { name: `Ler ${nome(t[1])}` })).toHaveAttribute('href', /de=planos/)
+    const atalho = page.getByRole('link', { name: /^Planos de leitura/ })
+    await expect(atalho).toContainText('dia 12')
     await semear(page, { lidosNoPlano: lidos('nt90', 11, 11, t.length) })
     await abrir(page, '/')
-    await expect(cartao(page)).toContainText('Leitura de hoje feita')
-    await cartao(page).getByRole('link', { name: 'Ver o plano' }).click()
+    // Lida a parte de hoje, é a vez do outro plano.
+    await expect(hoje).toContainText('Do seu plano: dia 1 de 365')
+    await atalho.click()
     await expect(page.getByRole('heading', { level: 1, name: 'Planos de leitura' })).toBeVisible()
     await expect(cartao(page)).toContainText('Dia 12 de 90')
+    // Lidos os dois, nenhum pede mais nada.
+    await semear(page, { lidosNoPlano: lidos('ano', 1, 0, dias('ano')[0].t.length) })
+    await abrir(page, '/')
+    await expect(hoje).toBeVisible()
+    await expect(hoje).not.toContainText('Do seu plano')
   })
 })
 

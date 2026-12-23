@@ -1,0 +1,29 @@
+.copia {
+  padding: 0 var(--margem) 22px;
+}
+.copia > :first-child {
+  width: auto;
+  margin-inline: calc(var(--margem) * -1);
+}
+.copia h2 {
+  margin-top: 14px;
+  text-wrap: balance;
+}
+.copia p {
+  max-width: 44ch;
+  margin-top: 4px;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+@media (min-width: 900px) {
+  .copia {
+    padding: 0 48px 28px;
+  }
+  .copia > :first-child {
+    margin-inline: -48px;
+  }
+}

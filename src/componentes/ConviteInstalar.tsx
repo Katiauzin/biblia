@@ -6,7 +6,7 @@ import css from './ConviteInstalar.module.css'
 import { Folha } from './Folha'
 import { Icone } from './Icone'
 
-/** Convite para pôr o app na tela de início. Com `sempre`, usado na tela Você, não some com "Agora não". */
+/** Convite para pôr o app na tela de início. Com `sempre`, usado na tela Ajustes, não some com "Agora não". */
 export function ConviteInstalar({ sempre = false }: { sempre?: boolean }) {
   const como = useInstalacao()
   const adiado = useConviteAdiado()
@@ -67,9 +67,9 @@ function PassosApple() {
       </ol>
       <div className={css.separado}>
         <h3>Já marcou versículos aqui?</h3>
-        <p>O app instalado guarda os dados em separado. Antes de trocar, faça um backup na tela Você. Depois, no app instalado, traga o arquivo por essa mesma tela.</p>
-        <Botao variante="contorno" cheio href="/voce">
-          Ir para Você
+        <p>O app instalado guarda os dados em separado. Antes de trocar, faça um backup em Ajustes. Depois, no app instalado, traga o arquivo por essa mesma tela.</p>
+        <Botao variante="contorno" cheio href="/ajustes?ver=backup#backup">
+          Ir para o backup
         </Botao>
       </div>
     </>

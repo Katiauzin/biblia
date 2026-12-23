@@ -20,12 +20,14 @@ const MEUS: Dados = {
   leituras: [{ cap: 'JHN.3', em }, { cap: 'RUT.1', em }],
 }
 
+/** Só aparece depois de ler o aparelho. */
+const lido = (page: Page) => page.getByText(/^(Ainda não há backup deste aparelho|Último backup)/)
+/** Abre Ajustes, onde moram o backup, os ajustes e o que apaga tudo. */
 async function abrir(page: Page, dados?: Dados) {
   // Os livros não importam aqui. Sem eles, a tela não muda durante o teste.
   await page.route('**/biblia/blivre/**', (r) => r.abort())
-  await page.goto('/voce')
-  // Esta frase só aparece depois de ler o aparelho.
-  await expect(page.getByText(/dos 1\.189 capítulos|aparece aqui/)).toBeVisible({ timeout: 25_000 })
+  await page.goto('/ajustes')
+  await expect(lido(page)).toBeVisible({ timeout: 25_000 })
   if (!dados) return
   await page.evaluate(async (d) => {
     const pedido = indexedDB.open('graoagrao')
@@ -36,7 +38,16 @@ async function abrir(page: Page, dados?: Dados) {
     pedido.result.close()
   }, dados)
   await page.reload()
-  await expect(page.getByText(/dos 1\.189 capítulos/)).toBeVisible()
+  await expect(lido(page)).toBeVisible()
+}
+/** Você, com o progresso. O caminho de volta fica no alto de Ajustes. */
+async function irAVoce(page: Page) {
+  await page.getByRole('link', { name: 'Voltar para Você' }).click()
+  await expect(page.getByText(/dos 1\.189 capítulos|aparece aqui/)).toBeVisible({ timeout: 25_000 })
+}
+const irAosAjustes = async (page: Page) => {
+  await page.getByRole('main').getByRole('link', { name: 'Ajustes' }).click()
+  await expect(lido(page)).toBeVisible({ timeout: 25_000 })
 }
 
 /** Tudo o que está no aparelho agora. */
@@ -71,6 +82,83 @@ async function aparelhoLimpo(browser: Browser): Promise<Page> {
   return page
 }
 
+test('Você tem só o progresso, e a engrenagem no alto leva aos ajustes', async ({ page }) => {
+  await abrir(page, MEUS)
+  await irAVoce(page)
+  for (const nome of ['Seus tecidos', 'Medalhas']) await expect(page.getByRole('heading', { level: 2, name: nome })).toBeVisible()
+  for (const nome of ['Ajustes', 'Usar sem internet', 'Backup']) await expect(page.getByRole('heading', { name: nome })).toHaveCount(0)
+  for (const nome of ['Apagar tudo deste aparelho', 'Fazer backup']) await expect(page.getByRole('button', { name: nome })).toHaveCount(0)
+  const caminho = page.getByRole('main').getByRole('link', { name: 'Ajustes' })
+  await expect(caminho).toBeInViewport({ ratio: 1 })
+  expect((await caminho.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await caminho.click()
+  await expect(page).toHaveURL(/\/ajustes$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ajustes')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Usar sem internet', 'Versões da Bíblia', 'Backup', /Instale/])
+  await expect(page.getByRole('main').getByRole('link', { name: /^Sobre Texto/ })).toHaveAttribute('href', '/sobre')
+  // No menu, a pessoa continua em Você.
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Você', exact: true })).toHaveAttribute('aria-current', 'page')
+})
+
+test('quem ainda não começou também encontra os ajustes', async ({ page }) => {
+  await page.goto('/voce')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui', { timeout: 25_000 })
+  await expect(page.getByRole('main').getByRole('link', { name: 'Ajustes' })).toBeInViewport({ ratio: 1 })
+})
+
+test('os atalhos de Ajustes levam a cada parte, sem ficar atrás do título', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await abrir(page)
+  const partes = page.getByRole('navigation', { name: 'Partes desta tela' }).getByRole('link')
+  await expect(partes).toHaveText(['Sem internet', 'Versões', 'Backup', 'Sobre'])
+  const alto = (await page.locator('main header').boundingBox())!.height
+  for (const [i, id] of ['sem-internet', 'versoes', 'backup', 'sobre'].entries()) {
+    await page.evaluate(() => scrollTo(0, 0))
+    await partes.nth(i).click()
+    await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 })
+    expect((await page.locator(`#${id}`).boundingBox())!.y, id).toBeGreaterThanOrEqual(alto - 1)
+  }
+})
+
+test('os endereços antigos de Você continuam levando à parte certa', async ({ page }) => {
+  for (const [antigo, id] of [
+    ['/voce#backup', 'backup'],
+    ['/voce#sem-internet', 'sem-internet'],
+    ['/voce?ver=versoes#versoes', 'versoes'],
+    ['/voce?ver=sobre', 'sobre'],
+    ['/voce#ajustes', 'ajustes'],
+  ]) {
+    await page.goto('/sobre')
+    await page.goto(antigo)
+    await expect(page, antigo).toHaveURL(new RegExp(`/ajustes\\?ver=${id}#${id}$`), { timeout: 25_000 })
+    await expect(page.locator(`#${id}`), antigo).toBeInViewport({ ratio: 1 })
+  }
+  // Voltar não cai de novo no endereço antigo.
+  await page.goBack()
+  await expect(page).toHaveURL(/\/sobre$/)
+  // Com Você já aberta, o endereço muda e ela leva também.
+  await page.goto('/voce')
+  await expect(page.getByText(/dos 1\.189 capítulos|aparece aqui/)).toBeVisible({ timeout: 25_000 })
+  await page.evaluate(() => (location.hash = 'backup'))
+  await expect(page.locator('#backup')).toBeInViewport({ ratio: 1, timeout: 25_000 })
+  // O que ficou em Você não sai dela.
+  await page.goto('/sobre')
+  await page.goto('/voce?ver=medalhas#medalhas')
+  await expect(page.locator('#medalhas')).toBeInViewport({ timeout: 25_000 })
+  await expect(page).toHaveURL(/\/voce\?ver=medalhas#medalhas$/)
+})
+
+test('em Ajustes, dá para trocar a versão da Bíblia', async ({ page }) => {
+  await abrir(page)
+  await page.unroute('**/biblia/blivre/**')
+  const versoes = page.getByRole('region', { name: 'Versões da Bíblia' })
+  await expect(versoes).toContainText('Você lê na Bíblia Livre.')
+  await versoes.getByRole('button', { name: 'Trocar', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /Nova Bíblia Viva/ }).click()
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 20_000 })
+  await expect(versoes).toContainText('Você lê na Nova Bíblia Viva.')
+})
+
 test('leva tudo de um aparelho para outro por um arquivo', async ({ page, browser }) => {
   await abrir(page, MEUS)
   await page.getByRole('radio', { name: 'Escuro' }).check()
@@ -87,13 +175,15 @@ test('leva tudo de um aparelho para outro por um arquivo', async ({ page, browse
   await expect(linhaDaTabela(f, 'Anotações')).toHaveText(['1', '1', '0'])
   expect((await noAparelho(outro)).marcacoes).toEqual([])
   await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
-
+  await expect(f).toBeHidden()
+  await irAVoce(outro)
   await expect(outro.getByRole('link', { name: 'Guardados 2 marcações, 1 favorito e 1 anotação' })).toBeVisible()
   await expect(outro.getByText('Você já leu 2 dos 1.189 capítulos, em 2 livros.')).toBeVisible()
   await expect(outro.locator('html')).toHaveAttribute('data-tema', 'escuro')
   expect(await noAparelho(outro)).toEqual(await noAparelho(page))
 
   // De novo o mesmo arquivo: nada novo para trazer.
+  await irAosAjustes(outro)
   await outro.getByLabel('Arquivo de backup').setInputFiles(await baixado.path())
   await expect(f.getByText('Tudo o que está neste backup já está no aparelho.')).toBeVisible()
   await expect(f.getByRole('button', { name: /^Juntar|^Trazer/ })).toHaveCount(0)
@@ -115,16 +205,21 @@ test('backup feito, tudo apagado e trazido de volta: planos, partidas, respostas
   // Uma medalha das anotações, que a pessoa já apagou: só a lista das ganhas sabe dela.
   await page.evaluate(() => localStorage.setItem('graoagrao.medalhas', 'primeiro-fio,anotacoes'))
   await page.reload()
+  await expect(lido(page)).toBeVisible()
   const antes = await noAparelho(page)
+  await irAVoce(page)
   const punho = page.getByRole('region', { name: 'Medalhas' }).getByRole('button', { name: 'De próprio punho' })
   await expect(punho).toBeVisible()
   await expect(page.getByText('65 pontos. Faltam 35 para o nível 2.')).toBeVisible()
+  await irAosAjustes(page)
   const espera = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Fazer backup' }).click()
   const baixado = await (await espera).path()
 
   await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Apagar tudo' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await irAVoce(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
   expect(Object.values(await noAparelho(page)).flat()).toEqual([])
   await page.waitForTimeout(1000)
@@ -133,10 +228,13 @@ test('backup feito, tudo apagado e trazido de volta: planos, partidas, respostas
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu tecido começa aqui')
   await expect(punho).toHaveCount(0)
 
+  await irAosAjustes(page)
   await page.getByLabel('Arquivo de backup').setInputFiles(baixado)
   const f = folha(page, 'Trazer este backup?')
   await expect(linhaDaTabela(f, 'Leituras nos planos')).toHaveText(['2', '2', '0'])
   await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
+  await expect(f).toBeHidden()
+  await irAVoce(page)
   await expect(page.getByText('65 pontos. Faltam 35 para o nível 2.')).toBeVisible()
   await expect(punho).toBeVisible()
   expect(await noAparelho(page)).toEqual(antes)
@@ -179,7 +277,7 @@ test('só com itens de jogo já vistos: a frase do que sai não fica pela metade
     r.result.close()
   })
   await page.reload()
-  await expect(page.getByText('aparece aqui')).toBeVisible()
+  await expect(lido(page)).toBeVisible()
   await escolher(page, arquivo(MEUS))
   await folha(page, 'Trazer este backup?').getByRole('button', { name: 'Substituir tudo' }).click()
   const f = folha(page, 'Substituir tudo?')
@@ -254,12 +352,14 @@ test('substituir pede confirmação e oferece um backup antes', async ({ page })
   expect(await noAparelho(page)).toEqual(antes)
   await folha(page, 'Trazer este backup?').getByRole('button', { name: 'Substituir tudo' }).click()
   await f.getByRole('button', { name: 'Substituir tudo' }).click()
-  await expect(page.getByRole('link', { name: 'Guardados 1 favorito' })).toBeVisible()
+  await expect(f).toBeHidden()
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro')
   await expect(page.getByLabel('Tamanho da letra')).toHaveValue('26')
   const { favoritos, ...resto } = await noAparelho(page)
   expect(favoritos).toEqual([{ ref: 'GEN.1.1', em }])
   expect(Object.values(resto).flat()).toEqual([])
+  await irAVoce(page)
+  await expect(page.getByRole('link', { name: 'Guardados 1 favorito' })).toBeVisible()
 })
 
 test('apagar tudo pede confirmação', async ({ page }) => {
@@ -268,9 +368,12 @@ test('apagar tudo pede confirmação', async ({ page }) => {
   const f = folha(page, 'Apagar tudo?')
   await expect(f).toContainText('Some deste aparelho: 2 marcações, 1 favorito, 1 anotação, 2 capítulos lidos')
   await f.getByRole('button', { name: 'Voltar' }).click()
-  await expect(page.getByRole('link', { name: 'Guardados 2 marcações' })).toBeVisible()
+  await expect(f).toBeHidden()
+  expect(await noAparelho(page)).toMatchObject(MEUS)
   await page.getByRole('button', { name: 'Apagar tudo deste aparelho' }).click()
   await f.getByRole('button', { name: 'Apagar tudo' }).click()
+  await expect(f).toBeHidden()
+  await irAVoce(page)
   await expect(page.getByText('O que você ler até o fim aparece aqui.')).toBeVisible()
   expect(Object.values(await noAparelho(page)).flat()).toEqual([])
 })
@@ -377,6 +480,8 @@ test('backup que parece vir do futuro entra inteiro: o relógio errado pode ser 
   await expect(linhaDaTabela(f, 'Partidas')).toHaveText(['2', '2', '0'])
   await expect(f.getByText(/com defeito|data errada/)).toHaveCount(0)
   await f.getByRole('button', { name: 'Trazer para este aparelho' }).click()
+  await expect(f).toBeHidden()
+  await irAVoce(page)
   await expect(page.getByText('100 pontos', { exact: false })).toBeVisible()
 })
 
@@ -385,7 +490,9 @@ test('quem jogou com o relógio adiantado junta os próprios backups sem ganhar 
   const partidas = [{ jogo: 'memoria' as const, em: adiantado, dia: Math.floor(adiantado / 86_400_000), pontos: 120, certas: 6, total: 6 }]
   const dias = [{ dia: partidas[0].dia, em: adiantado }]
   await abrir(page, { ...MEUS, partidas, dias })
+  await irAVoce(page)
   await expect(page.getByText(/^140 pontos/)).toBeVisible()
+  await irAosAjustes(page)
   for (const dia of ['21', '28']) {
     await escolher(page, arquivo({ partidas, dias, leituras: MEUS.leituras, favoritos: [{ ref: `GEN.1.${dia}`, em }] }).replace('2026-12-21', `2026-12-${dia}`))
     const f = folha(page, 'Trazer este backup?')
@@ -394,6 +501,7 @@ test('quem jogou com o relógio adiantado junta os próprios backups sem ganhar 
     await f.getByRole('button', { name: 'Juntar com o que está aqui' }).click()
     await expect(f).toBeHidden()
   }
+  await irAVoce(page)
   await page.reload()
   await expect(page.getByText(/^140 pontos/)).toBeVisible()
   expect(await noAparelho(page)).toMatchObject({ partidas, dias })
@@ -401,6 +509,7 @@ test('quem jogou com o relógio adiantado junta os próprios backups sem ganhar 
 
 test('só com anotações, a linha Guardados leva a elas', async ({ page }) => {
   await abrir(page, { leituras: MEUS.leituras, notas: [{ ref: 'JHN.3', texto: 'a do capítulo', em }, { ref: 'JHN.3.16-18', texto: 'a do trecho', em }] })
+  await irAVoce(page)
   await expect(page.getByRole('link', { name: 'Guardados 2 anotações' })).toHaveAttribute('href', '/guardados?ver=anotacoes')
 })
 
@@ -463,13 +572,18 @@ test('se o aparelho não deixar ler os dados, explica e deixa tentar de novo', a
       throw new DOMException('bloqueado', 'InvalidStateError')
     }
   })
-  await page.goto('/voce')
   const aviso = page.getByRole('heading', { name: 'Não deu para ler o que está guardado' })
-  await expect(aviso).toBeVisible({ timeout: 25_000 })
-  await page.evaluate(() => Object.assign(window, { liberar: true }))
-  await page.getByRole('button', { name: 'Tentar de novo' }).first().click()
-  await expect(page.getByRole('link', { name: 'Guardados' })).toBeVisible()
-  await expect(aviso).toBeHidden()
+  for (const [rota, deu] of [
+    ['/voce', page.getByRole('link', { name: 'Guardados' })],
+    ['/ajustes', lido(page)],
+  ] as const) {
+    await page.goto(rota)
+    await expect(aviso).toBeVisible({ timeout: 25_000 })
+    await page.evaluate(() => Object.assign(window, { liberar: true }))
+    await page.getByRole('alert').filter({ has: aviso }).getByRole('button', { name: 'Tentar de novo' }).click()
+    await expect(deu).toBeVisible()
+    await expect(aviso).toBeHidden()
+  }
 })
 
 /** A lista de erros de digitação vem por livro, só quando a pessoa abre. */
@@ -502,8 +616,8 @@ test('Sobre mostra a licença, as fontes e todas as correções', async ({ page 
     const item = secao.getByRole('listitem').filter({ has: page.locator(`a[href="/ler?l=${l}&c=${cap}&v=${v}"]`) })
     for (const texto of [c.antes || 'Vazio', c.depois, c.motivo]) await expect(item).toContainText(texto)
   }
-  await page.getByRole('link', { name: 'Voltar para Você' }).click()
-  await expect(page).toHaveURL(/\/voce$/)
+  await page.getByRole('link', { name: 'Voltar para Ajustes' }).click()
+  await expect(page).toHaveURL(/\/ajustes$/)
 })
 
 test('Sobre conta o que sai do aparelho na sala pela internet, e como as perguntas foram feitas', async ({ page }) => {
@@ -526,6 +640,9 @@ for (const tema of ['light', 'dark'] as const)
     await conferir()
     await page.getByRole('button', { name: 'Substituir tudo' }).click()
     await expect(folha(page, 'Substituir tudo?')).toBeVisible()
+    await conferir()
+    await page.goto('/voce')
+    await expect(page.getByText(/dos 1\.189 capítulos/)).toBeVisible()
     await conferir()
     await page.goto('/sobre')
     for (const s of await page.locator('summary').all()) await s.click()
@@ -558,12 +675,15 @@ test.describe('com o teclado, o foco nunca fica atrás do que está preso na tel
   for (const [rota, largura, altura] of [
     ['/voce', 390, 844],
     ['/voce', 640, 400],
+    ['/ajustes', 390, 844],
+    ['/ajustes', 640, 400],
     ['/biblia?q=amor', 390, 844],
   ] as const)
     test(`${rota} em ${largura}x${altura}`, async ({ page }) => {
       await page.setViewportSize({ width: largura, height: altura })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      if (rota === '/voce') await abrir(page, MEUS)
+      if (rota === '/voce') await abrir(page, MEUS).then(() => irAVoce(page))
+      else if (rota === '/ajustes') await abrir(page, MEUS)
       else {
         await page.goto(rota)
         await expect(page.getByRole('button', { name: 'Mostrar mais' })).toBeVisible({ timeout: 25_000 })
