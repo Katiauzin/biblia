@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import type { Backup } from '../../src/nucleo/backup'
 import { MISSOES, TODAS } from '../../src/nucleo/missoes'
+import { MEDALHAS } from '../../src/nucleo/progresso'
 import { EXTRAS, infoVersao, VERSOES } from '../../src/nucleo/versoes'
 import { DA_BASE, livrosDa, TRADUCAO, versiculo } from './texto'
 
@@ -776,6 +777,8 @@ test.describe('com o teclado, o foco nunca fica atrás do que está preso na tel
     test(`${rota} em ${largura}x${altura}`, async ({ page }) => {
       await page.setViewportSize({ width: largura, height: altura })
       await page.emulateMedia({ reducedMotion: 'reduce' })
+      // O aviso de medalha nova passa por cima do título por uns segundos, e aqui importa o que fica preso.
+      await page.addInitScript((ganhas) => localStorage.setItem('graoagrao.medalhas', ganhas), MEDALHAS.map((m) => m.id).join())
       if (rota === '/voce') await abrir(page, MEUS).then(() => irAVoce(page))
       else if (rota === '/ajustes') await abrir(page, MEUS)
       else {
