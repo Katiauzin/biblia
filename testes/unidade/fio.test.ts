@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import perguntas from '../../conteudo/perguntas-abertas.json'
+import { diaCorrido } from '@/nucleo/calendario'
+import { fioDoDia, fioQueFica, parteEscolhida, type Fio, type Passagem } from '@/nucleo/fio'
+
+const LISTA: Passagem[] = [
+  { ref: 'PSA.23.4', trecho: 'PSA.23.1-6', tipo: 'oracao' },
+  { ref: 'LUK.16.10', trecho: 'LUK.16.10-13', tipo: 'ensino' },
+  { ref: 'PSA.4.8', trecho: 'PSA.4.4-8', tipo: 'oracao' },
+]
+const dia = (n: number) => new Date(2026, 11, 20 + n)
+const fio = (x: Partial<Fio>): Fio => ({ dia: 1, ref: 'PSA.23.4', passo: 'ler', em: 1, ...x })
+
+describe('o Fio do dia', () => {
+  it('é o mesmo o dia inteiro, e a pergunta combina com o tipo da passagem', () => {
+    const manha = fioDoDia(new Date(2026, 11, 23, 6), LISTA, perguntas)
+    expect(fioDoDia(new Date(2026, 11, 23, 23, 59), LISTA, perguntas)).toEqual(manha)
+    expect(manha.dia).toBe(diaCorrido(new Date(2026, 11, 23)))
+    expect([...perguntas[manha.tipo], ...perguntas.qualquer]).toContain(manha.pergunta)
+  })
+  it('na volta seguinte da lista, a mesma passagem vem com outra pergunta', () => {
+    const [a, b] = [fioDoDia(dia(0), LISTA, perguntas), fioDoDia(dia(LISTA.length), LISTA, perguntas)]
+    expect(b.ref).toBe(a.ref)
+    expect(b.pergunta).not.toBe(a.pergunta)
+  })
+  it('as perguntas são abertas, curtas e não se repetem', () => {
+    const todas = Object.values(perguntas).flat()
+    expect(new Set(todas).size).toBe(todas.length)
+    for (const p of todas) {
+      expect(p).toMatch(/\?$/)
+      expect(p.length).toBeLessThanOrEqual(60)
+    }
+  })
+  it('a parte escolhida perde a pontuação solta das pontas; sem escolha, fica o versículo', () => {
+    const texto = 'O SENHOR é meu pastor, “nada me faltará.”'
+    expect(parteEscolhida(texto, { de: 3, ate: 4 })).toBe('meu pastor')
+    expect(parteEscolhida(texto, { de: 5, ate: 7 })).toBe('nada me faltará.')
+    expect(parteEscolhida(texto, {})).toBe(texto)
+    // A escolha feita em outra versão, mais longa, não corta o texto no lugar errado.
+    expect(parteEscolhida(texto, { de: 3, ate: 40 })).toBe(texto)
+  })
+  it('entre dois aparelhos, vale o que foi mais longe; no mesmo passo, o mais recente', () => {
+    expect(fioQueFica(fio({ passo: 'pronto', em: 1 }), fio({ passo: 'pensar', em: 9 })).passo).toBe('pronto')
+    expect(fioQueFica(fio({ passo: 'pensar', em: 1 }), fio({ passo: 'orar', em: 0 })).passo).toBe('orar')
+    expect(fioQueFica(fio({ de: 1, ate: 2, em: 1 }), fio({ de: 3, ate: 4, em: 9 }))).toMatchObject({ de: 3 })
+  })
+})

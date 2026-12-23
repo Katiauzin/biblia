@@ -32,6 +32,12 @@ const cheio: Guardado = {
   dias: [{ dia: HOJE - 1, em: ontem }],
   planos: [{ id: 'nt90', inicio: HOJE - 3, depois: ['MAT.2'], em: ontem }],
   lidosNoPlano: [{ plano: 'nt90', t: 'MAT.1', em: ontem }],
+  fios: [{ dia: HOJE - 1, ref: 'JHN.15.9', passo: 'pensar', versao: 'onbv', de: 2, ate: 5, em: ontem }],
+  rever: [
+    { item: 'quiz/reis-001', passo: 1, vence: HOJE + 3, em: ontem },
+    { item: 'decor/JHN.3.16', passo: 0, vence: HOJE, em: ontem, decor: { feito: 4, versao: 'blivre', de: 0, ate: 14 } },
+    { item: 'vf/criacao-01', passo: 5, vence: HOJE - 1, em: ontem, fora: true },
+  ],
 }
 const so = (parte: Partial<Guardado>): Guardado => ({ ...NADA, ...parte })
 const backup = (g: Guardado = cheio) => montarBackup(g, { ...PADRAO, tema: 'escuro' }, new Date(AGORA))
@@ -56,7 +62,7 @@ describe('fazer', () => {
   it('sai e volta igual', () => {
     const b = backup()
     expect(Object.keys(b)).toEqual(['formato', 'app', 'criadoEm', 'dados'])
-    expect(Object.keys(b.dados).sort()).toEqual(['ajustes', 'dias', 'favoritos', 'leituras', 'lidosNoPlano', 'marcacoes', 'notas', 'partidas', 'planos', 'posicoes', 'respostas', 'vistos'])
+    expect(Object.keys(b.dados).sort()).toEqual(['ajustes', 'dias', 'favoritos', 'fios', 'leituras', 'lidosNoPlano', 'marcacoes', 'notas', 'partidas', 'planos', 'posicoes', 'respostas', 'rever', 'vistos'])
     expect(ler(JSON.stringify(b))).toEqual({ criadoEm: AGORA, guardado: cheio, ajustes: { ...PADRAO, tema: 'escuro' }, ignorados: 0, datasAcertadas: 0 })
   })
   it('usa a data do aparelho no nome', () => {
@@ -193,9 +199,30 @@ describe('jogos e planos', () => {
     const r = ler(texto)
     expect(r).toMatchObject({ criadoEm: AGORA, medalhas: ['primeiro-fio'], ignorados: 0, datasAcertadas: 0 })
     const { ajustes, medalhas, ...dados } = JSON.parse(texto).dados
-    expect(r.guardado).toEqual(dados)
+    // O Fio do dia e o que volta para rever vieram depois: faltam no arquivo e ficam vazios.
+    expect(r.guardado).toEqual({ ...dados, fios: [], rever: [] })
     // O que o app aprendeu depois entra com o valor de sempre.
     expect([r.ajustes, r.medalhas]).toEqual([{ ...PADRAO, ...ajustes }, medalhas])
+  })
+  it('Fio do dia e revisões: só entra o que faz sentido, e uma data impossível não esconde nada para sempre', () => {
+    const r = ler(
+      arquivo((b) => {
+        b.dados.fios = [
+          { dia: HOJE, ref: 'JHN.3.16', passo: 'orar', de: 5, ate: 2, versao: 'nvi', em: ontem },
+          { dia: HOJE - 1, ref: 'JHN.3.99', passo: 'orar', em: ontem },
+          { dia: HOJE - 2, ref: 'JHN.3.16', passo: 'dormir', em: ontem },
+        ] as never
+        b.dados.rever = [
+          { item: 'quiz/reis-001', passo: 2, vence: 9_999_999, em: ontem },
+          { item: 'quiz/reis-002', passo: 9, vence: HOJE, em: ontem },
+          { item: '<b>quiz</b>', passo: 0, vence: HOJE, em: ontem },
+          { item: 'decor/JHN.3.16', passo: 0, vence: HOJE, em: ontem },
+        ] as never
+      }),
+    )
+    expect(r.guardado.fios).toEqual([{ dia: HOJE, ref: 'JHN.3.16', passo: 'orar', em: ontem }])
+    expect(r.guardado.rever).toEqual([{ item: 'quiz/reis-001', passo: 2, vence: HOJE - 1, em: ontem }])
+    expect(r.ignorados).toBe(5)
   })
   it('lista dos jogos estragada recusa o arquivo', () => {
     expect(motivo(arquivo((b) => Object.assign(b.dados, { partidas: {} })))).toContain('incompleto')

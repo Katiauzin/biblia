@@ -1,11 +1,14 @@
 import { limparAjustes, type Ajustes } from './ajustes'
 import { diaCorrido } from './calendario'
+import { fioQueFica, PASSOS, type Passo } from './fio'
 import { ATIVIDADES, CORES, juntarTextos, NOTA_MAX, type Atividade, type Cor, type Guardado, type Leitura, type LidoNoPlano, type Nota } from './guardados'
 import { NIVEIS, TEMAS, type Nivel, type Tema } from './perguntas'
 import { PLANOS, type IdPlano, type PlanoAtivo } from './planos'
 import { diasDasLeituras, MEDALHAS } from './progresso'
 import { codigo, lerCodigo } from './referencia'
+import { INTERVALOS, ITEM, qualFica } from './rever'
 import { codigoTrecho, lerTrecho } from './trecho'
+import { IDS_VERSOES, type IdVersao } from './versoes'
 
 /** As regras do backup. Aqui nada lê nem grava: quem mexe no aparelho é src/dados/backup.ts. */
 
@@ -25,11 +28,13 @@ const CHAVE: Record<Tabela, readonly string[]> = {
   dias: ['dia'],
   planos: ['id'],
   lidosNoPlano: ['plano', 't'],
+  fios: ['dia'],
+  rever: ['item'],
 }
 export const TABELAS = Object.keys(CHAVE) as Tabela[]
 /** As que já existiam no primeiro backup. As outras podem faltar em um arquivo antigo. */
 const DE_SEMPRE: readonly Tabela[] = ['marcacoes', 'favoritos', 'notas', 'posicoes', 'leituras']
-export const NADA: Guardado = { marcacoes: [], favoritos: [], notas: [], posicoes: [], leituras: [], respostas: [], partidas: [], vistos: [], dias: [], planos: [], lidosNoPlano: [] }
+export const NADA: Guardado = { marcacoes: [], favoritos: [], notas: [], posicoes: [], leituras: [], respostas: [], partidas: [], vistos: [], dias: [], planos: [], lidosNoPlano: [], fios: [], rever: [] }
 
 /** A chave do registro, como o banco do aparelho a quer: um valor ou, quando são dois campos, a lista. */
 export function chaveNoBanco(t: Tabela, r: Registro): string | number | (string | number)[] {
@@ -157,6 +162,9 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
     return r && codigo(r)
   }
 
+  /** A primeira e a última palavra de uma escolha, quando fazem sentido. */
+  const palavras = (r: Record<string, unknown>) => (inteiro(r.de, 0, 200) && inteiro(r.ate, r.de, 200) ? { de: r.de, ate: r.ate } : {})
+
   const leituras = ler('leituras', (r) => {
     const p = typeof r.cap === 'string' ? lerCodigo(`${r.cap}.1`) : null
     return p && { cap: `${p.l}.${p.c}`, ...(r.doPlano === true && { doPlano: true as const }) }
@@ -220,6 +228,20 @@ export function lerBackup(texto: string, agora = Date.now()): BackupLido {
     lidosNoPlano: ler('lidosNoPlano', (r) => {
       const t = trechoValido(r.t)
       return t && PLANOS.includes(r.plano as IdPlano) ? { plano: r.plano as IdPlano, t } : null
+    }),
+    fios: ler('fios', (r, em) => {
+      const ref = versiculo(r.ref)
+      if (!ref || !Number.isInteger(r.dia) || !PASSOS.includes(r.passo as Passo)) return null
+      return { dia: diaPossivel(r.dia) ? r.dia : doDia(em), ref, passo: r.passo as Passo, ...(IDS_VERSOES.includes(r.versao as IdVersao) && { versao: r.versao as IdVersao }), ...palavras(r) }
+    }),
+    rever: ler('rever', (r, em) => {
+      if (typeof r.item !== 'string' || !ITEM.test(r.item) || !inteiro(r.passo, 0, INTERVALOS.length) || !Number.isInteger(r.vence)) return null
+      const x = objeto(r.decor)
+      // Um dia que nunca chegaria esconderia o item para sempre.
+      const vence = inteiro(r.vence, COMECO / DIA, Math.ceil(teto / DIA) + INTERVALOS.at(-1)!) ? r.vence : doDia(em)
+      const decor = x && inteiro(x.feito, 0, 4) && IDS_VERSOES.includes(x.versao as IdVersao) && { feito: x.feito, versao: x.versao as IdVersao, ...palavras(x) }
+      if (r.item.startsWith('decor/') && !decor) return null
+      return { item: r.item, passo: r.passo, vence, ...(decor && { decor }), ...(r.fora === true && { fora: true as const }) }
     }),
   }
   // Um item repetido no arquivo segue as mesmas regras de juntar.
@@ -302,6 +324,8 @@ export function juntar(a: Guardado, b: Guardado): { guardado: Guardado; naoCoube
     dias: unir((x) => String(x.dia), a.dias, b.dias, (x, y) => ({ dia: x.dia, em: Math.min(x.em, y.em), ...(x.soMarcas && y.soMarcas && { soMarcas: true as const }) })).map((x) => (x.soMarcas && semProva.has(x.dia) ? { dia: x.dia, em: x.em } : x)),
     planos: unir((x) => x.id, a.planos, b.planos, planoQueFica),
     lidosNoPlano,
+    fios: unir((x) => String(x.dia), a.fios, b.fios, fioQueFica),
+    rever: unir((x) => x.item, a.rever, b.rever, qualFica),
     notas: unir((x) => x.ref, a.notas, b.notas, (x, y) => {
       if (x.texto.includes(y.texto)) return x
       // A mais antiga vem primeiro. Assim dois aparelhos que trocam backups chegam ao mesmo texto.

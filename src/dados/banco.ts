@@ -1,10 +1,12 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { diaCorrido } from '@/nucleo/calendario'
+import type { Fio } from '@/nucleo/fio'
 import type { PlanoAtivo } from '@/nucleo/planos'
 import { aoCumprir, type Missao } from '@/nucleo/missoes'
 import { diasDasLeituras } from '@/nucleo/progresso'
 import { codigo } from '@/nucleo/referencia'
+import { errosDoQuiz, type Revisao } from '@/nucleo/rever'
 import type { Ref } from '@/nucleo/tipos'
 import { codigoTrecho, compararTrechos, lerTrecho, type Trecho } from '@/nucleo/trecho'
 import { juntarTextos, NOTA_MAX, type Cor, type DiaAtivo, type Favorito, type Leitura, type LidoNoPlano, type Marcacao, type Nota, type Partida, type Posicao, type Resposta, type Visto } from '@/nucleo/guardados'
@@ -23,6 +25,8 @@ class Banco extends Dexie {
   dias!: EntityTable<DiaAtivo, 'dia'>
   planos!: EntityTable<PlanoAtivo, 'id'>
   lidosNoPlano!: Table<LidoNoPlano, [string, string]>
+  fios!: EntityTable<Fio, 'dia'>
+  rever!: EntityTable<Revisao, 'item'>
   constructor() {
     super('graoagrao')
     this.version(1).stores({
@@ -43,6 +47,10 @@ class Banco extends Dexie {
       })
       // Quem já lia no app começa com os dias em que terminou capítulos.
       .upgrade(async (t) => t.table('dias').bulkPut(diasDasLeituras(await t.table<Leitura>('leituras').toArray())))
+    this.version(3)
+      .stores({ fios: 'dia', rever: 'item, vence' })
+      // As perguntas do quiz que a pessoa errou por último já são o começo da lista de rever.
+      .upgrade(async (t) => t.table('rever').bulkPut(errosDoQuiz(await t.table<Resposta>('respostas').toArray(), diaCorrido(new Date()))))
   }
 }
 
@@ -184,17 +192,19 @@ async function deHoje(agora: Date, tabelas: unknown[]): Promise<boolean> {
   return (await Promise.all(tabelas.map((t) => n(t as Table)))).some(Boolean)
 }
 /** As tabelas que `descontarLeitura` olha e muda. */
-export const DO_DIA = [banco.leituras, banco.lidosNoPlano, banco.dias, banco.partidas, banco.respostas, banco.vistos]
+export const DO_DIA = [banco.leituras, banco.lidosNoPlano, banco.dias, banco.partidas, banco.respostas, banco.vistos, banco.fios]
 /**
  * Quem marcou uma leitura sem querer e desfez não leu: a missão de ler volta a esperar, se não sobrou outra leitura de hoje,
  * e o dia sai, se só marcas o contaram e não sobrou nenhuma. Chame depois de tirar a marca, na mesma transação.
  */
 export async function descontarLeitura(agora: Date) {
   const hoje = await banco.dias.get(diaCorrido(agora))
-  const fez = await deHoje(agora, [banco.leituras, banco.lidosNoPlano, banco.partidas, banco.respostas, banco.vistos])
+  // O Fio do dia vale como leitura, e não é marca: nada o desfaz.
+  const fio = (await banco.fios.get(diaCorrido(agora)))?.passo === 'pronto'
+  const fez = fio || (await deHoje(agora, [banco.leituras, banco.lidosNoPlano, banco.partidas, banco.respostas, banco.vistos]))
   // O dia foi contado de vez, e nada de hoje está guardado: a pessoa releu um capítulo, ou leu em um plano que depois parou.
   if (hoje && !hoje.soMarcas && !fez) return
-  if (!(await deHoje(agora, [banco.leituras, banco.lidosNoPlano])))
+  if (!fio && !(await deHoje(agora, [banco.leituras, banco.lidosNoPlano])))
     await banco.partidas
       .where('[jogo+dia]')
       .equals(['missao', diaCorrido(agora)])

@@ -1,5 +1,7 @@
+import type { Fio } from './fio'
 import type { Nivel, Tema } from './perguntas'
 import type { IdPlano, PlanoAtivo } from './planos'
+import type { Revisao } from './rever'
 
 /** O que a pessoa guarda no aparelho. */
 
@@ -110,4 +112,6 @@ export interface Guardado {
   dias: DiaAtivo[]
   planos: PlanoAtivo[]
   lidosNoPlano: LidoNoPlano[]
+  fios: Fio[]
+  rever: Revisao[]
 }
