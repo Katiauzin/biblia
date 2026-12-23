@@ -7,15 +7,15 @@ import { normalizar, textoDe } from '../src/nucleo/texto'
 import type { Capitulo, Livro, Traducao } from '../src/nucleo/tipos'
 import { codigoTrecho, lerTrecho, versosDoTrecho } from '../src/nucleo/trecho'
 
-/** Quantas perguntas de cada tema, em fácil, médio e difícil. Soma 150. */
+/** Quantas perguntas de cada tema, em fácil, médio e difícil. Soma 452. */
 export const TABELA: Record<Tema, [number, number, number]> = {
-  personagens: [10, 9, 6],
-  milagres: [8, 8, 5],
-  parabolas: [7, 7, 5],
-  reis: [5, 9, 7],
-  profetas: [6, 9, 6],
-  'vida-de-jesus': [10, 9, 6],
-  cartas: [5, 8, 5],
+  personagens: [26, 28, 20],
+  milagres: [22, 23, 16],
+  parabolas: [19, 20, 13],
+  reis: [21, 27, 20],
+  profetas: [22, 26, 19],
+  'vida-de-jesus': [28, 27, 19],
+  cartas: [18, 21, 17],
 }
 
 /** A mesma pessoa ou lugar com outro nome. Dois do mesmo grupo nunca aparecem juntos nas alternativas. */
@@ -169,7 +169,7 @@ export function conferir(lista: Pergunta[], bancoInteiro = false): { erros: Acha
     const lugar = lista.map((p) => p.alternativas.indexOf(p.resposta))
     for (const i of [0, 1, 2, 3]) {
       const n = lugar.filter((x) => x === i).length
-      if (n < 37 || n > 38) erros.push({ id: 'posição', motivo: `a certa está ${n} vezes no lugar ${i + 1}` })
+      if (Math.abs(n - lista.length / 4) >= 1) erros.push({ id: 'posição', motivo: `a certa está ${n} vezes no lugar ${i + 1}` })
     }
     if (lugar.some((x, i) => i > 2 && x === lugar[i - 1] && x === lugar[i - 2] && x === lugar[i - 3])) erros.push({ id: 'posição', motivo: 'a certa fica 4 vezes seguidas no mesmo lugar' })
   }

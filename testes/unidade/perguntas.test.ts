@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import banco from '../../conteudo/perguntas.json'
-import reserva from '../../conteudo/perguntas-reserva.json'
 import { conferir } from '../../scripts/conferir-perguntas'
 import type { Pergunta } from '@/nucleo/perguntas'
 import { POR_DIA, rodadaDoDia } from '@/nucleo/quiz'
@@ -10,13 +9,10 @@ const boa = perguntas.find((p) => p.id === 'milagres-004')!
 /** Os motivos que o conferidor dá para uma cópia estragada de uma pergunta boa. */
 const estragada = (mudanca: Partial<Pergunta>) => conferir([{ ...boa, ...mudanca }]).erros.map((e) => e.motivo)
 
-describe('as 150 perguntas do quiz', () => {
+describe('as 452 perguntas do quiz', () => {
   it('passam em todas as regras: referência, evidência no texto, uma só certa, sem repetição, tabela e posição', () => {
-    expect(perguntas).toHaveLength(150)
+    expect(perguntas).toHaveLength(452)
     expect(conferir(perguntas, true).erros).toEqual([])
-  })
-  it('as da reserva também passam, e nenhuma está nas duas listas', () => {
-    expect(conferir([...perguntas, ...(reserva as Pergunta[])]).erros).toEqual([])
   })
   it('todo dia o desafio tem perguntas de pelo menos 3 temas', () => {
     for (let d = 0; d < 30; d++) {

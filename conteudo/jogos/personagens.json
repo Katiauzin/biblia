@@ -1,37 +1,2620 @@
 [
-  {"id": "sara", "nome": "Sara", "dicas": [{"texto": "Eu não podia ter filhos.", "ref": "GEN.11.30"}, {"texto": "Saí da minha terra com meu marido e fui para Canaã.", "ref": "GEN.12.5"}, {"texto": "Deus mudou o meu nome.", "ref": "GEN.17.15"}, {"texto": "Já idosa, ouvi que teria um filho e ri comigo mesma.", "ref": "GEN.18.10-12"}, {"texto": "Dei à luz Isaque quando meu marido tinha cem anos.", "ref": "GEN.21.2-5"}], "outros": ["Rebeca", "Raquel", "Lia", "Isabel", "Ana, mulher de Elcana"], "resumo": "Mulher de Abraão, não podia ter filhos. Já idosa, deu à luz Isaque, como Deus tinha prometido."},
-  {"id": "rebeca", "nome": "Rebeca", "dicas": [{"texto": "Eu era uma moça muito bonita.", "ref": "GEN.24.16"}, {"texto": "Meu casamento começou com um encontro no lugar onde se tirava água.", "ref": "GEN.24.45-51"}, {"texto": "Fui mãe de gêmeos.", "ref": "GEN.25.24"}, {"texto": "Dei água a um viajante e a todos os camelos dele.", "ref": "GEN.24.18-20"}, {"texto": "Meus filhos foram Esaú e Jacó.", "ref": "GEN.25.24-26"}], "outros": ["Raquel", "Sara", "Lia", "Zípora", "Tamar, nora de Judá"], "resumo": "Deu água aos camelos do servo de Abraão e aceitou partir para se casar com Isaque. Foi mãe de Esaú e Jacó."},
-  {"id": "raabe", "nome": "Raabe", "dicas": [{"texto": "Eu não era de Israel, mas passei a viver entre os israelitas.", "ref": "JOS.6.25"}, {"texto": "Escondi em minha casa quem estava sendo procurado.", "ref": "JOS.2.3-6"}, {"texto": "Ajudei a escapar pela janela quem corria perigo.", "ref": "JOS.2.15"}, {"texto": "Minha casa ficava no muro da cidade.", "ref": "JOS.2.15"}, {"texto": "Amarrei à janela um cordão de escarlate, o sinal combinado com os espias.", "ref": "JOS.2.18-21"}], "outros": ["Mical", "Jael", "Rute", "Zípora", "Débora"], "resumo": "Moradora de Jericó, escondeu os dois espias enviados por Josué. Quando a cidade caiu, ela e sua família foram poupadas."},
-  {"id": "debora", "nome": "Débora", "dicas": [{"texto": "Eu era profetisa.", "ref": "JDG.4.4"}, {"texto": "Cantei para louvar a Deus depois de uma vitória.", "ref": "JDG.5.1-3"}, {"texto": "Minha história está no livro de Juízes.", "ref": "JDG.4.4"}, {"texto": "Um líder só aceitou ir à batalha se eu fosse com ele.", "ref": "JDG.4.6-9"}, {"texto": "Debaixo de uma palmeira, eu julgava as causas do povo de Israel.", "ref": "JDG.4.4-5"}], "outros": ["Miriã", "Hulda", "Ana, filha de Fanuel", "Jael", "Dalila"], "resumo": "Profetisa, julgava Israel debaixo de uma palmeira. Acompanhou Baraque à batalha e depois cantou louvando a Deus."},
-  {"id": "rute", "nome": "Rute", "dicas": [{"texto": "Fiquei viúva.", "ref": "RUT.1.4-5"}, {"texto": "Morei em Moabe.", "ref": "RUT.1.4"}, {"texto": "Cheguei a Belém no começo da colheita da cevada.", "ref": "RUT.1.22"}, {"texto": "Colhi espigas no campo, atrás dos ceifeiros.", "ref": "RUT.2.3"}, {"texto": "Eu disse à minha sogra: “Teu povo será meu povo, e teu Deus meu Deus”.", "ref": "RUT.1.14-16"}], "outros": ["Noemi", "Orfa", "Abigail", "Bate-Seba", "Tamar, nora de Judá"], "resumo": "Moabita e viúva, não quis se separar da sogra, Noemi. Em Belém, casou-se com Boaz e teve Obede, avô de Davi."},
-  {"id": "ana-mulher-de-elcana", "nome": "Ana, mulher de Elcana", "dicas": [{"texto": "Eu não tinha filhos.", "ref": "1SA.1.2"}, {"texto": "Meu marido tinha outra mulher, e ela tinha filhos.", "ref": "1SA.1.2"}, {"texto": "Chorei muito e fiz um voto a Deus.", "ref": "1SA.1.10-11"}, {"texto": "Orei sem que ouvissem minha voz, e o sacerdote pensou que eu estava embriagada.", "ref": "1SA.1.9,12-14"}, {"texto": "Dei à luz Samuel e, depois, o levei à casa do Senhor.", "ref": "1SA.1.20,24"}], "outros": ["Sara", "Raquel", "Rebeca", "Isabel", "Mical"], "resumo": "Pediu um filho a Deus e prometeu dedicá-lo ao Senhor. Quando Samuel nasceu, ela cumpriu a promessa."},
-  {"id": "abigail", "nome": "Abigail", "dicas": [{"texto": "Eu era uma mulher bonita.", "ref": "1SA.25.3"}, {"texto": "Fiquei viúva e me casei de novo.", "ref": "1SA.25.38-42"}, {"texto": "Fui esposa de Davi.", "ref": "1SA.25.42"}, {"texto": "Carreguei jumentos com pães, vinho e figos, sem contar ao meu marido.", "ref": "1SA.25.18-19"}, {"texto": "Fui casada com Nabal e impedi Davi de se vingar.", "ref": "1SA.25.3,32-33"}], "outros": ["Mical", "Bate-Seba", "Rute", "Ester", "Raquel"], "resumo": "Mulher de bom entendimento, levou comida a Davi e o impediu de se vingar. Depois da morte de Nabal, casou-se com Davi."},
-  {"id": "ester", "nome": "Ester", "dicas": [{"texto": "Morei na casa de um rei.", "ref": "EST.2.16"}, {"texto": "Fui rainha.", "ref": "EST.2.17"}, {"texto": "Perdi meus pais e fui criada por um parente.", "ref": "EST.2.7"}, {"texto": "Por um tempo, não contei a que povo eu pertencia.", "ref": "EST.2.10"}, {"texto": "Pedi três dias de jejum e decidi ir ao rei sem ser chamada.", "ref": "EST.4.11-16"}], "outros": ["Vasti", "Jezabel", "Mical", "Bate-Seba", "Rainha de Sabá"], "resumo": "Judia criada pelo primo Mardoqueu, tornou-se rainha. Arriscou a vida para pedir ao rei que salvasse seu povo."},
-  {"id": "isabel", "nome": "Isabel", "dicas": [{"texto": "Eu vivia conforme os mandamentos do Senhor.", "ref": "LUK.1.6"}, {"texto": "Eu não podia ter filhos.", "ref": "LUK.1.7"}, {"texto": "Engravidei já em idade avançada.", "ref": "LUK.1.7,24"}, {"texto": "Meu marido era sacerdote e saiu do santuário sem poder falar.", "ref": "LUK.1.5,22"}, {"texto": "Quando Maria me saudou, meu filho saltou de alegria no meu ventre.", "ref": "LUK.1.41-44"}], "outros": ["Sara", "Ana, mulher de Elcana", "Rebeca", "Raquel", "Ana, filha de Fanuel"], "resumo": "Mulher do sacerdote Zacarias, teve João Batista já em idade avançada. Recebeu em casa a visita de Maria, mãe de Jesus."},
-  {"id": "marta", "nome": "Marta", "dicas": [{"texto": "Servi a Jesus.", "ref": "JHN.12.2"}, {"texto": "Eu morava em Betânia.", "ref": "JHN.11.1"}, {"texto": "Vi meu irmão sair vivo do sepulcro.", "ref": "JHN.11.39-44"}, {"texto": "Eu disse a Jesus: “Eu creio que tu és o Cristo, o Filho de Deus”.", "ref": "JHN.11.27"}, {"texto": "Reclamei com Jesus porque minha irmã me deixou servindo sozinha.", "ref": "LUK.10.40"}], "outros": ["Maria de Betânia", "Maria Madalena", "Joana", "Salomé", "Susana"], "resumo": "Recebeu Jesus em sua casa e cuidou do serviço. Quando seu irmão, Lázaro, morreu, ela declarou que Jesus é o Cristo."},
-  {"id": "maria-madalena", "nome": "Maria Madalena", "dicas": [{"texto": "Acompanhei Jesus e o ajudei com o que eu tinha.", "ref": "LUK.8.1-3"}, {"texto": "Eu olhava de longe quando Jesus morreu.", "ref": "MRK.15.37-40"}, {"texto": "Fui ao sepulcro bem cedo, no primeiro dia da semana.", "ref": "MRK.16.1-2"}, {"texto": "Fui curada quando sete demônios saíram de mim.", "ref": "LUK.8.2"}, {"texto": "Pensei que Jesus fosse o jardineiro, até ele me chamar pelo nome.", "ref": "JHN.20.15-16"}], "outros": ["Joana", "Susana", "Salomé", "Maria, mãe de Tiago", "Marta"], "resumo": "Seguiu Jesus e o ajudou com seus bens. Foi ao sepulcro de madrugada e depois anunciou aos discípulos que tinha visto o Senhor."},
-  {"id": "lidia", "nome": "Lídia", "dicas": [{"texto": "Eu servia a Deus.", "ref": "ACT.16.14"}, {"texto": "Ouvi Paulo falar e dei atenção à mensagem.", "ref": "ACT.16.14"}, {"texto": "Abri minha casa para Paulo e seus companheiros.", "ref": "ACT.16.15"}, {"texto": "Fui batizada com as pessoas da minha casa.", "ref": "ACT.16.15"}, {"texto": "Eu vendia púrpura e era da cidade de Tiatira.", "ref": "ACT.16.14"}], "outros": ["Priscila", "Dâmaris", "Febe", "Dorcas", "Eunice"], "resumo": "Vendedora de púrpura, ouviu Paulo em um lugar de oração fora da cidade e foi batizada com as pessoas de sua casa. Depois hospedou Paulo e seus companheiros."},
-  {"id": "noe", "nome": "Noé", "dicas": [{"texto": "Fui um homem justo.", "ref": "GEN.6.9"}, {"texto": "Eu andava com Deus.", "ref": "GEN.6.9"}, {"texto": "Vivi mais de novecentos anos.", "ref": "GEN.9.29"}, {"texto": "Soltei uma pomba, e ela voltou com uma folha de oliveira no bico.", "ref": "GEN.8.10-11"}, {"texto": "Construí uma arca para salvar a minha família.", "ref": "HEB.11.7"}], "outros": ["Enoque", "Matusalém", "Adão", "Abraão", "Jó"], "resumo": "Construiu a arca, como Deus mandou, e sua família foi salva do dilúvio. O arco nas nuvens ficou como sinal da aliança de Deus."},
-  {"id": "jose-filho-de-jaco", "nome": "José, filho de Jacó", "dicas": [{"texto": "Cuidei de ovelhas.", "ref": "GEN.37.2"}, {"texto": "Vivi no Egito.", "ref": "GEN.39.1"}, {"texto": "Com a ajuda de Deus, expliquei o sonho de um rei.", "ref": "GEN.41.15-16,25"}, {"texto": "Ganhei do meu pai uma roupa de diversas cores.", "ref": "GEN.37.3"}, {"texto": "Meus irmãos me venderam, e depois governei o Egito.", "ref": "GEN.45.4-8"}], "outros": ["Moisés", "Daniel", "Davi", "Benjamim", "Judá, filho de Jacó"], "resumo": "Vendido pelos irmãos, chegou a governar o Egito e guardou alimento para os anos de fome. Depois, acolheu e consolou os irmãos."},
-  {"id": "moises", "nome": "Moisés", "dicas": [{"texto": "Precisei fugir porque um rei queria me matar.", "ref": "EXO.2.15"}, {"texto": "Deus falou comigo no monte Horebe.", "ref": "EXO.3.1-4"}, {"texto": "As águas se abriram diante de mim, e passei em seco.", "ref": "EXO.14.21-22"}, {"texto": "Vi uma sarça em chamas que não se queimava.", "ref": "EXO.3.2-3"}, {"texto": "A filha de Faraó me encontrou em uma cesta, à beira do rio, e me adotou.", "ref": "EXO.2.5-10"}], "outros": ["Elias", "Eliseu", "Josué", "Davi", "Arão"], "resumo": "Adotado pela filha de Faraó, foi chamado por Deus no meio de uma sarça em chamas. Conduziu o povo de Israel para fora do Egito."},
-  {"id": "calebe", "nome": "Calebe", "dicas": [{"texto": "Andei pelo deserto com o povo de Israel.", "ref": "JOS.14.10"}, {"texto": "Fui um dos enviados para conhecer a terra de Canaã.", "ref": "NUM.13.2-6"}, {"texto": "Eu disse ao povo que não tivesse medo de entrar na terra.", "ref": "NUM.14.6-9"}, {"texto": "Recebi Hebrom como herança, entre os filhos de Judá.", "ref": "JOS.15.13"}, {"texto": "Aos oitenta e cinco anos, eu disse que ainda era tão forte como aos quarenta.", "ref": "JOS.14.7,10-11"}], "outros": ["Josué", "Moisés", "Arão", "Bezalel", "Eleazar, filho de Arão"], "resumo": "Foi enviado para conhecer Canaã e confiou em Deus quando o povo teve medo. Muitos anos depois, recebeu Hebrom como herança."},
-  {"id": "gideao", "nome": "Gideão", "dicas": [{"texto": "Deus me chamou para livrar Israel dos inimigos.", "ref": "JDG.6.14"}, {"texto": "Quando Deus me chamou, respondi que eu era o menor da casa do meu pai.", "ref": "JDG.6.15"}, {"texto": "O povo quis que eu governasse, mas não aceitei.", "ref": "JDG.8.22-23"}, {"texto": "Fui à batalha com apenas trezentos homens.", "ref": "JDG.7.7-8"}, {"texto": "Pus lã no chão e pedi a Deus que o orvalho molhasse só a lã.", "ref": "JDG.6.36-38"}], "outros": ["Sansão", "Jefté", "Baraque", "Eúde", "Saul"], "resumo": "Dizia ser o menor da casa de seu pai, mas Deus o enviou para livrar Israel dos midianitas. Foi à batalha com trezentos homens."},
-  {"id": "samuel", "nome": "Samuel", "dicas": [{"texto": "Fui profeta.", "ref": "1SA.3.20"}, {"texto": "Conheci Davi.", "ref": "1SA.16.12-13"}, {"texto": "Julguei o povo de Israel.", "ref": "1SA.7.15"}, {"texto": "Quando jovem, eu dormia no templo, onde estava a arca de Deus.", "ref": "1SA.3.1-3"}, {"texto": "Deus me chamou pelo nome, e eu corri até o sacerdote, pensando que era ele.", "ref": "1SA.3.4-6"}], "outros": ["Eli", "Natã", "Elias", "Eliseu", "Isaías"], "resumo": "Filho de Ana, ouviu Deus chamá-lo quando ainda era jovem. Foi profeta, julgou Israel e ungiu Saul e Davi."},
-  {"id": "davi", "nome": "Davi", "dicas": [{"texto": "Fui rei.", "ref": "2SA.5.3"}, {"texto": "Reinei durante quarenta anos.", "ref": "2SA.5.4"}, {"texto": "Samuel me ungiu com azeite.", "ref": "1SA.16.13"}, {"texto": "Eu tocava harpa, e isso trazia alívio a um rei.", "ref": "1SA.16.23"}, {"texto": "Venci Golias com uma funda e uma pedra.", "ref": "1SA.17.23,49-50"}], "outros": ["Saul", "Salomão", "Ezequias", "Josias", "Joás, rei de Judá"], "resumo": "Pastor de ovelhas em Belém, venceu Golias e depois se tornou rei de Israel. Reinou quarenta anos."},
-  {"id": "jonatas", "nome": "Jônatas", "dicas": [{"texto": "Meu pai era rei.", "ref": "1SA.19.4"}, {"texto": "Fui à luta contra os filisteus.", "ref": "1SA.14.1,13"}, {"texto": "Avisei um amigo de que meu pai queria matá-lo.", "ref": "1SA.19.1-2"}, {"texto": "Atirei flechas como sinal secreto para um amigo.", "ref": "1SA.20.35-39"}, {"texto": "Fiz aliança com Davi e dei a ele minha espada e meu arco.", "ref": "1SA.18.3-4"}], "outros": ["Absalão", "Salomão", "Adonias", "Joabe", "Abner"], "resumo": "Filho do rei Saul e amigo de Davi. Avisou Davi do perigo e fez com ele uma aliança diante de Deus."},
-  {"id": "elias", "nome": "Elias", "dicas": [{"texto": "Levei a palavra de Deus a um rei.", "ref": "1KI.21.17-19"}, {"texto": "Orei, e um menino voltou a viver.", "ref": "1KI.17.21-22"}, {"texto": "Com um manto, bati nas águas do Jordão, e elas se abriram.", "ref": "2KI.2.7-8"}, {"texto": "Corvos me levavam pão e carne, de manhã e à tarde.", "ref": "1KI.17.6"}, {"texto": "Um carro de fogo apareceu, e subi ao céu em um turbilhão.", "ref": "2KI.2.11"}], "outros": ["Eliseu", "Natã", "Isaías", "Micaías", "Samuel"], "resumo": "Profeta no tempo do rei Acabe. Deus o sustentou durante a seca e o levou ao céu em um turbilhão."},
-  {"id": "naama", "nome": "Naamã", "dicas": [{"texto": "Comandei um exército.", "ref": "2KI.5.1"}, {"texto": "Eu não era israelita.", "ref": "2KI.5.1"}, {"texto": "Eu tinha lepra.", "ref": "2KI.5.1"}, {"texto": "Uma menina de Israel falou de um profeta que poderia me curar.", "ref": "2KI.5.2-4"}, {"texto": "Mergulhei sete vezes no Jordão e fiquei limpo.", "ref": "2KI.5.14"}], "outros": ["Joabe", "Abner", "Sísera", "Urias, o heteu", "Geazi"], "resumo": "Comandante do exército da Síria, procurou o profeta Eliseu por causa da lepra. Mergulhou sete vezes no Jordão e ficou limpo."},
-  {"id": "josias", "nome": "Josias", "dicas": [{"texto": "Fui rei em Jerusalém.", "ref": "2KI.22.1"}, {"texto": "Fiz o que era correto aos olhos do Senhor.", "ref": "2KI.22.2"}, {"texto": "Comecei a reinar ainda criança.", "ref": "2KI.22.1"}, {"texto": "Fiz uma páscoa como não se via desde os dias de Samuel.", "ref": "2CH.35.18"}, {"texto": "Ouvi a leitura do livro da lei achado no templo e rasguei minhas roupas.", "ref": "2KI.22.8-11"}], "outros": ["Ezequias", "Joás, rei de Judá", "Uzias", "Josafá", "Manassés"], "resumo": "Começou a reinar aos oito anos. Quando o livro da lei foi achado no templo, humilhou-se diante de Deus e se comprometeu a seguir seus mandamentos."},
-  {"id": "daniel", "nome": "Daniel", "dicas": [{"texto": "Fui levado de Judá para uma terra estrangeira.", "ref": "DAN.5.13"}, {"texto": "Servi a um rei estrangeiro.", "ref": "DAN.1.18-19"}, {"texto": "Comi legumes e bebi água em vez da comida do rei.", "ref": "DAN.1.12-16"}, {"texto": "Li para um rei a mensagem que uma mão escreveu na parede.", "ref": "DAN.5.5,17"}, {"texto": "Fui lançado na cova dos leões, e um anjo fechou a boca deles.", "ref": "DAN.6.16-22"}], "outros": ["Sadraque", "Mesaque", "Neemias", "José, filho de Jacó", "Ezequiel"], "resumo": "Levado para a Babilônia, serviu a reis sem deixar de orar ao seu Deus. Passou a noite na cova dos leões e saiu sem nenhum dano."},
-  {"id": "neemias", "nome": "Neemias", "dicas": [{"texto": "Vivi longe da cidade dos meus antepassados.", "ref": "NEH.2.3-5"}, {"texto": "Jejuei e orei, triste com a situação de Jerusalém.", "ref": "NEH.1.3-4"}, {"texto": "Com a permissão do rei, viajei para Jerusalém.", "ref": "NEH.2.5-6,11"}, {"texto": "Eu era copeiro do rei.", "ref": "NEH.1.11"}, {"texto": "Chamei o povo para reconstruir o muro de Jerusalém.", "ref": "NEH.2.17-18"}], "outros": ["Esdras", "Zorobabel", "Daniel", "Mardoqueu", "Ageu"], "resumo": "Copeiro do rei Artaxerxes, pediu para ir a Jerusalém e liderou a reconstrução do muro. A obra terminou em cinquenta e dois dias."},
-  {"id": "jonas", "nome": "Jonas", "dicas": [{"texto": "Deus me deu uma mensagem para anunciar.", "ref": "JON.3.1-2"}, {"texto": "Minha história está em um livro da Bíblia que tem o meu nome.", "ref": "JON.1.1"}, {"texto": "Minha mensagem era sobre Nínive.", "ref": "JON.3.4"}, {"texto": "Dormi no fundo de um navio durante uma tempestade.", "ref": "JON.1.4-5"}, {"texto": "Passei três dias e três noites no ventre de um grande peixe.", "ref": "JON.1.17"}], "outros": ["Elias", "Naum", "Jeremias", "Amós", "Obadias"], "resumo": "Tentou fugir de Deus em um navio e foi parar no ventre de um grande peixe. Depois foi a Nínive, e o povo de lá creu em Deus."},
-  {"id": "pedro", "nome": "Pedro", "dicas": [{"texto": "Fui um dos doze apóstolos.", "ref": "MAT.10.2"}, {"texto": "Eu era pescador.", "ref": "MAT.4.18"}, {"texto": "Em um monte, vi o rosto de Jesus brilhar como o sol.", "ref": "MAT.17.1-2"}, {"texto": "Andei sobre as águas, mas tive medo e comecei a afundar.", "ref": "MAT.14.29-30"}, {"texto": "Eu disse que não conhecia Jesus, e logo o galo cantou.", "ref": "MAT.26.74"}], "outros": ["André", "Tiago, filho de Zebedeu", "João, filho de Zebedeu", "Mateus", "Tomé"], "resumo": "Pescador chamado por Jesus, negou conhecê-lo e chorou amargamente. Depois, ouviu de Jesus: “Alimenta as minhas ovelhas”."},
-  {"id": "joao-batista", "nome": "João Batista", "dicas": [{"texto": "Fui preso por causa do que eu dizia.", "ref": "MAT.14.3-4"}, {"texto": "Um anjo anunciou que eu nasceria.", "ref": "LUK.1.13"}, {"texto": "Minha roupa era de pelos, e eu usava um cinto de couro.", "ref": "MAT.3.4"}, {"texto": "Eu comia gafanhotos e mel silvestre.", "ref": "MAT.3.4"}, {"texto": "Batizei Jesus no rio Jordão.", "ref": "MAT.3.13-16"}], "outros": ["Elias", "Jeremias", "Isaque", "Sansão", "Estêvão"], "resumo": "Filho de Zacarias e Isabel, pregou no deserto e batizou muita gente no Jordão. Também batizou Jesus."},
-  {"id": "zaqueu", "nome": "Zaqueu", "dicas": [{"texto": "Recebi Jesus em minha casa.", "ref": "LUK.19.5-6"}, {"texto": "Encontrei Jesus em Jericó.", "ref": "LUK.19.1-5"}, {"texto": "Eu era publicano, ou seja, cobrava impostos.", "ref": "LUK.19.2"}, {"texto": "Eu era baixo, e a multidão não me deixava ver Jesus.", "ref": "LUK.19.3"}, {"texto": "Subi em uma árvore, um sicômoro, para ver Jesus passar.", "ref": "LUK.19.4"}], "outros": ["Mateus", "Bartimeu", "Simão, o fariseu", "Nicodemos", "Jairo"], "resumo": "Rico e chefe dos publicanos, recebeu Jesus em casa com alegria. Disse que daria aos pobres a metade de seus bens."},
-  {"id": "nicodemos", "nome": "Nicodemos", "dicas": [{"texto": "Eu era um líder entre os judeus.", "ref": "JHN.3.1"}, {"texto": "Eu era fariseu.", "ref": "JHN.3.1"}, {"texto": "Ajudei a sepultar Jesus.", "ref": "JHN.19.39-42"}, {"texto": "Fui falar com Jesus de noite.", "ref": "JHN.3.1-2"}, {"texto": "Perguntei a Jesus como alguém já velho pode nascer de novo.", "ref": "JHN.3.3-4"}], "outros": ["José de Arimateia", "Gamaliel", "Jairo", "Caifás", "Simão, o fariseu"], "resumo": "Fariseu e líder entre os judeus, foi ver Jesus de noite e ouviu que é preciso nascer de novo. Mais tarde, ajudou a sepultá-lo."},
-  {"id": "tome", "nome": "Tomé", "dicas": [{"texto": "Fui um dos doze discípulos de Jesus.", "ref": "JHN.20.24"}, {"texto": "Eu também era chamado por outro nome.", "ref": "JHN.20.24"}, {"texto": "Passei uma noite pescando no mar de Tiberíades sem pegar nada.", "ref": "JHN.21.1-3"}, {"texto": "Eu disse aos outros: “Vamos nós também, para morrermos com ele”.", "ref": "JHN.11.16"}, {"texto": "Eu disse que só creria se visse as marcas nas mãos de Jesus.", "ref": "JHN.20.25"}], "outros": ["Pedro", "Mateus", "Natanael", "João, filho de Zebedeu", "André"], "resumo": "Um dos doze, disse que só creria se visse as marcas em Jesus. Quando o viu, respondeu: “Senhor meu, e Deus meu!”"},
-  {"id": "paulo", "nome": "Paulo", "dicas": [{"texto": "Viajei anunciando a palavra do Senhor.", "ref": "ACT.15.36"}, {"texto": "Eu fazia tendas.", "ref": "ACT.18.1-3"}, {"texto": "Cantei hinos a Deus na prisão, perto da meia-noite.", "ref": "ACT.16.25"}, {"texto": "Uma víbora mordeu minha mão, e não sofri nenhum mal.", "ref": "ACT.28.3-5"}, {"texto": "Perto de Damasco, uma luz do céu me cercou, e uma voz me chamou pelo nome.", "ref": "ACT.9.3-4"}], "outros": ["Barnabé", "Silas", "Timóteo", "Áquila", "Apolo"], "resumo": "Perseguia os seguidores de Jesus até ouvir sua voz no caminho de Damasco. Depois, viajou por muitas cidades anunciando o evangelho."},
-  {"id": "barnabe", "nome": "Barnabé", "dicas": [{"texto": "Viajei com Paulo.", "ref": "ACT.13.2-4"}, {"texto": "Eu era cheio do Espírito Santo e de fé.", "ref": "ACT.11.24"}, {"texto": "Vendi um campo e entreguei o dinheiro aos apóstolos.", "ref": "ACT.4.36-37"}, {"texto": "Quando todos tinham medo de Saulo, eu o levei aos apóstolos.", "ref": "ACT.9.26-27"}, {"texto": "Os apóstolos me deram um nome que quer dizer “filho da consolação”.", "ref": "ACT.4.36"}], "outros": ["Silas", "Timóteo", "Estêvão", "João Marcos", "Tito"], "resumo": "Vendeu um campo e entregou o dinheiro aos apóstolos. Apoiou Saulo, também chamado Paulo, quando os outros tinham medo, e viajou com ele anunciando a palavra de Deus."},
-  {"id": "timoteo", "nome": "Timóteo", "dicas": [{"texto": "Trabalhei com Paulo pelo evangelho.", "ref": "PHP.2.19-22"}, {"texto": "Recebi uma carta de Paulo.", "ref": "1TI.1.1-2"}, {"texto": "Paulo me chamou de filho na fé.", "ref": "1TI.1.2"}, {"texto": "Minha mãe era judia, e meu pai era grego.", "ref": "ACT.16.1"}, {"texto": "A mesma fé viveu primeiro em minha avó, Loide, e em minha mãe, Eunice.", "ref": "2TI.1.5"}], "outros": ["Tito", "Silas", "Onésimo", "Filemom", "Epafrodito"], "resumo": "Filho de mãe judia e pai grego, conhecia as Escrituras desde a infância. Trabalhou com Paulo, que o chamou de filho na fé."},
-  {"id": "bartimeu", "nome": "Bartimeu", "dicas": [{"texto": "Jesus falou comigo.", "ref": "MRK.10.51-52"}, {"texto": "Jesus me curou.", "ref": "MRK.10.51-52"}, {"texto": "Encontrei Jesus quando ele passou por Jericó.", "ref": "MRK.10.46-49"}, {"texto": "Pedi ajuda a Jesus, e muitos me mandaram ficar calado.", "ref": "MRK.10.47-48"}, {"texto": "Eu era cego e lancei minha capa para ir até Jesus.", "ref": "MRK.10.49-51"}], "outros": ["Zaqueu", "Jairo", "Malco", "Lázaro", "Nicodemos"], "resumo": "Cego, clamou por Jesus à beira do caminho, mesmo quando o mandavam se calar. Voltou a enxergar e seguiu Jesus."}
+  {
+    "id": "sara",
+    "nome": "Sara",
+    "dicas": [
+      {
+        "texto": "Eu não podia ter filhos.",
+        "ref": "GEN.11.30"
+      },
+      {
+        "texto": "Saí da minha terra com meu marido e fui para Canaã.",
+        "ref": "GEN.12.5"
+      },
+      {
+        "texto": "Deus mudou o meu nome.",
+        "ref": "GEN.17.15"
+      },
+      {
+        "texto": "Já idosa, ouvi que teria um filho e ri comigo mesma.",
+        "ref": "GEN.18.10-12"
+      },
+      {
+        "texto": "Dei à luz Isaque quando meu marido tinha cem anos.",
+        "ref": "GEN.21.2-5"
+      }
+    ],
+    "outros": [
+      "Rebeca",
+      "Raquel",
+      "Lia",
+      "Isabel",
+      "Ana, mulher de Elcana"
+    ],
+    "resumo": "Mulher de Abraão, não podia ter filhos. Já idosa, deu à luz Isaque, como Deus tinha prometido."
+  },
+  {
+    "id": "rebeca",
+    "nome": "Rebeca",
+    "dicas": [
+      {
+        "texto": "Eu era uma moça muito bonita.",
+        "ref": "GEN.24.16"
+      },
+      {
+        "texto": "Meu casamento começou com um encontro no lugar onde se tirava água.",
+        "ref": "GEN.24.45-51"
+      },
+      {
+        "texto": "Fui mãe de gêmeos.",
+        "ref": "GEN.25.24"
+      },
+      {
+        "texto": "Dei água a um viajante e a todos os camelos dele.",
+        "ref": "GEN.24.18-20"
+      },
+      {
+        "texto": "Meus filhos foram Esaú e Jacó.",
+        "ref": "GEN.25.24-26"
+      }
+    ],
+    "outros": [
+      "Raquel",
+      "Sara",
+      "Lia",
+      "Zípora",
+      "Tamar, nora de Judá"
+    ],
+    "resumo": "Deu água aos camelos do servo de Abraão e aceitou partir para se casar com Isaque. Foi mãe de Esaú e Jacó."
+  },
+  {
+    "id": "raabe",
+    "nome": "Raabe",
+    "dicas": [
+      {
+        "texto": "Eu não era de Israel, mas passei a viver entre os israelitas.",
+        "ref": "JOS.6.25"
+      },
+      {
+        "texto": "Escondi em minha casa quem estava sendo procurado.",
+        "ref": "JOS.2.3-6"
+      },
+      {
+        "texto": "Ajudei a escapar pela janela quem corria perigo.",
+        "ref": "JOS.2.15"
+      },
+      {
+        "texto": "Minha casa ficava no muro da cidade.",
+        "ref": "JOS.2.15"
+      },
+      {
+        "texto": "Amarrei à janela um cordão de escarlate, o sinal combinado com os espias.",
+        "ref": "JOS.2.18-21"
+      }
+    ],
+    "outros": [
+      "Mical",
+      "Jael",
+      "Rute",
+      "Zípora",
+      "Débora"
+    ],
+    "resumo": "Moradora de Jericó, escondeu os dois espias enviados por Josué. Quando a cidade caiu, ela e sua família foram poupadas."
+  },
+  {
+    "id": "debora",
+    "nome": "Débora",
+    "dicas": [
+      {
+        "texto": "Eu era profetisa.",
+        "ref": "JDG.4.4"
+      },
+      {
+        "texto": "Cantei para louvar a Deus depois de uma vitória.",
+        "ref": "JDG.5.1-3"
+      },
+      {
+        "texto": "Minha história está no livro de Juízes.",
+        "ref": "JDG.4.4"
+      },
+      {
+        "texto": "Um líder só aceitou ir à batalha se eu fosse com ele.",
+        "ref": "JDG.4.6-9"
+      },
+      {
+        "texto": "Debaixo de uma palmeira, eu julgava as causas do povo de Israel.",
+        "ref": "JDG.4.4-5"
+      }
+    ],
+    "outros": [
+      "Miriã",
+      "Hulda",
+      "Ana, filha de Fanuel",
+      "Jael",
+      "Dalila"
+    ],
+    "resumo": "Profetisa, julgava Israel debaixo de uma palmeira. Acompanhou Baraque à batalha e depois cantou louvando a Deus."
+  },
+  {
+    "id": "rute",
+    "nome": "Rute",
+    "dicas": [
+      {
+        "texto": "Fiquei viúva.",
+        "ref": "RUT.1.4-5"
+      },
+      {
+        "texto": "Morei em Moabe.",
+        "ref": "RUT.1.4"
+      },
+      {
+        "texto": "Cheguei a Belém no começo da colheita da cevada.",
+        "ref": "RUT.1.22"
+      },
+      {
+        "texto": "Colhi espigas no campo, atrás dos ceifeiros.",
+        "ref": "RUT.2.3"
+      },
+      {
+        "texto": "Eu disse à minha sogra: “Teu povo será meu povo, e teu Deus meu Deus”.",
+        "ref": "RUT.1.14-16"
+      }
+    ],
+    "outros": [
+      "Noemi",
+      "Orfa",
+      "Abigail",
+      "Bate-Seba",
+      "Tamar, nora de Judá"
+    ],
+    "resumo": "Moabita e viúva, não quis se separar da sogra, Noemi. Em Belém, casou-se com Boaz e teve Obede, avô de Davi."
+  },
+  {
+    "id": "ana-mulher-de-elcana",
+    "nome": "Ana, mulher de Elcana",
+    "dicas": [
+      {
+        "texto": "Eu não tinha filhos.",
+        "ref": "1SA.1.2"
+      },
+      {
+        "texto": "Meu marido tinha outra mulher, e ela tinha filhos.",
+        "ref": "1SA.1.2"
+      },
+      {
+        "texto": "Chorei muito e fiz um voto a Deus.",
+        "ref": "1SA.1.10-11"
+      },
+      {
+        "texto": "Orei sem que ouvissem minha voz, e o sacerdote pensou que eu estava embriagada.",
+        "ref": "1SA.1.9,12-14"
+      },
+      {
+        "texto": "Dei à luz Samuel e, depois, o levei à casa do Senhor.",
+        "ref": "1SA.1.20,24"
+      }
+    ],
+    "outros": [
+      "Sara",
+      "Raquel",
+      "Rebeca",
+      "Isabel",
+      "Mical"
+    ],
+    "resumo": "Pediu um filho a Deus e prometeu dedicá-lo ao Senhor. Quando Samuel nasceu, ela cumpriu a promessa."
+  },
+  {
+    "id": "abigail",
+    "nome": "Abigail",
+    "dicas": [
+      {
+        "texto": "Eu era uma mulher bonita.",
+        "ref": "1SA.25.3"
+      },
+      {
+        "texto": "Fiquei viúva e me casei de novo.",
+        "ref": "1SA.25.38-42"
+      },
+      {
+        "texto": "Fui esposa de Davi.",
+        "ref": "1SA.25.42"
+      },
+      {
+        "texto": "Carreguei jumentos com pães, vinho e figos, sem contar ao meu marido.",
+        "ref": "1SA.25.18-19"
+      },
+      {
+        "texto": "Fui casada com Nabal e impedi Davi de se vingar.",
+        "ref": "1SA.25.3,32-33"
+      }
+    ],
+    "outros": [
+      "Mical",
+      "Bate-Seba",
+      "Rute",
+      "Ester",
+      "Raquel"
+    ],
+    "resumo": "Mulher de bom entendimento, levou comida a Davi e o impediu de se vingar. Depois da morte de Nabal, casou-se com Davi."
+  },
+  {
+    "id": "ester",
+    "nome": "Ester",
+    "dicas": [
+      {
+        "texto": "Morei na casa de um rei.",
+        "ref": "EST.2.16"
+      },
+      {
+        "texto": "Fui rainha.",
+        "ref": "EST.2.17"
+      },
+      {
+        "texto": "Perdi meus pais e fui criada por um parente.",
+        "ref": "EST.2.7"
+      },
+      {
+        "texto": "Por um tempo, não contei a que povo eu pertencia.",
+        "ref": "EST.2.10"
+      },
+      {
+        "texto": "Pedi três dias de jejum e decidi ir ao rei sem ser chamada.",
+        "ref": "EST.4.11-16"
+      }
+    ],
+    "outros": [
+      "Vasti",
+      "Jezabel",
+      "Mical",
+      "Bate-Seba",
+      "Rainha de Sabá"
+    ],
+    "resumo": "Judia criada pelo primo Mardoqueu, tornou-se rainha. Arriscou a vida para pedir ao rei que salvasse seu povo."
+  },
+  {
+    "id": "isabel",
+    "nome": "Isabel",
+    "dicas": [
+      {
+        "texto": "Eu vivia conforme os mandamentos do Senhor.",
+        "ref": "LUK.1.6"
+      },
+      {
+        "texto": "Eu não podia ter filhos.",
+        "ref": "LUK.1.7"
+      },
+      {
+        "texto": "Engravidei já em idade avançada.",
+        "ref": "LUK.1.7,24"
+      },
+      {
+        "texto": "Meu marido era sacerdote e saiu do santuário sem poder falar.",
+        "ref": "LUK.1.5,22"
+      },
+      {
+        "texto": "Quando Maria me saudou, meu filho saltou de alegria no meu ventre.",
+        "ref": "LUK.1.41-44"
+      }
+    ],
+    "outros": [
+      "Sara",
+      "Ana, mulher de Elcana",
+      "Rebeca",
+      "Raquel",
+      "Ana, filha de Fanuel"
+    ],
+    "resumo": "Mulher do sacerdote Zacarias, teve João Batista já em idade avançada. Recebeu em casa a visita de Maria, mãe de Jesus."
+  },
+  {
+    "id": "marta",
+    "nome": "Marta",
+    "dicas": [
+      {
+        "texto": "Servi a Jesus.",
+        "ref": "JHN.12.2"
+      },
+      {
+        "texto": "Eu morava em Betânia.",
+        "ref": "JHN.11.1"
+      },
+      {
+        "texto": "Vi meu irmão sair vivo do sepulcro.",
+        "ref": "JHN.11.39-44"
+      },
+      {
+        "texto": "Eu disse a Jesus: “Eu creio que tu és o Cristo, o Filho de Deus”.",
+        "ref": "JHN.11.27"
+      },
+      {
+        "texto": "Reclamei com Jesus porque minha irmã me deixou servindo sozinha.",
+        "ref": "LUK.10.40"
+      }
+    ],
+    "outros": [
+      "Maria de Betânia",
+      "Maria Madalena",
+      "Joana",
+      "Salomé",
+      "Susana"
+    ],
+    "resumo": "Recebeu Jesus em sua casa e cuidou do serviço. Quando seu irmão, Lázaro, morreu, ela declarou que Jesus é o Cristo."
+  },
+  {
+    "id": "maria-madalena",
+    "nome": "Maria Madalena",
+    "dicas": [
+      {
+        "texto": "Acompanhei Jesus e o ajudei com o que eu tinha.",
+        "ref": "LUK.8.1-3"
+      },
+      {
+        "texto": "Eu olhava de longe quando Jesus morreu.",
+        "ref": "MRK.15.37-40"
+      },
+      {
+        "texto": "Fui ao sepulcro bem cedo, no primeiro dia da semana.",
+        "ref": "MRK.16.1-2"
+      },
+      {
+        "texto": "Fui curada quando sete demônios saíram de mim.",
+        "ref": "LUK.8.2"
+      },
+      {
+        "texto": "Pensei que Jesus fosse o jardineiro, até ele me chamar pelo nome.",
+        "ref": "JHN.20.15-16"
+      }
+    ],
+    "outros": [
+      "Joana",
+      "Susana",
+      "Salomé",
+      "Maria, mãe de Tiago",
+      "Marta"
+    ],
+    "resumo": "Seguiu Jesus e o ajudou com seus bens. Foi ao sepulcro de madrugada e depois anunciou aos discípulos que tinha visto o Senhor."
+  },
+  {
+    "id": "lidia",
+    "nome": "Lídia",
+    "dicas": [
+      {
+        "texto": "Eu servia a Deus.",
+        "ref": "ACT.16.14"
+      },
+      {
+        "texto": "Ouvi Paulo falar e dei atenção à mensagem.",
+        "ref": "ACT.16.14"
+      },
+      {
+        "texto": "Abri minha casa para Paulo e seus companheiros.",
+        "ref": "ACT.16.15"
+      },
+      {
+        "texto": "Fui batizada com as pessoas da minha casa.",
+        "ref": "ACT.16.15"
+      },
+      {
+        "texto": "Eu vendia púrpura e era da cidade de Tiatira.",
+        "ref": "ACT.16.14"
+      }
+    ],
+    "outros": [
+      "Priscila",
+      "Dâmaris",
+      "Febe",
+      "Dorcas",
+      "Eunice"
+    ],
+    "resumo": "Vendedora de púrpura, ouviu Paulo em um lugar de oração fora da cidade e foi batizada com as pessoas de sua casa. Depois hospedou Paulo e seus companheiros."
+  },
+  {
+    "id": "noe",
+    "nome": "Noé",
+    "dicas": [
+      {
+        "texto": "Fui um homem justo.",
+        "ref": "GEN.6.9"
+      },
+      {
+        "texto": "Eu andava com Deus.",
+        "ref": "GEN.6.9"
+      },
+      {
+        "texto": "Vivi mais de novecentos anos.",
+        "ref": "GEN.9.29"
+      },
+      {
+        "texto": "Soltei uma pomba, e ela voltou com uma folha de oliveira no bico.",
+        "ref": "GEN.8.10-11"
+      },
+      {
+        "texto": "Construí uma arca para salvar a minha família.",
+        "ref": "HEB.11.7"
+      }
+    ],
+    "outros": [
+      "Enoque",
+      "Matusalém",
+      "Adão",
+      "Abraão",
+      "Jó"
+    ],
+    "resumo": "Construiu a arca, como Deus mandou, e sua família foi salva do dilúvio. O arco nas nuvens ficou como sinal da aliança de Deus."
+  },
+  {
+    "id": "jose-filho-de-jaco",
+    "nome": "José, filho de Jacó",
+    "dicas": [
+      {
+        "texto": "Cuidei de ovelhas.",
+        "ref": "GEN.37.2"
+      },
+      {
+        "texto": "Vivi no Egito.",
+        "ref": "GEN.39.1"
+      },
+      {
+        "texto": "Com a ajuda de Deus, expliquei o sonho de um rei.",
+        "ref": "GEN.41.15-16,25"
+      },
+      {
+        "texto": "Ganhei do meu pai uma roupa de diversas cores.",
+        "ref": "GEN.37.3"
+      },
+      {
+        "texto": "Meus irmãos me venderam, e depois governei o Egito.",
+        "ref": "GEN.45.4-8"
+      }
+    ],
+    "outros": [
+      "Moisés",
+      "Daniel",
+      "Davi",
+      "Benjamim",
+      "Judá, filho de Jacó"
+    ],
+    "resumo": "Vendido pelos irmãos, chegou a governar o Egito e guardou alimento para os anos de fome. Depois, acolheu e consolou os irmãos."
+  },
+  {
+    "id": "moises",
+    "nome": "Moisés",
+    "dicas": [
+      {
+        "texto": "Precisei fugir porque um rei queria me matar.",
+        "ref": "EXO.2.15"
+      },
+      {
+        "texto": "Deus falou comigo no monte Horebe.",
+        "ref": "EXO.3.1-4"
+      },
+      {
+        "texto": "As águas se abriram diante de mim, e passei em seco.",
+        "ref": "EXO.14.21-22"
+      },
+      {
+        "texto": "Vi uma sarça em chamas que não se queimava.",
+        "ref": "EXO.3.2-3"
+      },
+      {
+        "texto": "A filha de Faraó me encontrou em uma cesta, à beira do rio, e me adotou.",
+        "ref": "EXO.2.5-10"
+      }
+    ],
+    "outros": [
+      "Elias",
+      "Eliseu",
+      "Josué",
+      "Davi",
+      "Arão"
+    ],
+    "resumo": "Adotado pela filha de Faraó, foi chamado por Deus no meio de uma sarça em chamas. Conduziu o povo de Israel para fora do Egito."
+  },
+  {
+    "id": "calebe",
+    "nome": "Calebe",
+    "dicas": [
+      {
+        "texto": "Andei pelo deserto com o povo de Israel.",
+        "ref": "JOS.14.10"
+      },
+      {
+        "texto": "Fui um dos enviados para conhecer a terra de Canaã.",
+        "ref": "NUM.13.2-6"
+      },
+      {
+        "texto": "Eu disse ao povo que não tivesse medo de entrar na terra.",
+        "ref": "NUM.14.6-9"
+      },
+      {
+        "texto": "Recebi Hebrom como herança, entre os filhos de Judá.",
+        "ref": "JOS.15.13"
+      },
+      {
+        "texto": "Aos oitenta e cinco anos, eu disse que ainda era tão forte como aos quarenta.",
+        "ref": "JOS.14.7,10-11"
+      }
+    ],
+    "outros": [
+      "Josué",
+      "Moisés",
+      "Arão",
+      "Bezalel",
+      "Eleazar, filho de Arão"
+    ],
+    "resumo": "Foi enviado para conhecer Canaã e confiou em Deus quando o povo teve medo. Muitos anos depois, recebeu Hebrom como herança."
+  },
+  {
+    "id": "gideao",
+    "nome": "Gideão",
+    "dicas": [
+      {
+        "texto": "Deus me chamou para livrar Israel dos inimigos.",
+        "ref": "JDG.6.14"
+      },
+      {
+        "texto": "Quando Deus me chamou, respondi que eu era o menor da casa do meu pai.",
+        "ref": "JDG.6.15"
+      },
+      {
+        "texto": "O povo quis que eu governasse, mas não aceitei.",
+        "ref": "JDG.8.22-23"
+      },
+      {
+        "texto": "Fui à batalha com apenas trezentos homens.",
+        "ref": "JDG.7.7-8"
+      },
+      {
+        "texto": "Pus lã no chão e pedi a Deus que o orvalho molhasse só a lã.",
+        "ref": "JDG.6.36-38"
+      }
+    ],
+    "outros": [
+      "Sansão",
+      "Jefté",
+      "Baraque",
+      "Eúde",
+      "Saul"
+    ],
+    "resumo": "Dizia ser o menor da casa de seu pai, mas Deus o enviou para livrar Israel dos midianitas. Foi à batalha com trezentos homens."
+  },
+  {
+    "id": "samuel",
+    "nome": "Samuel",
+    "dicas": [
+      {
+        "texto": "Fui profeta.",
+        "ref": "1SA.3.20"
+      },
+      {
+        "texto": "Conheci Davi.",
+        "ref": "1SA.16.12-13"
+      },
+      {
+        "texto": "Julguei o povo de Israel.",
+        "ref": "1SA.7.15"
+      },
+      {
+        "texto": "Quando jovem, eu dormia no templo, onde estava a arca de Deus.",
+        "ref": "1SA.3.1-3"
+      },
+      {
+        "texto": "Deus me chamou pelo nome, e eu corri até o sacerdote, pensando que era ele.",
+        "ref": "1SA.3.4-6"
+      }
+    ],
+    "outros": [
+      "Eli",
+      "Natã",
+      "Elias",
+      "Eliseu",
+      "Isaías"
+    ],
+    "resumo": "Filho de Ana, ouviu Deus chamá-lo quando ainda era jovem. Foi profeta, julgou Israel e ungiu Saul e Davi."
+  },
+  {
+    "id": "davi",
+    "nome": "Davi",
+    "dicas": [
+      {
+        "texto": "Fui rei.",
+        "ref": "2SA.5.3"
+      },
+      {
+        "texto": "Reinei durante quarenta anos.",
+        "ref": "2SA.5.4"
+      },
+      {
+        "texto": "Samuel me ungiu com azeite.",
+        "ref": "1SA.16.13"
+      },
+      {
+        "texto": "Eu tocava harpa, e isso trazia alívio a um rei.",
+        "ref": "1SA.16.23"
+      },
+      {
+        "texto": "Venci Golias com uma funda e uma pedra.",
+        "ref": "1SA.17.23,49-50"
+      }
+    ],
+    "outros": [
+      "Saul",
+      "Salomão",
+      "Ezequias",
+      "Josias",
+      "Joás, rei de Judá"
+    ],
+    "resumo": "Pastor de ovelhas em Belém, venceu Golias e depois se tornou rei de Israel. Reinou quarenta anos."
+  },
+  {
+    "id": "jonatas",
+    "nome": "Jônatas",
+    "dicas": [
+      {
+        "texto": "Meu pai era rei.",
+        "ref": "1SA.19.4"
+      },
+      {
+        "texto": "Fui à luta contra os filisteus.",
+        "ref": "1SA.14.1,13"
+      },
+      {
+        "texto": "Avisei um amigo de que meu pai queria matá-lo.",
+        "ref": "1SA.19.1-2"
+      },
+      {
+        "texto": "Atirei flechas como sinal secreto para um amigo.",
+        "ref": "1SA.20.35-39"
+      },
+      {
+        "texto": "Fiz aliança com Davi e dei a ele minha espada e meu arco.",
+        "ref": "1SA.18.3-4"
+      }
+    ],
+    "outros": [
+      "Absalão",
+      "Salomão",
+      "Adonias",
+      "Joabe",
+      "Abner"
+    ],
+    "resumo": "Filho do rei Saul e amigo de Davi. Avisou Davi do perigo e fez com ele uma aliança diante de Deus."
+  },
+  {
+    "id": "elias",
+    "nome": "Elias",
+    "dicas": [
+      {
+        "texto": "Levei a palavra de Deus a um rei.",
+        "ref": "1KI.21.17-19"
+      },
+      {
+        "texto": "Orei, e um menino voltou a viver.",
+        "ref": "1KI.17.21-22"
+      },
+      {
+        "texto": "Com um manto, bati nas águas do Jordão, e elas se abriram.",
+        "ref": "2KI.2.7-8"
+      },
+      {
+        "texto": "Corvos me levavam pão e carne, de manhã e à tarde.",
+        "ref": "1KI.17.6"
+      },
+      {
+        "texto": "Um carro de fogo apareceu, e subi ao céu em um turbilhão.",
+        "ref": "2KI.2.11"
+      }
+    ],
+    "outros": [
+      "Eliseu",
+      "Natã",
+      "Isaías",
+      "Micaías",
+      "Samuel"
+    ],
+    "resumo": "Profeta no tempo do rei Acabe. Deus o sustentou durante a seca e o levou ao céu em um turbilhão."
+  },
+  {
+    "id": "naama",
+    "nome": "Naamã",
+    "dicas": [
+      {
+        "texto": "Comandei um exército.",
+        "ref": "2KI.5.1"
+      },
+      {
+        "texto": "Eu não era israelita.",
+        "ref": "2KI.5.1"
+      },
+      {
+        "texto": "Eu tinha lepra.",
+        "ref": "2KI.5.1"
+      },
+      {
+        "texto": "Uma menina de Israel falou de um profeta que poderia me curar.",
+        "ref": "2KI.5.2-4"
+      },
+      {
+        "texto": "Mergulhei sete vezes no Jordão e fiquei limpo.",
+        "ref": "2KI.5.14"
+      }
+    ],
+    "outros": [
+      "Joabe",
+      "Abner",
+      "Sísera",
+      "Urias, o heteu",
+      "Geazi"
+    ],
+    "resumo": "Comandante do exército da Síria, procurou o profeta Eliseu por causa da lepra. Mergulhou sete vezes no Jordão e ficou limpo."
+  },
+  {
+    "id": "josias",
+    "nome": "Josias",
+    "dicas": [
+      {
+        "texto": "Fui rei em Jerusalém.",
+        "ref": "2KI.22.1"
+      },
+      {
+        "texto": "Fiz o que era correto aos olhos do Senhor.",
+        "ref": "2KI.22.2"
+      },
+      {
+        "texto": "Comecei a reinar ainda criança.",
+        "ref": "2KI.22.1"
+      },
+      {
+        "texto": "Fiz uma páscoa como não se via desde os dias de Samuel.",
+        "ref": "2CH.35.18"
+      },
+      {
+        "texto": "Ouvi a leitura do livro da lei achado no templo e rasguei minhas roupas.",
+        "ref": "2KI.22.8-11"
+      }
+    ],
+    "outros": [
+      "Ezequias",
+      "Joás, rei de Judá",
+      "Uzias",
+      "Josafá",
+      "Manassés"
+    ],
+    "resumo": "Começou a reinar aos oito anos. Quando o livro da lei foi achado no templo, humilhou-se diante de Deus e se comprometeu a seguir seus mandamentos."
+  },
+  {
+    "id": "daniel",
+    "nome": "Daniel",
+    "dicas": [
+      {
+        "texto": "Fui levado de Judá para uma terra estrangeira.",
+        "ref": "DAN.5.13"
+      },
+      {
+        "texto": "Servi a um rei estrangeiro.",
+        "ref": "DAN.1.18-19"
+      },
+      {
+        "texto": "Comi legumes e bebi água em vez da comida do rei.",
+        "ref": "DAN.1.12-16"
+      },
+      {
+        "texto": "Li para um rei a mensagem que uma mão escreveu na parede.",
+        "ref": "DAN.5.5,17"
+      },
+      {
+        "texto": "Fui lançado na cova dos leões, e um anjo fechou a boca deles.",
+        "ref": "DAN.6.16-22"
+      }
+    ],
+    "outros": [
+      "Sadraque",
+      "Mesaque",
+      "Neemias",
+      "José, filho de Jacó",
+      "Ezequiel"
+    ],
+    "resumo": "Levado para a Babilônia, serviu a reis sem deixar de orar ao seu Deus. Passou a noite na cova dos leões e saiu sem nenhum dano."
+  },
+  {
+    "id": "neemias",
+    "nome": "Neemias",
+    "dicas": [
+      {
+        "texto": "Vivi longe da cidade dos meus antepassados.",
+        "ref": "NEH.2.3-5"
+      },
+      {
+        "texto": "Jejuei e orei, triste com a situação de Jerusalém.",
+        "ref": "NEH.1.3-4"
+      },
+      {
+        "texto": "Com a permissão do rei, viajei para Jerusalém.",
+        "ref": "NEH.2.5-6,11"
+      },
+      {
+        "texto": "Eu era copeiro do rei.",
+        "ref": "NEH.1.11"
+      },
+      {
+        "texto": "Chamei o povo para reconstruir o muro de Jerusalém.",
+        "ref": "NEH.2.17-18"
+      }
+    ],
+    "outros": [
+      "Esdras",
+      "Zorobabel",
+      "Daniel",
+      "Mardoqueu",
+      "Ageu"
+    ],
+    "resumo": "Copeiro do rei Artaxerxes, pediu para ir a Jerusalém e liderou a reconstrução do muro. A obra terminou em cinquenta e dois dias."
+  },
+  {
+    "id": "jonas",
+    "nome": "Jonas",
+    "dicas": [
+      {
+        "texto": "Deus me deu uma mensagem para anunciar.",
+        "ref": "JON.3.1-2"
+      },
+      {
+        "texto": "Minha história está em um livro da Bíblia que tem o meu nome.",
+        "ref": "JON.1.1"
+      },
+      {
+        "texto": "Minha mensagem era sobre Nínive.",
+        "ref": "JON.3.4"
+      },
+      {
+        "texto": "Dormi no fundo de um navio durante uma tempestade.",
+        "ref": "JON.1.4-5"
+      },
+      {
+        "texto": "Passei três dias e três noites no ventre de um grande peixe.",
+        "ref": "JON.1.17"
+      }
+    ],
+    "outros": [
+      "Elias",
+      "Naum",
+      "Jeremias",
+      "Amós",
+      "Obadias"
+    ],
+    "resumo": "Tentou fugir de Deus em um navio e foi parar no ventre de um grande peixe. Depois foi a Nínive, e o povo de lá creu em Deus."
+  },
+  {
+    "id": "pedro",
+    "nome": "Pedro",
+    "dicas": [
+      {
+        "texto": "Fui um dos doze apóstolos.",
+        "ref": "MAT.10.2"
+      },
+      {
+        "texto": "Eu era pescador.",
+        "ref": "MAT.4.18"
+      },
+      {
+        "texto": "Em um monte, vi o rosto de Jesus brilhar como o sol.",
+        "ref": "MAT.17.1-2"
+      },
+      {
+        "texto": "Andei sobre as águas, mas tive medo e comecei a afundar.",
+        "ref": "MAT.14.29-30"
+      },
+      {
+        "texto": "Eu disse que não conhecia Jesus, e logo o galo cantou.",
+        "ref": "MAT.26.74"
+      }
+    ],
+    "outros": [
+      "André",
+      "Tiago, filho de Zebedeu",
+      "João, filho de Zebedeu",
+      "Mateus",
+      "Tomé"
+    ],
+    "resumo": "Pescador chamado por Jesus, negou conhecê-lo e chorou amargamente. Depois, ouviu de Jesus: “Alimenta as minhas ovelhas”."
+  },
+  {
+    "id": "joao-batista",
+    "nome": "João Batista",
+    "dicas": [
+      {
+        "texto": "Fui preso por causa do que eu dizia.",
+        "ref": "MAT.14.3-4"
+      },
+      {
+        "texto": "Um anjo anunciou que eu nasceria.",
+        "ref": "LUK.1.13"
+      },
+      {
+        "texto": "Minha roupa era de pelos, e eu usava um cinto de couro.",
+        "ref": "MAT.3.4"
+      },
+      {
+        "texto": "Eu comia gafanhotos e mel silvestre.",
+        "ref": "MAT.3.4"
+      },
+      {
+        "texto": "Batizei Jesus no rio Jordão.",
+        "ref": "MAT.3.13-16"
+      }
+    ],
+    "outros": [
+      "Elias",
+      "Jeremias",
+      "Isaque",
+      "Sansão",
+      "Estêvão"
+    ],
+    "resumo": "Filho de Zacarias e Isabel, pregou no deserto e batizou muita gente no Jordão. Também batizou Jesus."
+  },
+  {
+    "id": "zaqueu",
+    "nome": "Zaqueu",
+    "dicas": [
+      {
+        "texto": "Recebi Jesus em minha casa.",
+        "ref": "LUK.19.5-6"
+      },
+      {
+        "texto": "Encontrei Jesus em Jericó.",
+        "ref": "LUK.19.1-5"
+      },
+      {
+        "texto": "Eu era publicano, ou seja, cobrava impostos.",
+        "ref": "LUK.19.2"
+      },
+      {
+        "texto": "Eu era baixo, e a multidão não me deixava ver Jesus.",
+        "ref": "LUK.19.3"
+      },
+      {
+        "texto": "Subi em uma árvore, um sicômoro, para ver Jesus passar.",
+        "ref": "LUK.19.4"
+      }
+    ],
+    "outros": [
+      "Mateus",
+      "Bartimeu",
+      "Simão, o fariseu",
+      "Nicodemos",
+      "Jairo"
+    ],
+    "resumo": "Rico e chefe dos publicanos, recebeu Jesus em casa com alegria. Disse que daria aos pobres a metade de seus bens."
+  },
+  {
+    "id": "nicodemos",
+    "nome": "Nicodemos",
+    "dicas": [
+      {
+        "texto": "Eu era um líder entre os judeus.",
+        "ref": "JHN.3.1"
+      },
+      {
+        "texto": "Eu era fariseu.",
+        "ref": "JHN.3.1"
+      },
+      {
+        "texto": "Ajudei a sepultar Jesus.",
+        "ref": "JHN.19.39-42"
+      },
+      {
+        "texto": "Fui falar com Jesus de noite.",
+        "ref": "JHN.3.1-2"
+      },
+      {
+        "texto": "Perguntei a Jesus como alguém já velho pode nascer de novo.",
+        "ref": "JHN.3.3-4"
+      }
+    ],
+    "outros": [
+      "José de Arimateia",
+      "Gamaliel",
+      "Jairo",
+      "Caifás",
+      "Simão, o fariseu"
+    ],
+    "resumo": "Fariseu e líder entre os judeus, foi ver Jesus de noite e ouviu que é preciso nascer de novo. Mais tarde, ajudou a sepultá-lo."
+  },
+  {
+    "id": "tome",
+    "nome": "Tomé",
+    "dicas": [
+      {
+        "texto": "Fui um dos doze discípulos de Jesus.",
+        "ref": "JHN.20.24"
+      },
+      {
+        "texto": "Eu também era chamado por outro nome.",
+        "ref": "JHN.20.24"
+      },
+      {
+        "texto": "Passei uma noite pescando no mar de Tiberíades sem pegar nada.",
+        "ref": "JHN.21.1-3"
+      },
+      {
+        "texto": "Eu disse aos outros: “Vamos nós também, para morrermos com ele”.",
+        "ref": "JHN.11.16"
+      },
+      {
+        "texto": "Eu disse que só creria se visse as marcas nas mãos de Jesus.",
+        "ref": "JHN.20.25"
+      }
+    ],
+    "outros": [
+      "Pedro",
+      "Mateus",
+      "Natanael",
+      "João, filho de Zebedeu",
+      "André"
+    ],
+    "resumo": "Um dos doze, disse que só creria se visse as marcas em Jesus. Quando o viu, respondeu: “Senhor meu, e Deus meu!”"
+  },
+  {
+    "id": "paulo",
+    "nome": "Paulo",
+    "dicas": [
+      {
+        "texto": "Viajei anunciando a palavra do Senhor.",
+        "ref": "ACT.15.36"
+      },
+      {
+        "texto": "Eu fazia tendas.",
+        "ref": "ACT.18.1-3"
+      },
+      {
+        "texto": "Cantei hinos a Deus na prisão, perto da meia-noite.",
+        "ref": "ACT.16.25"
+      },
+      {
+        "texto": "Uma víbora mordeu minha mão, e não sofri nenhum mal.",
+        "ref": "ACT.28.3-5"
+      },
+      {
+        "texto": "Perto de Damasco, uma luz do céu me cercou, e uma voz me chamou pelo nome.",
+        "ref": "ACT.9.3-4"
+      }
+    ],
+    "outros": [
+      "Barnabé",
+      "Silas",
+      "Timóteo",
+      "Áquila",
+      "Apolo"
+    ],
+    "resumo": "Perseguia os seguidores de Jesus até ouvir sua voz no caminho de Damasco. Depois, viajou por muitas cidades anunciando o evangelho."
+  },
+  {
+    "id": "barnabe",
+    "nome": "Barnabé",
+    "dicas": [
+      {
+        "texto": "Viajei com Paulo.",
+        "ref": "ACT.13.2-4"
+      },
+      {
+        "texto": "Eu era cheio do Espírito Santo e de fé.",
+        "ref": "ACT.11.24"
+      },
+      {
+        "texto": "Vendi um campo e entreguei o dinheiro aos apóstolos.",
+        "ref": "ACT.4.36-37"
+      },
+      {
+        "texto": "Quando todos tinham medo de Saulo, eu o levei aos apóstolos.",
+        "ref": "ACT.9.26-27"
+      },
+      {
+        "texto": "Os apóstolos me deram um nome que quer dizer “filho da consolação”.",
+        "ref": "ACT.4.36"
+      }
+    ],
+    "outros": [
+      "Silas",
+      "Timóteo",
+      "Estêvão",
+      "João Marcos",
+      "Tito"
+    ],
+    "resumo": "Vendeu um campo e entregou o dinheiro aos apóstolos. Apoiou Saulo, também chamado Paulo, quando os outros tinham medo, e viajou com ele anunciando a palavra de Deus."
+  },
+  {
+    "id": "timoteo",
+    "nome": "Timóteo",
+    "dicas": [
+      {
+        "texto": "Trabalhei com Paulo pelo evangelho.",
+        "ref": "PHP.2.19-22"
+      },
+      {
+        "texto": "Recebi uma carta de Paulo.",
+        "ref": "1TI.1.1-2"
+      },
+      {
+        "texto": "Paulo me chamou de filho na fé.",
+        "ref": "1TI.1.2"
+      },
+      {
+        "texto": "Minha mãe era judia, e meu pai era grego.",
+        "ref": "ACT.16.1"
+      },
+      {
+        "texto": "A mesma fé viveu primeiro em minha avó, Loide, e em minha mãe, Eunice.",
+        "ref": "2TI.1.5"
+      }
+    ],
+    "outros": [
+      "Tito",
+      "Silas",
+      "Onésimo",
+      "Filemom",
+      "Epafrodito"
+    ],
+    "resumo": "Filho de mãe judia e pai grego, conhecia as Escrituras desde a infância. Trabalhou com Paulo, que o chamou de filho na fé."
+  },
+  {
+    "id": "bartimeu",
+    "nome": "Bartimeu",
+    "dicas": [
+      {
+        "texto": "Jesus falou comigo.",
+        "ref": "MRK.10.51-52"
+      },
+      {
+        "texto": "Jesus me curou.",
+        "ref": "MRK.10.51-52"
+      },
+      {
+        "texto": "Encontrei Jesus quando ele passou por Jericó.",
+        "ref": "MRK.10.46-49"
+      },
+      {
+        "texto": "Pedi ajuda a Jesus, e muitos me mandaram ficar calado.",
+        "ref": "MRK.10.47-48"
+      },
+      {
+        "texto": "Eu era cego e lancei minha capa para ir até Jesus.",
+        "ref": "MRK.10.49-51"
+      }
+    ],
+    "outros": [
+      "Zaqueu",
+      "Jairo",
+      "Malco",
+      "Lázaro",
+      "Nicodemos"
+    ],
+    "resumo": "Cego, clamou por Jesus à beira do caminho, mesmo quando o mandavam se calar. Voltou a enxergar e seguiu Jesus."
+  },
+  {
+    "id": "adao",
+    "nome": "Adão",
+    "dicas": [
+      {
+        "texto": "Trabalhei na terra.",
+        "ref": "GEN.3.23"
+      },
+      {
+        "texto": "Um dos meus filhos cuidava de ovelhas.",
+        "ref": "GEN.4.1-2"
+      },
+      {
+        "texto": "Deus me vestiu com uma roupa de peles.",
+        "ref": "GEN.3.21"
+      },
+      {
+        "texto": "Comi do fruto que Deus tinha proibido.",
+        "ref": "GEN.3.11-12"
+      },
+      {
+        "texto": "Enquanto eu dormia, Deus fez uma mulher de uma das minhas costelas.",
+        "ref": "GEN.2.21-22"
+      }
+    ],
+    "outros": [
+      "Eva",
+      "Caim",
+      "Abel",
+      "Noé",
+      "Enoque"
+    ],
+    "resumo": "Deus o formou do pó da terra e o pôs no jardim do Éden. Foi marido de Eva e pai de Caim, Abel e Sete."
+  },
+  {
+    "id": "abraao",
+    "nome": "Abraão",
+    "dicas": [
+      {
+        "texto": "Eu vivia em tendas.",
+        "ref": "GEN.12.8"
+      },
+      {
+        "texto": "Deus me disse: “Não temas”.",
+        "ref": "GEN.15.1"
+      },
+      {
+        "texto": "Fiquei rico e tive muito gado.",
+        "ref": "GEN.13.2"
+      },
+      {
+        "texto": "Deus mudou o meu nome.",
+        "ref": "GEN.17.5"
+      },
+      {
+        "texto": "Subi um monte com meu filho, e lá apareceu um carneiro preso pelos chifres.",
+        "ref": "GEN.22.6-13"
+      }
+    ],
+    "outros": [
+      "Ló",
+      "Isaque",
+      "Jacó",
+      "Noé",
+      "Moisés"
+    ],
+    "resumo": "Deixou sua terra porque Deus o chamou. Já idoso, teve com Sara o filho prometido, Isaque."
+  },
+  {
+    "id": "agar",
+    "nome": "Agar",
+    "dicas": [
+      {
+        "texto": "Vivi longe da terra onde nasci.",
+        "ref": "GEN.16.1,3"
+      },
+      {
+        "texto": "Fugi do lugar onde eu morava.",
+        "ref": "GEN.16.6"
+      },
+      {
+        "texto": "Deus me ouviu quando eu sofria.",
+        "ref": "GEN.16.11"
+      },
+      {
+        "texto": "Eu estava grávida quando ouvi, da parte de Deus, como seria o futuro do meu filho.",
+        "ref": "GEN.16.11-12"
+      },
+      {
+        "texto": "Eu era egípcia e dei à luz Ismael.",
+        "ref": "GEN.16.1,15"
+      }
+    ],
+    "outros": [
+      "Sara",
+      "Rebeca",
+      "Raquel",
+      "Lia",
+      "Zípora"
+    ],
+    "resumo": "Serva egípcia de Sara e mãe de Ismael. No deserto, um anjo do Senhor falou com ela junto a uma fonte."
+  },
+  {
+    "id": "isaque",
+    "nome": "Isaque",
+    "dicas": [
+      {
+        "texto": "Tive muitas ovelhas e vacas.",
+        "ref": "GEN.26.14"
+      },
+      {
+        "texto": "Meu pai já era idoso quando nasci.",
+        "ref": "GEN.21.5"
+      },
+      {
+        "texto": "Minha mulher demorou a ter filhos.",
+        "ref": "GEN.25.21"
+      },
+      {
+        "texto": "Quando envelheci, eu já não enxergava bem.",
+        "ref": "GEN.27.1"
+      },
+      {
+        "texto": "Abençoei meu filho mais novo pensando que era o mais velho.",
+        "ref": "GEN.27.19-23"
+      }
+    ],
+    "outros": [
+      "Abraão",
+      "Jacó",
+      "Esaú",
+      "Labão",
+      "José, filho de Jacó"
+    ],
+    "resumo": "Filho que Abraão e Sara tiveram na velhice. Casou-se com Rebeca e foi pai de Esaú e Jacó."
+  },
+  {
+    "id": "jaco",
+    "nome": "Jacó",
+    "dicas": [
+      {
+        "texto": "Cuidei de rebanhos por muitos anos.",
+        "ref": "GEN.31.38-41"
+      },
+      {
+        "texto": "Fugi porque alguém queria me matar.",
+        "ref": "GEN.27.41-43"
+      },
+      {
+        "texto": "Casei-me longe da terra dos meus pais.",
+        "ref": "GEN.29.1,28"
+      },
+      {
+        "texto": "Deus me deu um novo nome.",
+        "ref": "GEN.35.10"
+      },
+      {
+        "texto": "Lutei com um homem até o amanhecer e saí mancando.",
+        "ref": "GEN.32.24-31"
+      }
+    ],
+    "outros": [
+      "Moisés",
+      "Abraão",
+      "Esaú",
+      "Isaque",
+      "Davi"
+    ],
+    "resumo": "Filho de Isaque e Rebeca, trabalhou muitos anos para o sogro, Labão. Teve doze filhos e recebeu o nome de Israel."
+  },
+  {
+    "id": "esau",
+    "nome": "Esaú",
+    "dicas": [
+      {
+        "texto": "Passei muito tempo no campo.",
+        "ref": "GEN.25.27"
+      },
+      {
+        "texto": "Eu sabia usar o arco.",
+        "ref": "GEN.27.3"
+      },
+      {
+        "texto": "Chorei ao reencontrar um irmão que eu não via fazia muitos anos.",
+        "ref": "GEN.33.4"
+      },
+      {
+        "texto": "Tive um irmão gêmeo.",
+        "ref": "GEN.25.24-26"
+      },
+      {
+        "texto": "Nasci ruivo e coberto de pelos.",
+        "ref": "GEN.25.25"
+      }
+    ],
+    "outros": [
+      "Jacó",
+      "José, filho de Jacó",
+      "Ismael",
+      "Davi",
+      "Isaque"
+    ],
+    "resumo": "Caçador, filho de Isaque e Rebeca. Teve muita raiva do irmão, Jacó, mas anos depois correu para abraçá-lo."
+  },
+  {
+    "id": "raquel",
+    "nome": "Raquel",
+    "dicas": [
+      {
+        "texto": "Demorei a ter filhos.",
+        "ref": "GEN.30.22-23"
+      },
+      {
+        "texto": "Meu marido tinha outra mulher.",
+        "ref": "GEN.29.28"
+      },
+      {
+        "texto": "Conheci meu marido perto de um poço.",
+        "ref": "GEN.29.9-12"
+      },
+      {
+        "texto": "Eu cuidava das ovelhas do meu pai.",
+        "ref": "GEN.29.9"
+      },
+      {
+        "texto": "Fui mãe de José e de Benjamim.",
+        "ref": "GEN.35.24"
+      }
+    ],
+    "outros": [
+      "Sara",
+      "Rebeca",
+      "Lia",
+      "Zípora",
+      "Ana, mulher de Elcana"
+    ],
+    "resumo": "Pastora de ovelhas, filha de Labão. Jacó a amava e trabalhou para o pai dela sete anos, e depois outros sete."
+  },
+  {
+    "id": "arao",
+    "nome": "Arão",
+    "dicas": [
+      {
+        "texto": "Estive no deserto com o povo que saiu do Egito.",
+        "ref": "EXO.16.1-2"
+      },
+      {
+        "texto": "Subi um monte com Moisés.",
+        "ref": "EXO.24.9"
+      },
+      {
+        "texto": "Moisés me deixou cuidando do povo enquanto estava no monte.",
+        "ref": "EXO.24.14"
+      },
+      {
+        "texto": "Segurei as mãos cansadas de Moisés durante uma batalha.",
+        "ref": "EXO.17.12"
+      },
+      {
+        "texto": "Falei ao povo no lugar do meu irmão, que dizia não saber falar bem.",
+        "ref": "EXO.4.10,14-16,30"
+      }
+    ],
+    "outros": [
+      "Josué",
+      "Calebe",
+      "Hur",
+      "Bezalel",
+      "Jetro"
+    ],
+    "resumo": "Irmão mais velho de Moisés, falou por ele ao povo. Depois foi separado para servir a Deus como sacerdote."
+  },
+  {
+    "id": "josue",
+    "nome": "Josué",
+    "dicas": [
+      {
+        "texto": "Comandei os israelitas em uma batalha.",
+        "ref": "EXO.17.9-10"
+      },
+      {
+        "texto": "Passei com o povo, em seco, por um lugar onde antes havia água.",
+        "ref": "JOS.3.17"
+      },
+      {
+        "texto": "Fui conhecer a terra de Canaã antes que o povo entrasse nela.",
+        "ref": "NUM.13.16-17"
+      },
+      {
+        "texto": "Ouvi que devia tirar os sapatos, porque o lugar era santo.",
+        "ref": "JOS.5.15"
+      },
+      {
+        "texto": "Falei com Deus, e o sol se deteve em Gibeão.",
+        "ref": "JOS.10.12-13"
+      }
+    ],
+    "outros": [
+      "Calebe",
+      "Moisés",
+      "Arão",
+      "Hur",
+      "Gideão"
+    ],
+    "resumo": "Ajudante de Moisés desde jovem. Depois da morte dele, conduziu o povo de Israel na entrada em Canaã."
+  },
+  {
+    "id": "miria",
+    "nome": "Miriã",
+    "dicas": [
+      {
+        "texto": "Eu era profetisa.",
+        "ref": "EXO.15.20"
+      },
+      {
+        "texto": "Cantei porque Deus deu vitória ao povo.",
+        "ref": "EXO.15.21"
+      },
+      {
+        "texto": "Estive no deserto com o povo de Israel.",
+        "ref": "NUM.12.15-16"
+      },
+      {
+        "texto": "Moisés era da minha família.",
+        "ref": "NUM.26.59"
+      },
+      {
+        "texto": "Meus irmãos eram Moisés e Arão.",
+        "ref": "NUM.26.59"
+      }
+    ],
+    "outros": [
+      "Débora",
+      "Zípora",
+      "Joquebede",
+      "Hulda",
+      "Raabe"
+    ],
+    "resumo": "Profetisa que saiu do Egito com o povo de Israel. Depois da passagem pelo mar, conduziu as mulheres com danças."
+  },
+  {
+    "id": "sansao",
+    "nome": "Sansão",
+    "dicas": [
+      {
+        "texto": "Julguei Israel.",
+        "ref": "JDG.16.31"
+      },
+      {
+        "texto": "Vivi quando os filisteus eram inimigos do meu povo.",
+        "ref": "JDG.14.4"
+      },
+      {
+        "texto": "Minha mãe não podia ter filhos antes de eu nascer.",
+        "ref": "JDG.13.2-3"
+      },
+      {
+        "texto": "Antes de eu nascer, ficou decidido que meu cabelo não seria cortado.",
+        "ref": "JDG.13.5"
+      },
+      {
+        "texto": "Em um banquete, propus um enigma a trinta companheiros.",
+        "ref": "JDG.14.10-14"
+      }
+    ],
+    "outros": [
+      "Gideão",
+      "Jefté",
+      "Samuel",
+      "Eúde",
+      "Baraque"
+    ],
+    "resumo": "Separado para Deus desde o nascimento, julgou Israel vinte anos. Tinha uma força fora do comum e enfrentou os filisteus."
+  },
+  {
+    "id": "noemi",
+    "nome": "Noemi",
+    "dicas": [
+      {
+        "texto": "Perdi meu marido.",
+        "ref": "RUT.1.3"
+      },
+      {
+        "texto": "Vivi em Moabe.",
+        "ref": "RUT.1.1-2"
+      },
+      {
+        "texto": "Boaz era da família do meu marido.",
+        "ref": "RUT.2.1"
+      },
+      {
+        "texto": "Cheguei a Belém quando começava a colheita da cevada.",
+        "ref": "RUT.1.22"
+      },
+      {
+        "texto": "Pedi que me chamassem de Mara, porque eu estava amargurada.",
+        "ref": "RUT.1.20"
+      }
+    ],
+    "outros": [
+      "Rute",
+      "Orfa",
+      "Abigail",
+      "Bate-Seba",
+      "Tamar, nora de Judá"
+    ],
+    "resumo": "Perdeu o marido e os dois filhos em Moabe e voltou para Belém com a nora Rute. Mais tarde, cuidou do pequeno Obede."
+  },
+  {
+    "id": "boaz",
+    "nome": "Boaz",
+    "dicas": [
+      {
+        "texto": "Minha família era de Belém.",
+        "ref": "RUT.2.1,4"
+      },
+      {
+        "texto": "O rei Davi foi meu descendente.",
+        "ref": "RUT.4.21-22"
+      },
+      {
+        "texto": "Noemi era da minha família.",
+        "ref": "RUT.2.1"
+      },
+      {
+        "texto": "Fui marido de Rute.",
+        "ref": "RUT.4.13"
+      },
+      {
+        "texto": "Mandei meus criados deixarem espigas para Rute colher.",
+        "ref": "RUT.2.15-16"
+      }
+    ],
+    "outros": [
+      "Elimeleque",
+      "Malom",
+      "Quiliom",
+      "Obede",
+      "Jessé"
+    ],
+    "resumo": "Homem rico, dono de um campo perto de Belém. Tratou Rute com bondade, casou-se com ela e foi bisavô de Davi."
+  },
+  {
+    "id": "saul",
+    "nome": "Saul",
+    "dicas": [
+      {
+        "texto": "Lutei contra os filisteus.",
+        "ref": "1SA.14.52"
+      },
+      {
+        "texto": "Fui rei de Israel.",
+        "ref": "1SA.11.15"
+      },
+      {
+        "texto": "Samuel me ungiu com azeite.",
+        "ref": "1SA.10.1"
+      },
+      {
+        "texto": "Eu era da tribo de Benjamim.",
+        "ref": "1SA.9.21"
+      },
+      {
+        "texto": "Eu procurava as jumentas perdidas do meu pai quando encontrei Samuel.",
+        "ref": "1SA.9.3,18-20"
+      }
+    ],
+    "outros": [
+      "Davi",
+      "Salomão",
+      "Jônatas",
+      "Abner",
+      "Roboão"
+    ],
+    "resumo": "Escolhido para reinar sobre Israel, foi ungido por Samuel. Com o tempo, passou a desconfiar de Davi e o perseguiu."
+  },
+  {
+    "id": "mical",
+    "nome": "Mical",
+    "dicas": [
+      {
+        "texto": "Fiz parte da família de um rei.",
+        "ref": "1SA.18.20"
+      },
+      {
+        "texto": "Fui filha de um rei.",
+        "ref": "1SA.18.20"
+      },
+      {
+        "texto": "Meu pai era o rei Saul.",
+        "ref": "1SA.14.49"
+      },
+      {
+        "texto": "Meu pai ofereceu a Davi que se casasse comigo.",
+        "ref": "1SA.18.21"
+      },
+      {
+        "texto": "Da janela, vi Davi saltar diante da arca e o desprezei.",
+        "ref": "2SA.6.16"
+      }
+    ],
+    "outros": [
+      "Abigail",
+      "Bate-Seba",
+      "Merabe",
+      "Jezabel",
+      "Ester"
+    ],
+    "resumo": "Filha do rei Saul, amava Davi e se casou com ele. Uma noite, ajudou o marido a fugir para salvar a vida."
+  },
+  {
+    "id": "salomao",
+    "nome": "Salomão",
+    "dicas": [
+      {
+        "texto": "Fui filho de um rei.",
+        "ref": "1KI.2.12"
+      },
+      {
+        "texto": "Reinei em Jerusalém.",
+        "ref": "1KI.11.42"
+      },
+      {
+        "texto": "Reinei durante quarenta anos.",
+        "ref": "1KI.11.42"
+      },
+      {
+        "texto": "Compus muitos versos.",
+        "ref": "1KI.4.32"
+      },
+      {
+        "texto": "Levei sete anos para construir a casa do Senhor.",
+        "ref": "1KI.6.38"
+      }
+    ],
+    "outros": [
+      "Davi",
+      "Roboão",
+      "Ezequias",
+      "Absalão",
+      "Adonias"
+    ],
+    "resumo": "Filho de Davi e Bate-Seba, pediu a Deus sabedoria para governar. Em seu tempo, o templo foi construído em Jerusalém."
+  },
+  {
+    "id": "absalao",
+    "nome": "Absalão",
+    "dicas": [
+      {
+        "texto": "Fui da família de um rei.",
+        "ref": "2SA.3.2-3"
+      },
+      {
+        "texto": "Eu era um homem bonito.",
+        "ref": "2SA.14.25"
+      },
+      {
+        "texto": "Cinquenta homens corriam na minha frente.",
+        "ref": "2SA.15.1"
+      },
+      {
+        "texto": "Quis reinar enquanto meu pai ainda era o rei.",
+        "ref": "2SA.15.10"
+      },
+      {
+        "texto": "Eu cortava o cabelo uma vez por ano, porque ele pesava muito.",
+        "ref": "2SA.14.26"
+      }
+    ],
+    "outros": [
+      "Adonias",
+      "Salomão",
+      "Jônatas",
+      "Roboão",
+      "Mefibosete"
+    ],
+    "resumo": "Filho de Davi, fez o povo ficar do seu lado para tomar o trono. Mesmo assim, o pai chorou muito quando ele morreu."
+  },
+  {
+    "id": "eliseu",
+    "nome": "Eliseu",
+    "dicas": [
+      {
+        "texto": "Eu era profeta.",
+        "ref": "2KI.6.12"
+      },
+      {
+        "texto": "Reis quiseram ouvir por mim a palavra de Deus.",
+        "ref": "2KI.3.11-12"
+      },
+      {
+        "texto": "Ajudei uma viúva que quase não tinha nada em casa.",
+        "ref": "2KI.4.1-7"
+      },
+      {
+        "texto": "Orei, e o filho de uma mulher voltou a viver.",
+        "ref": "2KI.4.32-36"
+      },
+      {
+        "texto": "Pus farinha em uma sopa que fazia mal, e todos puderam comer.",
+        "ref": "2KI.4.38-41"
+      }
+    ],
+    "outros": [
+      "Elias",
+      "Samuel",
+      "Natã",
+      "Isaías",
+      "Micaías"
+    ],
+    "resumo": "Profeta que continuou o trabalho de Elias em Israel. Mandou Naamã se lavar no Jordão, e ele foi curado."
+  },
+  {
+    "id": "ezequias",
+    "nome": "Ezequias",
+    "dicas": [
+      {
+        "texto": "Reinei em Jerusalém.",
+        "ref": "2KI.18.2"
+      },
+      {
+        "texto": "Fiz o que era correto aos olhos do Senhor.",
+        "ref": "2KI.18.3"
+      },
+      {
+        "texto": "Mandei consertar a casa do Senhor.",
+        "ref": "2CH.29.3"
+      },
+      {
+        "texto": "Chamei o povo para celebrar a Páscoa em Jerusalém.",
+        "ref": "2CH.30.1"
+      },
+      {
+        "texto": "Fiz um aqueduto que levou água para dentro da cidade.",
+        "ref": "2KI.20.20"
+      }
+    ],
+    "outros": [
+      "Josias",
+      "Joás, rei de Judá",
+      "Josafá",
+      "Uzias",
+      "Manassés"
+    ],
+    "resumo": "Rei de Judá que confiou em Deus quando Jerusalém foi ameaçada. Ficou muito doente, orou e viveu mais quinze anos."
+  },
+  {
+    "id": "isaias",
+    "nome": "Isaías",
+    "dicas": [
+      {
+        "texto": "Há um livro da Bíblia com o meu nome.",
+        "ref": "ISA.1.1"
+      },
+      {
+        "texto": "Fui profeta nos dias do rei Ezequias.",
+        "ref": "ISA.1.1"
+      },
+      {
+        "texto": "Dei a um filho um nome que era uma mensagem de Deus.",
+        "ref": "ISA.8.3-4"
+      },
+      {
+        "texto": "Tive uma visão com um trono e seres que tinham asas.",
+        "ref": "ISA.6.1-2"
+      },
+      {
+        "texto": "Eu disse a Deus: “Eis-me aqui! Envia-me!”",
+        "ref": "ISA.6.8"
+      }
+    ],
+    "outros": [
+      "Jeremias",
+      "Ezequiel",
+      "Amós",
+      "Oseias",
+      "Miqueias"
+    ],
+    "resumo": "Profeta em Judá durante o reinado de vários reis. Falou da parte de Deus com Ezequias quando Jerusalém foi ameaçada."
+  },
+  {
+    "id": "jeremias",
+    "nome": "Jeremias",
+    "dicas": [
+      {
+        "texto": "Eu vivi na época em que Nabucodonosor atacou Jerusalém.",
+        "ref": "JER.39.1"
+      },
+      {
+        "texto": "Eu era de uma família de sacerdotes.",
+        "ref": "JER.1.1"
+      },
+      {
+        "texto": "Deus me mandou fazer gestos que serviam de sinal para o povo.",
+        "ref": "JER.19.10-11"
+      },
+      {
+        "texto": "Fui levado para o Egito junto com outras pessoas de Judá.",
+        "ref": "JER.43.5-7"
+      },
+      {
+        "texto": "Comprei um campo em Anatote quando Jerusalém estava cercada.",
+        "ref": "JER.32.2,9"
+      }
+    ],
+    "outros": [
+      "Ezequiel",
+      "Daniel",
+      "Baruque",
+      "Isaías",
+      "Ebede-Meleque"
+    ],
+    "resumo": "Chamado por Deus ainda jovem, avisou o povo de Judá por muitos anos. Ditou suas mensagens a Baruque, que as escreveu."
+  },
+  {
+    "id": "ezequiel",
+    "nome": "Ezequiel",
+    "dicas": [
+      {
+        "texto": "Levei a palavra de Deus ao povo.",
+        "ref": "EZK.2.3-4"
+      },
+      {
+        "texto": "Tive visões.",
+        "ref": "EZK.1.1"
+      },
+      {
+        "texto": "Vivi na terra dos babilônios.",
+        "ref": "EZK.1.3"
+      },
+      {
+        "texto": "Fiquei um tempo sem conseguir falar.",
+        "ref": "EZK.33.22"
+      },
+      {
+        "texto": "Deus me mandou ficar trezentos e noventa dias deitado sobre o lado esquerdo.",
+        "ref": "EZK.4.4-5"
+      }
+    ],
+    "outros": [
+      "Jeremias",
+      "Daniel",
+      "Isaías",
+      "Zacarias, o profeta",
+      "Ageu"
+    ],
+    "resumo": "Sacerdote levado para a terra dos babilônios, onde Deus falou com ele. Em uma visão, viu ossos secos voltarem a viver."
+  },
+  {
+    "id": "nabucodonosor",
+    "nome": "Nabucodonosor",
+    "dicas": [
+      {
+        "texto": "Fui rei e, uma noite, perdi o sono.",
+        "ref": "DAN.2.1"
+      },
+      {
+        "texto": "Reinei na Babilônia.",
+        "ref": "DAN.1.1"
+      },
+      {
+        "texto": "Daniel me explicou o que meus sábios não souberam explicar.",
+        "ref": "DAN.4.7-9,24"
+      },
+      {
+        "texto": "Escrevi a todos os povos sobre as grandezas de Deus.",
+        "ref": "DAN.4.1-3"
+      },
+      {
+        "texto": "Mandei que todos adorassem uma estátua de ouro que eu fiz.",
+        "ref": "DAN.3.1-5"
+      }
+    ],
+    "outros": [
+      "Belsazar",
+      "Dario",
+      "Ciro",
+      "Assuero",
+      "Artaxerxes"
+    ],
+    "resumo": "Rei da Babilônia que tomou Jerusalém. Daniel explicou os sonhos dele, e o rei acabou louvando a Deus."
+  },
+  {
+    "id": "esdras",
+    "nome": "Esdras",
+    "dicas": [
+      {
+        "texto": "Vivi em uma terra estrangeira.",
+        "ref": "EZR.7.6"
+      },
+      {
+        "texto": "Com a permissão de um rei, fui para Jerusalém.",
+        "ref": "EZR.7.12-13"
+      },
+      {
+        "texto": "Jejuei e pedi a ajuda de Deus.",
+        "ref": "EZR.8.21-23"
+      },
+      {
+        "texto": "Recebi uma carta do rei para levar na viagem.",
+        "ref": "EZR.7.11"
+      },
+      {
+        "texto": "Tive vergonha de pedir ao rei soldados para nos proteger no caminho.",
+        "ref": "EZR.8.22"
+      }
+    ],
+    "outros": [
+      "Neemias",
+      "Zorobabel",
+      "Ageu",
+      "Mardoqueu",
+      "Daniel"
+    ],
+    "resumo": "Sacerdote e escriba, conhecia bem a lei de Deus. Saiu da Babilônia com um grupo e foi ensinar o povo em Jerusalém."
+  },
+  {
+    "id": "mardoqueu",
+    "nome": "Mardoqueu",
+    "dicas": [
+      {
+        "texto": "Vivi longe de Jerusalém.",
+        "ref": "EST.2.5-6"
+      },
+      {
+        "texto": "Estive na fortaleza de Susã.",
+        "ref": "EST.2.5"
+      },
+      {
+        "texto": "Um rei mandou que me vestissem com roupas especiais.",
+        "ref": "EST.6.10-11"
+      },
+      {
+        "texto": "O rei Assuero me deu o anel dele.",
+        "ref": "EST.8.2"
+      },
+      {
+        "texto": "Descobri que queriam matar o rei e avisei a rainha Ester.",
+        "ref": "EST.2.21-22"
+      }
+    ],
+    "outros": [
+      "Hamã",
+      "Neemias",
+      "Daniel",
+      "Esdras",
+      "Zorobabel"
+    ],
+    "resumo": "Judeu que vivia em Susã, criou Ester como filha. Ajudou a salvar seu povo e se tornou o segundo depois do rei."
+  },
+  {
+    "id": "jo",
+    "nome": "Jó",
+    "dicas": [
+      {
+        "texto": "Tive muitos animais e muitos servos.",
+        "ref": "JOB.1.3"
+      },
+      {
+        "texto": "Ofereci holocaustos a Deus.",
+        "ref": "JOB.1.5"
+      },
+      {
+        "texto": "A Bíblia diz que eu era íntegro.",
+        "ref": "JOB.1.1"
+      },
+      {
+        "texto": "Perdi os meus bens, mas não fiquei sem eles para sempre.",
+        "ref": "JOB.42.10"
+      },
+      {
+        "texto": "Perdi quase tudo e disse: “O SENHOR deu, e o SENHOR tomou”.",
+        "ref": "JOB.1.20-21"
+      }
+    ],
+    "outros": [
+      "Abraão",
+      "Noé",
+      "Ló",
+      "Isaque",
+      "Jacó"
+    ],
+    "resumo": "Homem íntegro da terra de Uz, perdeu os bens, os filhos e a saúde. No fim, Deus lhe deu o dobro do que tinha antes."
+  },
+  {
+    "id": "jose-marido-de-maria",
+    "nome": "José, marido de Maria",
+    "dicas": [
+      {
+        "texto": "Eu era justo.",
+        "ref": "MAT.1.19"
+      },
+      {
+        "texto": "Um anjo falou comigo.",
+        "ref": "MAT.1.20"
+      },
+      {
+        "texto": "Tive sonhos importantes.",
+        "ref": "MAT.2.19-22"
+      },
+      {
+        "texto": "Vivi um tempo no Egito.",
+        "ref": "MAT.2.13-15"
+      },
+      {
+        "texto": "Fui morar em Nazaré com Maria e o menino Jesus.",
+        "ref": "MAT.2.21-23"
+      }
+    ],
+    "outros": [
+      "Zacarias, pai de João Batista",
+      "Simeão",
+      "Cornélio",
+      "Jacó",
+      "José, filho de Jacó"
+    ],
+    "resumo": "Homem justo, recebeu Maria como esposa depois que um anjo lhe falou em sonho. Protegeu o menino Jesus de Herodes."
+  },
+  {
+    "id": "zacarias-pai-de-joao-batista",
+    "nome": "Zacarias, pai de João Batista",
+    "dicas": [
+      {
+        "texto": "Eu era sacerdote.",
+        "ref": "LUK.1.5"
+      },
+      {
+        "texto": "Cheguei à velhice.",
+        "ref": "LUK.1.18"
+      },
+      {
+        "texto": "Minha mulher não podia ter filhos.",
+        "ref": "LUK.1.7"
+      },
+      {
+        "texto": "Louvei a Deus por causa de um menino.",
+        "ref": "LUK.1.63-64"
+      },
+      {
+        "texto": "Fui sorteado para oferecer o incenso, e um anjo apareceu no santuário.",
+        "ref": "LUK.1.9-11"
+      }
+    ],
+    "outros": [
+      "Abraão",
+      "Eli",
+      "Simeão",
+      "José, marido de Maria",
+      "Caifás"
+    ],
+    "resumo": "Marido de Isabel, ficou sem falar até o dia de dar nome ao filho. Quando voltou a falar, louvou a Deus."
+  },
+  {
+    "id": "ana-filha-de-fanuel",
+    "nome": "Ana, filha de Fanuel",
+    "dicas": [
+      {
+        "texto": "Eu já tinha idade avançada.",
+        "ref": "LUK.2.36"
+      },
+      {
+        "texto": "Fiquei viúva.",
+        "ref": "LUK.2.36-37"
+      },
+      {
+        "texto": "Eu orava muito na casa de Deus.",
+        "ref": "LUK.2.37"
+      },
+      {
+        "texto": "Eu era profetisa.",
+        "ref": "LUK.2.36"
+      },
+      {
+        "texto": "Cheguei quando o menino Jesus estava no Templo e falei dele a quem esperava a redenção.",
+        "ref": "LUK.2.37-38"
+      }
+    ],
+    "outros": [
+      "Isabel",
+      "Hulda",
+      "Débora",
+      "Noemi",
+      "Ana, mulher de Elcana"
+    ],
+    "resumo": "Profetisa da tribo de Aser, não se afastava do Templo e servia a Deus noite e dia. Deu graças quando o menino Jesus foi levado lá."
+  },
+  {
+    "id": "andre",
+    "nome": "André",
+    "dicas": [
+      {
+        "texto": "Fui um dos doze apóstolos.",
+        "ref": "MAT.10.2"
+      },
+      {
+        "texto": "Eu era pescador.",
+        "ref": "MAT.4.18"
+      },
+      {
+        "texto": "Eu era de Betsaida.",
+        "ref": "JHN.1.44"
+      },
+      {
+        "texto": "Chamei alguém para conhecer Jesus.",
+        "ref": "JHN.1.41-42"
+      },
+      {
+        "texto": "Falei a Jesus de um menino que tinha cinco pães e dois peixinhos.",
+        "ref": "JHN.6.8-9"
+      }
+    ],
+    "outros": [
+      "Pedro",
+      "Tiago, filho de Zebedeu",
+      "João, filho de Zebedeu",
+      "Filipe",
+      "Natanael"
+    ],
+    "resumo": "Pescador, irmão de Pedro. Ouviu João Batista, seguiu Jesus e levou o irmão até ele."
+  },
+  {
+    "id": "natanael",
+    "nome": "Natanael",
+    "dicas": [
+      {
+        "texto": "Fui discípulo de Jesus.",
+        "ref": "JHN.21.1-2"
+      },
+      {
+        "texto": "Passei uma noite no barco com outros discípulos, e não pescamos nada.",
+        "ref": "JHN.21.1-3"
+      },
+      {
+        "texto": "Alguém me falou de Jesus, e fui até ele.",
+        "ref": "JHN.1.45-47"
+      },
+      {
+        "texto": "Eu disse a Jesus: “Tu és o Filho de Deus”.",
+        "ref": "JHN.1.49"
+      },
+      {
+        "texto": "Perguntei: “Pode vir algo bom de Nazaré?”",
+        "ref": "JHN.1.46"
+      }
+    ],
+    "outros": [
+      "Pedro",
+      "Tomé",
+      "André",
+      "Filipe",
+      "Mateus"
+    ],
+    "resumo": "Era de Caná da Galileia. Duvidou quando Filipe falou de Jesus, mas foi ver e reconheceu nele o Filho de Deus."
+  },
+  {
+    "id": "mateus",
+    "nome": "Mateus",
+    "dicas": [
+      {
+        "texto": "Fui um dos doze apóstolos.",
+        "ref": "MAT.10.2-3"
+      },
+      {
+        "texto": "Depois que Jesus subiu ao céu, fiquei orando com os outros em Jerusalém.",
+        "ref": "ACT.1.12-14"
+      },
+      {
+        "texto": "Jesus me disse: “Segue-me”.",
+        "ref": "MAT.9.9"
+      },
+      {
+        "texto": "Eu era publicano, ou seja, cobrava impostos.",
+        "ref": "MAT.10.3"
+      },
+      {
+        "texto": "Eu estava sentado na coletoria de impostos quando Jesus me chamou.",
+        "ref": "MAT.9.9"
+      }
+    ],
+    "outros": [
+      "Zaqueu",
+      "Pedro",
+      "Tomé",
+      "André",
+      "Filipe"
+    ],
+    "resumo": "Publicano, deixou a coletoria para seguir Jesus e se tornou um dos doze. Um dos quatro evangelhos tem o seu nome."
+  },
+  {
+    "id": "lazaro",
+    "nome": "Lázaro",
+    "dicas": [
+      {
+        "texto": "Fiquei doente.",
+        "ref": "JHN.11.1"
+      },
+      {
+        "texto": "Estive à mesa com Jesus.",
+        "ref": "JHN.12.2"
+      },
+      {
+        "texto": "Vivi em Betânia.",
+        "ref": "JHN.11.1"
+      },
+      {
+        "texto": "Eu tinha morrido, mas me viram vivo de novo.",
+        "ref": "JHN.12.9"
+      },
+      {
+        "texto": "Minhas irmãs, Marta e Maria, mandaram avisar Jesus da minha doença.",
+        "ref": "JHN.11.1-3"
+      }
+    ],
+    "outros": [
+      "Zaqueu",
+      "Simão, o leproso",
+      "Êutico",
+      "Epafrodito",
+      "Enéas"
+    ],
+    "resumo": "Jesus o amava e chorou a caminho de seu sepulcro. Depois, chamou-o para fora, e ele saiu vivo."
+  },
+  {
+    "id": "maria-de-betania",
+    "nome": "Maria de Betânia",
+    "dicas": [
+      {
+        "texto": "Ouvi os ensinos de Jesus.",
+        "ref": "LUK.10.39"
+      },
+      {
+        "texto": "Jesus esteve em nossa casa.",
+        "ref": "LUK.10.38-39"
+      },
+      {
+        "texto": "Chorei quando meu irmão morreu.",
+        "ref": "JHN.11.32-33"
+      },
+      {
+        "texto": "Eu disse a Jesus que, se ele estivesse ali, meu irmão não teria morrido.",
+        "ref": "JHN.11.32"
+      },
+      {
+        "texto": "Ungi os pés de Jesus com perfume e os enxuguei com os meus cabelos.",
+        "ref": "JHN.12.3"
+      }
+    ],
+    "outros": [
+      "Marta",
+      "Maria Madalena",
+      "Joana",
+      "Susana",
+      "Salomé"
+    ],
+    "resumo": "Irmã de Marta e de Lázaro. Sentou-se aos pés de Jesus para ouvir sua palavra enquanto a irmã cuidava do serviço."
+  },
+  {
+    "id": "pilatos",
+    "nome": "Pilatos",
+    "dicas": [
+      {
+        "texto": "Levaram um preso até mim.",
+        "ref": "MAT.27.2"
+      },
+      {
+        "texto": "Fui governador.",
+        "ref": "MAT.27.2"
+      },
+      {
+        "texto": "Tomei uma decisão para agradar aos outros.",
+        "ref": "MRK.15.15"
+      },
+      {
+        "texto": "Eu disse que não via culpa no preso que julguei.",
+        "ref": "LUK.23.4"
+      },
+      {
+        "texto": "Lavei as mãos diante da multidão no julgamento de Jesus.",
+        "ref": "MAT.27.22-24"
+      }
+    ],
+    "outros": [
+      "Félix",
+      "Festo",
+      "Herodes",
+      "Caifás",
+      "Anás"
+    ],
+    "resumo": "Governador que julgou Jesus em Jerusalém. Disse que não via culpa nele, mas acabou cedendo à multidão."
+  },
+  {
+    "id": "estevao",
+    "nome": "Estêvão",
+    "dicas": [
+      {
+        "texto": "Fiz parte da igreja em Jerusalém.",
+        "ref": "ACT.6.5-7"
+      },
+      {
+        "texto": "Eu era cheio de fé e do Espírito Santo.",
+        "ref": "ACT.6.5"
+      },
+      {
+        "texto": "Fiz sinais no meio do povo.",
+        "ref": "ACT.6.8"
+      },
+      {
+        "texto": "Fui um dos sete escolhidos para cuidar da distribuição de alimentos.",
+        "ref": "ACT.6.1-5"
+      },
+      {
+        "texto": "Diante do conselho, viram o meu rosto como o de um anjo.",
+        "ref": "ACT.6.15"
+      }
+    ],
+    "outros": [
+      "Filipe, o evangelista",
+      "Barnabé",
+      "Silas",
+      "Ágabo",
+      "Matias"
+    ],
+    "resumo": "Falava com tanta sabedoria que ninguém conseguia responder. Ao morrer, pediu a Deus que não culpasse quem o atacava."
+  },
+  {
+    "id": "filipe-o-evangelista",
+    "nome": "Filipe, o evangelista",
+    "dicas": [
+      {
+        "texto": "Anunciei Jesus em várias cidades.",
+        "ref": "ACT.8.40"
+      },
+      {
+        "texto": "Um anjo me disse o que fazer.",
+        "ref": "ACT.8.26"
+      },
+      {
+        "texto": "Paulo ficou hospedado em minha casa.",
+        "ref": "ACT.21.8"
+      },
+      {
+        "texto": "Fui um dos sete escolhidos para servir às mesas em Jerusalém.",
+        "ref": "ACT.6.2-5"
+      },
+      {
+        "texto": "Corri até a carruagem de um etíope que lia o profeta Isaías.",
+        "ref": "ACT.8.27-30"
+      }
+    ],
+    "outros": [
+      "Estêvão",
+      "Barnabé",
+      "Áquila",
+      "Cornélio",
+      "Pedro"
+    ],
+    "resumo": "Um dos sete escolhidos para ajudar a igreja em Jerusalém. Anunciou Jesus em Samaria e foi morar em Cesareia."
+  },
+  {
+    "id": "cornelio",
+    "nome": "Cornélio",
+    "dicas": [
+      {
+        "texto": "Eu não era judeu.",
+        "ref": "ACT.10.1,28"
+      },
+      {
+        "texto": "Recebi um apóstolo em minha casa.",
+        "ref": "ACT.10.25-27"
+      },
+      {
+        "texto": "Mandei chamar alguém para me falar de Deus.",
+        "ref": "ACT.10.7-8,33"
+      },
+      {
+        "texto": "Eu era centurião, ou seja, comandava soldados.",
+        "ref": "ACT.10.1"
+      },
+      {
+        "texto": "Um anjo me disse para mandar buscar Pedro em Jope.",
+        "ref": "ACT.10.3-6"
+      }
+    ],
+    "outros": [
+      "Júlio",
+      "Públio",
+      "Sérgio Paulo",
+      "Félix",
+      "Filipe, o evangelista"
+    ],
+    "resumo": "Homem que orava sempre e dava muitas esmolas. Reuniu parentes e amigos em casa para ouvir o que Pedro ia dizer."
+  },
+  {
+    "id": "dorcas",
+    "nome": "Dorcas",
+    "dicas": [
+      {
+        "texto": "Eu era discípula de Jesus.",
+        "ref": "ACT.9.36"
+      },
+      {
+        "texto": "Ajudei muita gente.",
+        "ref": "ACT.9.36"
+      },
+      {
+        "texto": "Eu sabia fazer coisas com as mãos.",
+        "ref": "ACT.9.39"
+      },
+      {
+        "texto": "Conheci Pedro.",
+        "ref": "ACT.9.40"
+      },
+      {
+        "texto": "As viúvas choraram por mim e mostraram as túnicas que eu tinha feito.",
+        "ref": "ACT.9.39"
+      }
+    ],
+    "outros": [
+      "Priscila",
+      "Lídia",
+      "Febe",
+      "Rode",
+      "Dâmaris"
+    ],
+    "resumo": "Discípula de Jope, também chamada Tabita. Adoeceu e morreu, mas Pedro orou, e ela abriu os olhos e se levantou."
+  },
+  {
+    "id": "priscila",
+    "nome": "Priscila",
+    "dicas": [
+      {
+        "texto": "Eu conheci Paulo.",
+        "ref": "ACT.18.1-2"
+      },
+      {
+        "texto": "Eu tinha uma profissão.",
+        "ref": "ACT.18.3"
+      },
+      {
+        "texto": "Paulo ficou na minha casa.",
+        "ref": "ACT.18.1-3"
+      },
+      {
+        "texto": "Paulo escreveu aos romanos que eu o ajudei.",
+        "ref": "ROM.16.3-4"
+      },
+      {
+        "texto": "Meu marido e eu fazíamos tendas.",
+        "ref": "ACT.18.2-3"
+      }
+    ],
+    "outros": [
+      "Lídia",
+      "Febe",
+      "Dorcas",
+      "Eunice",
+      "Dâmaris"
+    ],
+    "resumo": "Deixou Roma com o marido, Áquila, e foi morar em Corinto. Os dois ajudaram Paulo e abriram a casa para a igreja."
+  },
+  {
+    "id": "joao-marcos",
+    "nome": "João Marcos",
+    "dicas": [
+      {
+        "texto": "Viajei com Paulo.",
+        "ref": "ACT.12.25"
+      },
+      {
+        "texto": "Paulo escreveu que eu era útil para ele.",
+        "ref": "2TI.4.11"
+      },
+      {
+        "texto": "Também viajei com Barnabé.",
+        "ref": "ACT.15.39"
+      },
+      {
+        "texto": "O nome da minha mãe está na Bíblia.",
+        "ref": "ACT.12.12"
+      },
+      {
+        "texto": "Deixei uma viagem no meio, e depois Paulo não quis me levar em outra.",
+        "ref": "ACT.15.37-38"
+      }
+    ],
+    "outros": [
+      "Silas",
+      "Timóteo",
+      "Lucas",
+      "Tito",
+      "Onésimo"
+    ],
+    "resumo": "Primo de Barnabé e filho de uma mulher chamada Maria. Mais tarde, Paulo pediu a Timóteo que o levasse até ele."
+  },
+  {
+    "id": "tito",
+    "nome": "Tito",
+    "dicas": [
+      {
+        "texto": "Fui cooperador de Paulo.",
+        "ref": "2CO.8.23"
+      },
+      {
+        "texto": "A Bíblia tem uma carta de Paulo para mim.",
+        "ref": "TIT.1.1,4"
+      },
+      {
+        "texto": "Paulo me chamou de filho.",
+        "ref": "TIT.1.4"
+      },
+      {
+        "texto": "Paulo quis que eu ficasse em um lugar para cuidar da igreja.",
+        "ref": "TIT.1.5"
+      },
+      {
+        "texto": "Eu era grego e fui a Jerusalém com Paulo e Barnabé.",
+        "ref": "GAL.2.1-3"
+      }
+    ],
+    "outros": [
+      "Timóteo",
+      "Silas",
+      "Filemom",
+      "Onésimo",
+      "Epafrodito"
+    ],
+    "resumo": "Companheiro de Paulo, que o chamou de verdadeiro filho na fé. Ficou em Creta para pôr as igrejas em ordem."
+  }
 ]

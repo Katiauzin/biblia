@@ -837,7 +837,7 @@
       "Doegue",
       "Aquis"
     ],
-    "contexto": "Foi a resposta grosseira a dez rapazes que pediam comida."
+    "contexto": "Foi a resposta grosseira a dez criados que pediam comida."
   },
   {
     "id": "fala-2sa-18-33",
@@ -1187,7 +1187,7 @@
       "Elcana",
       "Jefté"
     ],
-    "contexto": "Foi depois que o anjo do SENHOR subiu na chama do altar."
+    "contexto": "Foi depois que o anjo do Senhor subiu na chama do altar."
   },
   {
     "id": "fala-1sa-1-8",
@@ -1391,11 +1391,11 @@
     "ref": "AMO.7.13",
     "de": 0,
     "ate": 16,
-    "quem": "Amazias, sacerdote de Betel",
+    "quem": "Amazias, o sacerdote",
     "outros": [
-      "Jeroboão",
-      "Oseias",
-      "Uzias"
+      "Jeroboão, rei de Israel",
+      "Uzias, rei de Judá",
+      "Oseias, o profeta"
     ],
     "contexto": "Foi uma ordem para que Amós fosse embora para a terra de Judá."
   },
@@ -1439,7 +1439,7 @@
       "Nicodemos",
       "Félix"
     ],
-    "contexto": "Foi um conselho no supremo conselho, a favor de soltar os apóstolos."
+    "contexto": "Foi uma opinião dada no supremo conselho, a favor de soltar os apóstolos."
   },
   {
     "id": "fala-act-24-25",

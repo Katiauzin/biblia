@@ -1,72 +1,1982 @@
 [
-  {"id": "gen-1-1-criou", "nivel": "facil", "ref": "GEN.1.1", "i": 2, "palavra": "criou", "outras": ["visitou", "encontrou", "escondeu"]},
-  {"id": "jos-1-9-valente", "nivel": "facil", "ref": "JOS.1.9", "i": 9, "palavra": "valente", "outras": ["famoso", "ansioso", "rico"]},
-  {"id": "psa-23-1-faltara", "nivel": "facil", "ref": "PSA.23.1", "i": 7, "palavra": "faltará", "outras": ["sobrará", "alegrará", "ajudará"]},
-  {"id": "psa-51-10-puro", "nivel": "facil", "ref": "PSA.51.10", "i": 5, "palavra": "puro", "outras": ["duro", "frio", "vazio"]},
-  {"id": "psa-121-2-socorro", "nivel": "facil", "ref": "PSA.121.2", "i": 1, "palavra": "socorro", "outras": ["cansaço", "engano", "inimigo"]},
-  {"id": "psa-133-1-uniao", "nivel": "facil", "ref": "PSA.133.1", "i": 11, "palavra": "união", "outras": ["solidão", "confusão", "escuridão"]},
-  {"id": "pro-3-5-coracao", "nivel": "facil", "ref": "PRO.3.5", "i": 7, "palavra": "coração", "outras": ["desprezo", "orgulho", "rancor"]},
-  {"id": "pro-17-17-amigo", "nivel": "facil", "ref": "PRO.17.17", "i": 1, "palavra": "amigo", "outras": ["invejoso", "traidor", "mentiroso"]},
-  {"id": "isa-9-6-paz", "nivel": "facil", "ref": "ISA.9.6", "i": 31, "palavra": "Paz", "outras": ["Guerra", "Espada", "Noite"]},
-  {"id": "isa-40-31-aguias", "nivel": "facil", "ref": "ISA.40.31", "i": 13, "palavra": "águias", "outras": ["ovelhas", "raposas", "corças"]},
-  {"id": "isa-41-10-temas", "nivel": "facil", "ref": "ISA.41.10", "i": 1, "palavra": "temas", "outras": ["obedeças", "cantes", "confies"]},
-  {"id": "mat-5-9-pacificadores", "nivel": "facil", "ref": "MAT.5.9", "i": 2, "palavra": "pacificadores", "outras": ["acusadores", "vingadores", "conquistadores"]},
-  {"id": "mat-5-14-luz", "nivel": "facil", "ref": "MAT.5.14", "i": 3, "palavra": "luz", "outras": ["sombra", "culpa", "dor"]},
-  {"id": "mat-7-24-rocha", "nivel": "facil", "ref": "MAT.7.24", "i": 23, "palavra": "rocha", "outras": ["areia", "lama", "palha"]},
-  {"id": "mat-11-28-descansar", "nivel": "facil", "ref": "MAT.11.28", "i": 14, "palavra": "descansar", "outras": ["trabalhar", "tropeçar", "chorar"]},
-  {"id": "mat-22-39-proximo", "nivel": "facil", "ref": "MAT.22.39", "i": 9, "palavra": "próximo", "outras": ["tesouro", "trabalho", "conforto"]},
-  {"id": "mrk-10-27-possivel", "nivel": "facil", "ref": "MRK.10.27", "i": 21, "palavra": "possível", "outras": ["difícil", "proibido", "inútil"]},
-  {"id": "luk-11-9-achareis", "nivel": "facil", "ref": "LUK.11.9", "i": 11, "palavra": "achareis", "outras": ["perdereis", "esquecereis", "chorareis"]},
-  {"id": "luk-12-34-tesouro", "nivel": "facil", "ref": "LUK.12.34", "i": 5, "palavra": "tesouro", "outras": ["vizinho", "descuido", "atraso"]},
-  {"id": "jhn-3-16-amou", "nivel": "facil", "ref": "JHN.3.16", "i": 2, "palavra": "amou", "outras": ["julgou", "esqueceu", "abandonou"]},
-  {"id": "jhn-8-12-segue", "nivel": "facil", "ref": "JHN.8.12", "i": 14, "palavra": "segue", "outras": ["nega", "esquece", "persegue"]},
-  {"id": "jhn-10-11-ovelhas", "nivel": "facil", "ref": "JHN.10.11", "i": 12, "palavra": "ovelhas", "outras": ["riquezas", "cidades", "colheitas"]},
-  {"id": "rom-12-21-bem", "nivel": "facil", "ref": "ROM.12.21", "i": 11, "palavra": "bem", "outras": ["ódio", "medo", "engano"]},
-  {"id": "1co-13-13-esperanca", "nivel": "facil", "ref": "1CO.13.13", "i": 6, "palavra": "esperança", "outras": ["vingança", "riqueza", "pressa"]},
-  {"id": "php-4-13-fortalece", "nivel": "facil", "ref": "PHP.4.13", "i": 8, "palavra": "fortalece", "outras": ["enfraquece", "entristece", "esquece"]},
-  {"id": "1jn-4-8-amor", "nivel": "facil", "ref": "1JN.4.8", "i": 11, "palavra": "amor", "outras": ["segredo", "silêncio", "castigo"]},
-  {"id": "gen-50-20-vida", "nivel": "medio", "ref": "GEN.50.20", "i": 21, "palavra": "vida", "outras": ["guerra", "dúvida", "prisão"]},
-  {"id": "exo-14-14-quietos", "nivel": "medio", "ref": "EXO.14.14", "i": 8, "palavra": "quietos", "outras": ["apavorados", "irados", "desconfiados"]},
-  {"id": "psa-30-5-alegria", "nivel": "medio", "ref": "PSA.30.5", "i": 22, "palavra": "alegria", "outras": ["tristeza", "saudade", "escuridão"]},
-  {"id": "psa-46-1-angustia", "nivel": "medio", "ref": "PSA.46.1", "i": 11, "palavra": "angústia", "outras": ["fartura", "facilidade", "alegria"]},
-  {"id": "psa-90-12-contar", "nivel": "medio", "ref": "PSA.90.12", "i": 2, "palavra": "contar", "outras": ["esquecer", "apressar", "desperdiçar"]},
-  {"id": "psa-126-5-lagrimas", "nivel": "medio", "ref": "PSA.126.5", "i": 4, "palavra": "lágrimas", "outras": ["mentiras", "ameaças", "trapaças"]},
-  {"id": "psa-139-23-pensamentos", "nivel": "medio", "ref": "PSA.139.23", "i": 10, "palavra": "pensamentos", "outras": ["parentes", "vizinhos", "rebanhos"]},
-  {"id": "pro-11-25-generosa", "nivel": "medio", "ref": "PRO.11.25", "i": 2, "palavra": "generosa", "outras": ["avarenta", "invejosa", "desconfiada"]},
-  {"id": "pro-12-25-ansiedade", "nivel": "medio", "ref": "PRO.12.25", "i": 1, "palavra": "ansiedade", "outras": ["amizade", "bondade", "honestidade"]},
-  {"id": "pro-15-1-suave", "nivel": "medio", "ref": "PRO.15.1", "i": 2, "palavra": "suave", "outras": ["amarga", "orgulhosa", "rude"]},
-  {"id": "ecc-4-9-recompensa", "nivel": "medio", "ref": "ECC.4.9", "i": 10, "palavra": "recompensa", "outras": ["desculpa", "punição", "queixa"]},
-  {"id": "isa-64-8-oleiro", "nivel": "medio", "ref": "ISA.64.8", "i": 14, "palavra": "oleiro", "outras": ["ferreiro", "pescador", "tecelão"]},
-  {"id": "jer-29-11-futuro", "nivel": "medio", "ref": "JER.29.11", "i": 24, "palavra": "futuro", "outras": ["castigo", "prejuízo", "passado"]},
-  {"id": "ezk-36-26-pedra", "nivel": "medio", "ref": "EZK.36.26", "i": 22, "palavra": "pedra", "outras": ["palha", "seda", "criança"]},
-  {"id": "hos-6-6-misericordia", "nivel": "medio", "ref": "HOS.6.6", "i": 3, "palavra": "misericórdia", "outras": ["vingança", "riqueza", "aparência"]},
-  {"id": "mat-6-34-ansiosos", "nivel": "medio", "ref": "MAT.6.34", "i": 3, "palavra": "ansiosos", "outras": ["gratos", "alegres", "animados"]},
-  {"id": "jhn-15-5-ramos", "nivel": "medio", "ref": "JHN.15.5", "i": 6, "palavra": "ramos", "outras": ["donos", "espinhos", "muros"]},
-  {"id": "jhn-20-29-creram", "nivel": "medio", "ref": "JHN.20.29", "i": 15, "palavra": "creram", "outras": ["duvidaram", "fugiram", "zombaram"]},
-  {"id": "rom-12-12-oracao", "nivel": "medio", "ref": "ROM.12.12", "i": 9, "palavra": "oração", "outras": ["discussão", "ambição", "reclamação"]},
-  {"id": "1co-3-6-crescimento", "nivel": "medio", "ref": "1CO.3.6", "i": 10, "palavra": "crescimento", "outras": ["cansaço", "esquecimento", "prejuízo"]},
-  {"id": "2co-5-17-criatura", "nivel": "medio", "ref": "2CO.5.17", "i": 8, "palavra": "criatura", "outras": ["dívida", "ameaça", "mentira"]},
-  {"id": "2co-9-7-obrigacao", "nivel": "medio", "ref": "2CO.9.7", "i": 13, "palavra": "obrigação", "outras": ["gratidão", "compaixão", "devoção"]},
-  {"id": "gal-6-9-desistirmos", "nivel": "medio", "ref": "GAL.6.9", "i": 14, "palavra": "desistirmos", "outras": ["plantarmos", "trabalharmos", "perdoarmos"]},
-  {"id": "1ti-4-12-juventude", "nivel": "medio", "ref": "1TI.4.12", "i": 4, "palavra": "juventude", "outras": ["vaidade", "preguiça", "teimosia"]},
-  {"id": "heb-13-2-hospitalidade", "nivel": "medio", "ref": "HEB.13.2", "i": 5, "palavra": "hospitalidade", "outras": ["autoridade", "superioridade", "severidade"]},
-  {"id": "jas-1-19-ouvir", "nivel": "medio", "ref": "JAS.1.19", "i": 9, "palavra": "ouvir", "outras": ["gritar", "discutir", "julgar"]},
-  {"id": "1jn-4-18-expulsa", "nivel": "medio", "ref": "1JN.4.18", "i": 10, "palavra": "expulsa", "outras": ["aumenta", "alimenta", "procura"]},
-  {"id": "rev-21-5-novas", "nivel": "medio", "ref": "REV.21.5", "i": 13, "palavra": "novas", "outras": ["tristes", "antigas", "inúteis"]},
-  {"id": "psa-16-11-fartura", "nivel": "dificil", "ref": "PSA.16.11", "i": 12, "palavra": "fartura", "outras": ["falta", "perda", "demora"]},
-  {"id": "psa-34-18-contritos", "nivel": "dificil", "ref": "PSA.34.18", "i": 11, "palavra": "contritos", "outras": ["fingidos", "altivos", "teimosos"]},
-  {"id": "pro-4-23-fontes", "nivel": "dificil", "ref": "PRO.4.23", "i": 16, "palavra": "fontes", "outras": ["cinzas", "migalhas", "sobras"]},
-  {"id": "pro-19-17-empresta", "nivel": "dificil", "ref": "PRO.19.17", "i": 5, "palavra": "empresta", "outras": ["desobedece", "mente", "resiste"]},
-  {"id": "lam-3-26-silencio", "nivel": "dificil", "ref": "LAM.3.26", "i": 6, "palavra": "silêncio", "outras": ["desespero", "protesto", "tumulto"]},
-  {"id": "amo-5-24-ribeiro", "nivel": "dificil", "ref": "AMO.5.24", "i": 14, "palavra": "ribeiro", "outras": ["deserto", "rochedo", "castelo"]},
-  {"id": "hab-2-14-conhecimento", "nivel": "dificil", "ref": "HAB.2.14", "i": 6, "palavra": "conhecimento", "outras": ["esquecimento", "desprezo", "desgosto"]},
-  {"id": "zep-3-17-aquietara", "nivel": "dificil", "ref": "ZEP.3.17", "i": 19, "palavra": "aquietará", "outras": ["assustará", "acusará", "esquecerá"]},
-  {"id": "mal-4-2-cura", "nivel": "dificil", "ref": "MAL.4.2", "i": 14, "palavra": "cura", "outras": ["seca", "guerra", "geada"]},
-  {"id": "luk-12-15-ganancia", "nivel": "dificil", "ref": "LUK.12.15", "i": 8, "palavra": "ganância", "outras": ["pobreza", "preguiça", "doença"]},
-  {"id": "eph-4-3-vinculo", "nivel": "dificil", "ref": "EPH.4.3", "i": 7, "palavra": "vínculo", "outras": ["muro", "peso", "ruído"]},
-  {"id": "1ti-6-6-contentamento", "nivel": "dificil", "ref": "1TI.6.6", "i": 9, "palavra": "contentamento", "outras": ["fingimento", "ressentimento", "esquecimento"]},
-  {"id": "2ti-1-7-moderacao", "nivel": "dificil", "ref": "2TI.1.7", "i": 16, "palavra": "moderação", "outras": ["confusão", "ostentação", "acusação"]},
-  {"id": "jas-1-17-alto", "nivel": "dificil", "ref": "JAS.1.17", "i": 9, "palavra": "alto", "outras": ["acaso", "esforço", "dinheiro"]},
-  {"id": "1pe-4-10-administradores", "nivel": "dificil", "ref": "1PE.4.10", "i": 12, "palavra": "administradores", "outras": ["vendedores", "cobradores", "compradores"]},
-  {"id": "rev-3-20-cearei", "nivel": "dificil", "ref": "REV.3.20", "i": 22, "palavra": "cearei", "outras": ["lutarei", "competirei", "negociarei"]}
+  {
+    "id": "gen-1-1-criou",
+    "nivel": "facil",
+    "ref": "GEN.1.1",
+    "i": 2,
+    "palavra": "criou",
+    "outras": [
+      "visitou",
+      "encontrou",
+      "escondeu"
+    ]
+  },
+  {
+    "id": "jos-1-9-valente",
+    "nivel": "facil",
+    "ref": "JOS.1.9",
+    "i": 9,
+    "palavra": "valente",
+    "outras": [
+      "famoso",
+      "ansioso",
+      "rico"
+    ]
+  },
+  {
+    "id": "psa-23-1-faltara",
+    "nivel": "facil",
+    "ref": "PSA.23.1",
+    "i": 7,
+    "palavra": "faltará",
+    "outras": [
+      "sobrará",
+      "alegrará",
+      "ajudará"
+    ]
+  },
+  {
+    "id": "psa-51-10-puro",
+    "nivel": "facil",
+    "ref": "PSA.51.10",
+    "i": 5,
+    "palavra": "puro",
+    "outras": [
+      "duro",
+      "frio",
+      "vazio"
+    ]
+  },
+  {
+    "id": "psa-121-2-socorro",
+    "nivel": "facil",
+    "ref": "PSA.121.2",
+    "i": 1,
+    "palavra": "socorro",
+    "outras": [
+      "cansaço",
+      "engano",
+      "inimigo"
+    ]
+  },
+  {
+    "id": "psa-133-1-uniao",
+    "nivel": "facil",
+    "ref": "PSA.133.1",
+    "i": 11,
+    "palavra": "união",
+    "outras": [
+      "solidão",
+      "confusão",
+      "escuridão"
+    ]
+  },
+  {
+    "id": "pro-3-5-coracao",
+    "nivel": "facil",
+    "ref": "PRO.3.5",
+    "i": 7,
+    "palavra": "coração",
+    "outras": [
+      "desprezo",
+      "orgulho",
+      "rancor"
+    ]
+  },
+  {
+    "id": "pro-17-17-amigo",
+    "nivel": "facil",
+    "ref": "PRO.17.17",
+    "i": 1,
+    "palavra": "amigo",
+    "outras": [
+      "invejoso",
+      "traidor",
+      "mentiroso"
+    ]
+  },
+  {
+    "id": "isa-9-6-paz",
+    "nivel": "facil",
+    "ref": "ISA.9.6",
+    "i": 31,
+    "palavra": "Paz",
+    "outras": [
+      "Guerra",
+      "Espada",
+      "Noite"
+    ]
+  },
+  {
+    "id": "isa-40-31-aguias",
+    "nivel": "facil",
+    "ref": "ISA.40.31",
+    "i": 13,
+    "palavra": "águias",
+    "outras": [
+      "ovelhas",
+      "raposas",
+      "corças"
+    ]
+  },
+  {
+    "id": "isa-41-10-temas",
+    "nivel": "facil",
+    "ref": "ISA.41.10",
+    "i": 1,
+    "palavra": "temas",
+    "outras": [
+      "obedeças",
+      "cantes",
+      "confies"
+    ]
+  },
+  {
+    "id": "mat-5-9-pacificadores",
+    "nivel": "facil",
+    "ref": "MAT.5.9",
+    "i": 2,
+    "palavra": "pacificadores",
+    "outras": [
+      "acusadores",
+      "vingadores",
+      "conquistadores"
+    ]
+  },
+  {
+    "id": "mat-5-14-luz",
+    "nivel": "facil",
+    "ref": "MAT.5.14",
+    "i": 3,
+    "palavra": "luz",
+    "outras": [
+      "sombra",
+      "culpa",
+      "dor"
+    ]
+  },
+  {
+    "id": "mat-7-24-rocha",
+    "nivel": "facil",
+    "ref": "MAT.7.24",
+    "i": 23,
+    "palavra": "rocha",
+    "outras": [
+      "areia",
+      "lama",
+      "palha"
+    ]
+  },
+  {
+    "id": "mat-11-28-descansar",
+    "nivel": "facil",
+    "ref": "MAT.11.28",
+    "i": 14,
+    "palavra": "descansar",
+    "outras": [
+      "trabalhar",
+      "tropeçar",
+      "chorar"
+    ]
+  },
+  {
+    "id": "mat-22-39-proximo",
+    "nivel": "facil",
+    "ref": "MAT.22.39",
+    "i": 9,
+    "palavra": "próximo",
+    "outras": [
+      "tesouro",
+      "trabalho",
+      "conforto"
+    ]
+  },
+  {
+    "id": "mrk-10-27-possivel",
+    "nivel": "facil",
+    "ref": "MRK.10.27",
+    "i": 21,
+    "palavra": "possível",
+    "outras": [
+      "difícil",
+      "proibido",
+      "inútil"
+    ]
+  },
+  {
+    "id": "luk-11-9-achareis",
+    "nivel": "facil",
+    "ref": "LUK.11.9",
+    "i": 11,
+    "palavra": "achareis",
+    "outras": [
+      "perdereis",
+      "esquecereis",
+      "chorareis"
+    ]
+  },
+  {
+    "id": "luk-12-34-tesouro",
+    "nivel": "facil",
+    "ref": "LUK.12.34",
+    "i": 5,
+    "palavra": "tesouro",
+    "outras": [
+      "vizinho",
+      "descuido",
+      "atraso"
+    ]
+  },
+  {
+    "id": "jhn-3-16-amou",
+    "nivel": "facil",
+    "ref": "JHN.3.16",
+    "i": 2,
+    "palavra": "amou",
+    "outras": [
+      "julgou",
+      "esqueceu",
+      "abandonou"
+    ]
+  },
+  {
+    "id": "jhn-8-12-segue",
+    "nivel": "facil",
+    "ref": "JHN.8.12",
+    "i": 14,
+    "palavra": "segue",
+    "outras": [
+      "nega",
+      "esquece",
+      "persegue"
+    ]
+  },
+  {
+    "id": "jhn-10-11-ovelhas",
+    "nivel": "facil",
+    "ref": "JHN.10.11",
+    "i": 12,
+    "palavra": "ovelhas",
+    "outras": [
+      "riquezas",
+      "cidades",
+      "colheitas"
+    ]
+  },
+  {
+    "id": "rom-12-21-bem",
+    "nivel": "facil",
+    "ref": "ROM.12.21",
+    "i": 11,
+    "palavra": "bem",
+    "outras": [
+      "ódio",
+      "medo",
+      "engano"
+    ]
+  },
+  {
+    "id": "1co-13-13-esperanca",
+    "nivel": "facil",
+    "ref": "1CO.13.13",
+    "i": 6,
+    "palavra": "esperança",
+    "outras": [
+      "vingança",
+      "riqueza",
+      "pressa"
+    ]
+  },
+  {
+    "id": "php-4-13-fortalece",
+    "nivel": "facil",
+    "ref": "PHP.4.13",
+    "i": 8,
+    "palavra": "fortalece",
+    "outras": [
+      "enfraquece",
+      "entristece",
+      "esquece"
+    ]
+  },
+  {
+    "id": "1jn-4-8-amor",
+    "nivel": "facil",
+    "ref": "1JN.4.8",
+    "i": 11,
+    "palavra": "amor",
+    "outras": [
+      "segredo",
+      "silêncio",
+      "castigo"
+    ]
+  },
+  {
+    "id": "gen-50-20-vida",
+    "nivel": "medio",
+    "ref": "GEN.50.20",
+    "i": 21,
+    "palavra": "vida",
+    "outras": [
+      "guerra",
+      "dúvida",
+      "prisão"
+    ]
+  },
+  {
+    "id": "exo-14-14-quietos",
+    "nivel": "medio",
+    "ref": "EXO.14.14",
+    "i": 8,
+    "palavra": "quietos",
+    "outras": [
+      "apavorados",
+      "irados",
+      "desconfiados"
+    ]
+  },
+  {
+    "id": "psa-30-5-alegria",
+    "nivel": "medio",
+    "ref": "PSA.30.5",
+    "i": 22,
+    "palavra": "alegria",
+    "outras": [
+      "tristeza",
+      "saudade",
+      "escuridão"
+    ]
+  },
+  {
+    "id": "psa-46-1-angustia",
+    "nivel": "medio",
+    "ref": "PSA.46.1",
+    "i": 11,
+    "palavra": "angústia",
+    "outras": [
+      "fartura",
+      "facilidade",
+      "alegria"
+    ]
+  },
+  {
+    "id": "psa-90-12-contar",
+    "nivel": "medio",
+    "ref": "PSA.90.12",
+    "i": 2,
+    "palavra": "contar",
+    "outras": [
+      "esquecer",
+      "apressar",
+      "desperdiçar"
+    ]
+  },
+  {
+    "id": "psa-126-5-lagrimas",
+    "nivel": "medio",
+    "ref": "PSA.126.5",
+    "i": 4,
+    "palavra": "lágrimas",
+    "outras": [
+      "mentiras",
+      "ameaças",
+      "trapaças"
+    ]
+  },
+  {
+    "id": "psa-139-23-pensamentos",
+    "nivel": "medio",
+    "ref": "PSA.139.23",
+    "i": 10,
+    "palavra": "pensamentos",
+    "outras": [
+      "parentes",
+      "vizinhos",
+      "rebanhos"
+    ]
+  },
+  {
+    "id": "pro-11-25-generosa",
+    "nivel": "medio",
+    "ref": "PRO.11.25",
+    "i": 2,
+    "palavra": "generosa",
+    "outras": [
+      "avarenta",
+      "invejosa",
+      "desconfiada"
+    ]
+  },
+  {
+    "id": "pro-12-25-ansiedade",
+    "nivel": "medio",
+    "ref": "PRO.12.25",
+    "i": 1,
+    "palavra": "ansiedade",
+    "outras": [
+      "amizade",
+      "bondade",
+      "honestidade"
+    ]
+  },
+  {
+    "id": "pro-15-1-suave",
+    "nivel": "medio",
+    "ref": "PRO.15.1",
+    "i": 2,
+    "palavra": "suave",
+    "outras": [
+      "amarga",
+      "orgulhosa",
+      "rude"
+    ]
+  },
+  {
+    "id": "ecc-4-9-recompensa",
+    "nivel": "medio",
+    "ref": "ECC.4.9",
+    "i": 10,
+    "palavra": "recompensa",
+    "outras": [
+      "desculpa",
+      "punição",
+      "queixa"
+    ]
+  },
+  {
+    "id": "isa-64-8-oleiro",
+    "nivel": "medio",
+    "ref": "ISA.64.8",
+    "i": 14,
+    "palavra": "oleiro",
+    "outras": [
+      "ferreiro",
+      "pescador",
+      "tecelão"
+    ]
+  },
+  {
+    "id": "jer-29-11-futuro",
+    "nivel": "medio",
+    "ref": "JER.29.11",
+    "i": 24,
+    "palavra": "futuro",
+    "outras": [
+      "castigo",
+      "prejuízo",
+      "passado"
+    ]
+  },
+  {
+    "id": "ezk-36-26-pedra",
+    "nivel": "medio",
+    "ref": "EZK.36.26",
+    "i": 22,
+    "palavra": "pedra",
+    "outras": [
+      "palha",
+      "seda",
+      "criança"
+    ]
+  },
+  {
+    "id": "hos-6-6-misericordia",
+    "nivel": "medio",
+    "ref": "HOS.6.6",
+    "i": 3,
+    "palavra": "misericórdia",
+    "outras": [
+      "vingança",
+      "riqueza",
+      "aparência"
+    ]
+  },
+  {
+    "id": "mat-6-34-ansiosos",
+    "nivel": "medio",
+    "ref": "MAT.6.34",
+    "i": 3,
+    "palavra": "ansiosos",
+    "outras": [
+      "gratos",
+      "alegres",
+      "animados"
+    ]
+  },
+  {
+    "id": "jhn-15-5-ramos",
+    "nivel": "medio",
+    "ref": "JHN.15.5",
+    "i": 6,
+    "palavra": "ramos",
+    "outras": [
+      "donos",
+      "espinhos",
+      "muros"
+    ]
+  },
+  {
+    "id": "jhn-20-29-creram",
+    "nivel": "medio",
+    "ref": "JHN.20.29",
+    "i": 15,
+    "palavra": "creram",
+    "outras": [
+      "duvidaram",
+      "fugiram",
+      "zombaram"
+    ]
+  },
+  {
+    "id": "rom-12-12-oracao",
+    "nivel": "medio",
+    "ref": "ROM.12.12",
+    "i": 9,
+    "palavra": "oração",
+    "outras": [
+      "discussão",
+      "ambição",
+      "reclamação"
+    ]
+  },
+  {
+    "id": "1co-3-6-crescimento",
+    "nivel": "medio",
+    "ref": "1CO.3.6",
+    "i": 10,
+    "palavra": "crescimento",
+    "outras": [
+      "cansaço",
+      "esquecimento",
+      "prejuízo"
+    ]
+  },
+  {
+    "id": "2co-5-17-criatura",
+    "nivel": "medio",
+    "ref": "2CO.5.17",
+    "i": 8,
+    "palavra": "criatura",
+    "outras": [
+      "dívida",
+      "ameaça",
+      "mentira"
+    ]
+  },
+  {
+    "id": "2co-9-7-obrigacao",
+    "nivel": "medio",
+    "ref": "2CO.9.7",
+    "i": 13,
+    "palavra": "obrigação",
+    "outras": [
+      "gratidão",
+      "compaixão",
+      "devoção"
+    ]
+  },
+  {
+    "id": "gal-6-9-desistirmos",
+    "nivel": "medio",
+    "ref": "GAL.6.9",
+    "i": 14,
+    "palavra": "desistirmos",
+    "outras": [
+      "plantarmos",
+      "trabalharmos",
+      "perdoarmos"
+    ]
+  },
+  {
+    "id": "1ti-4-12-juventude",
+    "nivel": "medio",
+    "ref": "1TI.4.12",
+    "i": 4,
+    "palavra": "juventude",
+    "outras": [
+      "vaidade",
+      "preguiça",
+      "teimosia"
+    ]
+  },
+  {
+    "id": "heb-13-2-hospitalidade",
+    "nivel": "medio",
+    "ref": "HEB.13.2",
+    "i": 5,
+    "palavra": "hospitalidade",
+    "outras": [
+      "autoridade",
+      "superioridade",
+      "severidade"
+    ]
+  },
+  {
+    "id": "jas-1-19-ouvir",
+    "nivel": "medio",
+    "ref": "JAS.1.19",
+    "i": 9,
+    "palavra": "ouvir",
+    "outras": [
+      "gritar",
+      "discutir",
+      "julgar"
+    ]
+  },
+  {
+    "id": "1jn-4-18-expulsa",
+    "nivel": "medio",
+    "ref": "1JN.4.18",
+    "i": 10,
+    "palavra": "expulsa",
+    "outras": [
+      "aumenta",
+      "alimenta",
+      "procura"
+    ]
+  },
+  {
+    "id": "rev-21-5-novas",
+    "nivel": "medio",
+    "ref": "REV.21.5",
+    "i": 13,
+    "palavra": "novas",
+    "outras": [
+      "tristes",
+      "antigas",
+      "inúteis"
+    ]
+  },
+  {
+    "id": "psa-16-11-fartura",
+    "nivel": "dificil",
+    "ref": "PSA.16.11",
+    "i": 12,
+    "palavra": "fartura",
+    "outras": [
+      "falta",
+      "perda",
+      "demora"
+    ]
+  },
+  {
+    "id": "psa-34-18-contritos",
+    "nivel": "dificil",
+    "ref": "PSA.34.18",
+    "i": 11,
+    "palavra": "contritos",
+    "outras": [
+      "fingidos",
+      "altivos",
+      "teimosos"
+    ]
+  },
+  {
+    "id": "pro-4-23-fontes",
+    "nivel": "dificil",
+    "ref": "PRO.4.23",
+    "i": 16,
+    "palavra": "fontes",
+    "outras": [
+      "cinzas",
+      "migalhas",
+      "sobras"
+    ]
+  },
+  {
+    "id": "pro-19-17-empresta",
+    "nivel": "dificil",
+    "ref": "PRO.19.17",
+    "i": 5,
+    "palavra": "empresta",
+    "outras": [
+      "desobedece",
+      "mente",
+      "resiste"
+    ]
+  },
+  {
+    "id": "lam-3-26-silencio",
+    "nivel": "dificil",
+    "ref": "LAM.3.26",
+    "i": 6,
+    "palavra": "silêncio",
+    "outras": [
+      "desespero",
+      "protesto",
+      "tumulto"
+    ]
+  },
+  {
+    "id": "amo-5-24-ribeiro",
+    "nivel": "dificil",
+    "ref": "AMO.5.24",
+    "i": 14,
+    "palavra": "ribeiro",
+    "outras": [
+      "deserto",
+      "rochedo",
+      "castelo"
+    ]
+  },
+  {
+    "id": "hab-2-14-conhecimento",
+    "nivel": "dificil",
+    "ref": "HAB.2.14",
+    "i": 6,
+    "palavra": "conhecimento",
+    "outras": [
+      "esquecimento",
+      "desprezo",
+      "desgosto"
+    ]
+  },
+  {
+    "id": "zep-3-17-aquietara",
+    "nivel": "dificil",
+    "ref": "ZEP.3.17",
+    "i": 19,
+    "palavra": "aquietará",
+    "outras": [
+      "assustará",
+      "acusará",
+      "esquecerá"
+    ]
+  },
+  {
+    "id": "mal-4-2-cura",
+    "nivel": "dificil",
+    "ref": "MAL.4.2",
+    "i": 14,
+    "palavra": "cura",
+    "outras": [
+      "seca",
+      "guerra",
+      "geada"
+    ]
+  },
+  {
+    "id": "luk-12-15-ganancia",
+    "nivel": "dificil",
+    "ref": "LUK.12.15",
+    "i": 8,
+    "palavra": "ganância",
+    "outras": [
+      "pobreza",
+      "preguiça",
+      "doença"
+    ]
+  },
+  {
+    "id": "eph-4-3-vinculo",
+    "nivel": "dificil",
+    "ref": "EPH.4.3",
+    "i": 7,
+    "palavra": "vínculo",
+    "outras": [
+      "muro",
+      "peso",
+      "ruído"
+    ]
+  },
+  {
+    "id": "1ti-6-6-contentamento",
+    "nivel": "dificil",
+    "ref": "1TI.6.6",
+    "i": 9,
+    "palavra": "contentamento",
+    "outras": [
+      "fingimento",
+      "ressentimento",
+      "esquecimento"
+    ]
+  },
+  {
+    "id": "2ti-1-7-moderacao",
+    "nivel": "dificil",
+    "ref": "2TI.1.7",
+    "i": 16,
+    "palavra": "moderação",
+    "outras": [
+      "confusão",
+      "ostentação",
+      "acusação"
+    ]
+  },
+  {
+    "id": "jas-1-17-alto",
+    "nivel": "dificil",
+    "ref": "JAS.1.17",
+    "i": 9,
+    "palavra": "alto",
+    "outras": [
+      "acaso",
+      "esforço",
+      "dinheiro"
+    ]
+  },
+  {
+    "id": "1pe-4-10-administradores",
+    "nivel": "dificil",
+    "ref": "1PE.4.10",
+    "i": 12,
+    "palavra": "administradores",
+    "outras": [
+      "vendedores",
+      "cobradores",
+      "compradores"
+    ]
+  },
+  {
+    "id": "rev-3-20-cearei",
+    "nivel": "dificil",
+    "ref": "REV.3.20",
+    "i": 22,
+    "palavra": "cearei",
+    "outras": [
+      "lutarei",
+      "competirei",
+      "negociarei"
+    ]
+  },
+  {
+    "id": "gen-9-13-arco",
+    "nivel": "facil",
+    "ref": "GEN.9.13",
+    "i": 1,
+    "palavra": "arco",
+    "outras": [
+      "nome",
+      "trono",
+      "barco"
+    ]
+  },
+  {
+    "id": "gen-21-6-rir",
+    "nivel": "facil",
+    "ref": "GEN.21.6",
+    "i": 6,
+    "palavra": "rir",
+    "outras": [
+      "fugir",
+      "calar",
+      "dormir"
+    ]
+  },
+  {
+    "id": "exo-20-12-honra",
+    "nivel": "facil",
+    "ref": "EXO.20.12",
+    "i": 0,
+    "palavra": "Honra",
+    "outras": [
+      "Corrige",
+      "Ensina",
+      "Vigia"
+    ]
+  },
+  {
+    "id": "1sa-3-10-ouvindo",
+    "nivel": "facil",
+    "ref": "1SA.3.10",
+    "i": 24,
+    "palavra": "ouvindo",
+    "outras": [
+      "dormindo",
+      "partindo",
+      "sorrindo"
+    ]
+  },
+  {
+    "id": "2sa-22-29-lampada",
+    "nivel": "facil",
+    "ref": "2SA.22.29",
+    "i": 6,
+    "palavra": "lâmpada",
+    "outras": [
+      "colheita",
+      "estrada",
+      "carruagem"
+    ]
+  },
+  {
+    "id": "neh-4-6-trabalhar",
+    "nivel": "facil",
+    "ref": "NEH.4.6",
+    "i": 23,
+    "palavra": "trabalhar",
+    "outras": [
+      "descansar",
+      "desistir",
+      "reclamar"
+    ]
+  },
+  {
+    "id": "job-29-15-cego",
+    "nivel": "facil",
+    "ref": "JOB.29.15",
+    "i": 5,
+    "palavra": "cego",
+    "outras": [
+      "gago",
+      "mudo",
+      "surdo"
+    ]
+  },
+  {
+    "id": "psa-27-10-abandonem",
+    "nivel": "facil",
+    "ref": "PSA.27.10",
+    "i": 9,
+    "palavra": "abandonem",
+    "outras": [
+      "abracem",
+      "ensinem",
+      "visitem"
+    ]
+  },
+  {
+    "id": "psa-103-13-pai",
+    "nivel": "facil",
+    "ref": "PSA.103.13",
+    "i": 2,
+    "palavra": "pai",
+    "outras": [
+      "juiz",
+      "rei",
+      "sábio"
+    ]
+  },
+  {
+    "id": "psa-119-103-doces",
+    "nivel": "facil",
+    "ref": "PSA.119.103",
+    "i": 2,
+    "palavra": "doces",
+    "outras": [
+      "amargas",
+      "azedas",
+      "salgadas"
+    ]
+  },
+  {
+    "id": "psa-147-4-estrelas",
+    "nivel": "facil",
+    "ref": "PSA.147.4",
+    "i": 5,
+    "palavra": "estrelas",
+    "outras": [
+      "folhas",
+      "ondas",
+      "pedras"
+    ]
+  },
+  {
+    "id": "pro-6-6-formiga",
+    "nivel": "facil",
+    "ref": "PRO.6.6",
+    "i": 3,
+    "palavra": "formiga",
+    "outras": [
+      "aranha",
+      "cigarra",
+      "raposa"
+    ]
+  },
+  {
+    "id": "pro-26-20-lenha",
+    "nivel": "facil",
+    "ref": "PRO.26.20",
+    "i": 1,
+    "palavra": "lenha",
+    "outras": [
+      "água",
+      "chuva",
+      "pedra"
+    ]
+  },
+  {
+    "id": "tit-3-2-briguentos",
+    "nivel": "facil",
+    "ref": "TIT.3.2",
+    "i": 6,
+    "palavra": "briguentos",
+    "outras": [
+      "alegres",
+      "generosos",
+      "humildes"
+    ]
+  },
+  {
+    "id": "ecc-1-7-rios",
+    "nivel": "facil",
+    "ref": "ECC.1.7",
+    "i": 2,
+    "palavra": "rios",
+    "outras": [
+      "barcos",
+      "pastores",
+      "peixes"
+    ]
+  },
+  {
+    "id": "isa-6-8-envia-me",
+    "nivel": "facil",
+    "ref": "ISA.6.8",
+    "i": 22,
+    "palavra": "Envia-me",
+    "outras": [
+      "Esconde-me",
+      "Espera-me",
+      "Esquece-me"
+    ]
+  },
+  {
+    "id": "isa-40-11-pastor",
+    "nivel": "facil",
+    "ref": "ISA.40.11",
+    "i": 1,
+    "palavra": "pastor",
+    "outras": [
+      "ferreiro",
+      "pescador",
+      "soldado"
+    ]
+  },
+  {
+    "id": "isa-66-13-mae",
+    "nivel": "facil",
+    "ref": "ISA.66.13",
+    "i": 6,
+    "palavra": "mãe",
+    "outras": [
+      "filha",
+      "rainha",
+      "vizinha"
+    ]
+  },
+  {
+    "id": "zec-8-5-brincando",
+    "nivel": "facil",
+    "ref": "ZEC.8.5",
+    "i": 11,
+    "palavra": "brincando",
+    "outras": [
+      "brigando",
+      "chorando",
+      "mendigando"
+    ]
+  },
+  {
+    "id": "lam-3-23-manha",
+    "nivel": "facil",
+    "ref": "LAM.3.23",
+    "i": 5,
+    "palavra": "manhã",
+    "outras": [
+      "colheita",
+      "guerra",
+      "visita"
+    ]
+  },
+  {
+    "id": "mat-4-19-pescadores",
+    "nivel": "facil",
+    "ref": "MAT.4.19",
+    "i": 9,
+    "palavra": "pescadores",
+    "outras": [
+      "cobradores",
+      "juízes",
+      "senhores"
+    ]
+  },
+  {
+    "id": "mat-6-26-aves",
+    "nivel": "facil",
+    "ref": "MAT.6.26",
+    "i": 3,
+    "palavra": "aves",
+    "outras": [
+      "estrelas",
+      "luzes",
+      "nuvens"
+    ]
+  },
+  {
+    "id": "mrk-4-41-mar",
+    "nivel": "facil",
+    "ref": "MRK.4.41",
+    "i": 19,
+    "palavra": "mar",
+    "outras": [
+      "fogo",
+      "rei",
+      "sol"
+    ]
+  },
+  {
+    "id": "luk-5-5-rede",
+    "nivel": "facil",
+    "ref": "LUK.5.5",
+    "i": 18,
+    "palavra": "rede",
+    "outras": [
+      "âncora",
+      "pedra",
+      "semente"
+    ]
+  },
+  {
+    "id": "1co-9-24-premio",
+    "nivel": "facil",
+    "ref": "1CO.9.24",
+    "i": 17,
+    "palavra": "prêmio",
+    "outras": [
+      "castigo",
+      "escudo",
+      "recado"
+    ]
+  },
+  {
+    "id": "gal-6-7-semear",
+    "nivel": "facil",
+    "ref": "GAL.6.7",
+    "i": 14,
+    "palavra": "semear",
+    "outras": [
+      "esquecer",
+      "gastar",
+      "sonhar"
+    ]
+  },
+  {
+    "id": "eph-4-26-sol",
+    "nivel": "facil",
+    "ref": "EPH.4.26",
+    "i": 5,
+    "palavra": "sol",
+    "outras": [
+      "mar",
+      "medo",
+      "vento"
+    ]
+  },
+  {
+    "id": "1ti-6-10-dinheiro",
+    "nivel": "facil",
+    "ref": "1TI.6.10",
+    "i": 4,
+    "palavra": "dinheiro",
+    "outras": [
+      "descanso",
+      "estudo",
+      "trabalho"
+    ]
+  },
+  {
+    "id": "1pe-2-2-leite",
+    "nivel": "facil",
+    "ref": "1PE.2.2",
+    "i": 7,
+    "palavra": "leite",
+    "outras": [
+      "berço",
+      "sono",
+      "vinho"
+    ]
+  },
+  {
+    "id": "act-3-6-ouro",
+    "nivel": "facil",
+    "ref": "ACT.3.6",
+    "i": 5,
+    "palavra": "ouro",
+    "outras": [
+      "pão",
+      "trigo",
+      "vinho"
+    ]
+  },
+  {
+    "id": "gen-4-9-guarda",
+    "nivel": "medio",
+    "ref": "GEN.4.9",
+    "i": 18,
+    "palavra": "guarda",
+    "outras": [
+      "juiz",
+      "mestre",
+      "servo"
+    ]
+  },
+  {
+    "id": "lev-19-18-rancor",
+    "nivel": "medio",
+    "ref": "LEV.19.18",
+    "i": 5,
+    "palavra": "rancor",
+    "outras": [
+      "alimento",
+      "dinheiro",
+      "segredo"
+    ]
+  },
+  {
+    "id": "num-6-25-resplandecer",
+    "nivel": "medio",
+    "ref": "NUM.6.25",
+    "i": 1,
+    "palavra": "resplandecer",
+    "outras": [
+      "endurecer",
+      "entristecer",
+      "escurecer"
+    ]
+  },
+  {
+    "id": "deu-32-10-menina",
+    "nivel": "medio",
+    "ref": "DEU.32.10",
+    "i": 22,
+    "palavra": "menina",
+    "outras": [
+      "beleza",
+      "lágrima",
+      "sombra"
+    ]
+  },
+  {
+    "id": "jos-4-6-pedras",
+    "nivel": "medio",
+    "ref": "JOS.4.6",
+    "i": 21,
+    "palavra": "pedras",
+    "outras": [
+      "canções",
+      "cartas",
+      "roupas"
+    ]
+  },
+  {
+    "id": "rut-2-12-asas",
+    "nivel": "medio",
+    "ref": "RUT.2.12",
+    "i": 22,
+    "palavra": "asas",
+    "outras": [
+      "árvores",
+      "espadas",
+      "nuvens"
+    ]
+  },
+  {
+    "id": "1sa-7-12-ajudou",
+    "nivel": "medio",
+    "ref": "1SA.7.12",
+    "i": 21,
+    "palavra": "ajudou",
+    "outras": [
+      "chamou",
+      "esperou",
+      "provou"
+    ]
+  },
+  {
+    "id": "1ki-17-16-farinha",
+    "nivel": "medio",
+    "ref": "1KI.17.16",
+    "i": 4,
+    "palavra": "farinha",
+    "outras": [
+      "água",
+      "cevada",
+      "lentilha"
+    ]
+  },
+  {
+    "id": "2ki-4-6-azeite",
+    "nivel": "medio",
+    "ref": "2KI.4.6",
+    "i": 25,
+    "palavra": "azeite",
+    "outras": [
+      "barulho",
+      "choro",
+      "vento"
+    ]
+  },
+  {
+    "id": "1ch-29-14-mao",
+    "nivel": "medio",
+    "ref": "1CH.29.14",
+    "i": 28,
+    "palavra": "mão",
+    "outras": [
+      "casa",
+      "mesa",
+      "voz"
+    ]
+  },
+  {
+    "id": "2ch-15-7-desfalecam",
+    "nivel": "medio",
+    "ref": "2CH.15.7",
+    "i": 5,
+    "palavra": "desfaleçam",
+    "outras": [
+      "construam",
+      "semeiem",
+      "trabalhem"
+    ]
+  },
+  {
+    "id": "ezr-8-23-jejuamos",
+    "nivel": "medio",
+    "ref": "EZR.8.23",
+    "i": 1,
+    "palavra": "jejuamos",
+    "outras": [
+      "cantamos",
+      "festejamos",
+      "fugimos"
+    ]
+  },
+  {
+    "id": "psa-20-7-cavalos",
+    "nivel": "medio",
+    "ref": "PSA.20.7",
+    "i": 7,
+    "palavra": "cavalos",
+    "outras": [
+      "amigos",
+      "palácios",
+      "tesouros"
+    ]
+  },
+  {
+    "id": "psa-46-10-aquietai-vos",
+    "nivel": "medio",
+    "ref": "PSA.46.10",
+    "i": 0,
+    "palavra": "Aquietai-vos",
+    "outras": [
+      "Apressai-vos",
+      "Escondei-vos",
+      "Vingai-vos"
+    ]
+  },
+  {
+    "id": "psa-84-10-porteiro",
+    "nivel": "medio",
+    "ref": "PSA.84.10",
+    "i": 15,
+    "palavra": "porteiro",
+    "outras": [
+      "cantor",
+      "construtor",
+      "dono"
+    ]
+  },
+  {
+    "id": "pro-25-11-macas",
+    "nivel": "medio",
+    "ref": "PRO.25.11",
+    "i": 8,
+    "palavra": "maçãs",
+    "outras": [
+      "moedas",
+      "romãs",
+      "uvas"
+    ]
+  },
+  {
+    "id": "pro-30-25-verao",
+    "nivel": "medio",
+    "ref": "PRO.30.25",
+    "i": 8,
+    "palavra": "verão",
+    "outras": [
+      "deserto",
+      "inverno",
+      "outono"
+    ]
+  },
+  {
+    "id": "ecc-4-12-cordao",
+    "nivel": "medio",
+    "ref": "ECC.4.12",
+    "i": 13,
+    "palavra": "cordão",
+    "outras": [
+      "manto",
+      "muro",
+      "vaso"
+    ]
+  },
+  {
+    "id": "ecc-11-1-pao",
+    "nivel": "medio",
+    "ref": "ECC.11.1",
+    "i": 2,
+    "palavra": "pão",
+    "outras": [
+      "barco",
+      "cajado",
+      "manto"
+    ]
+  },
+  {
+    "id": "sng-8-7-aguas",
+    "nivel": "medio",
+    "ref": "SNG.8.7",
+    "i": 1,
+    "palavra": "águas",
+    "outras": [
+      "guerras",
+      "noites",
+      "palavras"
+    ]
+  },
+  {
+    "id": "isa-11-6-lobo",
+    "nivel": "medio",
+    "ref": "ISA.11.6",
+    "i": 2,
+    "palavra": "lobo",
+    "outras": [
+      "boi",
+      "cavalo",
+      "urso"
+    ]
+  },
+  {
+    "id": "jer-23-29-martelo",
+    "nivel": "medio",
+    "ref": "JER.23.29",
+    "i": 15,
+    "palavra": "martelo",
+    "outras": [
+      "arado",
+      "espinho",
+      "trovão"
+    ]
+  },
+  {
+    "id": "amo-3-3-juntos",
+    "nivel": "medio",
+    "ref": "AMO.3.3",
+    "i": 4,
+    "palavra": "juntos",
+    "outras": [
+      "armados",
+      "calados",
+      "descalços"
+    ]
+  },
+  {
+    "id": "oba-1-4-aguia",
+    "nivel": "medio",
+    "ref": "OBA.1.4",
+    "i": 5,
+    "palavra": "águia",
+    "outras": [
+      "fumaça",
+      "palmeira",
+      "torre"
+    ]
+  },
+  {
+    "id": "jon-1-4-vento",
+    "nivel": "medio",
+    "ref": "JON.1.4",
+    "i": 7,
+    "palavra": "vento",
+    "outras": [
+      "monte",
+      "peixe",
+      "rochedo"
+    ]
+  },
+  {
+    "id": "nam-1-7-fortaleza",
+    "nivel": "medio",
+    "ref": "NAM.1.7",
+    "i": 5,
+    "palavra": "fortaleza",
+    "outras": [
+      "memória",
+      "multidão",
+      "testemunha"
+    ]
+  },
+  {
+    "id": "mal-3-6-mudo",
+    "nivel": "medio",
+    "ref": "MAL.3.6",
+    "i": 6,
+    "palavra": "mudo",
+    "outras": [
+      "alegro",
+      "escondo",
+      "sento"
+    ]
+  },
+  {
+    "id": "mat-5-15-cesto",
+    "nivel": "medio",
+    "ref": "MAT.5.15",
+    "i": 10,
+    "palavra": "cesto",
+    "outras": [
+      "banco",
+      "tapete",
+      "travesseiro"
+    ]
+  },
+  {
+    "id": "luk-12-27-salomao",
+    "nivel": "medio",
+    "ref": "LUK.12.27",
+    "i": 16,
+    "palavra": "Salomão",
+    "outras": [
+      "Davi",
+      "Faraó",
+      "Herodes"
+    ]
+  },
+  {
+    "id": "jhn-14-18-orfaos",
+    "nivel": "medio",
+    "ref": "JHN.14.18",
+    "i": 3,
+    "palavra": "órfãos",
+    "outras": [
+      "cansados",
+      "doentes",
+      "famintos"
+    ]
+  },
+  {
+    "id": "1co-15-33-companhias",
+    "nivel": "medio",
+    "ref": "1CO.15.33",
+    "i": 4,
+    "palavra": "companhias",
+    "outras": [
+      "colheitas",
+      "estradas",
+      "roupas"
+    ]
+  },
+  {
+    "id": "2co-4-7-barro",
+    "nivel": "medio",
+    "ref": "2CO.4.7",
+    "i": 7,
+    "palavra": "barro",
+    "outras": [
+      "bronze",
+      "ouro",
+      "prata"
+    ]
+  },
+  {
+    "id": "php-3-14-alvo",
+    "nivel": "medio",
+    "ref": "PHP.3.14",
+    "i": 4,
+    "palavra": "alvo",
+    "outras": [
+      "castelo",
+      "deserto",
+      "monte"
+    ]
+  },
+  {
+    "id": "2ti-2-3-soldado",
+    "nivel": "medio",
+    "ref": "2TI.2.3",
+    "i": 7,
+    "palavra": "soldado",
+    "outras": [
+      "mercador",
+      "pescador",
+      "vizinho"
+    ]
+  },
+  {
+    "id": "phm-1-18-conta",
+    "nivel": "medio",
+    "ref": "PHM.1.18",
+    "i": 16,
+    "palavra": "conta",
+    "outras": [
+      "casa",
+      "mesa",
+      "tenda"
+    ]
+  },
+  {
+    "id": "jas-1-6-onda",
+    "nivel": "medio",
+    "ref": "JAS.1.6",
+    "i": 14,
+    "palavra": "onda",
+    "outras": [
+      "concha",
+      "ilha",
+      "pedra"
+    ]
+  },
+  {
+    "id": "3jn-1-2-saude",
+    "nivel": "medio",
+    "ref": "3JN.1.2",
+    "i": 13,
+    "palavra": "saúde",
+    "outras": [
+      "coragem",
+      "fama",
+      "pressa"
+    ]
+  },
+  {
+    "id": "rev-22-16-estrela",
+    "nivel": "medio",
+    "ref": "REV.22.16",
+    "i": 25,
+    "palavra": "estrela",
+    "outras": [
+      "canção",
+      "fonte",
+      "janela"
+    ]
+  },
+  {
+    "id": "gen-41-52-frutifero",
+    "nivel": "dificil",
+    "ref": "GEN.41.52",
+    "i": 12,
+    "palavra": "frutífero",
+    "outras": [
+      "estrangeiro",
+      "famoso",
+      "solitário"
+    ]
+  },
+  {
+    "id": "lev-19-9-canto",
+    "nivel": "dificil",
+    "ref": "LEV.19.9",
+    "i": 12,
+    "palavra": "canto",
+    "outras": [
+      "alto",
+      "meio",
+      "pasto"
+    ]
+  },
+  {
+    "id": "jdg-14-14-docura",
+    "nivel": "dificil",
+    "ref": "JDG.14.14",
+    "i": 11,
+    "palavra": "doçura",
+    "outras": [
+      "fumaça",
+      "sabedoria",
+      "tristeza"
+    ]
+  },
+  {
+    "id": "est-8-16-honra",
+    "nivel": "dificil",
+    "ref": "EST.8.16",
+    "i": 9,
+    "palavra": "honra",
+    "outras": [
+      "colheita",
+      "herança",
+      "riqueza"
+    ]
+  },
+  {
+    "id": "job-26-7-nada",
+    "nivel": "dificil",
+    "ref": "JOB.26.7",
+    "i": 12,
+    "palavra": "nada",
+    "outras": [
+      "fogo",
+      "monte",
+      "vento"
+    ]
+  },
+  {
+    "id": "psa-65-11-ano",
+    "nivel": "dificil",
+    "ref": "PSA.65.11",
+    "i": 2,
+    "palavra": "ano",
+    "outras": [
+      "jovem",
+      "monte",
+      "rei"
+    ]
+  },
+  {
+    "id": "psa-84-3-pardal",
+    "nivel": "dificil",
+    "ref": "PSA.84.3",
+    "i": 2,
+    "palavra": "pardal",
+    "outras": [
+      "corvo",
+      "falcão",
+      "pombo"
+    ]
+  },
+  {
+    "id": "psa-107-35-lagoa",
+    "nivel": "dificil",
+    "ref": "PSA.107.35",
+    "i": 5,
+    "palavra": "lagoa",
+    "outras": [
+      "cidade",
+      "estrada",
+      "floresta"
+    ]
+  },
+  {
+    "id": "psa-133-3-orvalho",
+    "nivel": "dificil",
+    "ref": "PSA.133.3",
+    "i": 3,
+    "palavra": "orvalho",
+    "outras": [
+      "trigo",
+      "vento",
+      "vinho"
+    ]
+  },
+  {
+    "id": "pro-15-17-hortalicas",
+    "nivel": "dificil",
+    "ref": "PRO.15.17",
+    "i": 5,
+    "palavra": "hortaliças",
+    "outras": [
+      "cordeiros",
+      "festas",
+      "perdizes"
+    ]
+  },
+  {
+    "id": "sng-2-12-rolinha",
+    "nivel": "dificil",
+    "ref": "SNG.2.12",
+    "i": 15,
+    "palavra": "rolinha",
+    "outras": [
+      "águia",
+      "coruja",
+      "gaivota"
+    ]
+  },
+  {
+    "id": "isa-42-3-pavio",
+    "nivel": "dificil",
+    "ref": "ISA.42.3",
+    "i": 9,
+    "palavra": "pavio",
+    "outras": [
+      "altar",
+      "forno",
+      "incenso"
+    ]
+  },
+  {
+    "id": "jer-8-7-cegonha",
+    "nivel": "dificil",
+    "ref": "JER.8.7",
+    "i": 2,
+    "palavra": "cegonha",
+    "outras": [
+      "águia",
+      "codorniz",
+      "coruja"
+    ]
+  },
+  {
+    "id": "dan-2-22-escondido",
+    "nivel": "dificil",
+    "ref": "DAN.2.22",
+    "i": 6,
+    "palavra": "escondido",
+    "outras": [
+      "antigo",
+      "distante",
+      "pequeno"
+    ]
+  },
+  {
+    "id": "hos-14-5-lirio",
+    "nivel": "dificil",
+    "ref": "HOS.14.5",
+    "i": 10,
+    "palavra": "lírio",
+    "outras": [
+      "hissopo",
+      "junco",
+      "linho"
+    ]
+  },
+  {
+    "id": "zep-2-3-mansidao",
+    "nivel": "dificil",
+    "ref": "ZEP.2.3",
+    "i": 15,
+    "palavra": "mansidão",
+    "outras": [
+      "coragem",
+      "grandeza",
+      "riqueza"
+    ]
+  },
+  {
+    "id": "zec-4-10-pequenas",
+    "nivel": "dificil",
+    "ref": "ZEC.4.10",
+    "i": 6,
+    "palavra": "pequenas",
+    "outras": [
+      "grandes",
+      "novas",
+      "últimas"
+    ]
+  },
+  {
+    "id": "mic-7-19-profundezas",
+    "nivel": "dificil",
+    "ref": "MIC.7.19",
+    "i": 17,
+    "palavra": "profundezas",
+    "outras": [
+      "ilhas",
+      "margens",
+      "praias"
+    ]
+  },
+  {
+    "id": "mrk-9-24-ajuda",
+    "nivel": "dificil",
+    "ref": "MRK.9.24",
+    "i": 11,
+    "palavra": "Ajuda",
+    "outras": [
+      "Castiga",
+      "Explica",
+      "Revela"
+    ]
+  },
+  {
+    "id": "luk-2-52-estatura",
+    "nivel": "dificil",
+    "ref": "LUK.2.52",
+    "i": 6,
+    "palavra": "estatura",
+    "outras": [
+      "autoridade",
+      "fama",
+      "riqueza"
+    ]
+  },
+  {
+    "id": "act-17-28-poetas",
+    "nivel": "dificil",
+    "ref": "ACT.17.28",
+    "i": 14,
+    "palavra": "poetas",
+    "outras": [
+      "capitães",
+      "escribas",
+      "reis"
+    ]
+  },
+  {
+    "id": "rom-13-12-armas",
+    "nivel": "dificil",
+    "ref": "ROM.13.12",
+    "i": 18,
+    "palavra": "armas",
+    "outras": [
+      "cores",
+      "coroas",
+      "flores"
+    ]
+  },
+  {
+    "id": "eph-2-14-muro",
+    "nivel": "dificil",
+    "ref": "EPH.2.14",
+    "i": 17,
+    "palavra": "muro",
+    "outras": [
+      "altar",
+      "pacto",
+      "trono"
+    ]
+  },
+  {
+    "id": "2ti-4-13-capa",
+    "nivel": "dificil",
+    "ref": "2TI.4.13",
+    "i": 4,
+    "palavra": "capa",
+    "outras": [
+      "carta",
+      "lâmpada",
+      "rede"
+    ]
+  },
+  {
+    "id": "heb-6-19-ancora",
+    "nivel": "dificil",
+    "ref": "HEB.6.19",
+    "i": 8,
+    "palavra": "âncora",
+    "outras": [
+      "coroa",
+      "espada",
+      "lâmpada"
+    ]
+  },
+  {
+    "id": "jas-4-14-vapor",
+    "nivel": "dificil",
+    "ref": "JAS.4.14",
+    "i": 14,
+    "palavra": "vapor",
+    "outras": [
+      "caminho",
+      "segredo",
+      "tesouro"
+    ]
+  },
+  {
+    "id": "1jn-2-10-tropeco",
+    "nivel": "dificil",
+    "ref": "1JN.2.10",
+    "i": 16,
+    "palavra": "tropeço",
+    "outras": [
+      "descanso",
+      "gratidão",
+      "louvor"
+    ]
+  }
 ]

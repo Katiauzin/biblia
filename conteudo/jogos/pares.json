@@ -1,37 +1,500 @@
 [
-  {"id": "adao-animais", "personagem": "Adão", "acontecimento": "Deu nome aos animais", "ref": "GEN.2.19-20"},
-  {"id": "noe-arca", "personagem": "Noé", "acontecimento": "Construiu a arca antes do dilúvio", "ref": "GEN.6.14,17,22"},
-  {"id": "abraao-estrelas", "personagem": "Abraão", "acontecimento": "Olhou as estrelas e creu na promessa de Deus", "ref": "GEN.15.5-6"},
-  {"id": "sara-isaque", "personagem": "Sara", "acontecimento": "Deu à luz Isaque na velhice", "ref": "GEN.21.2-3"},
-  {"id": "jaco-escada", "personagem": "Jacó", "acontecimento": "Sonhou com uma escada que tocava o céu", "ref": "GEN.28.12"},
-  {"id": "jose-vendido", "personagem": "José, filho de Jacó", "acontecimento": "Foi vendido pelos próprios irmãos", "ref": "GEN.45.4"},
-  {"id": "moises-sarca", "personagem": "Moisés", "acontecimento": "Viu uma sarça em chamas que não se queimava", "ref": "EXO.3.2-3"},
-  {"id": "miria-pandeiro", "personagem": "Miriã", "acontecimento": "Tocou pandeiro depois da travessia do mar", "ref": "EXO.15.19-20"},
-  {"id": "raabe-espias", "personagem": "Raabe", "acontecimento": "Escondeu os espias no terraço de casa", "ref": "JOS.2.4-6"},
-  {"id": "debora-palmeira", "personagem": "Débora", "acontecimento": "Julgava Israel debaixo de uma palmeira", "ref": "JDG.4.4-5"},
-  {"id": "gideao-orvalho", "personagem": "Gideão", "acontecimento": "Pediu um sinal com lã e orvalho", "ref": "JDG.6.36-38"},
-  {"id": "sansao-cabelo", "personagem": "Sansão", "acontecimento": "Perdeu a força quando rasparam seu cabelo", "ref": "JDG.16.19"},
-  {"id": "rute-espigas", "personagem": "Rute", "acontecimento": "Colheu espigas no campo de Boaz", "ref": "RUT.2.3"},
-  {"id": "davi-golias", "personagem": "Davi", "acontecimento": "Venceu Golias com uma funda e uma pedra", "ref": "1SA.17.23,49-50"},
-  {"id": "salomao-sabedoria", "personagem": "Salomão", "acontecimento": "Pediu a Deus sabedoria para governar", "ref": "1KI.3.9-12"},
-  {"id": "elias-corvos", "personagem": "Elias", "acontecimento": "Recebia comida dos corvos", "ref": "1KI.17.6"},
-  {"id": "naama-jordao", "personagem": "Naamã", "acontecimento": "Mergulhou sete vezes no Jordão", "ref": "2KI.5.14"},
-  {"id": "ester-rei", "personagem": "Ester", "acontecimento": "Foi rainha e defendeu o seu povo", "ref": "EST.7.3-4"},
-  {"id": "daniel-leoes", "personagem": "Daniel", "acontecimento": "Passou a noite na cova dos leões", "ref": "DAN.6.16-22"},
-  {"id": "jonas-peixe", "personagem": "Jonas", "acontecimento": "Passou três dias dentro de um grande peixe", "ref": "JON.1.17"},
-  {"id": "joao-batista-jordao", "personagem": "João Batista", "acontecimento": "Batizou Jesus no rio Jordão", "ref": "MAT.3.13-16"},
-  {"id": "maria-manjedoura", "personagem": "Maria, mãe de Jesus", "acontecimento": "Deitou o filho em uma manjedoura", "ref": "LUK.2.7"},
-  {"id": "simeao-cristo", "personagem": "Simeão", "acontecimento": "Esperava ver o Cristo antes de morrer", "ref": "LUK.2.25-26"},
-  {"id": "zaqueu-arvore", "personagem": "Zaqueu", "acontecimento": "Subiu em uma árvore para ver Jesus", "ref": "LUK.19.2-4"},
-  {"id": "pedro-aguas", "personagem": "Pedro", "acontecimento": "Andou sobre as águas e começou a afundar", "ref": "MAT.14.29-30"},
-  {"id": "nicodemos-noite", "personagem": "Nicodemos", "acontecimento": "Foi falar com Jesus de noite", "ref": "JHN.3.1-2"},
-  {"id": "marta-servico", "personagem": "Marta", "acontecimento": "Reclamou que a irmã a deixou servir sozinha", "ref": "LUK.10.40"},
-  {"id": "lazaro-sepulcro", "personagem": "Lázaro", "acontecimento": "Saiu vivo do sepulcro quando Jesus o chamou", "ref": "JHN.11.43-44"},
-  {"id": "bartimeu-caminho", "personagem": "Bartimeu", "acontecimento": "Cego, clamou por Jesus à beira do caminho", "ref": "MRK.10.46-47"},
-  {"id": "simao-cirene-cruz", "personagem": "Simão de Cirene", "acontecimento": "Foi obrigado a levar a cruz de Jesus", "ref": "MAT.27.32"},
-  {"id": "maria-madalena-jardineiro", "personagem": "Maria Madalena", "acontecimento": "Pensou que Jesus fosse o jardineiro", "ref": "JHN.20.15-16"},
-  {"id": "tome-marcas", "personagem": "Tomé", "acontecimento": "Quis ver as marcas nas mãos de Jesus", "ref": "JHN.20.24-25"},
-  {"id": "rode-porta", "personagem": "Rode", "acontecimento": "De alegria, não abriu a porta para Pedro", "ref": "ACT.12.13-14"},
-  {"id": "paulo-damasco", "personagem": "Paulo", "acontecimento": "Viu uma luz do céu perto de Damasco", "ref": "ACT.9.3"},
-  {"id": "lidia-purpura", "personagem": "Lídia", "acontecimento": "Vendia púrpura e hospedou Paulo", "ref": "ACT.16.14-15"}
+  {
+    "id": "adao-animais",
+    "personagem": "Adão",
+    "acontecimento": "Deu nome aos animais",
+    "ref": "GEN.2.19-20"
+  },
+  {
+    "id": "noe-arca",
+    "personagem": "Noé",
+    "acontecimento": "Construiu a arca antes do dilúvio",
+    "ref": "GEN.6.14,17,22"
+  },
+  {
+    "id": "abraao-estrelas",
+    "personagem": "Abraão",
+    "acontecimento": "Olhou as estrelas e creu na promessa de Deus",
+    "ref": "GEN.15.5-6"
+  },
+  {
+    "id": "sara-isaque",
+    "personagem": "Sara",
+    "acontecimento": "Deu à luz Isaque na velhice",
+    "ref": "GEN.21.2-3"
+  },
+  {
+    "id": "jaco-escada",
+    "personagem": "Jacó",
+    "acontecimento": "Sonhou com uma escada que tocava o céu",
+    "ref": "GEN.28.12"
+  },
+  {
+    "id": "jose-vendido",
+    "personagem": "José, filho de Jacó",
+    "acontecimento": "Foi vendido pelos próprios irmãos",
+    "ref": "GEN.45.4"
+  },
+  {
+    "id": "moises-sarca",
+    "personagem": "Moisés",
+    "acontecimento": "Viu uma sarça em chamas que não se queimava",
+    "ref": "EXO.3.2-3"
+  },
+  {
+    "id": "miria-pandeiro",
+    "personagem": "Miriã",
+    "acontecimento": "Tocou pandeiro depois da travessia do mar",
+    "ref": "EXO.15.19-20"
+  },
+  {
+    "id": "raabe-espias",
+    "personagem": "Raabe",
+    "acontecimento": "Escondeu os espias no terraço de casa",
+    "ref": "JOS.2.4-6"
+  },
+  {
+    "id": "debora-palmeira",
+    "personagem": "Débora",
+    "acontecimento": "Julgava Israel debaixo de uma palmeira",
+    "ref": "JDG.4.4-5"
+  },
+  {
+    "id": "gideao-orvalho",
+    "personagem": "Gideão",
+    "acontecimento": "Pediu um sinal com lã e orvalho",
+    "ref": "JDG.6.36-38"
+  },
+  {
+    "id": "sansao-cabelo",
+    "personagem": "Sansão",
+    "acontecimento": "Perdeu a força quando rasparam seu cabelo",
+    "ref": "JDG.16.19"
+  },
+  {
+    "id": "rute-espigas",
+    "personagem": "Rute",
+    "acontecimento": "Colheu espigas no campo de Boaz",
+    "ref": "RUT.2.3"
+  },
+  {
+    "id": "davi-golias",
+    "personagem": "Davi",
+    "acontecimento": "Venceu Golias com uma funda e uma pedra",
+    "ref": "1SA.17.23,49-50"
+  },
+  {
+    "id": "salomao-sabedoria",
+    "personagem": "Salomão",
+    "acontecimento": "Pediu a Deus sabedoria para governar",
+    "ref": "1KI.3.9-12"
+  },
+  {
+    "id": "elias-corvos",
+    "personagem": "Elias",
+    "acontecimento": "Recebia comida dos corvos",
+    "ref": "1KI.17.6"
+  },
+  {
+    "id": "naama-jordao",
+    "personagem": "Naamã",
+    "acontecimento": "Mergulhou sete vezes no Jordão",
+    "ref": "2KI.5.14"
+  },
+  {
+    "id": "ester-rei",
+    "personagem": "Ester",
+    "acontecimento": "Foi rainha e defendeu o seu povo",
+    "ref": "EST.7.3-4"
+  },
+  {
+    "id": "daniel-leoes",
+    "personagem": "Daniel",
+    "acontecimento": "Passou a noite na cova dos leões",
+    "ref": "DAN.6.16-22"
+  },
+  {
+    "id": "jonas-peixe",
+    "personagem": "Jonas",
+    "acontecimento": "Passou três dias dentro de um grande peixe",
+    "ref": "JON.1.17"
+  },
+  {
+    "id": "joao-batista-jordao",
+    "personagem": "João Batista",
+    "acontecimento": "Batizou Jesus no rio Jordão",
+    "ref": "MAT.3.13-16"
+  },
+  {
+    "id": "maria-manjedoura",
+    "personagem": "Maria, mãe de Jesus",
+    "acontecimento": "Deitou o filho em uma manjedoura",
+    "ref": "LUK.2.7"
+  },
+  {
+    "id": "simeao-cristo",
+    "personagem": "Simeão",
+    "acontecimento": "Esperava ver o Cristo antes de morrer",
+    "ref": "LUK.2.25-26"
+  },
+  {
+    "id": "zaqueu-arvore",
+    "personagem": "Zaqueu",
+    "acontecimento": "Subiu em uma árvore para ver Jesus",
+    "ref": "LUK.19.2-4"
+  },
+  {
+    "id": "pedro-aguas",
+    "personagem": "Pedro",
+    "acontecimento": "Andou sobre as águas e começou a afundar",
+    "ref": "MAT.14.29-30"
+  },
+  {
+    "id": "nicodemos-noite",
+    "personagem": "Nicodemos",
+    "acontecimento": "Foi falar com Jesus de noite",
+    "ref": "JHN.3.1-2"
+  },
+  {
+    "id": "marta-servico",
+    "personagem": "Marta",
+    "acontecimento": "Reclamou que a irmã a deixou servir sozinha",
+    "ref": "LUK.10.40"
+  },
+  {
+    "id": "lazaro-sepulcro",
+    "personagem": "Lázaro",
+    "acontecimento": "Saiu vivo do sepulcro quando Jesus o chamou",
+    "ref": "JHN.11.43-44"
+  },
+  {
+    "id": "bartimeu-caminho",
+    "personagem": "Bartimeu",
+    "acontecimento": "Cego, clamou por Jesus à beira do caminho",
+    "ref": "MRK.10.46-47"
+  },
+  {
+    "id": "simao-cirene-cruz",
+    "personagem": "Simão de Cirene",
+    "acontecimento": "Foi obrigado a levar a cruz de Jesus",
+    "ref": "MAT.27.32"
+  },
+  {
+    "id": "maria-madalena-jardineiro",
+    "personagem": "Maria Madalena",
+    "acontecimento": "Pensou que Jesus fosse o jardineiro",
+    "ref": "JHN.20.15-16"
+  },
+  {
+    "id": "tome-marcas",
+    "personagem": "Tomé",
+    "acontecimento": "Quis ver as marcas nas mãos de Jesus",
+    "ref": "JHN.20.24-25"
+  },
+  {
+    "id": "rode-porta",
+    "personagem": "Rode",
+    "acontecimento": "De alegria, não abriu a porta para Pedro",
+    "ref": "ACT.12.13-14"
+  },
+  {
+    "id": "paulo-damasco",
+    "personagem": "Paulo",
+    "acontecimento": "Viu uma luz do céu perto de Damasco",
+    "ref": "ACT.9.3"
+  },
+  {
+    "id": "lidia-purpura",
+    "personagem": "Lídia",
+    "acontecimento": "Vendia púrpura e hospedou Paulo",
+    "ref": "ACT.16.14-15"
+  },
+  {
+    "id": "eva-serpente",
+    "personagem": "Eva",
+    "acontecimento": "Foi enganada pela serpente no jardim",
+    "ref": "GEN.3.1-4,13"
+  },
+  {
+    "id": "caim-lavrador",
+    "personagem": "Caim",
+    "acontecimento": "Era lavrador, e Abel, seu irmão, era pastor",
+    "ref": "GEN.4.1-2"
+  },
+  {
+    "id": "enoque-andou",
+    "personagem": "Enoque",
+    "acontecimento": "Andou com Deus, e Deus o levou",
+    "ref": "GEN.5.24"
+  },
+  {
+    "id": "matusalem-idade",
+    "personagem": "Matusalém",
+    "acontecimento": "Viveu novecentos e sessenta e nove anos",
+    "ref": "GEN.5.27"
+  },
+  {
+    "id": "ninrode-babel",
+    "personagem": "Ninrode",
+    "acontecimento": "Caçador, começou seu reino em Babel",
+    "ref": "GEN.10.9-10"
+  },
+  {
+    "id": "lo-zoar",
+    "personagem": "Ló",
+    "acontecimento": "Fugiu de Sodoma para a cidade de Zoar",
+    "ref": "GEN.19.15,20-23"
+  },
+  {
+    "id": "ismael-arco",
+    "personagem": "Ismael",
+    "acontecimento": "Cresceu no deserto e foi atirador de arco",
+    "ref": "GEN.21.20"
+  },
+  {
+    "id": "rebeca-veu",
+    "personagem": "Rebeca",
+    "acontecimento": "Cobriu-se com o véu ao ver Isaque",
+    "ref": "GEN.24.64-65"
+  },
+  {
+    "id": "labao-salario",
+    "personagem": "Labão",
+    "acontecimento": "Mudou dez vezes o salário de Jacó",
+    "ref": "GEN.31.41"
+  },
+  {
+    "id": "ruben-poco",
+    "personagem": "Rúben",
+    "acontecimento": "Quis tirar José da cisterna e devolvê-lo ao pai",
+    "ref": "GEN.37.22"
+  },
+  {
+    "id": "jetro-conselho",
+    "personagem": "Jetro",
+    "acontecimento": "Aconselhou o genro a dividir o trabalho",
+    "ref": "EXO.18.17-22"
+  },
+  {
+    "id": "arao-bezerro",
+    "personagem": "Arão",
+    "acontecimento": "Fez um bezerro com o ouro do povo",
+    "ref": "EXO.32.2-4"
+  },
+  {
+    "id": "balaao-bencao",
+    "personagem": "Balaão",
+    "acontecimento": "Chamado para amaldiçoar, abençoou Israel",
+    "ref": "NUM.24.10"
+  },
+  {
+    "id": "acsa-fontes",
+    "personagem": "Acsa",
+    "acontecimento": "Pediu a Calebe, seu pai, fontes de águas",
+    "ref": "JDG.1.13-15"
+  },
+  {
+    "id": "eude-canhoto",
+    "personagem": "Eúde",
+    "acontecimento": "Era canhoto e livrou Israel dos moabitas",
+    "ref": "JDG.3.15,28-30"
+  },
+  {
+    "id": "jefte-chefe",
+    "personagem": "Jefté",
+    "acontecimento": "Expulso pelos irmãos, virou chefe em Gileade",
+    "ref": "JDG.11.2-3,11"
+  },
+  {
+    "id": "eli-samuel",
+    "personagem": "Eli",
+    "acontecimento": "Ensinou Samuel a responder a Deus",
+    "ref": "1SA.3.8-9"
+  },
+  {
+    "id": "golias-desafio",
+    "personagem": "Golias",
+    "acontecimento": "Desafiou Israel durante quarenta dias",
+    "ref": "1SA.17.4,10,16"
+  },
+  {
+    "id": "saul-bagagem",
+    "personagem": "Saul",
+    "acontecimento": "Foi achado escondido entre a bagagem",
+    "ref": "1SA.10.21-22"
+  },
+  {
+    "id": "jonatas-mel",
+    "personagem": "Jônatas",
+    "acontecimento": "Provou mel na ponta de uma vara",
+    "ref": "1SA.14.27"
+  },
+  {
+    "id": "mefibosete-mesa",
+    "personagem": "Mefibosete",
+    "acontecimento": "Comia sempre à mesa do rei Davi",
+    "ref": "2SA.9.13"
+  },
+  {
+    "id": "hirao-cedro",
+    "personagem": "Hirão",
+    "acontecimento": "Mandou madeira de cedro para Salomão",
+    "ref": "1KI.5.8-10"
+  },
+  {
+    "id": "obadias-covas",
+    "personagem": "Obadias",
+    "acontecimento": "Escondeu cem profetas em covas",
+    "ref": "1KI.18.4"
+  },
+  {
+    "id": "geazi-prata",
+    "personagem": "Geazi",
+    "acontecimento": "Correu atrás de Naamã para pedir prata",
+    "ref": "2KI.5.20-22"
+  },
+  {
+    "id": "uzias-maquinas",
+    "personagem": "Uzias",
+    "acontecimento": "Mandou fazer máquinas de lançar pedras",
+    "ref": "2CH.26.15"
+  },
+  {
+    "id": "jeremias-cinto",
+    "personagem": "Jeremias",
+    "acontecimento": "Escondeu um cinto perto do rio Eufrates",
+    "ref": "JER.13.4-5"
+  },
+  {
+    "id": "amos-prumo",
+    "personagem": "Amós",
+    "acontecimento": "Viu o Senhor com um prumo na mão",
+    "ref": "AMO.7.7-8"
+  },
+  {
+    "id": "habacuque-vigia",
+    "personagem": "Habacuque",
+    "acontecimento": "Ficou de vigia, à espera do que Deus diria",
+    "ref": "HAB.2.1"
+  },
+  {
+    "id": "herodes-magos",
+    "personagem": "Herodes",
+    "acontecimento": "Perguntou aos magos quando a estrela apareceu",
+    "ref": "MAT.2.7"
+  },
+  {
+    "id": "joana-cuza",
+    "personagem": "Joana",
+    "acontecimento": "Mulher de Cuza, ajudou Jesus com seus bens",
+    "ref": "LUK.8.3"
+  },
+  {
+    "id": "filipe-natanael",
+    "personagem": "Filipe",
+    "acontecimento": "Chamou Natanael para conhecer Jesus",
+    "ref": "JHN.1.45-46"
+  },
+  {
+    "id": "judas-moedas",
+    "personagem": "Judas Iscariotes",
+    "acontecimento": "Recebeu trinta moedas para entregar Jesus",
+    "ref": "MAT.26.14-16"
+  },
+  {
+    "id": "anas-sogro",
+    "personagem": "Anás",
+    "acontecimento": "Era sogro de Caifás, o sumo sacerdote",
+    "ref": "JHN.18.13"
+  },
+  {
+    "id": "gamaliel-conselho",
+    "personagem": "Gamaliel",
+    "acontecimento": "Pediu ao conselho que soltasse os apóstolos",
+    "ref": "ACT.5.34-39"
+  },
+  {
+    "id": "candace-rainha",
+    "personagem": "Candace",
+    "acontecimento": "Era rainha dos etíopes",
+    "ref": "ACT.8.27"
+  },
+  {
+    "id": "ananias-saulo",
+    "personagem": "Ananias",
+    "acontecimento": "Foi à rua Direita à procura de Saulo",
+    "ref": "ACT.9.10-12,17"
+  },
+  {
+    "id": "eneas-cama",
+    "personagem": "Enéas",
+    "acontecimento": "Ficou curado depois de oito anos de cama",
+    "ref": "ACT.9.33-34"
+  },
+  {
+    "id": "barnabe-tarso",
+    "personagem": "Barnabé",
+    "acontecimento": "Foi a Tarso buscar Saulo",
+    "ref": "ACT.11.25"
+  },
+  {
+    "id": "damaris-atenas",
+    "personagem": "Dâmaris",
+    "acontecimento": "Creu depois de ouvir Paulo em Atenas",
+    "ref": "ACT.17.22,34"
+  },
+  {
+    "id": "aquila-roma",
+    "personagem": "Áquila",
+    "acontecimento": "Saiu de Roma com sua mulher, Priscila",
+    "ref": "ACT.18.2"
+  },
+  {
+    "id": "crispo-sinagoga",
+    "personagem": "Crispo",
+    "acontecimento": "Chefe da sinagoga, creu com toda a sua casa",
+    "ref": "ACT.18.8"
+  },
+  {
+    "id": "demetrio-prata",
+    "personagem": "Demétrio",
+    "acontecimento": "Fazia peças de prata para o templo de Diana",
+    "ref": "ACT.19.24"
+  },
+  {
+    "id": "festo-louco",
+    "personagem": "Festo",
+    "acontecimento": "Disse em alta voz: “Tu estás louco, Paulo”",
+    "ref": "ACT.26.24"
+  },
+  {
+    "id": "julio-centuriao",
+    "personagem": "Júlio",
+    "acontecimento": "Centurião que levou Paulo de navio",
+    "ref": "ACT.27.1-3"
+  },
+  {
+    "id": "publio-malta",
+    "personagem": "Públio",
+    "acontecimento": "Hospedou Paulo na ilha de Malta",
+    "ref": "ACT.28.1,7"
+  },
+  {
+    "id": "epafrodito-ajuda",
+    "personagem": "Epafrodito",
+    "acontecimento": "Levou a Paulo a ajuda dos filipenses",
+    "ref": "PHP.4.15-18"
+  },
+  {
+    "id": "onesimo-tiquico",
+    "personagem": "Onésimo",
+    "acontecimento": "Foi com Tíquico levar notícias de Paulo",
+    "ref": "COL.4.7-9"
+  },
+  {
+    "id": "eunice-mae",
+    "personagem": "Eunice",
+    "acontecimento": "Foi a mãe de Timóteo",
+    "ref": "2TI.1.5"
+  }
 ]

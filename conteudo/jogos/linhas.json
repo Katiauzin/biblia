@@ -1,14 +1,1042 @@
 [
-  {"id": "criacao", "titulo": "A criação", "fonte": "Conforme Gênesis 1:1 a 2:3", "eventos": [{"texto": "Deus diz: “Haja luz”, e a luz aparece", "ref": "GEN.1.3"}, {"texto": "Deus faz a expansão no meio das águas e a chama de Céus", "ref": "GEN.1.6-8"}, {"texto": "A terra seca aparece e produz erva e árvores", "ref": "GEN.1.9-12"}, {"texto": "Deus põe no céu o luminar do dia, o da noite e as estrelas", "ref": "GEN.1.16-17"}, {"texto": "Deus cria as aves e os seres que vivem no mar", "ref": "GEN.1.20-21"}, {"texto": "Deus cria o ser humano à sua imagem", "ref": "GEN.1.27"}, {"texto": "Deus repousa de toda a sua obra", "ref": "GEN.2.2"}]},
-  {"id": "jose", "titulo": "José e seus irmãos", "fonte": "Conforme Gênesis 37 a 45", "eventos": [{"texto": "José conta aos irmãos um sonho com feixes no campo", "ref": "GEN.37.5-7"}, {"texto": "Os irmãos vendem José por vinte peças de prata", "ref": "GEN.37.27-28"}, {"texto": "Potifar faz de José o mordomo de sua casa", "ref": "GEN.39.1-4"}, {"texto": "Na prisão, José explica o sonho do copeiro do rei", "ref": "GEN.40.9-14"}, {"texto": "Faraó põe José sobre toda a terra do Egito", "ref": "GEN.41.41"}, {"texto": "Dez irmãos de José descem ao Egito para comprar trigo", "ref": "GEN.42.3"}, {"texto": "José revela aos irmãos quem ele é", "ref": "GEN.45.3-4"}]},
-  {"id": "saida-do-egito", "titulo": "Moisés e a saída do Egito", "fonte": "Conforme Êxodo 2 a 19", "eventos": [{"texto": "A mãe de Moisés o coloca numa cesta à beira do rio", "ref": "EXO.2.3"}, {"texto": "Moisés vê uma sarça em fogo que não se consome", "ref": "EXO.3.2"}, {"texto": "Moisés e Arão pedem a Faraó que deixe o povo ir", "ref": "EXO.5.1"}, {"texto": "As famílias de Israel preparam os cordeiros da Páscoa", "ref": "EXO.12.21-28"}, {"texto": "O mar se abre, e o povo passa em seco", "ref": "EXO.14.21-22"}, {"texto": "O povo vê no chão o pão que Deus deu e pergunta: “Que é isto?”", "ref": "EXO.16.14-15"}, {"texto": "O povo acampa no deserto de Sinai, diante do monte", "ref": "EXO.19.1-2"}]},
-  {"id": "davi", "titulo": "A vida de Davi", "fonte": "Conforme 1 Samuel 16 a 2 Samuel 6", "eventos": [{"texto": "Samuel unge o filho mais novo de Jessé", "ref": "1SA.16.11-13"}, {"texto": "Davi vence o filisteu com uma funda e uma pedra", "ref": "1SA.17.50"}, {"texto": "Jônatas dá a Davi sua roupa, sua espada e seu arco", "ref": "1SA.18.4"}, {"texto": "Mical ajuda Davi a fugir de casa por uma janela", "ref": "1SA.19.11-12"}, {"texto": "Davi corta a beira do manto de Saul e não o ataca", "ref": "1SA.24.4-7"}, {"texto": "Os anciãos de Israel ungem Davi como rei", "ref": "2SA.5.3"}, {"texto": "A arca de Deus é levada com alegria à cidade de Davi", "ref": "2SA.6.12"}]},
-  {"id": "elias", "titulo": "O profeta Elias", "fonte": "Conforme 1 Reis 17 a 2 Reis 2", "eventos": [{"texto": "Elias diz ao rei Acabe que não haverá chuva", "ref": "1KI.17.1"}, {"texto": "Corvos levam pão e carne para Elias junto ao ribeiro", "ref": "1KI.17.5-6"}, {"texto": "A farinha não acaba na casa da viúva de Sarepta", "ref": "1KI.17.10-16"}, {"texto": "Cai fogo do SENHOR sobre um altar encharcado de água", "ref": "1KI.18.35-38"}, {"texto": "Uma pequena nuvem sobe do mar, e vem uma grande chuva", "ref": "1KI.18.44-45"}, {"texto": "Elias lança seu manto sobre Eliseu, que arava a terra", "ref": "1KI.19.19"}, {"texto": "Elias sobe ao céu num turbilhão", "ref": "2KI.2.11"}]},
-  {"id": "rute", "titulo": "Rute e Noemi", "fonte": "Conforme Rute 1 a 4", "eventos": [{"texto": "Uma família de Belém vai para Moabe por causa da fome", "ref": "RUT.1.1"}, {"texto": "Rute diz a Noemi: “Teu povo será meu povo”", "ref": "RUT.1.16"}, {"texto": "Rute vai tirar espigas e chega ao campo de Boaz", "ref": "RUT.2.3"}, {"texto": "Boaz dá a Rute seis medidas de cevada para levar à sogra", "ref": "RUT.3.15-17"}, {"texto": "Um parente tira o sapato e cede seu direito a Boaz", "ref": "RUT.4.6-8"}, {"texto": "Boaz se casa com Rute", "ref": "RUT.4.13"}, {"texto": "Noemi põe o pequeno Obede no colo", "ref": "RUT.4.16-17"}]},
-  {"id": "neemias", "titulo": "Neemias e o muro de Jerusalém", "fonte": "Conforme Neemias 1 a 8", "eventos": [{"texto": "Neemias chora ao ouvir notícias de Jerusalém", "ref": "NEH.1.3-4"}, {"texto": "O rei permite que Neemias viaje para Judá", "ref": "NEH.2.5-6"}, {"texto": "Neemias sai de noite para observar os muros da cidade", "ref": "NEH.2.13"}, {"texto": "Os construtores trabalham com uma mão e têm armas na outra", "ref": "NEH.4.17"}, {"texto": "O muro fica pronto em cinquenta e dois dias", "ref": "NEH.6.15"}, {"texto": "Esdras lê o livro da lei na praça, do amanhecer ao meio-dia", "ref": "NEH.8.2-3"}, {"texto": "O povo faz tendas com ramos, como está escrito na lei", "ref": "NEH.8.14-16"}]},
-  {"id": "ester", "titulo": "A rainha Ester", "fonte": "Conforme Ester 1 a 8", "eventos": [{"texto": "A rainha Vasti não atende ao chamado do rei", "ref": "EST.1.12"}, {"texto": "O rei põe a coroa real na cabeça de Ester", "ref": "EST.2.17"}, {"texto": "O rei entrega seu anel a Hamã", "ref": "EST.3.10"}, {"texto": "Ester pede que os judeus de Susã jejuem por três dias", "ref": "EST.4.15-16"}, {"texto": "Hamã leva Mardoqueu a cavalo pelas ruas da cidade", "ref": "EST.6.11"}, {"texto": "Ester diz ao rei que Hamã é o inimigo de seu povo", "ref": "EST.7.4-6"}, {"texto": "O rei entrega seu anel a Mardoqueu", "ref": "EST.8.2"}]},
-  {"id": "jonas", "titulo": "Jonas e a cidade de Nínive", "fonte": "Conforme Jonas 1 a 4", "eventos": [{"texto": "Jonas embarca num navio para Társis", "ref": "JON.1.3"}, {"texto": "Os marinheiros lançam Jonas ao mar", "ref": "JON.1.15"}, {"texto": "Jonas ora a Deus de dentro do peixe", "ref": "JON.2.1"}, {"texto": "Jonas anuncia que Nínive será destruída em quarenta dias", "ref": "JON.3.4"}, {"texto": "O rei de Nínive deixa o trono e se senta em cinzas", "ref": "JON.3.6"}, {"texto": "Jonas se alegra com a sombra de uma planta", "ref": "JON.4.6"}, {"texto": "Uma lagarta fere a planta, e ela seca", "ref": "JON.4.7"}]},
-  {"id": "nascimento-de-jesus", "titulo": "O nascimento de Jesus", "fonte": "Conforme Lucas 1 e 2", "eventos": [{"texto": "Zacarias sai do santuário sem conseguir falar", "ref": "LUK.1.21-22"}, {"texto": "O anjo Gabriel fala com Maria em Nazaré", "ref": "LUK.1.26-28"}, {"texto": "Maria visita Isabel na região montanhosa", "ref": "LUK.1.39-40"}, {"texto": "Zacarias escreve numa tábua o nome de João", "ref": "LUK.1.63"}, {"texto": "José sobe a Belém com Maria para se registrar", "ref": "LUK.2.4-5"}, {"texto": "Os pastores encontram o menino deitado na manjedoura", "ref": "LUK.2.15-16"}, {"texto": "Simeão toma Jesus nos braços e louva a Deus", "ref": "LUK.2.25-28"}]},
-  {"id": "ultima-semana", "titulo": "A última semana em Jerusalém", "fonte": "Conforme Marcos 11 a 16", "eventos": [{"texto": "Jesus vai para Jerusalém montado num jumentinho", "ref": "MRK.11.7-11"}, {"texto": "Jesus derruba as mesas dos que trocavam dinheiro no Templo", "ref": "MRK.11.15"}, {"texto": "Jesus reparte o pão e o cálice com os discípulos", "ref": "MRK.14.22-23"}, {"texto": "Jesus ora no Getsêmani", "ref": "MRK.14.32-35"}, {"texto": "No pátio, Pedro diz a uma serva que não conhece Jesus", "ref": "MRK.14.66-68"}, {"texto": "Jesus é crucificado no Gólgota", "ref": "MRK.15.22-24"}, {"texto": "As mulheres encontram o sepulcro com a pedra revolvida", "ref": "MRK.16.2-4"}]},
-  {"id": "viagens-de-paulo", "titulo": "As viagens de Paulo", "fonte": "Conforme Atos 13 a 28", "eventos": [{"texto": "Barnabé e Saulo, também chamado Paulo, navegam para o Chipre", "ref": "ACT.13.4-9"}, {"texto": "Numa visão, um homem da Macedônia pede ajuda a Paulo", "ref": "ACT.16.9"}, {"texto": "Paulo e Silas cantam hinos na prisão, perto da meia-noite", "ref": "ACT.16.25"}, {"texto": "Paulo fala aos atenienses sobre o Deus desconhecido", "ref": "ACT.17.22-23"}, {"texto": "Paulo chama os anciãos de Éfeso para um encontro em Mileto", "ref": "ACT.20.17-18"}, {"texto": "O navio encalha, e todos chegam vivos à terra", "ref": "ACT.27.41-44"}, {"texto": "Paulo chega a Roma e mora com o soldado que o guarda", "ref": "ACT.28.16"}]}
+  {
+    "id": "criacao",
+    "titulo": "A criação",
+    "fonte": "Conforme Gênesis 1:1 a 2:3",
+    "eventos": [
+      {
+        "texto": "Deus diz: “Haja luz”, e a luz aparece",
+        "ref": "GEN.1.3"
+      },
+      {
+        "texto": "Deus faz a expansão no meio das águas e a chama de Céus",
+        "ref": "GEN.1.6-8"
+      },
+      {
+        "texto": "A terra seca aparece e produz erva e árvores",
+        "ref": "GEN.1.9-12"
+      },
+      {
+        "texto": "Deus põe no céu o luminar do dia, o da noite e as estrelas",
+        "ref": "GEN.1.16-17"
+      },
+      {
+        "texto": "Deus cria as aves e os seres que vivem no mar",
+        "ref": "GEN.1.20-21"
+      },
+      {
+        "texto": "Deus cria o ser humano à sua imagem",
+        "ref": "GEN.1.27"
+      },
+      {
+        "texto": "Deus repousa de toda a sua obra",
+        "ref": "GEN.2.2"
+      }
+    ]
+  },
+  {
+    "id": "jose",
+    "titulo": "José e seus irmãos",
+    "fonte": "Conforme Gênesis 37 a 45",
+    "eventos": [
+      {
+        "texto": "José conta aos irmãos um sonho com feixes no campo",
+        "ref": "GEN.37.5-7"
+      },
+      {
+        "texto": "Os irmãos vendem José por vinte peças de prata",
+        "ref": "GEN.37.27-28"
+      },
+      {
+        "texto": "Potifar faz de José o mordomo de sua casa",
+        "ref": "GEN.39.1-4"
+      },
+      {
+        "texto": "Na prisão, José explica o sonho do copeiro do rei",
+        "ref": "GEN.40.9-14"
+      },
+      {
+        "texto": "Faraó põe José sobre toda a terra do Egito",
+        "ref": "GEN.41.41"
+      },
+      {
+        "texto": "Dez irmãos de José descem ao Egito para comprar trigo",
+        "ref": "GEN.42.3"
+      },
+      {
+        "texto": "José revela aos irmãos quem ele é",
+        "ref": "GEN.45.3-4"
+      }
+    ]
+  },
+  {
+    "id": "saida-do-egito",
+    "titulo": "Moisés e a saída do Egito",
+    "fonte": "Conforme Êxodo 2 a 19",
+    "eventos": [
+      {
+        "texto": "A mãe de Moisés o coloca numa cesta à beira do rio",
+        "ref": "EXO.2.3"
+      },
+      {
+        "texto": "Moisés vê uma sarça em fogo que não se consome",
+        "ref": "EXO.3.2"
+      },
+      {
+        "texto": "Moisés e Arão pedem a Faraó que deixe o povo ir",
+        "ref": "EXO.5.1"
+      },
+      {
+        "texto": "As famílias de Israel preparam os cordeiros da Páscoa",
+        "ref": "EXO.12.21-28"
+      },
+      {
+        "texto": "O mar se abre, e o povo passa em seco",
+        "ref": "EXO.14.21-22"
+      },
+      {
+        "texto": "O povo vê no chão o pão que Deus deu e pergunta: “Que é isto?”",
+        "ref": "EXO.16.14-15"
+      },
+      {
+        "texto": "O povo acampa no deserto de Sinai, diante do monte",
+        "ref": "EXO.19.1-2"
+      }
+    ]
+  },
+  {
+    "id": "davi",
+    "titulo": "A vida de Davi",
+    "fonte": "Conforme 1 Samuel 16 a 2 Samuel 6",
+    "eventos": [
+      {
+        "texto": "Samuel unge o filho mais novo de Jessé",
+        "ref": "1SA.16.11-13"
+      },
+      {
+        "texto": "Davi vence o filisteu com uma funda e uma pedra",
+        "ref": "1SA.17.50"
+      },
+      {
+        "texto": "Jônatas dá a Davi sua roupa, sua espada e seu arco",
+        "ref": "1SA.18.4"
+      },
+      {
+        "texto": "Mical ajuda Davi a fugir de casa por uma janela",
+        "ref": "1SA.19.11-12"
+      },
+      {
+        "texto": "Davi corta a beira do manto de Saul e não o ataca",
+        "ref": "1SA.24.4-7"
+      },
+      {
+        "texto": "Os anciãos de Israel ungem Davi como rei",
+        "ref": "2SA.5.3"
+      },
+      {
+        "texto": "A arca de Deus é levada com alegria à cidade de Davi",
+        "ref": "2SA.6.12"
+      }
+    ]
+  },
+  {
+    "id": "elias",
+    "titulo": "O profeta Elias",
+    "fonte": "Conforme 1 Reis 17 a 2 Reis 2",
+    "eventos": [
+      {
+        "texto": "Elias diz ao rei Acabe que não haverá chuva",
+        "ref": "1KI.17.1"
+      },
+      {
+        "texto": "Corvos levam pão e carne para Elias junto ao ribeiro",
+        "ref": "1KI.17.5-6"
+      },
+      {
+        "texto": "A farinha não acaba na casa da viúva de Sarepta",
+        "ref": "1KI.17.10-16"
+      },
+      {
+        "texto": "Cai fogo do SENHOR sobre um altar encharcado de água",
+        "ref": "1KI.18.35-38"
+      },
+      {
+        "texto": "Uma pequena nuvem sobe do mar, e vem uma grande chuva",
+        "ref": "1KI.18.44-45"
+      },
+      {
+        "texto": "Elias lança seu manto sobre Eliseu, que arava a terra",
+        "ref": "1KI.19.19"
+      },
+      {
+        "texto": "Elias sobe ao céu num turbilhão",
+        "ref": "2KI.2.11"
+      }
+    ]
+  },
+  {
+    "id": "rute",
+    "titulo": "Rute e Noemi",
+    "fonte": "Conforme Rute 1 a 4",
+    "eventos": [
+      {
+        "texto": "Uma família de Belém vai para Moabe por causa da fome",
+        "ref": "RUT.1.1"
+      },
+      {
+        "texto": "Rute diz a Noemi: “Teu povo será meu povo”",
+        "ref": "RUT.1.16"
+      },
+      {
+        "texto": "Rute vai tirar espigas e chega ao campo de Boaz",
+        "ref": "RUT.2.3"
+      },
+      {
+        "texto": "Boaz dá a Rute seis medidas de cevada para levar à sogra",
+        "ref": "RUT.3.15-17"
+      },
+      {
+        "texto": "Um parente tira o sapato e cede seu direito a Boaz",
+        "ref": "RUT.4.6-8"
+      },
+      {
+        "texto": "Boaz se casa com Rute",
+        "ref": "RUT.4.13"
+      },
+      {
+        "texto": "Noemi põe o pequeno Obede no colo",
+        "ref": "RUT.4.16-17"
+      }
+    ]
+  },
+  {
+    "id": "neemias",
+    "titulo": "Neemias e o muro de Jerusalém",
+    "fonte": "Conforme Neemias 1 a 8",
+    "eventos": [
+      {
+        "texto": "Neemias chora ao ouvir notícias de Jerusalém",
+        "ref": "NEH.1.3-4"
+      },
+      {
+        "texto": "O rei permite que Neemias viaje para Judá",
+        "ref": "NEH.2.5-6"
+      },
+      {
+        "texto": "Neemias sai de noite para observar os muros da cidade",
+        "ref": "NEH.2.13"
+      },
+      {
+        "texto": "Os construtores trabalham com uma mão e têm armas na outra",
+        "ref": "NEH.4.17"
+      },
+      {
+        "texto": "O muro fica pronto em cinquenta e dois dias",
+        "ref": "NEH.6.15"
+      },
+      {
+        "texto": "Esdras lê o livro da lei na praça, do amanhecer ao meio-dia",
+        "ref": "NEH.8.2-3"
+      },
+      {
+        "texto": "O povo faz tendas com ramos, como está escrito na lei",
+        "ref": "NEH.8.14-16"
+      }
+    ]
+  },
+  {
+    "id": "ester",
+    "titulo": "A rainha Ester",
+    "fonte": "Conforme Ester 1 a 8",
+    "eventos": [
+      {
+        "texto": "A rainha Vasti não atende ao chamado do rei",
+        "ref": "EST.1.12"
+      },
+      {
+        "texto": "O rei põe a coroa real na cabeça de Ester",
+        "ref": "EST.2.17"
+      },
+      {
+        "texto": "O rei entrega seu anel a Hamã",
+        "ref": "EST.3.10"
+      },
+      {
+        "texto": "Ester pede que os judeus de Susã jejuem por três dias",
+        "ref": "EST.4.15-16"
+      },
+      {
+        "texto": "Hamã leva Mardoqueu a cavalo pelas ruas da cidade",
+        "ref": "EST.6.11"
+      },
+      {
+        "texto": "Ester diz ao rei que Hamã é o inimigo de seu povo",
+        "ref": "EST.7.4-6"
+      },
+      {
+        "texto": "O rei entrega seu anel a Mardoqueu",
+        "ref": "EST.8.2"
+      }
+    ]
+  },
+  {
+    "id": "jonas",
+    "titulo": "Jonas e a cidade de Nínive",
+    "fonte": "Conforme Jonas 1 a 4",
+    "eventos": [
+      {
+        "texto": "Jonas embarca num navio para Társis",
+        "ref": "JON.1.3"
+      },
+      {
+        "texto": "Os marinheiros lançam Jonas ao mar",
+        "ref": "JON.1.15"
+      },
+      {
+        "texto": "Jonas ora a Deus de dentro do peixe",
+        "ref": "JON.2.1"
+      },
+      {
+        "texto": "Jonas anuncia que Nínive será destruída em quarenta dias",
+        "ref": "JON.3.4"
+      },
+      {
+        "texto": "O rei de Nínive deixa o trono e se senta em cinzas",
+        "ref": "JON.3.6"
+      },
+      {
+        "texto": "Jonas se alegra com a sombra de uma planta",
+        "ref": "JON.4.6"
+      },
+      {
+        "texto": "Uma lagarta fere a planta, e ela seca",
+        "ref": "JON.4.7"
+      }
+    ]
+  },
+  {
+    "id": "nascimento-de-jesus",
+    "titulo": "O nascimento de Jesus",
+    "fonte": "Conforme Lucas 1 e 2",
+    "eventos": [
+      {
+        "texto": "Zacarias sai do santuário sem conseguir falar",
+        "ref": "LUK.1.21-22"
+      },
+      {
+        "texto": "O anjo Gabriel fala com Maria em Nazaré",
+        "ref": "LUK.1.26-28"
+      },
+      {
+        "texto": "Maria visita Isabel na região montanhosa",
+        "ref": "LUK.1.39-40"
+      },
+      {
+        "texto": "Zacarias escreve numa tábua o nome de João",
+        "ref": "LUK.1.63"
+      },
+      {
+        "texto": "José sobe a Belém com Maria para se registrar",
+        "ref": "LUK.2.4-5"
+      },
+      {
+        "texto": "Os pastores encontram o menino deitado na manjedoura",
+        "ref": "LUK.2.15-16"
+      },
+      {
+        "texto": "Simeão toma Jesus nos braços e louva a Deus",
+        "ref": "LUK.2.25-28"
+      }
+    ]
+  },
+  {
+    "id": "ultima-semana",
+    "titulo": "A última semana em Jerusalém",
+    "fonte": "Conforme Marcos 11 a 16",
+    "eventos": [
+      {
+        "texto": "Jesus vai para Jerusalém montado num jumentinho",
+        "ref": "MRK.11.7-11"
+      },
+      {
+        "texto": "Jesus derruba as mesas dos que trocavam dinheiro no Templo",
+        "ref": "MRK.11.15"
+      },
+      {
+        "texto": "Jesus reparte o pão e o cálice com os discípulos",
+        "ref": "MRK.14.22-23"
+      },
+      {
+        "texto": "Jesus ora no Getsêmani",
+        "ref": "MRK.14.32-35"
+      },
+      {
+        "texto": "No pátio, Pedro diz a uma serva que não conhece Jesus",
+        "ref": "MRK.14.66-68"
+      },
+      {
+        "texto": "Jesus é crucificado no Gólgota",
+        "ref": "MRK.15.22-24"
+      },
+      {
+        "texto": "As mulheres encontram o sepulcro com a pedra revolvida",
+        "ref": "MRK.16.2-4"
+      }
+    ]
+  },
+  {
+    "id": "viagens-de-paulo",
+    "titulo": "As viagens de Paulo",
+    "fonte": "Conforme Atos 13 a 28",
+    "eventos": [
+      {
+        "texto": "Barnabé e Saulo, também chamado Paulo, navegam para o Chipre",
+        "ref": "ACT.13.4-9"
+      },
+      {
+        "texto": "Numa visão, um homem da Macedônia pede ajuda a Paulo",
+        "ref": "ACT.16.9"
+      },
+      {
+        "texto": "Paulo e Silas cantam hinos na prisão, perto da meia-noite",
+        "ref": "ACT.16.25"
+      },
+      {
+        "texto": "Paulo fala aos atenienses sobre o Deus desconhecido",
+        "ref": "ACT.17.22-23"
+      },
+      {
+        "texto": "Paulo chama os anciãos de Éfeso para um encontro em Mileto",
+        "ref": "ACT.20.17-18"
+      },
+      {
+        "texto": "O navio encalha, e todos chegam vivos à terra",
+        "ref": "ACT.27.41-44"
+      },
+      {
+        "texto": "Paulo chega a Roma e mora com o soldado que o guarda",
+        "ref": "ACT.28.16"
+      }
+    ]
+  },
+  {
+    "id": "noe",
+    "titulo": "Noé e o dilúvio",
+    "fonte": "Conforme Gênesis 6 a 9",
+    "eventos": [
+      {
+        "texto": "Deus diz a Noé as medidas da arca",
+        "ref": "GEN.6.14-15"
+      },
+      {
+        "texto": "O SENHOR fecha a porta da arca",
+        "ref": "GEN.7.16"
+      },
+      {
+        "texto": "A arca pousa sobre os montes de Ararate",
+        "ref": "GEN.8.4"
+      },
+      {
+        "texto": "Noé abre a janela e solta um corvo",
+        "ref": "GEN.8.6-7"
+      },
+      {
+        "texto": "Noé tira a cobertura da arca e vê a terra seca",
+        "ref": "GEN.8.13"
+      },
+      {
+        "texto": "Deus põe um arco nas nuvens como sinal de sua aliança",
+        "ref": "GEN.9.13"
+      }
+    ]
+  },
+  {
+    "id": "abraao",
+    "titulo": "Abraão e sua família",
+    "fonte": "Conforme Gênesis 12 a 23",
+    "eventos": [
+      {
+        "texto": "Abraão desce ao Egito por causa da fome",
+        "ref": "GEN.12.10"
+      },
+      {
+        "texto": "Ló escolhe a planície do Jordão para morar",
+        "ref": "GEN.13.10-11"
+      },
+      {
+        "texto": "Abraão sai com seus criados para libertar Ló",
+        "ref": "GEN.14.14-16"
+      },
+      {
+        "texto": "Abraão recebe três visitantes à porta da tenda",
+        "ref": "GEN.18.1-5"
+      },
+      {
+        "texto": "Abraão faz um banquete quando Isaque é desmamado",
+        "ref": "GEN.21.8"
+      },
+      {
+        "texto": "Abraão compra um campo com uma caverna em Macpela",
+        "ref": "GEN.23.16-18"
+      }
+    ]
+  },
+  {
+    "id": "jaco",
+    "titulo": "As viagens de Jacó",
+    "fonte": "Conforme Gênesis 27 a 33",
+    "eventos": [
+      {
+        "texto": "Rebeca veste Jacó com as roupas de Esaú",
+        "ref": "GEN.27.15"
+      },
+      {
+        "texto": "Jacó dá o nome de Betel ao lugar onde dormiu",
+        "ref": "GEN.28.19"
+      },
+      {
+        "texto": "Jacó tira a pedra de um poço e dá de beber às ovelhas",
+        "ref": "GEN.29.10"
+      },
+      {
+        "texto": "Jacó e Labão fazem um pacto junto a um monte de pedras",
+        "ref": "GEN.31.44-48"
+      },
+      {
+        "texto": "Jacó manda rebanhos de presente para Esaú",
+        "ref": "GEN.32.13-18"
+      },
+      {
+        "texto": "Esaú corre ao encontro de Jacó e o abraça",
+        "ref": "GEN.33.4"
+      }
+    ]
+  },
+  {
+    "id": "sinai",
+    "titulo": "Moisés e o povo no deserto",
+    "fonte": "Conforme Êxodo 15 a 40",
+    "eventos": [
+      {
+        "texto": "As águas amargas de Mara ficam doces",
+        "ref": "EXO.15.23-25"
+      },
+      {
+        "texto": "Arão e Hur sustentam as mãos de Moisés",
+        "ref": "EXO.17.12"
+      },
+      {
+        "texto": "Moisés entra na nuvem que cobre o monte",
+        "ref": "EXO.24.15-18"
+      },
+      {
+        "texto": "Moisés quebra as tábuas ao pé do monte",
+        "ref": "EXO.32.19"
+      },
+      {
+        "texto": "O povo leva tantas ofertas que Moisés manda parar",
+        "ref": "EXO.36.5-6"
+      },
+      {
+        "texto": "O tabernáculo é erguido, e a nuvem o cobre",
+        "ref": "EXO.40.17,33-34"
+      }
+    ]
+  },
+  {
+    "id": "deserto",
+    "titulo": "A caminho de Canaã",
+    "fonte": "Conforme Números 11 a 27",
+    "eventos": [
+      {
+        "texto": "Um vento traz codornizes do mar para o acampamento",
+        "ref": "NUM.11.31-32"
+      },
+      {
+        "texto": "O povo espera sete dias até Miriã voltar",
+        "ref": "NUM.12.15"
+      },
+      {
+        "texto": "Dois homens carregam um cacho de uvas em uma vara",
+        "ref": "NUM.13.23"
+      },
+      {
+        "texto": "Moisés fere a rocha duas vezes, e sai muita água",
+        "ref": "NUM.20.11"
+      },
+      {
+        "texto": "Moisés põe uma serpente de bronze sobre uma haste",
+        "ref": "NUM.21.9"
+      },
+      {
+        "texto": "As filhas de Zelofeade pedem uma herança",
+        "ref": "NUM.27.1-4"
+      }
+    ]
+  },
+  {
+    "id": "josue",
+    "titulo": "Josué e a entrada em Canaã",
+    "fonte": "Conforme Josué 4 a 24",
+    "eventos": [
+      {
+        "texto": "Josué levanta em Gilgal doze pedras tiradas do Jordão",
+        "ref": "JOS.4.20"
+      },
+      {
+        "texto": "O maná deixa de cair, e o povo come os frutos da terra",
+        "ref": "JOS.5.12"
+      },
+      {
+        "texto": "O povo dá sete voltas ao redor de Jericó",
+        "ref": "JOS.6.15"
+      },
+      {
+        "texto": "Moradores de Gibeão chegam com pão seco e sapatos velhos",
+        "ref": "JOS.9.3-6"
+      },
+      {
+        "texto": "O povo se reúne em Siló e arma ali o tabernáculo",
+        "ref": "JOS.18.1"
+      },
+      {
+        "texto": "Josué põe uma grande pedra debaixo de um carvalho",
+        "ref": "JOS.24.26"
+      }
+    ]
+  },
+  {
+    "id": "samuel-e-a-arca",
+    "titulo": "O jovem Samuel e a arca",
+    "fonte": "Conforme 1 Samuel 1 a 7",
+    "eventos": [
+      {
+        "texto": "Ana leva o menino Samuel à casa do SENHOR em Siló",
+        "ref": "1SA.1.24"
+      },
+      {
+        "texto": "Samuel conta a Eli o que Deus lhe disse de noite",
+        "ref": "1SA.3.18"
+      },
+      {
+        "texto": "Os filisteus tomam a arca em uma batalha",
+        "ref": "1SA.4.11"
+      },
+      {
+        "texto": "A estátua de Dagom aparece caída diante da arca",
+        "ref": "1SA.5.2-3"
+      },
+      {
+        "texto": "Duas vacas puxam a arca até Bete-Semes",
+        "ref": "1SA.6.12"
+      },
+      {
+        "texto": "Samuel põe uma pedra e a chama de Ebenézer",
+        "ref": "1SA.7.12"
+      }
+    ]
+  },
+  {
+    "id": "saul",
+    "titulo": "O reinado de Saul",
+    "fonte": "Conforme 1 Samuel 10 a 16",
+    "eventos": [
+      {
+        "texto": "Samuel derrama azeite sobre a cabeça de Saul",
+        "ref": "1SA.10.1"
+      },
+      {
+        "texto": "Todo o povo grita: “Viva o rei!”",
+        "ref": "1SA.10.24"
+      },
+      {
+        "texto": "Saul e o povo socorrem a cidade de Jabes de Gileade",
+        "ref": "1SA.11.9-11"
+      },
+      {
+        "texto": "Saul oferece o holocausto sem esperar Samuel chegar",
+        "ref": "1SA.13.8-10"
+      },
+      {
+        "texto": "A capa de Samuel se rasga na mão de Saul",
+        "ref": "1SA.15.27"
+      },
+      {
+        "texto": "Davi toca harpa, e Saul se sente melhor",
+        "ref": "1SA.16.23"
+      }
+    ]
+  },
+  {
+    "id": "absalao",
+    "titulo": "Davi e seu filho Absalão",
+    "fonte": "Conforme 2 Samuel 15 a 19",
+    "eventos": [
+      {
+        "texto": "Absalão fala junto à porta com quem procura o rei",
+        "ref": "2SA.15.2-6"
+      },
+      {
+        "texto": "Davi sobe o monte das Oliveiras chorando, descalço",
+        "ref": "2SA.15.30"
+      },
+      {
+        "texto": "Dois mensageiros de Davi se escondem em um poço",
+        "ref": "2SA.17.17-19"
+      },
+      {
+        "texto": "Absalão fica preso em um carvalho",
+        "ref": "2SA.18.9"
+      },
+      {
+        "texto": "Um vigia avista um homem que corre sozinho",
+        "ref": "2SA.18.24"
+      },
+      {
+        "texto": "Barzilai acompanha o rei na passagem do Jordão",
+        "ref": "2SA.19.31"
+      }
+    ]
+  },
+  {
+    "id": "eliseu",
+    "titulo": "O profeta Eliseu",
+    "fonte": "Conforme 2 Reis 2 a 13",
+    "eventos": [
+      {
+        "texto": "Eliseu joga sal no manancial das águas de Jericó",
+        "ref": "2KI.2.19-22"
+      },
+      {
+        "texto": "Uma mulher de Suném prepara um quarto para Eliseu",
+        "ref": "2KI.4.8-10"
+      },
+      {
+        "texto": "O ferro de um machado flutua no Jordão",
+        "ref": "2KI.6.4-7"
+      },
+      {
+        "texto": "Soldados sírios comem em Samaria e voltam para casa",
+        "ref": "2KI.6.22-23"
+      },
+      {
+        "texto": "Quatro leprosos encontram vazio o acampamento sírio",
+        "ref": "2KI.7.3-5"
+      },
+      {
+        "texto": "O rei Joás atira uma flecha pela janela",
+        "ref": "2KI.13.15-17"
+      }
+    ]
+  },
+  {
+    "id": "volta-da-babilonia",
+    "titulo": "A volta da Babilônia",
+    "fonte": "Conforme Esdras 1 a 8",
+    "eventos": [
+      {
+        "texto": "Ciro devolve os utensílios da casa do SENHOR",
+        "ref": "EZR.1.7"
+      },
+      {
+        "texto": "O altar é reconstruído em Jerusalém",
+        "ref": "EZR.3.2-3"
+      },
+      {
+        "texto": "Muitos idosos choram ao ver o alicerce do templo",
+        "ref": "EZR.3.12"
+      },
+      {
+        "texto": "A obra do templo fica parada",
+        "ref": "EZR.4.24"
+      },
+      {
+        "texto": "Um livro com a ordem de Ciro é achado em Ecbatana",
+        "ref": "EZR.6.2-3"
+      },
+      {
+        "texto": "Esdras convoca um jejum junto ao rio Aava",
+        "ref": "EZR.8.21"
+      }
+    ]
+  },
+  {
+    "id": "jo",
+    "titulo": "A história de Jó",
+    "fonte": "Conforme Jó 1 a 42",
+    "eventos": [
+      {
+        "texto": "Jó se levanta cedo e oferece holocaustos pelos filhos",
+        "ref": "JOB.1.5"
+      },
+      {
+        "texto": "Um mensageiro atrás do outro traz más notícias",
+        "ref": "JOB.1.14-19"
+      },
+      {
+        "texto": "Três amigos ficam sete dias calados ao lado de Jó",
+        "ref": "JOB.2.11-13"
+      },
+      {
+        "texto": "O jovem Eliú decide falar",
+        "ref": "JOB.32.6"
+      },
+      {
+        "texto": "O SENHOR responde a Jó do meio de um redemoinho",
+        "ref": "JOB.38.1"
+      },
+      {
+        "texto": "Jó ora por seus amigos",
+        "ref": "JOB.42.10"
+      }
+    ]
+  },
+  {
+    "id": "babilonia",
+    "titulo": "Histórias do livro de Daniel",
+    "fonte": "Conforme Daniel 1 a 6",
+    "eventos": [
+      {
+        "texto": "Daniel e seus amigos recebem outros nomes",
+        "ref": "DAN.1.7"
+      },
+      {
+        "texto": "Daniel pede ao rei um prazo para explicar um sonho",
+        "ref": "DAN.2.16"
+      },
+      {
+        "texto": "Três homens saem da fornalha sem cheiro de fogo",
+        "ref": "DAN.3.26-27"
+      },
+      {
+        "texto": "Nabucodonosor se orgulha da grande Babilônia",
+        "ref": "DAN.4.29-30"
+      },
+      {
+        "texto": "Belsazar dá um banquete para mil convidados",
+        "ref": "DAN.5.1"
+      },
+      {
+        "texto": "Dario passa a noite em jejum",
+        "ref": "DAN.6.18"
+      }
+    ]
+  },
+  {
+    "id": "filho-prodigo",
+    "titulo": "Um pai e seus dois filhos",
+    "fonte": "Conforme Lucas 15",
+    "eventos": [
+      {
+        "texto": "O filho mais novo pede sua parte dos bens",
+        "ref": "LUK.15.12"
+      },
+      {
+        "texto": "O rapaz gasta tudo em uma terra distante",
+        "ref": "LUK.15.13"
+      },
+      {
+        "texto": "O rapaz cuida de porcos e passa fome",
+        "ref": "LUK.15.15-16"
+      },
+      {
+        "texto": "O pai corre e abraça o filho",
+        "ref": "LUK.15.20"
+      },
+      {
+        "texto": "O pai pede a melhor roupa, um anel e sandálias",
+        "ref": "LUK.15.22"
+      },
+      {
+        "texto": "O irmão mais velho ouve música e danças",
+        "ref": "LUK.15.25"
+      }
+    ]
+  },
+  {
+    "id": "encontros-em-joao",
+    "titulo": "Encontros com Jesus no livro de João",
+    "fonte": "Conforme João 1 a 21",
+    "eventos": [
+      {
+        "texto": "André leva o irmão até Jesus",
+        "ref": "JHN.1.40-42"
+      },
+      {
+        "texto": "A água vira vinho em um casamento em Caná",
+        "ref": "JHN.2.7-9"
+      },
+      {
+        "texto": "Jesus diz a um oficial do rei: “Teu filho vive”",
+        "ref": "JHN.4.49-50"
+      },
+      {
+        "texto": "Um cego de nascença se lava no tanque de Siloé",
+        "ref": "JHN.9.1,6-7"
+      },
+      {
+        "texto": "Jesus lava os pés dos discípulos",
+        "ref": "JHN.13.4-5"
+      },
+      {
+        "texto": "Pedro puxa para a praia uma rede cheia de peixes",
+        "ref": "JHN.21.11"
+      }
+    ]
+  },
+  {
+    "id": "ressurreicao",
+    "titulo": "O dia em que Jesus ressuscitou",
+    "fonte": "Conforme Lucas 24",
+    "eventos": [
+      {
+        "texto": "Dois homens com roupas brilhantes falam às mulheres",
+        "ref": "LUK.24.4-6"
+      },
+      {
+        "texto": "Pedro corre ao sepulcro e vê só os lençóis",
+        "ref": "LUK.24.12"
+      },
+      {
+        "texto": "Jesus caminha com dois discípulos que não o reconhecem",
+        "ref": "LUK.24.13-16"
+      },
+      {
+        "texto": "Dois discípulos reconhecem Jesus quando ele parte o pão",
+        "ref": "LUK.24.30-31"
+      },
+      {
+        "texto": "Jesus mostra as mãos e os pés aos discípulos",
+        "ref": "LUK.24.39-40"
+      },
+      {
+        "texto": "Jesus come um pedaço de peixe diante de todos",
+        "ref": "LUK.24.42-43"
+      }
+    ]
+  },
+  {
+    "id": "comeco-da-igreja",
+    "titulo": "O começo da igreja em Atos",
+    "fonte": "Conforme Atos 1 a 9",
+    "eventos": [
+      {
+        "texto": "Dois homens de branco falam a quem olha para o céu",
+        "ref": "ACT.1.10-11"
+      },
+      {
+        "texto": "Um homem anda e salta junto à porta Formosa",
+        "ref": "ACT.3.2,7-8"
+      },
+      {
+        "texto": "Um anjo abre as portas da prisão para os apóstolos",
+        "ref": "ACT.5.18-19"
+      },
+      {
+        "texto": "Sete homens são escolhidos para ajudar no serviço",
+        "ref": "ACT.6.3-6"
+      },
+      {
+        "texto": "Filipe anuncia Cristo em Samaria",
+        "ref": "ACT.8.5"
+      },
+      {
+        "texto": "Saulo desce pelo muro de Damasco dentro de um cesto",
+        "ref": "ACT.9.22,25"
+      }
+    ]
+  },
+  {
+    "id": "pedro-na-prisao",
+    "titulo": "Pedro sai da prisão",
+    "fonte": "Conforme Atos 12",
+    "eventos": [
+      {
+        "texto": "Pedro dorme preso entre dois soldados",
+        "ref": "ACT.12.6"
+      },
+      {
+        "texto": "As correntes caem das mãos de Pedro",
+        "ref": "ACT.12.7"
+      },
+      {
+        "texto": "O portão de ferro se abre sozinho",
+        "ref": "ACT.12.10"
+      },
+      {
+        "texto": "Pedro bate à porta da casa da mãe de Marcos",
+        "ref": "ACT.12.12-13"
+      },
+      {
+        "texto": "Pedro faz sinal com a mão para que todos se calem",
+        "ref": "ACT.12.17"
+      },
+      {
+        "texto": "Herodes manda procurar Pedro e não o encontra",
+        "ref": "ACT.12.19"
+      }
+    ]
+  },
+  {
+    "id": "paulo-preso",
+    "titulo": "Paulo diante das autoridades",
+    "fonte": "Conforme Atos 21 a 26",
+    "eventos": [
+      {
+        "texto": "Paulo é preso com duas correntes perto do Templo",
+        "ref": "ACT.21.30-33"
+      },
+      {
+        "texto": "Paulo diz a um centurião que é cidadão romano",
+        "ref": "ACT.22.25-27"
+      },
+      {
+        "texto": "O sobrinho de Paulo descobre uma cilada",
+        "ref": "ACT.23.16"
+      },
+      {
+        "texto": "Félix, com sua mulher Drusila, manda chamar Paulo para ouvi-lo",
+        "ref": "ACT.24.24"
+      },
+      {
+        "texto": "Paulo pede para ser julgado por César",
+        "ref": "ACT.25.10-11"
+      },
+      {
+        "texto": "Agripa diz a Paulo: “Por pouco tu me convences”",
+        "ref": "ACT.26.28"
+      }
+    ]
+  },
+  {
+    "id": "viagem-a-roma",
+    "titulo": "A viagem de Paulo até Roma",
+    "fonte": "Conforme Atos 27 e 28",
+    "eventos": [
+      {
+        "texto": "Paulo avisa que a viagem vai trazer muito dano",
+        "ref": "ACT.27.10"
+      },
+      {
+        "texto": "Os instrumentos do navio são jogados fora",
+        "ref": "ACT.27.19"
+      },
+      {
+        "texto": "Os soldados cortam os cabos do barquinho",
+        "ref": "ACT.27.32"
+      },
+      {
+        "texto": "Paulo parte o pão, e todos se animam a comer",
+        "ref": "ACT.27.35-36"
+      },
+      {
+        "texto": "Moradores de Malta acendem uma fogueira para todos",
+        "ref": "ACT.28.1-2"
+      },
+      {
+        "texto": "Irmãos de Roma vão encontrar Paulo na estrada",
+        "ref": "ACT.28.15"
+      }
+    ]
+  }
 ]

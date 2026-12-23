@@ -736,16 +736,16 @@
         "itens": [
           "corvos",
           "manto",
-          "farinha",
+          "viúva",
           "turbilhão"
         ],
         "refs": [
           "1KI.17.6",
           "2KI.2.8",
-          "1KI.17.14",
+          "1KI.17.9",
           "2KI.2.11"
         ],
-        "explicacao": "Corvos levaram comida a Elias, e a farinha da viúva não acabou. Depois, ele subiu ao céu em um turbilhão."
+        "explicacao": "Corvos levaram comida a Elias, e uma viúva o hospedou. Depois, ele subiu ao céu em um turbilhão."
       },
       {
         "nome": "Na história de Gideão",
@@ -851,8 +851,8 @@
         "itens": [
           "arca",
           "altar",
-          "véu",
-          "candelabro"
+          "mesa",
+          "pia"
         ],
         "refs": [
           "EXO.40.3-7"
@@ -870,7 +870,7 @@
         "refs": [
           "JOB.38.22-29"
         ],
-        "explicacao": "No capítulo 38 de Jó, Deus pergunta quem fez a neve, o granizo, a chuva e o orvalho."
+        "explicacao": "No capítulo 38 de Jó, Deus faz perguntas a ele sobre a neve, o granizo, a chuva, os relâmpagos e o orvalho."
       },
       {
         "nome": "Pensem no que é... (Filipenses 4)",
@@ -1088,7 +1088,7 @@
         "explicacao": "Os doze filhos de Jacó nasceram de quatro mães: Lia, Raquel, Bila e Zilpa."
       },
       {
-        "nome": "Eram estéreis, mas tiveram filho",
+        "nome": "Esperaram muito por um filho",
         "itens": [
           "Sara",
           "Rebeca",
@@ -1671,7 +1671,7 @@
         "refs": [
           "JOB.38.22-29"
         ],
-        "explicacao": "No capítulo 38 de Jó, Deus pergunta quem fez a neve, o granizo, a chuva e o orvalho."
+        "explicacao": "No capítulo 38 de Jó, Deus faz perguntas a ele sobre a neve, o granizo, a chuva, os relâmpagos e o orvalho."
       },
       {
         "nome": "Paulo enfrentou",
@@ -1882,7 +1882,7 @@
         "explicacao": "O texto conta que cada um deles servia a alguém."
       },
       {
-        "nome": "Trabalhavam com metal",
+        "nome": "Artesãos",
         "itens": [
           "Bezalel",
           "Aoliabe",
@@ -1894,7 +1894,7 @@
           "GEN.4.22",
           "ACT.19.24"
         ],
-        "explicacao": "Todos eles faziam peças de metal, como bronze, ferro, ouro ou prata."
+        "explicacao": "Bezalel e Aoliabe trabalharam no tabernáculo. Tubalcaim trabalhava com bronze e ferro, e Demétrio, com prata."
       }
     ]
   },
@@ -1927,7 +1927,7 @@
           "Bate-Seba"
         ],
         "refs": [
-          "1SA.18.27",
+          "1SA.19.11-12",
           "2SA.3.3-5",
           "2SA.12.24"
         ],
@@ -1975,7 +1975,7 @@
           "arca",
           "mesa",
           "candelabro",
-          "pia"
+          "véu"
         ],
         "refs": [
           "EXO.40.3-7"
@@ -2103,7 +2103,7 @@
         "itens": [
           "heteus",
           "amorreus",
-          "jebuseus",
+          "gergeseus",
           "heveus"
         ],
         "refs": [
@@ -2375,7 +2375,7 @@
           "Pecaías"
         ],
         "refs": [
-          "1KI.16.8-10",
+          "1KI.16.8,15",
           "2KI.15.17-27"
         ],
         "explicacao": "Depois de Salomão, o norte se separou e teve os próprios reis. O primeiro deles foi Jeroboão."
@@ -2394,7 +2394,7 @@
           "JER.36.32",
           "EZR.7.6"
         ],
-        "explicacao": "O texto chama cada um deles de escriba. O trabalho deles era escrever e copiar textos."
+        "explicacao": "O texto chama cada um deles de escriba. Baruque escreveu em um rolo o que Jeremias falou."
       }
     ]
   },
@@ -2493,7 +2493,7 @@
         ],
         "refs": [
           "NUM.13.24",
-          "JOS.7.24",
+          "ISA.65.10",
           "NEH.11.30",
           "1SA.17.2"
         ],
@@ -2528,7 +2528,7 @@
           "EZK.1.1",
           "DAN.8.2"
         ],
-        "explicacao": "Todos aparecem no texto como rios. O Jordão é o mais citado deles."
+        "explicacao": "Abana e Farpar eram rios de Damasco. Ezequiel estava junto ao rio Quebar, e Daniel, junto ao rio Ulai."
       }
     ]
   },
@@ -2568,7 +2568,7 @@
         "explicacao": "Davi passou muito tempo fugindo de Saul, de um lugar para outro."
       },
       {
-        "nome": "Cidades que Salomão construiu",
+        "nome": "Cidades em que Salomão fez obras",
         "itens": [
           "Hazor",
           "Megido",
@@ -2845,7 +2845,7 @@
           "JER.36.32",
           "2SA.20.25"
         ],
-        "explicacao": "O texto chama cada um deles de escriba. O trabalho deles era escrever e copiar textos."
+        "explicacao": "O texto chama cada um deles de escriba. Baruque escreveu em um rolo o que Jeremias falou."
       },
       {
         "nome": "Rebelaram-se contra Moisés",
