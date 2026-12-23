@@ -636,6 +636,8 @@ test.describe('cabe na tela', () => {
   const APERTADAS = ['milagres-005', 'parabolas-009', 'parabolas-023', 'reis-002', 'reis-027', 'profetas-018']
   for (const [width, height] of [...TELAS, [390, 664]] as const)
     test(`${width}x${height}: a resposta aparece inteira, e o nome da equipe e os pontos não ficam pela metade`, async ({ page }) => {
+      // Abre a tela de novo para cada uma das 37 perguntas.
+      test.slow()
       await page.setViewportSize({ width, height })
       await page.addInitScript(() => localStorage.setItem('graoagrao.ajustes', '{"animacoes":"reduzir"}'))
       await page.goto('/grupo')
