@@ -21,7 +21,7 @@ const cabemDuas = (alternativas: string[]) => alternativas.every((a) => a.length
 const tamanho = (s: string) => (s.length < 46 ? 'curta' : s.length <= 84 ? 'media' : 'longa')
 
 /** Uma pergunta, da hora em que aparece até a resposta com o placar. Monte com uma `key` por pergunta. */
-export function Rodada({ sala, eu, minha, envio, antes, rede, aoSair }: { sala: Visao; eu: string; minha?: string; envio?: Estado['envio']; antes?: Estado['antes']; rede: Estado['rede']; aoSair: () => void }) {
+export function Rodada({ sala, eu, minha, envio, antes, rede, recado, aoSair }: { sala: Visao; eu: string; minha?: string; envio?: Estado['envio']; antes?: Estado['antes']; rede: Estado['rede']; recado?: string; aoSair: () => void }) {
   const { momento, rodada, revelada, partida } = sala
   const { i, ate } = momento
   const r = rodada!
@@ -54,7 +54,7 @@ export function Rodada({ sala, eu, minha, envio, antes, rede, aoSair }: { sala: 
   const meu = envio?.partida === partida && envio.i === i ? envio.como : undefined
   const aviso = revelada ? '' : meu === 'de-novo' ? 'Sua resposta ainda não foi. Estamos tentando de novo.' : meu === 'tarde' ? 'Sua resposta não chegou a tempo. A próxima já vem.' : ''
   return (
-    <Moldura cor={corDoTipo(r.tipo)} aoSair={aoSair} rede={rede} aviso={aviso} meio={`Pergunta ${i + 1} de ${sala.total}`} lado={revelada ? undefined : <Relogio ate={ate} />}>
+    <Moldura cor={corDoTipo(r.tipo)} aoSair={aoSair} rede={rede} aviso={aviso} recado={recado} meio={`Pergunta ${i + 1} de ${sala.total}`} lado={revelada ? undefined : <Relogio ate={ate} />}>
       <Tempo de={momento.de} ate={ate} />
       <div className={css.rodada} data-revelada={Boolean(revelada)}>
         <div className={css.pergunta}>
@@ -170,6 +170,7 @@ function Respondendo({ sala, eu, respondi }: { sala: Visao; eu: string; respondi
   const foi = (id: string) => sala.responderam.includes(id) || (id === eu && respondi)
   const foram = gente.filter((x) => foi(x.id)).length
   const jogo = sala.jogam.includes(eu)
+  const ultima = sala.momento.i === sala.total - 1
   return (
     <div className={css.respondendo}>
       <ul aria-hidden="true" data-muitas={gente.length > 4 || undefined}>
@@ -180,7 +181,7 @@ function Respondendo({ sala, eu, respondi }: { sala: Visao; eu: string; respondi
           </li>
         ))}
       </ul>
-      <p>{!jogo ? 'Você chegou no meio desta. Na próxima, você já joga.' : foram === gente.length ? 'Todos responderam' : foram ? `${foram} de ${gente.length} já ${foram === 1 ? 'respondeu' : 'responderam'}` : 'Quem já respondeu aparece aqui'}</p>
+      <p>{!jogo ? `Você chegou no meio desta. ${ultima ? 'Ela é a última, e o resultado já vem.' : 'Na próxima, você já joga.'}` : foram === gente.length ? 'Todos responderam' : foram ? `${foram} de ${gente.length} já ${foram === 1 ? 'respondeu' : 'responderam'}` : 'Quem já respondeu aparece aqui'}</p>
     </div>
   )
 }
@@ -215,7 +216,7 @@ function Revelada({ sala, revelada, eu, minha, jogo, antes }: { sala: Visao; rev
       {acertei && <Fio noTopo />}
       <div className={css.dentro}>
         <p role="status">
-          <b>{acertei ? `Isso!${ganhei ? ` Mais ${emPontos(ganhei)}.` : ''}` : dei !== undefined ? 'Não foi essa.' : !jogo ? '' : minha === undefined ? 'O tempo acabou.' : 'Sua resposta não chegou a tempo.'}</b> {revelada.explicacao} {!revelada.explicacao.includes(onde) && <strong>{onde}</strong>}
+          <b>{acertei ? `Isso!${ganhei ? ` Mais ${emPontos(ganhei)}.` : ''}` : dei !== undefined ? 'Não foi essa.' : !jogo ? '' : minha === undefined ? (momento.cedo ? 'Os outros já responderam.' : 'O tempo acabou.') : 'Sua resposta não chegou a tempo.'}</b> {revelada.explicacao} {!revelada.explicacao.includes(onde) && <strong>{onde}</strong>}
         </p>
         <h2>
           {quemAcertou(

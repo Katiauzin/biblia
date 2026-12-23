@@ -1,4 +1,4 @@
-import { lerCodigoDaSala, type Momento, type Visao } from './sala'
+import { FOLGA, lerCodigoDaSala, type Momento, type Visao } from './sala'
 
 /** O lado do aparelho na sala online: a hora, de quanto em quanto tempo perguntar e o que guardar. */
 
@@ -24,11 +24,20 @@ export function acertarRelogio(antes: Relogio | null, saiu: number, chegou: numb
 
 const NA_PARTIDA = 1000
 const PARADA = 2000
-/** Quanto esperar até olhar a sala de novo. Quando a hora da virada já é conhecida, olha logo depois dela. */
-export function ateOlhar({ fase, ate }: Momento, agora: number): number {
-  if (fase === 'espera' || fase === 'fim') return PARADA
+/** De quanto em quanto tempo olha uma tela em que nada muda e ninguém toca há `CANSA`. Depois de `DORME`, só quando a pessoa pedir. */
+export const DEVAGAR = 15_000
+const CANSA = 5 * 60_000
+const DORME = 30 * 60_000
+/**
+ * Quanto esperar até olhar a sala de novo. Quando a hora da virada já é conhecida, olha logo depois dela.
+ * `quieta` é há quanto tempo a sala não muda e a pessoa não toca na tela. Fora da partida, isso faz olhar menos. Infinito é parar.
+ */
+export function ateOlhar({ fase, ate }: Momento, agora: number, quieta = 0): number {
+  if (fase === 'espera' || fase === 'fim') return quieta < CANSA ? PARADA : quieta < DORME ? DEVAGAR : Infinity
   const falta = ate - agora
-  return falta > 0 ? Math.min(NA_PARTIDA, falta + 30) : 250
+  if (falta > 0) return Math.min(NA_PARTIDA, falta + 30)
+  // O tempo acabou, e o servidor espera a folga de quem respondeu no fim.
+  return falta > -FOLGA ? Math.min(500, falta + FOLGA + 30) : 250
 }
 /** Sem resposta do servidor, espera um pouco mais a cada vez. */
 export const ateInsistir = (falhas: number) => Math.min(3000, 600 * falhas)
@@ -50,6 +59,8 @@ export interface Lugar {
   partida: number
   /** O que ela respondeu nesta partida: a rodada e o texto da alternativa. */
   respostas: Record<number, string>
+  /** O fim desta partida já foi visto e guardado neste aparelho. */
+  guardada?: true
 }
 const UM_DIA = 86_400_000
 
@@ -61,7 +72,7 @@ export function lerLugar(x: unknown, agora: number): Lugar | null {
   return l
 }
 /** Uma partida nova começa sem respostas. */
-export const naPartida = (l: Lugar, partida: number): Lugar => (l.partida === partida ? l : { ...l, partida, respostas: {} })
+export const naPartida = (l: Lugar, partida: number): Lugar => (l.partida === partida ? l : { ...l, partida, respostas: {}, guardada: undefined })
 
 /** O que uma partida na sala vale para o nível da pessoa. */
 export const pontosDaSala = (certas: number) => 10 + 3 * certas

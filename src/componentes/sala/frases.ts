@@ -1,4 +1,4 @@
-import type { Falha } from '@/dados/sala'
+import type { Estado, Falha } from '@/dados/sala'
 import { NOME_DO_NIVEL } from '@/nucleo/perguntas'
 import { lugares, MAX_PESSOAS, TAMANHO_DO_CODIGO, type Config, type Linha, type Tipo } from '@/nucleo/sala'
 import { JOGOS, type CorDoJogo } from '../jogar/lista'
@@ -18,7 +18,7 @@ export const emSegundos = (n: number) => `${n}\u00a0${n === 1 ? 'segundo' : 'seg
 /** O que aconteceu e o que fazer. */
 export const POR_QUE: Record<Falha, string> = {
   'nao-existe': `Não achamos esta sala. Confira o código com quem criou: são ${TAMANHO_DO_CODIGO} letras. Uma sala some sozinha em até dois dias.`,
-  cheia: `Esta sala já tem ${MAX_PESSOAS} pessoas. Peça para alguém criar outra.`,
+  cheia: `Esta sala está cheia: ela recebe até ${MAX_PESSOAS} pessoas. Peça para alguém criar outra.`,
   'nao-e-voce': 'A sala não reconheceu este aparelho. Entre de novo com o seu nome.',
   'so-quem-criou': 'Só quem criou a sala pode fazer isso.',
   'faltam-pessoas': 'A partida começa com duas pessoas ou mais. Convide alguém.',
@@ -29,6 +29,10 @@ export const POR_QUE: Record<Falha, string> = {
   'sem-servidor': 'Jogar pela internet não está funcionando agora. Tente mais tarde.',
   rede: 'A sala não respondeu. Veja se você está com internet e tente de novo.',
 }
+
+/** Para quem respondeu à partida anterior e não estava olhando quando ela acabou. */
+export const daPassada = ({ certas, total, guardou }: NonNullable<Estado['passada']>) =>
+  `Na partida anterior, você acertou ${certas} de ${total}. ${guardou ? 'Os pontos já entraram no seu nível.' : 'Este aparelho não deixou guardar os pontos.'}`
 
 /** Quem acertou, em uma frase. Com muita gente, o visto ao lado de cada nome já diz quem foi. */
 export function quemAcertou(certos: readonly string[], todos: boolean): string {

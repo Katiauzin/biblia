@@ -8,7 +8,7 @@ import { comoVaiSer, nomeDoTipo } from './frases'
 import { Moldura } from './Moldura'
 
 /** Três, dois, um: tempo para todos olharem para o celular. */
-export function Contagem({ sala, rede, aoSair }: { sala: Visao; rede: Estado['rede']; aoSair: () => void }) {
+export function Contagem({ sala, rede, recado, aoSair }: { sala: Visao; rede: Estado['rede']; recado?: string; aoSair: () => void }) {
   const { ate } = sala.momento
   const n = useHora((h) => Math.min(3, Math.max(1, Math.ceil((ate - h) / 1000))))
   const alto = useRef<HTMLHeadingElement>(null)
@@ -18,7 +18,7 @@ export function Contagem({ sala, rede, aoSair }: { sala: Visao; rede: Estado['re
     alto.current?.focus({ preventScroll: true })
   }, [])
   return (
-    <Moldura cor="mate" aoSair={aoSair} rede={rede}>
+    <Moldura cor="mate" aoSair={aoSair} rede={rede} recado={recado}>
       <div className={css.contagem}>
         <h1 ref={alto} tabIndex={-1}>
           Vai começar

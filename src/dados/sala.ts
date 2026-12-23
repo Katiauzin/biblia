@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useSyncExternalStore } from 'react'
 import type { Jogo } from '@/nucleo/guardados'
-import { acertarRelogio, ateInsistir, ateOlhar, lerLugar, maisVelha, naPartida, pontosDaSala, type Lugar, type Relogio } from '@/nucleo/naSala'
+import { acertarRelogio, ateInsistir, ateOlhar, DEVAGAR, lerLugar, maisVelha, naPartida, pontosDaSala, type Lugar, type Relogio } from '@/nucleo/naSala'
 import { FOLGA, lerCodigoDaSala, type Config, type Recusa, type Visao } from '@/nucleo/sala'
 import { lerAjustes, mudarAjustes } from './ajustes'
 import { copiar, type Envio } from './compartilhar'
@@ -37,6 +37,10 @@ export interface Estado {
   config?: Config
   /** Falso quando o aparelho não deixou guardar os pontos. */
   guardou: boolean
+  /** O que ela fez na partida anterior, quando não estava olhando no fim e outra já começou. */
+  passada?: { certas: number; total: number; guardou: boolean; em: number }
+  /** Nada mudou e ninguém tocou na tela por meia hora: o aparelho deixou de olhar a sala até a pessoa pedir. */
+  parada?: true
 }
 
 const VAZIO: Estado = { pronta: false, lugar: null, sala: null, rede: 'bem', guardou: true }
@@ -145,15 +149,23 @@ let falhas = 0
 let sumida = 0
 /** A pessoa saiu, e a tela fica como está até a próxima abrir. */
 let deSaida = false
+/** A última vez em que a sala mudou ou a pessoa mexeu na tela. */
+let mexida = 0
+/** A tela está esquecida, e o aparelho olha menos. */
+let devagar = false
 
+const ritmo = (sala: Visao) => ateOlhar(sala.momento, agora(), performance.now() - mexida)
 function agendar(ms: number) {
   clearTimeout(proximo)
-  if (ligada && !deSaida && estado.lugar && !document.hidden) proximo = setTimeout(() => void olhar(), ms)
+  if (!ligada || deSaida || !estado.lugar || document.hidden) return
+  devagar = ms >= DEVAGAR
+  if (ms === Infinity) mudar({ parada: true })
+  else proximo = setTimeout(() => void olhar(), ms)
 }
 async function olhar() {
   const l = estado.lugar
   // Nunca duas perguntas ao mesmo tempo.
-  if (!ligada || deSaida || !l || olhando || document.hidden) return
+  if (!ligada || deSaida || !l || olhando || document.hidden || estado.parada) return
   const controle = (olhando = new AbortController())
   let r: Resposta | null = null
   try {
@@ -173,11 +185,12 @@ async function olhar() {
   if (!r?.sala) {
     falhas++
     if (falhas > 1 || !navigator.onLine) mudar({ rede: navigator.onLine ? 'sem-resposta' : 'sem-internet' })
-    return agendar(ateInsistir(falhas))
+    const calma = estado.sala ? ritmo(estado.sala) : 0
+    return agendar(calma >= DEVAGAR ? calma : ateInsistir(falhas))
   }
   falhas = sumida = 0
   receber(r.sala)
-  agendar(ateOlhar(r.sala.momento, agora()))
+  agendar(ritmo(r.sala))
 }
 /** Olha agora, sem esperar a vez: o app voltou à tela ou a internet voltou. */
 function acordar() {
@@ -186,6 +199,19 @@ function acordar() {
   clearTimeout(proximo)
   void olhar()
 }
+/** A pessoa está aqui: o ritmo volta ao normal, e a sala aparece como está agora. */
+export function continuar() {
+  mexida = performance.now()
+  if (estado.parada) mudar({ parada: undefined })
+  acordar()
+}
+/** Um toque ou uma tecla. Com o aviso de sala parada na tela, quem acorda é o aviso: sem ele, o mesmo toque cairia no que está atrás. */
+function mexeu() {
+  if (estado.parada) return
+  mexida = performance.now()
+  if (devagar) acordar()
+}
+const MEXER = ['pointerdown', 'keydown', 'wheel'] as const
 
 // O que muda na tela quando a sala muda.
 
@@ -203,9 +229,17 @@ function receber(sala: Visao) {
   const marca = `${sala.codigo}/${sala.partida}`
   if (fase !== 'fim') corridas.add(marca)
   const lugar = naPartida(l, sala.partida)
-  if (lugar !== l) guardarLugar(lugar)
+  if (lugar !== l) {
+    guardarLugar(lugar)
+    recuperar(l, sala)
+  }
+  const tela = estado.sala
+  const virou = tela?.partida !== sala.partida || tela.momento.fase !== fase || tela.momento.i !== i
+  if (virou || tela?.v !== sala.v) mexida = performance.now()
+  // O recado sai quando a tela já muda de qualquer jeito: tirado no meio de uma pergunta, ele moveria as alternativas debaixo do dedo.
+  const passada = virou && estado.passada && performance.now() - estado.passada.em > RECADO ? undefined : estado.passada
   const antes = fase === 'pergunta' ? { partida: sala.partida, i, pontos: Object.fromEntries(sala.placar.map((x) => [x.id, x.pontos])) } : estado.antes
-  mudar({ sala, lugar, antes })
+  mudar({ sala, lugar, antes, passada })
   bater()
 
   const linha = sala.placar.find((x) => x.id === l.id)
@@ -215,14 +249,33 @@ function receber(sala: Visao) {
     void enviarResposta(sala, i, sala.rodada!.alternativas.indexOf(lugar.respostas[i]))
   const { rodada } = sala
   // O que já caiu aqui não volta logo nos outros jogos. No quiz, isso é a resposta guardada, que a sala não tem.
-  if (fase === 'resposta' && rodada && rodada.tipo !== 'quiz' && !vistas.has(rodada.id)) {
+  if (fase === 'resposta' && rodada?.id && rodada.tipo !== 'quiz' && !vistas.has(rodada.id)) {
     vistas.add(rodada.id)
     void marcarVistos(rodada.tipo satisfies Jogo, [rodada.id.slice(rodada.tipo.length + 1)])
   }
   if (fase === 'fim' && !guardadas.has(marca) && Object.keys(lugar.respostas).length) {
     guardadas.add(marca)
-    void guardarPartida({ jogo: 'sala', pontos: pontosDaSala(linha.certas), certas: linha.certas, total: sala.total }, new Date(sala.comecou!), !corridas.has(marca)).then((guardou) => mudar({ guardou }))
+    void guardar(marca, linha.certas, sala.total, sala.comecou!).then((guardou) => {
+      mudar({ guardou })
+      const l = estado.lugar
+      if (guardou && !deSaida && l?.codigo === sala.codigo && l.partida === sala.partida) mudarLugar({ ...l, guardada: true })
+    })
   }
+}
+/** A hora em que a partida começou é a marca dela no aparelho: a mesma, guardada outra vez, não conta de novo. */
+const guardar = (marca: string, certas: number, total: number, comecou: number) => guardarPartida({ jogo: 'sala', pontos: pontosDaSala(certas), certas, total }, new Date(comecou), !corridas.has(marca))
+
+/** Quanto tempo o recado da partida anterior fica, no mínimo. Os pontos podem dar uma medalha, e o aviso dela cobre o alto da tela por 7 segundos. */
+const RECADO = 10_000
+/** A pessoa respondeu a uma partida, não viu o fim e outra já começou: os pontos vêm no resumo que a sala guarda. */
+function recuperar(l: Lugar, { codigo, anterior }: Visao) {
+  if (!anterior || anterior.partida !== l.partida || l.guardada || !Object.keys(l.respostas).length) return
+  const marca = `${codigo}/${anterior.partida}`
+  if (guardadas.has(marca)) return
+  guardadas.add(marca)
+  const { total, comecou } = anterior
+  const certas = anterior.certas[l.id] ?? 0
+  void guardar(marca, certas, total, comecou).then((guardou) => mudar({ passada: { certas, total, guardou, em: performance.now() } }))
 }
 
 let voltando = false
@@ -264,9 +317,9 @@ function ligar() {
   trocar({ ...VAZIO, pronta: true, lugar, convite: lugar ? undefined : convite, outra: Boolean(!lugar && guardado && !guardado.saiu), sala: serve ? estado.sala : null, guardou: estado.guardou })
   bater()
   const batida = setInterval(bater, 100)
-  const olharTela = () => (document.hidden ? parar() : acordar())
+  const olharTela = () => (document.hidden ? parar() : continuar())
   const caiu = () => mudar({ rede: 'sem-internet' })
-  const reabriu = (e: PageTransitionEvent) => e.persisted && acordar()
+  const reabriu = (e: PageTransitionEvent) => e.persisted && continuar()
   const parar = () => {
     clearTimeout(proximo)
     olhando?.abort()
@@ -276,7 +329,8 @@ function ligar() {
   addEventListener('pageshow', reabriu)
   addEventListener('online', acordar)
   addEventListener('offline', caiu)
-  acordar()
+  for (const e of MEXER) addEventListener(e, mexeu, { passive: true })
+  continuar()
   return () => {
     ligada = false
     clearInterval(batida)
@@ -286,6 +340,7 @@ function ligar() {
     removeEventListener('pageshow', reabriu)
     removeEventListener('online', acordar)
     removeEventListener('offline', caiu)
+    for (const e of MEXER) removeEventListener(e, mexeu)
   }
 }
 
@@ -314,7 +369,9 @@ function chegar(r: Resposta, nome: string, antes?: Lugar | null) {
   trocar({ ...VAZIO, pronta: true, lugar })
   limparEndereco()
   receber(sala)
-  agendar(ateOlhar(sala.momento, agora()))
+  // Quem saiu no meio e voltou com outra partida correndo.
+  if (antes) recuperar(antes, sala)
+  agendar(ritmo(sala))
 }
 /** Quem entra em outra sala sai da que estava. */
 const largar = (l: Lugar | null) => l && !l.saiu && void insistir('sair', eu(l))
@@ -364,7 +421,7 @@ export async function comecar(): Promise<Falha | null> {
   if (!r?.sala) return r?.recusa ?? 'rede'
   mudar({ config: undefined })
   receber(r.sala)
-  agendar(ateOlhar(r.sala.momento, agora()))
+  agendar(ritmo(r.sala))
   return null
 }
 
@@ -387,7 +444,7 @@ async function enviarResposta({ codigo, partida, momento }: Visao, i: number, al
     if (r?.sala) {
       marcar('valeu')
       receber(r.sala)
-      return agendar(ateOlhar(r.sala.momento, agora()))
+      return agendar(ritmo(r.sala))
     }
     if ((r?.recusa && !passageira(r.recusa)) || agora() > momento.ate + FOLGA) return marcar('tarde')
     marcar('de-novo')
@@ -404,7 +461,7 @@ export async function seguir(): Promise<Falha | null> {
   const r = await insistir('seguir', { ...eu(lugar), i }, 2)
   if (!r?.sala) return r?.recusa ?? 'rede'
   receber(r.sala)
-  agendar(ateOlhar(r.sala.momento, agora()))
+  agendar(ritmo(r.sala))
   return null
 }
 

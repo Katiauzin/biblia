@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import BANCO from '../conteudo/salas.json' with { type: 'json' }
 import { embaralhar } from '../nucleo/acaso.js'
-import { assentar, FOLGA, lerCodigoDaSala, lerConfig, LETRAS, limparNome, MAX_PESSOAS, momento, TAMANHO_DO_CODIGO, TIPOS, ver, type Config, type Jogador, type Recusa, type Rodada, type Sala, type Tipo } from '../nucleo/sala.js'
+import { assentar, FOLGA, lerCodigoDaSala, lerConfig, LETRAS, limparNome, MAX_NA_PARTIDA, MAX_PESSOAS, momento, placar, respondeu, TAMANHO_DO_CODIGO, TIPOS, ver, type Config, type Jogador, type Recusa, type Rodada, type Sala, type Tipo } from '../nucleo/sala.js'
 import type { Nivel } from '../nucleo/perguntas.js'
 import { naMemoria, naVercel, type Cofre } from './cofre.js'
 
@@ -43,6 +43,13 @@ export function sortear({ tipo, nivel, quantas }: Config, usadas: readonly strin
 const TENTATIVAS = 12
 /** Por quanto tempo uma sala lida há pouco serve a quem só olha. */
 const FRESCA = 600
+/**
+ * O que cada endereço da internet pode por minuto neste servidor. Um wi-fi inteiro sai por um endereço só.
+ * Quem está jogando pergunta umas 60 vezes por minuto (1 cada) e manda umas 4 ações (5 cada): 80. Assim cabem 500 pessoas de
+ * uma igreja. Trezentas criam as 38 salas delas em quatro minutos, e 60 códigos errados por minuto dão e sobram.
+ * Já quem procura salas ao acaso, com 20 abertas entre 3,2 milhões de códigos, levaria perto de dois dias para achar uma.
+ */
+const POR_MINUTO = { pedidos: 40_000, criadas: 10, errados: 60 }
 
 export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
   const lidas = new Map<string, { sala: Sala; marca: string; em: number }>()
@@ -118,11 +125,19 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     }
   }
 
+  const lerPano = (x: unknown) => (typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x) ? x : undefined)
   /** O aparelho pode trazer a própria chave: se a resposta se perder no caminho, ele pede de novo e continua sendo a mesma pessoa. */
   const novoJogador = ({ nome, pano, chave }: Record<string, unknown>, desde = 0): Jogador => {
     const limpo = limparNome(nome)
     if (!limpo) throw new Nao('sem-nome')
-    return { id: randomUUID().slice(0, 8), chave: typeof chave === 'string' && /^[0-9a-f-]{36}$/.test(chave) ? chave : randomUUID(), nome: limpo, pano: typeof pano === 'string' && /^[a-z0-9-]{1,24}$/.test(pano) ? pano : 'semente', entrou: relogio(), desde, respostas: {} }
+    return { id: randomUUID().slice(0, 8), chave: typeof chave === 'string' && /^[0-9a-f-]{36}$/.test(chave) ? chave : randomUUID(), nome: limpo, pano: lerPano(pano) ?? 'semente', entrou: relogio(), desde, respostas: {} }
+  }
+  /** O nome que a pessoa quer ou, se outra já usa, o mesmo com um número. */
+  const semRepetir = (nome: string, outros: readonly Jogador[]) => {
+    const nomes = new Set(outros.map((x) => x.nome.toLocaleLowerCase('pt-BR')))
+    let livre = nome
+    for (let n = 2; nomes.has(livre.toLocaleLowerCase('pt-BR')); n++) livre = `${nome} ${n}`
+    return livre
   }
   const quem = (s: Sala, p: Record<string, unknown>) => {
     const j = s.jogadores.find((x) => x.id === p.id && x.chave === p.chave)
@@ -130,6 +145,11 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     return j
   }
   const daqui = (s: Sala) => s.jogadores.filter((j) => j.saiu === undefined)
+  /** Se quem cuidava da sala não está mais nela, passa para a primeira pessoa que está. */
+  const passarSala = (s: Sala) => {
+    const gente = daqui(s)
+    if (gente.length && !gente.some((x) => x.id === s.dono)) s.dono = gente[0].id
+  }
   const resposta = (s: Sala, j?: Jogador) => ({ sala: ver(s, relogio()), ...(j && { eu: { id: j.id, chave: j.chave } }) })
 
   const ACOES: Record<string, (p: Record<string, unknown>) => Promise<object>> = {
@@ -137,7 +157,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
       const j = novoJogador(p)
       for (let k = 0; k < TENTATIVAS; k++) {
         const codigo = Array.from({ length: TAMANHO_DO_CODIGO }, () => LETRAS[randomInt(LETRAS.length)]).join('')
-        const sala: Sala = { v: 1, codigo, criada: relogio(), dono: j.id, config: lerConfig(p.config), jogadores: [j], partida: 0, rodadas: [], fins: [], seguiu: {}, usadas: [] }
+        const sala: Sala = { v: 1, codigo, criada: relogio(), dono: j.id, criou: j.id, config: lerConfig(p.config), jogadores: [j], partida: 0, rodadas: [], fins: [], seguiu: {}, usadas: [] }
         const marca = await cofre.gravar(sala)
         if (!marca) continue
         guardarLida(sala, marca)
@@ -154,19 +174,22 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         const m = momento(s, agora)
         if (antes) {
           j = antes
-          if (antes.saiu === undefined) return false
+          // Quem saiu para corrigir o nome, ou trocou de tecido, volta como quer aparecer agora.
+          const nome = semRepetir(limparNome(p.nome) || antes.nome, s.jogadores.filter((x) => x !== antes))
+          const pano = lerPano(p.pano) ?? antes.pano
+          if (antes.saiu === undefined && nome === antes.nome && pano === antes.pano) return false
+          Object.assign(antes, { nome, pano })
+          if (antes.saiu !== undefined && (m.fase === 'pergunta' || m.fase === 'resposta')) antes.desde = Math.max(antes.desde, m.i + 1)
           delete antes.saiu
-          if (m.fase === 'pergunta' || m.fase === 'resposta') antes.desde = Math.max(antes.desde, m.i + 1)
-          return
+          return passarSala(s)
         }
-        if (daqui(s).length >= MAX_PESSOAS) throw new Nao('cheia', 409)
-        j = novoJogador(p, m.fase === 'espera' || m.fase === 'contagem' ? 0 : m.i + 1)
-        const nomes = new Set(s.jogadores.map((x) => x.nome.toLocaleLowerCase('pt-BR')))
-        const nome = j.nome
-        for (let n = 2; nomes.has(j.nome.toLocaleLowerCase('pt-BR')); n++) j.nome = `${nome} ${n}`
         // Quem saiu antes de jogar abre lugar. Quem saiu com pontos continua no placar.
-        s.jogadores = s.jogadores.filter((x) => x.saiu === undefined || Object.keys(x.respostas).length).concat(j)
-        if (!s.jogadores.some((x) => x.id === s.dono && x.saiu === undefined)) s.dono = daqui(s)[0].id
+        const ficam = s.jogadores.filter((x) => x.saiu === undefined || respondeu(x))
+        if (daqui(s).length >= MAX_PESSOAS || ficam.length >= MAX_NA_PARTIDA) throw new Nao('cheia', 409)
+        j = novoJogador(p, m.fase === 'espera' || m.fase === 'contagem' ? 0 : m.i + 1)
+        j.nome = semRepetir(j.nome, s.jogadores)
+        s.jogadores = [...ficam, j]
+        passarSala(s)
       })
       return resposta(s, j)
     },
@@ -175,17 +198,24 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         const j = quem(s, p)
         const { fase } = momento(s, agora)
         if (fase !== 'espera' && fase !== 'fim') return false
-        // No fim, qualquer um pode chamar outra: quem criou pode já ter guardado o celular.
-        if (fase === 'espera' && j.id !== s.dono) throw new Nao('so-quem-criou', 403)
+        // Qualquer pessoa começa: quem criou pode ter guardado o celular. Mas como vai ser a partida, só quem cuida da sala diz.
         if (daqui(s).length < 2) throw new Nao('faltam-pessoas', 409)
-        if (p.config) s.config = lerConfig(p.config)
+        if (p.config && j.id === s.dono) s.config = lerConfig(p.config)
+        const perguntas = s.rodadas.length
+        if (fase === 'fim') {
+          const certas = placar(s, perguntas).map((l) => [l.id, l.certas] as const)
+          const jogaram = new Set(s.jogadores.filter(respondeu).map((x) => x.id))
+          s.anterior = { partida: s.partida, comecou: s.comeca!, total: perguntas, certas: Object.fromEntries(certas.filter(([id]) => jogaram.has(id))) }
+        }
         s.rodadas = sortear(s.config, s.usadas)
         s.usadas = [...new Set([...s.usadas, ...s.rodadas.map((r) => r.id)])].slice(-300)
         s.partida++
         s.comeca = agora
         s.fins = []
         s.seguiu = {}
-        s.jogadores = daqui(s).map((x) => ({ ...x, desde: 0, respostas: {} }))
+        // Quem teve mais de uma chance e não respondeu nada deve ter deixado o celular. Quem acabou de tocar em Jogar de novo, não.
+        const longe = (x: Jogador) => (x.id !== j.id && !respondeu(x) && perguntas - x.desde > 1) || undefined
+        s.jogadores = daqui(s).map((x) => ({ ...x, desde: 0, respostas: {}, longe: longe(x) }))
       })
       return resposta(s)
     },
@@ -207,10 +237,9 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         if (p.partida !== s.partida || !r || !Number.isInteger(alternativa) || !(alternativa in r.alternativas) || i < j.desde) throw new Nao('fora-da-hora', 409)
         // A primeira resposta é a que vale. Mandar de novo, por causa da rede, não muda nada.
         if (j.respostas[i]) return false
-        const naHora = m.i === i && m.fase === 'pergunta'
-        const quase = m.i === i && m.fase === 'resposta' && agora - m.de < FOLGA
-        if (!naHora && !quase) throw new Nao('fora-da-hora', 409)
-        j.respostas[i] = [alternativa, naHora ? agora : m.de]
+        // A folga ainda é a fase da pergunta. Depois dela a certa já está na tela, e nada mais entra.
+        if (m.i !== i || m.fase !== 'pergunta') throw new Nao('fora-da-hora', 409)
+        j.respostas[i] = [alternativa, Math.min(agora, m.ate)]
       })
       return resposta(s)
     },
@@ -218,7 +247,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
       const s = await mudar(pedirCodigo(p), (s, agora) => {
         if (quem(s, p).id !== s.dono) throw new Nao('so-quem-criou', 403)
         const m = momento(s, agora)
-        // Só depois da folga, para não cortar uma resposta que está chegando.
+        // Só um instante depois, para a resposta aparecer em todos os aparelhos antes de passar.
         if (m.fase !== 'resposta' || m.i !== p.i || agora - m.de < FOLGA) return false
         s.seguiu[m.i] = agora
       })
@@ -229,7 +258,7 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         const j = quem(s, p)
         if (j.saiu !== undefined) return false
         j.saiu = agora
-        if (s.dono === j.id) s.dono = daqui(s)[0]?.id ?? s.dono
+        passarSala(s)
       })
       return resposta(s)
     },
@@ -240,15 +269,37 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
     return c
   }
 
-  /** Cada endereço da internet pode tanto por minuto neste servidor. Segura abuso, e não uma casa cheia jogando. */
-  const usos = new Map<string, { desde: number; n: number }>()
-  function folego(de: string, peso: number) {
+  type Uso = { desde: number } & Record<keyof typeof POR_MINUTO, number>
+  const usos = new Map<string, Uso>()
+  /** O que o endereço de quem pede já gastou neste minuto. Fora da Vercel não vem endereço, e não há limite. */
+  function usoDe(r: Request): Uso | undefined {
+    const de = r.headers.get('x-real-ip') ?? r.headers.get('x-forwarded-for')?.split(',')[0]
+    if (!de) return
     const agora = relogio()
     if (usos.size > 5000) usos.clear()
-    const u = usos.get(de)
-    if (!u || agora - u.desde > 60_000) return void usos.set(de, { desde: agora, n: peso })
-    u.n += peso
-    if (u.n > 6000) throw new Nao('devagar', 429)
+    let u = usos.get(de)
+    if (!u || agora - u.desde > 60_000) usos.set(de, (u = { desde: agora, pedidos: 0, criadas: 0, errados: 0 }))
+    return u
+  }
+  function gastar(u: Uso | undefined, o: keyof typeof POR_MINUTO, peso = 1) {
+    if (u && (u[o] += peso) > POR_MINUTO[o]) throw new Nao('devagar', 429)
+  }
+  /**
+   * Quem já errou muitos códigos só alcança as salas que este servidor conhece: quem está jogando no mesmo wi-fi não percebe.
+   * O erro conta antes de procurar e é devolvido se a sala existe, para mil pedidos ao mesmo tempo não passarem juntos.
+   */
+  async function procurando<T>(u: Uso | undefined, codigo: string, f: () => Promise<T>): Promise<T> {
+    if (!u || lidas.has(codigo)) return f()
+    gastar(u, 'errados')
+    let existe = true
+    try {
+      return await f()
+    } catch (e) {
+      existe = !(e instanceof Nao && e.recusa === 'nao-existe')
+      throw e
+    } finally {
+      if (existe) u.errados--
+    }
   }
 
   const json = (x: object, status = 200) => Response.json(x, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -261,13 +312,14 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
       return json({ recusa: 'sem-servidor' satisfies Recusa }, 500)
     }
   }
-  const origem = (r: Request) => r.headers.get('x-real-ip') ?? r.headers.get('x-forwarded-for')?.split(',')[0] ?? ''
 
   return {
     GET: (r: Request) =>
       comErros(async () => {
-        folego(origem(r), 1)
-        const { sala } = await ler(pedirCodigo({ codigo: new URL(r.url, 'http://x').searchParams.get('c') }), FRESCA)
+        const uso = usoDe(r)
+        gastar(uso, 'pedidos')
+        const codigo = pedirCodigo({ codigo: new URL(r.url, 'http://x').searchParams.get('c') })
+        const { sala } = await procurando(uso, codigo, () => ler(codigo, FRESCA))
         return { sala: ver(sala, relogio()) }
       }),
     POST: (r: Request) =>
@@ -282,7 +334,10 @@ export function criarSalas(cofre: Cofre, relogio: () => number = Date.now) {
         }
         const acao = typeof p?.acao === 'string' && Object.hasOwn(ACOES, p.acao) ? ACOES[p.acao] : undefined
         if (!acao) throw new Nao('pedido-errado')
-        folego(origem(r), p.acao === 'criar' ? 200 : 5)
+        const uso = usoDe(r)
+        gastar(uso, 'pedidos', 5)
+        if (p.acao !== 'criar') return procurando(uso, pedirCodigo(p), () => acao(p))
+        gastar(uso, 'criadas')
         return acao(p)
       }),
   }

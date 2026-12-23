@@ -16,7 +16,7 @@ import { Moldura } from './Moldura'
 import { Placar } from './Placar'
 
 /** O fim: o placar de todos, outra partida e tudo o que caiu, para rever e ler. */
-export function Fim({ sala, eu, respostas, guardou, rede, config, aoSair }: { sala: Visao; eu: string; respostas: Record<number, string>; guardou: boolean; rede: Estado['rede']; config: Config; aoSair: () => void }) {
+export function Fim({ sala, eu, respostas, guardou, rede, recado, config, aoSair }: { sala: Visao; eu: string; respostas: Record<number, string>; guardou: boolean; rede: Estado['rede']; recado?: string; config: Config; aoSair: () => void }) {
   const [indo, setIndo] = useState(false)
   const [falha, setFalha] = useState<Falha | null>(null)
   const alto = useRef<HTMLHeadingElement>(null)
@@ -34,7 +34,7 @@ export function Fim({ sala, eu, respostas, guardou, rede, config, aoSair }: { sa
   }, [])
 
   return (
-    <Moldura cor="jenipapo" aoSair={aoSair} rede={rede}>
+    <Moldura cor="jenipapo" aoSair={aoSair} rede={rede} recado={recado}>
       <div className={css.fim}>
         <div className={css.alto}>
           {primeiros.length > 0 && (

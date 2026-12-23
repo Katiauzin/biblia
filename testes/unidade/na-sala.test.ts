@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { soOCodigo } from '@/componentes/sala/Entrada'
-import { comoAcabou, comoVaiSer, quemAcertou } from '@/componentes/sala/frases'
+import { comoAcabou, comoVaiSer, daPassada, quemAcertou } from '@/componentes/sala/frases'
 import { acertarRelogio, ateInsistir, ateOlhar, lerLugar, maisVelha, naPartida, pontosDaSala, type Lugar } from '@/nucleo/naSala'
 import type { Linha } from '@/nucleo/sala'
 
@@ -31,7 +31,22 @@ describe('de quanto em quanto tempo olhar', () => {
   })
   it('logo depois de uma virada que já tem hora marcada', () => {
     expect(ateOlhar(m('pergunta', 20_000), 19_700)).toBe(330)
-    expect(ateOlhar(m('pergunta', 20_000), 20_010)).toBe(250)
+  })
+  it('depois que o tempo acaba, a resposta tem hora para aparecer: não precisa perguntar toda hora', () => {
+    expect(ateOlhar(m('pergunta', 20_000), 20_000)).toBe(500)
+    expect(ateOlhar(m('pergunta', 20_000), 21_300)).toBe(230)
+    expect(ateOlhar(m('pergunta', 20_000), 21_600)).toBe(250)
+  })
+  it('uma tela esquecida pergunta menos depois de 5 minutos e para depois de 30', () => {
+    const minutos = (n: number) => n * 60_000
+    for (const fase of ['espera', 'fim'] as const) {
+      expect(ateOlhar(m(fase), 0, minutos(5) - 1)).toBe(2000)
+      expect(ateOlhar(m(fase), 0, minutos(5))).toBe(15_000)
+      expect(ateOlhar(m(fase), 0, minutos(30) - 1)).toBe(15_000)
+      expect(ateOlhar(m(fase), 0, minutos(30))).toBe(Infinity)
+    }
+    // Durante a partida, ninguém é esquecido.
+    expect(ateOlhar(m('pergunta', 20_000), 0, minutos(40))).toBe(1000)
   })
   it('sem resposta, insiste cada vez mais devagar, sem passar de 3 segundos', () => {
     expect([1, 2, 5, 50].map(ateInsistir)).toEqual([600, 1200, 3000, 3000])
@@ -57,7 +72,7 @@ describe('o lugar guardado no aparelho', () => {
   })
   it('uma partida nova começa sem respostas', () => {
     expect(naPartida(l, 2)).toBe(l)
-    expect(naPartida(l, 3)).toEqual({ ...l, partida: 3, respostas: {} })
+    expect(naPartida({ ...l, guardada: true }, 3)).toEqual({ ...l, partida: 3, respostas: {} })
   })
   it('cada acerto vale 3, e jogar vale 10', () => expect([0, 1, 10].map(pontosDaSala)).toEqual([10, 13, 40]))
 })
@@ -79,6 +94,10 @@ describe('o que a sala diz', () => {
     expect(quemAcertou(['Ana', 'Beto'], false)).toBe('Ana e Beto acertaram')
     expect(quemAcertou(['Ana', 'Beto'], true)).toBe('Todos acertaram')
     expect(quemAcertou(['Ana', 'Beto', 'Cida'], false)).toBe('3 acertaram')
+  })
+  it('os pontos da partida anterior, para quem não viu o fim', () => {
+    expect(daPassada({ certas: 3, total: 5, guardou: true, em: 0 })).toBe('Na partida anterior, você acertou 3 de 5. Os pontos já entraram no seu nível.')
+    expect(daPassada({ certas: 3, total: 5, guardou: false, em: 0 })).toBe('Na partida anterior, você acertou 3 de 5. Este aparelho não deixou guardar os pontos.')
   })
   it('o nível só aparece quando a pessoa escolheu um', () => {
     expect(comoVaiSer({ quantas: 10, segundos: 20 })).toBe('10 perguntas de 20\u00a0segundos')

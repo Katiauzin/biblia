@@ -1,7 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { sair, useSala } from '@/dados/sala'
+import { continuar, sair, useSala } from '@/dados/sala'
 import { Botao } from '../Botao'
 import { Folha } from '../Folha'
 import { useUmToque } from '../quem/toques'
@@ -9,6 +9,7 @@ import { Contagem } from './Contagem'
 import { Entrada } from './Entrada'
 import { Espera } from './Espera'
 import { Fim } from './Fim'
+import { daPassada } from './frases'
 import { Moldura } from './Moldura'
 import { Rodada } from './Rodada'
 import css from './Sala.module.css'
@@ -36,7 +37,7 @@ function useTelaAcesa(partida: boolean) {
 
 /** Jogar com amigos pela internet. O servidor diz em que ponto a sala está, e a tela mostra. */
 export function Sala() {
-  const { pronta, lugar, sala, rede, convite, outra, saiuPor, envio, antes, config, guardou } = useSala()
+  const { pronta, lugar, sala, rede, convite, outra, saiuPor, envio, antes, config, guardou, passada, parada } = useSala()
   const [saindo, setSaindo] = useState(false)
   const umToque = useUmToque()
   const router = useRouter()
@@ -63,7 +64,7 @@ export function Sala() {
         </Moldura>
       )
     const { fase, i } = sala.momento
-    const comum = { sala, eu: lugar.id, rede }
+    const comum = { sala, eu: lugar.id, rede, recado: passada && daPassada(passada) }
     const vale = config ?? sala.config
     switch (fase) {
       case 'espera':
@@ -81,13 +82,23 @@ export function Sala() {
       {tela()}
       {saindo && noMeio && sala && (
         <Folha titulo="Sair da partida?" aoFechar={() => setSaindo(false)}>
-          <p>Os outros continuam jogando. Para voltar com os pontos que você já fez, entre de novo com o código {sala.codigo}.</p>
+          <p>Os outros continuam jogando. Os pontos que você já fez entram no seu nível quando a partida termina. Para isso, entre de novo com o código {sala.codigo}.</p>
           <div className={css.acoes}>
             <Botao cheio onClick={() => setSaindo(false)}>
               Continuar jogando
             </Botao>
             <Botao variante="contorno" cheio onClick={deVez}>
               Sair
+            </Botao>
+          </div>
+        </Folha>
+      )}
+      {parada && lugar && (
+        <Folha titulo="A sala está parada" aoFechar={continuar}>
+          <p>Faz meia hora que nada muda por aqui, e este aparelho parou de acompanhar. O seu lugar continua guardado.</p>
+          <div className={css.acoes}>
+            <Botao cheio onClick={continuar}>
+              Continuar na sala
             </Botao>
           </div>
         </Folha>

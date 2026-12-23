@@ -15,6 +15,7 @@ export function Moldura({
   lado,
   rede = 'bem',
   aviso = '',
+  recado = '',
   largura = 1080,
   children,
 }: {
@@ -25,10 +26,13 @@ export function Moldura({
   lado?: ReactNode
   rede?: Estado['rede']
   aviso?: string
+  /** Uma notícia boa, quando não há aviso. */
+  recado?: string
   largura?: number
   children?: ReactNode
 }) {
-  const texto = REDE[rede] || aviso
+  const problema = REDE[rede] || aviso
+  const texto = problema || recado
   return (
     <Campo cor={cor} largura={largura}>
       <div className={css.topo}>
@@ -39,7 +43,7 @@ export function Moldura({
       <p className={css.aviso} role="status">
         {texto && (
           <>
-            <Icone nome="aviso" tamanho={20} traco={3} />
+            <Icone nome={problema ? 'aviso' : 'certo'} tamanho={20} traco={3} />
             {texto}
           </>
         )}

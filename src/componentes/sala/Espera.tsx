@@ -27,7 +27,7 @@ function useChegadas(nomes: string[]) {
   return frase
 }
 
-/** Antes da partida: o código para chamar os outros, quem já chegou e, para quem cuida da sala, o botão de começar. */
+/** Antes da partida: o código para chamar os outros, quem já chegou e o botão de começar. Para quem não cuida da sala ele vem mais discreto: serve quando a outra pessoa guardou o celular. */
 export function Espera({ sala, eu, rede, config, aoSair }: { sala: Visao; eu: string; rede: Estado['rede']; config: Config; aoSair: () => void }) {
   const [indo, setIndo] = useState(false)
   const [falha, setFalha] = useState<Falha | null>(null)
@@ -39,6 +39,7 @@ export function Espera({ sala, eu, rede, config, aoSair }: { sala: Visao; eu: st
   const gente = sala.placar.filter((x) => !x.saiu)
   const cuido = sala.dono === eu
   const dono = gente.find((x) => x.id === sala.dono)?.nome
+  const criou = sala.criou ?? sala.dono
   const sozinha = gente.length < 2
   const chegadas = useChegadas(gente.map((x) => x.nome))
 
@@ -48,9 +49,9 @@ export function Espera({ sala, eu, rede, config, aoSair }: { sala: Visao; eu: st
         <div className={css.miolo}>
           <section className={css.chamar}>
             <h1 ref={alto} tabIndex={-1}>
-              {cuido ? 'Chame os amigos' : `Esperando ${dono} começar`}
+              {cuido ? 'Chame os amigos' : dono ? `Esperando ${dono} começar` : 'Esperando a partida começar'}
             </h1>
-            <p>{cuido ? 'Mande o convite ou dite este código. Cada um joga no próprio celular.' : 'Quer chamar mais gente? Mande o convite ou dite este código.'}</p>
+            <p>{cuido ? 'Mande o convite ou dite este código. Cada um joga no próprio celular.' : `${dono ? `${dono} ${criou === sala.dono ? 'criou a sala' : 'está cuidando da sala'}. ` : ''}Para chamar mais gente, dite este código.`}</p>
             <Codigo codigo={sala.codigo} />
             <Convidar codigo={sala.codigo} />
           </section>
@@ -61,35 +62,32 @@ export function Espera({ sala, eu, rede, config, aoSair }: { sala: Visao; eu: st
                 <li key={x.id}>
                   <PanoDoNivel id={x.pano} className={css.pano} />
                   <b>{x.nome}</b>
-                  {x.id === eu ? <small>Você</small> : x.id === sala.dono && <small>Criou a sala</small>}
+                  {x.id === eu ? <small>Você</small> : x.id === criou && <small>Criou a sala</small>}
                 </li>
               ))}
             </ul>
           </section>
         </div>
         <div className={css.rodape}>
-          <div data-cuido={cuido}>
+          <div>
             <Ajustes config={config} podeMudar={cuido} />
-            {cuido && (
-              <Botao
-                cheio
-                disabled={sozinha}
-                aria-disabled={indo || undefined}
-                onClick={async () => {
-                  if (indo) return
-                  setIndo(true)
-                  setFalha(await comecar())
-                  setIndo(false)
-                }}
-              >
-                {indo ? 'Começando...' : 'Começar'}
-              </Botao>
-            )}
-            {(falha || cuido) && (
-              <p className={css.recado} role={falha ? 'alert' : undefined}>
-                {falha ? POR_QUE[falha] : sozinha ? 'Falta chegar mais alguém.' : ''}
-              </p>
-            )}
+            <Botao
+              variante={cuido ? 'principal' : 'contorno'}
+              cheio
+              disabled={sozinha}
+              aria-disabled={indo || undefined}
+              onClick={async () => {
+                if (indo) return
+                setIndo(true)
+                setFalha(await comecar())
+                setIndo(false)
+              }}
+            >
+              {indo ? 'Começando...' : cuido ? 'Começar' : 'Começar sem esperar'}
+            </Botao>
+            <p className={css.recado} role={falha ? 'alert' : undefined}>
+              {falha ? POR_QUE[falha] : sozinha ? 'Falta chegar mais alguém.' : ''}
+            </p>
           </div>
         </div>
       </div>

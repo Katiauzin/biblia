@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test'
 import { infoLivro } from '../../src/nucleo/livros'
-import type { Visao } from '../../src/nucleo/sala'
+import type { RodadaNoAr, Visao } from '../../src/nucleo/sala'
 import type { Pronta } from '../../src/servidor/salas'
 import { palavrasInteiras, semSobraDeLado } from './palavras'
 
@@ -69,14 +69,38 @@ async function ajustar(page: Page, opcoes: string[]) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await respiro(page)
 }
+/** A pergunta no conteúdo. O servidor não diz qual é enquanto o tempo corre: aqui ela é achada pelo texto. */
+const noConteudo = (r: RodadaNoAr) => BANCO.find((x) => x.tipo === r.tipo && x.pergunta === r.pergunta && x.texto === r.texto && String(x.dicas) === String(r.dicas) && [...x.alternativas].sort().join() === [...r.alternativas].sort().join())!
 /** A pergunta que está no ar, com a resposta certa, lida do conteúdo. */
 async function daVez(page: Page, codigo: string, i: number) {
   await expect(page.getByText(`Pergunta ${i + 1} de`)).toBeVisible({ timeout: 15_000 })
   await expect(pecas(page).nth(1)).toBeVisible()
   const { rodada } = await olhar(page.request, codigo)
-  const q = BANCO.find((x) => x.id === rodada!.id)!
+  const q = noConteudo(rodada!)
   return { q, certa: q.alternativas[0], errada: q.alternativas[1] }
 }
+/** Espera a sala chegar a um ponto. */
+const ate = (r: APIRequestContext, codigo: string, fase: Visao['momento']['fase'], i?: number) =>
+  expect
+    .poll(
+      async () => {
+        const { momento } = await olhar(r, codigo)
+        return i === undefined ? momento.fase : [momento.fase, momento.i]
+      },
+      { timeout: 25_000, intervals: [100] },
+    )
+    .toEqual(i === undefined ? fase : [fase, i])
+/** Quem cuida da sala, sem tela, passa para a próxima assim que dá. */
+async function passarSemTela(r: APIRequestContext, dono: Eu, i: number) {
+  await ate(r, dono.codigo, 'resposta', i)
+  await new Promise((ok) => setTimeout(ok, 1600))
+  await semTela(r, 'seguir', { ...dono, i })
+}
+const esconder = (page: Page, sim: boolean) =>
+  page.evaluate((sim) => {
+    Object.defineProperty(document, 'hidden', { value: sim, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, sim)
 /** O nome inteiro da alternativa, com o selo ou sem ele. */
 const peca = (page: Page, texto: string) => pecas(page).filter({ has: page.getByText(texto, { exact: true }) })
 
@@ -133,6 +157,7 @@ test('uma partida inteira com três pessoas, do convite ao jogar de novo', async
 
   // Só quem criou muda a partida, e os outros veem a mudança.
   await expect(beto.getByRole('button', { name: 'Mudar' })).toHaveCount(0)
+  await expect(beto.getByText('Ana criou a sala.')).toBeVisible()
   await ajustar(ana, ['5', '30 s'])
   await expect(beto.getByText('5 perguntas de 30 segundos')).toBeVisible()
   await tocar(ana, 'Começar')
@@ -286,6 +311,7 @@ test('quando quem criou sai, outra pessoa cuida da sala e a partida continua', a
   // No meio da partida, sair pede confirmação.
   await tocar(ana, 'Sair da sala')
   const folha = ana.getByRole('dialog', { name: 'Sair da partida?' })
+  await expect(folha.getByText(`Os pontos que você já fez entram no seu nível quando a partida termina. Para isso, entre de novo com o código ${codigo}.`)).toBeVisible()
   await tocar(folha, 'Continuar jogando')
   await expect(folha).toHaveCount(0)
   await tocar(ana, 'Sair da sala')
@@ -319,6 +345,136 @@ test('na espera, sair não pergunta nada, e a sala passa para quem ficou', async
   await expect(titulo(beto, 'Chame os amigos')).toBeVisible()
   await expect(beto.getByText('1 de 8')).toBeVisible()
   await expect(beto.getByRole('button', { name: 'Começar' })).toBeDisabled()
+
+  // Depois que todos saem, quem volta cuida da sala, com o nome que escreveu agora.
+  await tocar(beto, 'Sair da sala')
+  await expect(beto).toHaveURL(/\/jogar$/)
+  await expect.poll(async () => (await olhar(ana.request, codigo)).placar.filter((x) => !x.saiu).length).toBe(0)
+  await entrarPeloConvite(ana, codigo, 'Ana Lúcia')
+  await expect(titulo(ana, 'Chame os amigos')).toBeVisible({ timeout: 15_000 })
+  await expect(ana.getByRole('listitem')).toHaveText('Ana LúciaVocê')
+  await expect(ana.getByRole('button', { name: 'Mudar' })).toBeVisible()
+  await entrarPeloConvite(beto, codigo, 'Beto')
+  await expect(titulo(beto, 'Esperando Ana Lúcia começar')).toBeVisible({ timeout: 15_000 })
+  await expect(ana.getByRole('button', { name: 'Começar' })).toBeEnabled()
+})
+
+test('quem não criou a sala também pode começar, se quem criou guardou o celular', async ({ page }) => {
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana' })
+  await entrarPeloConvite(page, sala.codigo, 'Beto')
+  await expect(titulo(page, 'Esperando Ana começar')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Ana criou a sala.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Começar', exact: true })).toHaveCount(0)
+  await tocar(page, 'Começar sem esperar')
+  await expect(titulo(page, 'Vai começar')).toBeVisible()
+  expect((await olhar(page.request, sala.codigo)).dono).toBe(eu.id)
+})
+
+test('quem é mais lento tem pelo menos metade do tempo, e a tela não diz que o tempo acabou quando sobrou', async ({ page }) => {
+  test.setTimeout(90_000)
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Neto', config: { quantas: 5, segundos: 15 } })
+  await entrarPeloConvite(page, sala.codigo, 'Vovó')
+  await expect(titulo(page, 'Esperando Neto começar')).toBeVisible({ timeout: 15_000 })
+  await tocar(page, 'Começar sem esperar')
+  for (let i = 0; i < 3; i++) {
+    await ate(page.request, sala.codigo, 'pergunta', i)
+    await semTela(page.request, 'responder', { ...eu, partida: 1, i, alternativa: 0 })
+    if (i === 2) break
+    await passarSemTela(page.request, eu, i)
+    await expect(resposta(page)).toContainText('O tempo acabou.')
+  }
+  // Ela não respondeu as duas primeiras. Na terceira, o Neto já respondeu, e ela ainda lê com calma.
+  await expect(page.getByText('Pergunta 3 de 5')).toBeVisible()
+  await page.waitForTimeout(6000)
+  await expect(resposta(page)).toHaveCount(0)
+  await expect(pecas(page).first()).toHaveAttribute('aria-disabled', 'false')
+  await expect(resposta(page)).toContainText('Os outros já responderam.', { timeout: 5000 })
+  await expect(resposta(page)).not.toContainText('O tempo acabou')
+})
+
+test('quem sai e volta na última pergunta continua no placar do fim', async ({ page }) => {
+  test.setTimeout(90_000)
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana', config: { quantas: 5, segundos: 15 } })
+  const { codigo } = sala
+  await entrarPeloConvite(page, codigo, 'Bia')
+  await tocar(page, 'Começar sem esperar')
+  for (let i = 0; i < 5; i++) {
+    const { certa, errada } = await daVez(page, codigo, i)
+    const { rodada } = await olhar(page.request, codigo)
+    await respiro(page)
+    if (i < 4) await peca(page, certa).click()
+    else {
+      await tocar(page, 'Sair da sala')
+      await tocar(page.getByRole('dialog', { name: 'Sair da partida?' }), 'Sair')
+      await expect(page).toHaveURL(/\/jogar$/)
+      await entrarPeloConvite(page, codigo, 'Bia')
+      await expect(page.getByText('Você chegou no meio desta. Ela é a última, e o resultado já vem.')).toBeVisible({ timeout: 10_000 })
+    }
+    await semTela(page.request, 'responder', { ...eu, partida: 1, i, alternativa: rodada!.alternativas.indexOf(errada) })
+    await passarSemTela(page.request, eu, i)
+  }
+  await expect(titulo(page, 'Você ficou em primeiro!')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('Você acertou 4 de 5. Esta partida somou 22 pontos ao seu nível.')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Placar' }).getByRole('listitem')).toHaveText([/^1ºBia/, /^2ºAna/])
+  await expect.poll(() => partidas(page)).toEqual([expect.objectContaining({ pontos: 22, certas: 4, total: 5 })])
+})
+
+test('quem não estava olhando no fim não perde os pontos quando outra partida começa', async ({ page }) => {
+  test.setTimeout(90_000)
+  const { eu, sala } = await semTela(page.request, 'criar', { nome: 'Ana', config: { quantas: 5, segundos: 15 } })
+  const { codigo } = sala
+  await entrarPeloConvite(page, codigo, 'Bia')
+  await tocar(page, 'Começar sem esperar')
+  for (let i = 0; i < 5; i++) {
+    const { certa } = await daVez(page, codigo, i)
+    await respiro(page)
+    await peca(page, certa).click()
+    await semTela(page.request, 'responder', { ...eu, partida: 1, i, alternativa: 0 })
+    await expect(resposta(page)).toContainText('Isso!')
+    // A internet dela cai com a resposta da última na tela.
+    if (i === 4) await page.context().setOffline(true)
+    await passarSemTela(page.request, eu, i)
+  }
+  const { comecou } = await olhar(page.request, codigo)
+  await semTela(page.request, 'comecar', eu)
+  await page.context().setOffline(false)
+  const recado = page.getByRole('status').filter({ hasText: 'Na partida anterior, você acertou 5 de 5. Os pontos já entraram no seu nível.' })
+  await expect(recado).toBeVisible({ timeout: 10_000 })
+  const guardada = [expect.objectContaining({ pontos: 25, certas: 5, total: 5, em: comecou })]
+  await expect.poll(() => partidas(page)).toEqual(guardada)
+  // Recarregar na partida nova não guarda outra vez nem repete o recado.
+  await page.reload()
+  await expect(page.getByText('Pergunta 1 de 5')).toBeVisible({ timeout: 15_000 })
+  await page.waitForTimeout(800)
+  await expect(recado).toHaveCount(0)
+  expect(await partidas(page)).toEqual(guardada)
+})
+
+test('uma tela esquecida para de perguntar depois de meia hora, e o botão traz a sala de volta na hora', async ({ page }) => {
+  await page.clock.install()
+  let olhadas = 0
+  page.on('request', (r) => r.method() === 'GET' && r.url().includes('/api/sala') && olhadas++)
+  const codigo = await criar(page, 'Ana')
+  await semTela(page.request, 'entrar', { codigo, nome: 'Beto' })
+  await expect(page.getByText('2 de 8')).toBeVisible()
+  await page.clock.fastForward('06:00')
+  await page.waitForTimeout(500)
+  olhadas = 0
+  await page.waitForTimeout(5000)
+  expect(olhadas).toBe(0)
+  await page.clock.fastForward('25:00')
+  const folha = page.getByRole('dialog', { name: 'A sala está parada' })
+  await expect(folha).toBeVisible()
+  await semTela(page.request, 'entrar', { codigo, nome: 'Cida' })
+  olhadas = 0
+  await page.waitForTimeout(3000)
+  expect(olhadas).toBe(0)
+  expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([])
+  await tocar(folha, 'Continuar na sala')
+  await expect(folha).toHaveCount(0)
+  await expect(page.getByText('3 de 8')).toBeVisible({ timeout: 1500 })
+  await expect(titulo(page, 'Chame os amigos')).toBeVisible()
+  await expect.poll(() => olhadas, { timeout: 5000 }).toBeGreaterThan(1)
 })
 
 test('código errado, sala que não existe e sala cheia: a tela diz o que houve e o que fazer', async ({ page }) => {
@@ -348,10 +504,10 @@ test('código errado, sala que não existe e sala cheia: a tela diz o que houve 
   const { sala } = await semTela(page.request, 'criar', { nome: 'Um' })
   for (let n = 2; n <= 8; n++) await semTela(page.request, 'entrar', { codigo: sala.codigo, nome: `Pessoa ${n}` })
   await page.goto(`/sala?c=${sala.codigo}`)
-  await expect(page.getByText('Esta sala já tem 8 pessoas. Peça para alguém criar outra.')).toBeVisible()
+  await expect(page.getByText('Esta sala está cheia: ela recebe até 8 pessoas. Peça para alguém criar outra.')).toBeVisible()
   await page.getByLabel('Seu nome').fill('Ana')
   await tocar(page, 'Entrar na sala')
-  await expect(page.getByRole('alert').filter({ hasText: 'Esta sala já tem 8 pessoas' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('alert').filter({ hasText: 'Esta sala está cheia' })).toBeVisible({ timeout: 15_000 })
 })
 
 test('o convite de outra sala não tira a pessoa da sala em que ela está', async ({ page }) => {
@@ -417,17 +573,12 @@ test('pergunta ao servidor uma vez de cada vez, para com o app escondido e volta
   await expect(page.getByText('2 de 8')).toBeVisible({ timeout: 10_000 })
   expect(maximo).toBe(1)
 
-  const esconder = (sim: boolean) =>
-    page.evaluate((sim) => {
-      Object.defineProperty(document, 'hidden', { value: sim, configurable: true })
-      document.dispatchEvent(new Event('visibilitychange'))
-    }, sim)
-  await esconder(true)
+  await esconder(page, true)
   const parou = total
   await semTela(page.request, 'entrar', { codigo, nome: 'Cida' })
   await page.waitForTimeout(3000)
   expect(total).toBe(parou)
-  await esconder(false)
+  await esconder(page, false)
   // Na hora, sem esperar os dois segundos.
   await expect.poll(() => total, { timeout: 500 }).toBe(parou + 1)
   await expect(page.getByText('3 de 8')).toBeVisible()
